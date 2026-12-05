@@ -70,3 +70,16 @@ Reglas del código (síguelas):
   sesión» una nota de **como mucho 3 líneas**:
   `- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes`.
   Sin repetir el brief. En `ESTADO.md` no toques nada más (ni «Te toca a ti»).
+
+## Tareas del prototipo (D*)
+
+Las tareas `D*` son del **prototipo en OpenPencil** (`design/`), no del núcleo. Antes de nada,
+lee `design/README.md`: cómo se construye (fundamentos → componentes → ventanas base →
+pantallas) y sus reglas. Se comprueban con `make diseno` y `make diseno-lint`, no con
+`make test`. Todo es **instancia** (nada de copiar un componente o redibujarlo), cada pantalla
+sale de su ventana base con el hueco cambiado, y los textos van letra por letra como en el brief.
+`openpencil eval` sale con 0 aunque falle: mira la salida de `make diseno`.
+Al acabar, `make diseno-vistas` regenera las miniaturas (`design/vistas/`) y el recorrido
+(`design/FLUJO.md`, `design/flujo.html`) desde `design/flujos.json`. Esos recorridos los decide el
+principal: **no edites `design/flujos.json`**, y si una pantalla tuya no sale en ningún recorrido,
+dilo en el informe.

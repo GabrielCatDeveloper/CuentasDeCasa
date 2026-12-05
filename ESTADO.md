@@ -1,29 +1,39 @@
 # Estado de CuentasDeCasa (WebApp)
 
+El prototipo pantalla a pantalla: [design/FLUJO.md](design/FLUJO.md) (con miniaturas) o, para
+recorrerlo con las flechas, `design/flujo.html` en el navegador.
+
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 19:35_
+_Actualizado: 5/12/26, 19:38_
 
-**Tareas:** 0 de 4 hechas (0 %).
-**Ahora:** W1 — Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests (en_curso, paso ejecutar).
+**Tareas:** 1 de 10 hechas (10 %).
+**Ahora:** ninguna tarea en curso.
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
-| Etapa 1 — Núcleo de lo que ya hay en el servidor | `░░░░░░░░░░` | 0/4 |
+| Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/4 |
-| Etapa 3 — Prototipo | `░░░░░░░░░░` | 0/2 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `░░░░░░░░░░` | 0/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
+- D1 — Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
+- D2 — Prototipo: componentes compartidos con sus variantes y estados _(depende de D1)_
+- D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras _(depende de D2)_
+- D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) _(depende de D3)_
+- D5 — Prototipo: pantallas de casas y miembros _(depende de D4)_
+- D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
 - W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta _(depende de W1)_
 - W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de W2)_
 - W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
 - `8b0f91e` WebApp: núcleo en TypeScript puro, entorno de tests contra el servidor y bucle
 
 <!-- estado:fin -->
@@ -32,7 +42,7 @@ _Actualizado: 5/12/26, 19:35_
 
 <!-- Lo mantiene Claude. Cuando se resuelve un punto, se borra de aquí y la decisión va a ROADMAP.md. -->
 
-- **Prototipo:** con qué se hace (no corre prisa: primero el núcleo).
+- **Prototipo:** cuando estén D4–D6, abrir `design/ui.fig` en OpenPencil y validarlo.
 
 ## Notas de sesión
 

@@ -126,3 +126,15 @@ CORRECCION: <corrección 2>
 `APROBADO` solo cuando el criterio pasa y **todos** los puntos de «Revisión
 (MiniMax‑M3)» y todos los requisitos se cumplen en el código del árbol. Si
 dudas de uno, es `CORRECCIONES`.
+
+## Tareas del prototipo (D*)
+
+En las tareas `D*` (prototipo en OpenPencil, `design/`) la lista general cambia así: en vez de
+«el cliente no coincide con el servidor», mira que **todo sea instancia** (un componente o una
+ventana redibujados o copiados es `CORRECCIONES`), que cada pantalla salga de su ventana base con
+el hueco cambiado (lo comprueba `make diseno-lint`), que los textos coincidan letra por letra, y
+que nada se pinte con un color a mano en vez de `tok(...)`. Puedes mirar el documento con
+`openpencil tree design/ui.fig`, `openpencil find` y `openpencil eval design/ui.fig --stdin`
+(sin `-o`: solo lee). Las miniaturas de `design/vistas/` y `design/FLUJO.md` tienen que estar
+regeneradas en el diff, y `design/flujos.json` no lo puede tocar Flash. Las reglas de
+`design/README.md` son del proyecto y no se negocian.

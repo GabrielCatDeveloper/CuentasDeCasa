@@ -1,0 +1,86 @@
+{
+  "nota": "Los recorridos del prototipo, pantalla a pantalla. Los decide el principal; cada pantalla es el nombre tras «Pantalla · ». make diseno-vistas genera FLUJO.md y flujo.html.",
+  "flujos": [
+    {
+      "titulo": "Entrar",
+      "pasos": [
+        { "pantalla": "Entrar", "accion": "Ana escribe su usuario y una contraseña equivocada y pulsa «Entrar»." },
+        { "pantalla": "Entrar con error", "accion": "El servidor dice que no. Lo vuelve a intentar con la buena." },
+        { "pantalla": "Mis casas", "accion": "Dentro: ve sus casas." }
+      ]
+    },
+    {
+      "titulo": "Registrarse con una invitación",
+      "descripcion": "En la beta solo se registra quien tiene un enlace de invitación del bot de Telegram.",
+      "pasos": [
+        { "pantalla": "Registro", "accion": "Carlos abre el enlace de invitación y rellena sus datos." },
+        { "pantalla": "Registro con errores", "accion": "Se ha dejado los ingresos: el servidor dice qué campo falla." },
+        { "pantalla": "Sin casas", "accion": "Cuenta creada. Aún no está en ninguna casa." },
+        { "pantalla": "Perfil", "accion": "Copia su id para pasárselo a Ana, que lo añadirá a su casa." }
+      ]
+    },
+    {
+      "titulo": "Una invitación que ya no vale",
+      "pasos": [
+        { "pantalla": "Invitación no válida", "accion": "El enlace ya se usó o caducó: tiene que pedir otro." }
+      ]
+    },
+    {
+      "titulo": "Recuperar la cuenta con el archivo",
+      "pasos": [
+        { "pantalla": "Entrar", "accion": "Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña»." },
+        { "pantalla": "Recuperar con el archivo", "accion": "Copia el código del archivo que descargó y pone una contraseña nueva." },
+        { "pantalla": "Mis casas", "accion": "Dentro, y sus otras sesiones se han cerrado." }
+      ]
+    },
+    {
+      "titulo": "Recuperar la cuenta con un contacto de confianza",
+      "pasos": [
+        { "pantalla": "Contacto de confianza", "accion": "Antes de nada, Ana elige a Bea como contacto de confianza." },
+        { "pantalla": "Ayudar a recuperar", "accion": "Ana olvida la contraseña y avisa a Bea, que crea un enlace y se lo pasa." },
+        { "pantalla": "Restablecer con el enlace", "accion": "Ana abre el enlace y pone una contraseña nueva." },
+        { "pantalla": "Mis casas", "accion": "Dentro." }
+      ]
+    },
+    {
+      "titulo": "Crear una casa y meter a la gente",
+      "pasos": [
+        { "pantalla": "Sin casas", "accion": "Ana pulsa «Crear una casa»." },
+        { "pantalla": "Crear una casa", "accion": "Le pone nombre y la guarda: es la admin." },
+        { "pantalla": "Casa", "accion": "La casa recién creada. Entra en «Miembros»." },
+        { "pantalla": "Miembros", "accion": "Pulsa «Añadir a alguien»." },
+        { "pantalla": "Añadir a alguien", "accion": "Pega el id que le pasó Carlos y elige su rol." },
+        { "pantalla": "Añadir: no existe", "accion": "Si el id está mal, el servidor lo dice." },
+        { "pantalla": "Miembros", "accion": "Con el id bueno, Carlos ya está en la casa." }
+      ]
+    },
+    {
+      "titulo": "Roles, tesorero y salir de una casa",
+      "pasos": [
+        { "pantalla": "Miembros", "accion": "Ana entra en la ficha de Bea." },
+        { "pantalla": "Miembro", "accion": "Cambia su rol o la hace tesorera; los ingresos solo los ve una admin." },
+        { "pantalla": "Salir de la casa", "accion": "Bea, que es admin, quiere irse: saldrá dentro de 24 h." },
+        { "pantalla": "No puedes salir", "accion": "Si fuera la única admin, no podría." }
+      ]
+    },
+    {
+      "titulo": "Los gastos de la casa",
+      "pasos": [
+        { "pantalla": "Sin gastos", "accion": "La casa aún no tiene gastos. Bea (editora) pulsa «Nuevo gasto»." },
+        { "pantalla": "Nuevo gasto", "accion": "Apunta el IBI: fijo, 600,00 € al año." },
+        { "pantalla": "Gastos", "accion": "El catálogo, con filtros por tipo." },
+        { "pantalla": "Nuevo gasto asignado", "accion": "La arena de los gatos solo la pagan Ana (1 gato) y Bea (2 gatos)." },
+        { "pantalla": "Gasto", "accion": "El gasto con su reparto: 33,33 % y 66,67 %." },
+        { "pantalla": "Reparto asignado", "accion": "Si cambian los gatos, se cambia el reparto." },
+        { "pantalla": "Borrar el gasto", "accion": "Borrarlo pide confirmación; lo ya cargado no cambia." }
+      ]
+    },
+    {
+      "titulo": "Tu cuenta",
+      "pasos": [
+        { "pantalla": "Perfil", "accion": "Su id, sus datos, el contacto de confianza y el archivo de recuperación." },
+        { "pantalla": "Cambiar la contraseña", "accion": "Cambia la contraseña: se cierran sus otras sesiones." }
+      ]
+    }
+  ]
+}

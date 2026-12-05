@@ -32,4 +32,8 @@ Deno.test("parseEuros rechaza los formatos ambiguos", () => {
   assertEquals(parseEuros("1,23,45"), null);
   assertEquals(parseEuros("12.5.5"), null);
   assertEquals(parseEuros("1.2.3"), null);
+  // En España el punto separa los millares: «1.234» son 1.234 €, no 1,234 €.
+  assertEquals(parseEuros("1.234"), 123400);
+  assertEquals(parseEuros("1.234.567"), 123456700);
+  assertEquals(parseEuros("0.125"), null);
 });

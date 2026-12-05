@@ -12,7 +12,8 @@ export function formatCents(cents: number): string {
 }
 
 /**
- * Lo que escribe una persona → céntimos. Acepta "12", "12,5", "12,50", "12.50", "1.234,56",
+ * Lo que escribe una persona → céntimos. Acepta "12", "12,5", "12,50", "12.50", "1.234" (mil
+ * doscientos treinta y cuatro: el punto en grupos de tres son millares), "1.234,56",
  * "1234.56" y espacios o "€" alrededor. null si no es un importe válido, es negativo o tiene más
  * de dos decimales.
  */
@@ -55,8 +56,15 @@ function partesDe(limpio: string): { entera: number; decimales: number } | null 
     if (primeraComa !== ultimaComa) return null;
     decimal = ",";
   } else if (ultimoPunto !== -1) {
-    if (primeraPunto !== ultimoPunto) return null;
-    decimal = ".";
+    // Solo puntos: en España el punto separa los millares («1.234» son mil doscientos treinta y
+    // cuatro euros), así que si va en grupos de tres tras un primer grupo sin cero delante, son
+    // millares. Si no, es el punto decimal de quien escribe «12.50».
+    if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(limpio)) {
+      millares = ".";
+    } else {
+      if (primeraPunto !== ultimoPunto) return null;
+      decimal = ".";
+    }
   }
 
   let enteraTexto: string;

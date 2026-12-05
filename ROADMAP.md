@@ -47,11 +47,21 @@ Cada una depende de su etapa en el servidor.
 - [ ] Cuenta personal y deudas privadas (Etapa 6b).
 - [ ] Saldos: qué está pagado y qué pendiente (Etapa 7).
 
-## Etapa 3 — Prototipo
+## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
 
-- [ ] Elegir con qué se hace (pendiente de la persona responsable).
-- [ ] Pantallas funcionales, sin estética cuidada, que solo llaman al núcleo: registro, login,
-      casas, miembros, gastos y, según lleguen, cargos, pagos y saldos.
+Decisión de la persona responsable (05/12/2026): el prototipo se hace en **OpenPencil**, con
+**componentes que se comparten** y **ventanas que son la base de otras**. Se genera desde
+`design/build/*.js` (`make diseno`, `make diseno-lint`); cómo está hecho, en `design/README.md`.
+
+- [ ] **D1** — Fundamentos: colores en claro y oscuro, espaciado, radios y textos.
+- [ ] **D2** — Componentes compartidos con sus variantes y estados.
+- [ ] **D3** — Ventanas base con hueco de contenido (acceso, app, detalle ← app, formulario ←
+      detalle, diálogo).
+- [ ] **D4** — Pantallas de la cuenta.
+- [ ] **D5** — Pantallas de casas y miembros.
+- [ ] **D6** — Pantallas de gastos.
+- [ ] Pantallas de cargos, pagos, saldos y cuenta personal (según el servidor).
+- [ ] Escritorio (después del móvil).
 
 ## Etapa 4 — Frontend definitivo
 

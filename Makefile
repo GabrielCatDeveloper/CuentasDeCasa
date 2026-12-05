@@ -5,7 +5,7 @@ DC := docker compose
 RUN := $(DC) run --rm --no-deps -T dev
 SERVER ?= ../Server
 
-.PHONY: help api-imagen up down logs test sh lint fmt check estado estado-escribir
+.PHONY: help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -42,3 +42,12 @@ estado: ## Cómo va el proyecto: etapas, tarea en curso, cola y últimos commits
 
 estado-escribir: ## Lo mismo, y lo guarda en ESTADO.md (bloque generado)
 	@git log -8 --format='%h %s' | $(RUN) deno run --allow-read --allow-write=ESTADO.md scripts/estado.ts --escribir
+
+diseno: ## Genera el prototipo design/ui.fig desde design/build/*.js (OpenPencil)
+	bash design/build/build.sh
+
+diseno-lint: ## Lint del prototipo (0 errores y 0 avisos) y su estructura
+	bash design/build/lint.sh
+
+diseno-vistas: ## Miniaturas de cada pantalla y el recorrido pantalla a pantalla (design/FLUJO.md, design/flujo.html)
+	python3 design/build/vistas.py

@@ -25,7 +25,12 @@
           "*ROADMAP.md": "deny",
           "*Makefile": "deny",
           "*docker-compose.yml": "deny",
-          "*Server/*": "deny"
+          "*Server/*": "deny",
+          "*design/build/build.sh": "deny",
+          "*design/build/lint.sh": "deny",
+          "*design/build/estructura.js": "deny",
+          "*design/build/vistas.py": "deny",
+          "*design/flujos.json": "deny"
         },
         "bash": {
           "*": "allow",
