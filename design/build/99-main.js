@@ -27,6 +27,7 @@ async function main() {
   pContenidos.name = '04 · Contenidos';
 
   buildFundamentos(pFundamentos);
+  buildComponents(pComponentes);
 
   figma.currentPage = pFundamentos;
 
@@ -34,6 +35,7 @@ async function main() {
     pages: figma.root.children.map((p) => p.name),
     variables: Object.keys(VARS).length,
     textStyles: TEXT_STYLES.length,
+    componentes: Object.keys(COMP).length,
   };
 }
 

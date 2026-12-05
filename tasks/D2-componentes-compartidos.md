@@ -1,7 +1,7 @@
 ---
 id: D2
 titulo: Prototipo: componentes compartidos con sus variantes y estados
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D1
 intentos: 0

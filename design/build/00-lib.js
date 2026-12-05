@@ -120,6 +120,11 @@ function rect(parent, props = {}) {
   if (props.width != null) r.resize(props.width, props.height != null ? props.height : 20);
   if (props.x != null) r.x = props.x;
   if (props.y != null) r.y = props.y;
+  /* La rotación va al final: se aplica sobre el centro del rectángulo, así
+   * que si se pusiera antes, las medidas de arriba se irían de sitio. Los
+   * iconos de la librería están dibujados con el giro de OpenPencil, así que
+   * aquí no se le da la vuelta. */
+  if (props.rotation != null) r.rotation = props.rotation;
   if (parent) parent.appendChild(r);
   return r;
 }

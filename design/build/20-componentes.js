@@ -1,0 +1,1520 @@
+/* =============================================================================
+ * CuentasDeCasa — generador del prototipo en OpenPencil
+ * 20-componentes.js — los componentes que comparten todas las pantallas.
+ *
+ * Cada componente es un conjunto de variantes (figma.combineAsVariants): el
+ * conjunto se llama como el componente («Botón») y cada variante se llama
+ * «Propiedad=Valor» («Tipo=Primario, Estado=Normal»). Así se encuentran con
+ * variante('Botón', { Tipo: 'Primario', Estado: 'Normal' }).
+ *
+ * Las ventanas y las pantallas usarán COMP y variante(): instancias, nunca
+ * copias.
+ * ========================================================================== */
+
+/* ---------- el contrato con las ventanas y las pantallas ---------- */
+
+/* Nombre del componente → su conjunto o su componente. */
+const COMP = {};
+
+/**
+ * El componente del conjunto que tiene esas propiedades.
+ *
+ * @param {string} nombreConjunto  el nombre del conjunto, p. ej. «Botón»
+ * @param {object} props           p. ej. { Tipo: 'Primario', Estado: 'Normal' }
+ */
+function variante(nombreConjunto, props) {
+  const conjunto = COMP[nombreConjunto];
+  if (!conjunto || conjunto.type !== 'COMPONENT_SET') {
+    throw new Error('variante: no hay un conjunto «' + nombreConjunto + '»');
+  }
+  for (const c of conjunto.children) {
+    const delComponente = propsDelNombre(c.name);
+    let encaja = true;
+    for (const clave of Object.keys(props)) {
+      if (delComponente[clave] !== props[clave]) {
+        encaja = false;
+        break;
+      }
+    }
+    if (encaja) return c;
+  }
+  throw new Error('variante: «' + nombreConjunto + '» no tiene «' + JSON.stringify(props) + '»');
+}
+
+/** Las propiedades de un nombre de variante («Tipo=Primario, Estado=Normal»). */
+function propsDelNombre(nombre) {
+  const props = {};
+  String(nombre)
+    .split(',')
+    .forEach((trozo) => {
+      const partes = trozo.split('=');
+      if (partes.length < 2) return;
+      props[partes[0].trim()] = partes.slice(1).join('=').trim();
+    });
+  return props;
+}
+
+/* ---------- medidas ---------- */
+
+/* Radios y espaciados: siempre de los fundamentos, nunca a mano. */
+const RADIO_SM = RADIUS['radius/sm'];
+const RADIO_MD = RADIUS['radius/md'];
+const RADIO_LG = RADIUS['radius/lg'];
+const RADIO_PILDORA = RADIUS['radius/pill'];
+const ESPACIO_1 = SPACE['space/1'];
+const ESPACIO_2 = SPACE['space/2'];
+const ESPACIO_3 = SPACE['space/3'];
+const ESPACIO_4 = SPACE['space/4'];
+const ESPACIO_5 = SPACE['space/5'];
+const ESPACIO_6 = SPACE['space/6'];
+
+/* La pantalla móvil (README) y los anchos que usan los componentes. */
+const ANCHO_PANTALLA = 390;
+const ANCHO_FORMULARIO = 358;
+const ANCHO_CARD = 320;
+const ALTO_BOTON = 44;
+const ALTO_FILA = 64;
+const ALTO_PESTAÑA = 64;
+const ALTO_BARRA = 56;
+
+/* ---------- ayudantes ---------- */
+
+/**
+ * Crea un componente con auto layout.
+ *
+ * @param {string} nombre   el nombre de la variante
+ * @param {boolean} vertical true = los hijos se apilan; false = van en fila
+ * @param {number|null} ancho  ancho fijo; null = el que pidan los hijos
+ * @param {number|null} alto   alto fijo; null = el que pidan los hijos
+ */
+function comp(nombre, vertical, ancho, alto) {
+  const c = figma.createComponent();
+  c.name = nombre;
+  c.layoutMode = vertical ? 'VERTICAL' : 'HORIZONTAL';
+  if (vertical) {
+    c.primaryAxisSizingMode = alto ? 'FIXED' : 'AUTO';
+    c.counterAxisSizingMode = 'FIXED';
+  } else {
+    c.primaryAxisSizingMode = ancho ? 'FIXED' : 'AUTO';
+    c.counterAxisSizingMode = alto ? 'FIXED' : 'AUTO';
+  }
+  c.resize(ancho || 100, alto || 100);
+  /* En vertical los hijos se alinean a la izquierda (etiquetas y campos); en
+   * horizontal, al centro de la altura. */
+  c.counterAxisAlignItems = vertical ? 'MIN' : 'CENTER';
+  return c;
+}
+
+/** El relleno por los cuatro lados (la API no tiene «padding»). */
+function relleno(nodo, valor) {
+  nodo.paddingTop = valor;
+  nodo.paddingBottom = valor;
+  nodo.paddingLeft = valor;
+  nodo.paddingRight = valor;
+  return nodo;
+}
+
+/** Un icono dentro de su marco, para poder colocarlo con auto layout. */
+function iconoEn(padre, nombreIcono, tamano, color, nombreCapa) {
+  const marco = frame(padre, {
+    name: nombreCapa,
+    width: tamano,
+    height: tamano,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  const dibujo = icon(marco, nombreIcono, 0, 0, color, 1);
+  /* Los iconos de la librería son de 24 × 24: para ponerlos más pequeños se
+   * rehacen sus formas a la medida, porque al encoger el marco sus hijos no
+   * encogen con él. */
+  if (tamano !== 24) escalaIcono(dibujo, tamano / 24);
+  /* El dibujo se renombra: el nombre de la librería («icon/close») parece un
+   * control pulsable y el lint lo tomaría por un objetivo táctil demasiado
+   * pequeño. */
+  dibujo.name = 'Trazo · ' + nombreCapa.split(' · ').slice(1).join(' · ');
+  return marco;
+}
+
+/** Rehace las formas de un icono a otra medida, sin mover su centro. */
+function escalaIcono(icono, k) {
+  icono.children.slice().forEach((hijo) => {
+    const nuevo = hijo.type === 'ELLIPSE' ? figma.createEllipse() : figma.createRectangle();
+    const ancho = hijo.width * k;
+    const alto = hijo.height * k;
+    nuevo.resize(ancho, alto);
+    nuevo.x = (hijo.x + hijo.width / 2) * k - ancho / 2;
+    nuevo.y = (hijo.y + hijo.height / 2) * k - alto / 2;
+    nuevo.cornerRadius = (hijo.cornerRadius || 0) * k;
+    nuevo.fills = hijo.fills;
+    nuevo.strokes = hijo.strokes;
+    nuevo.name = hijo.name;
+    if (hijo.arcData) nuevo.arcData = hijo.arcData;
+    nuevo.rotation = hijo.rotation;
+    icono.appendChild(nuevo);
+    hijo.remove();
+  });
+  icono.resize(24 * k, 24 * k);
+}
+
+/**
+ * Lo que se mueve un trazo al girarlo en OpenPencil.
+ *
+ * OpenPencil no deja el trazo en su sitio al girar: esto dice cuánto se
+ * mueve, para poder colocarlo donde tiene que estar.
+ */
+function desplazamientoAlGirar(ancho, alto, angulo) {
+  const rad = (angulo * Math.PI) / 180;
+  const w = ancho / 2;
+  const h = alto / 2;
+  return {
+    x: w * (1 - Math.cos(rad)) - h * Math.sin(rad),
+    y: h * (1 - Math.cos(rad)) + w * Math.sin(rad),
+  };
+}
+
+/**
+ * Un trazo girado, con la punta donde tiene que estar.
+ *
+ * Al girar, OpenPencil mueve el trazo de sitio: aquí se coloca ya
+ * desplazado, para que el trazo salga justo donde se ha pedido.
+ */
+function trazoGirado(padre, nombre, cx, cy, largo, grosor, angulo, color) {
+  const d = desplazamientoAlGirar(largo, grosor, angulo);
+  return rect(padre, {
+    name: nombre,
+    x: cx - largo / 2 + d.x,
+    y: cy - grosor / 2 + d.y,
+    width: largo,
+    height: grosor,
+    cornerRadius: grosor / 2,
+    rotation: angulo,
+    fills: [color],
+  });
+}
+
+/**
+ * La cruz de los errores.
+ *
+ * Se dibuja aquí y no se usa la de la librería porque esta salía torcida al
+ * girar: los dos trazos se cruzan en el centro del icono.
+ */
+function cruzEn(padre, tamano, color, nombreCapa) {
+  const marco = frame(padre, {
+    name: nombreCapa,
+    width: tamano,
+    height: tamano,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  const k = tamano / 24;
+  const grosor = 2.5 * k;
+  const largo = 16 * k;
+  const centro = tamano / 2;
+  trazoGirado(marco, 'Trazo · Cruz', centro, centro, largo, grosor, -45, color);
+  trazoGirado(marco, 'Trazo · Cruz', centro, centro, largo, grosor, 45, color);
+  return marco;
+}
+
+/* La flecha (chevrón): dos trazos que se juntan en la punta. Cada trazo con
+ * su giro, que en OpenPencil es el revés que en Figma. */
+const CHEVRONES = {
+  abajo: [[6, 11, 12, 17, -45], [12, 17, 18, 11, 45]],
+  arriba: [[6, 13, 12, 7, 45], [12, 7, 18, 13, -45]],
+  derecha: [[11, 6, 17, 12, -45], [17, 12, 11, 18, 45]],
+  izquierda: [[13, 6, 7, 12, 45], [7, 12, 13, 18, -45]],
+};
+
+/** La flecha hacia un lado, dibujada con sus dos trazos. */
+function chevronEn(padre, direccion, tamano, color, nombreCapa) {
+  const marco = frame(padre, {
+    name: nombreCapa,
+    width: tamano,
+    height: tamano,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  const k = tamano / 24;
+  const grosor = 2.5 * k;
+  CHEVRONES[direccion].forEach(([x1, y1, x2, y2, angulo]) => {
+    const largo = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)) * k;
+    trazoGirado(marco, 'Trazo · Chevron', ((x1 + x2) / 2) * k, ((y1 + y2) / 2) * k, largo, grosor, angulo, color);
+  });
+  return marco;
+}
+
+/** El anillo de foco, pero fuera del flujo: el foco no empuja el botón. */
+function conFoco(c) {
+  const anillo = focusRing(c);
+  if (!anillo) return;
+  anillo.outer.layoutPositioning = 'ABSOLUTE';
+  anillo.inner.layoutPositioning = 'ABSOLUTE';
+}
+
+/* ---------- Botón ---------- */
+
+/* Cada tipo con su fondo, su texto y su borde. */
+const TIPOS_BOTON = {
+  Primario: { fondo: 'accent', texto: 'text/on-accent' },
+  Secundario: { fondo: 'bg/surface', texto: 'text/primary', borde: 'border/strong' },
+  Peligro: { fondo: 'danger', texto: 'text/on-accent' },
+  Fantasma: { fondo: null, texto: 'accent' },
+};
+
+function crearBoton(tipo, estado) {
+  const t = TIPOS_BOTON[tipo];
+  const c = comp('Tipo=' + tipo + ', Estado=' + estado, false, null, ALTO_BOTON);
+  c.itemSpacing = ESPACIO_2;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = 0;
+  c.paddingBottom = 0;
+  c.primaryAxisAlignItems = 'CENTER';
+  c.cornerRadius = RADIO_MD;
+
+  /* El estado deshabilitado no se distingue solo por el color: además del
+   * gris, el borde va a trazos. */
+  if (estado === 'Deshabilitado') {
+    c.fills = [tok('bg/inset')];
+    c.strokes = [tok('border/strong')];
+    c.strokeWeight = 1;
+    c.dashPattern = [4, 4];
+  } else if (tipo === 'Secundario') {
+    c.fills = [tok(t.fondo)];
+    c.strokes = [tok(t.borde)];
+    c.strokeWeight = 1;
+  } else if (tipo === 'Fantasma') {
+    c.fills = [];
+    c.strokes = [];
+  } else {
+    c.fills = [tok(t.fondo)];
+    c.strokes = [];
+  }
+
+  const color = estado === 'Deshabilitado' ? tok('text/secondary') : tok(t.texto);
+
+  /* Cargando: el giro del spinner dice que está trabajando, sin color. */
+  if (estado === 'Cargando') {
+    const marco = frame(c, {
+      name: 'Icono · Cargando',
+      width: ESPACIO_4,
+      height: ESPACIO_4,
+      layoutMode: 'NONE',
+      fills: [],
+    });
+    const arco = ellipse(marco, {
+      name: 'Arco · Cargando',
+      x: 2,
+      y: 2,
+      width: ESPACIO_4 - 4,
+      height: ESPACIO_4 - 4,
+      fills: [color],
+    });
+    arco.arcData = { startingAngle: 0, endingAngle: Math.PI * 1.5, innerRadius: 0.62 };
+  }
+
+  texto(c, {
+    name: 'Texto · Botón',
+    characters: 'Botón',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [color],
+  }, 'Cuerpo/Fuerte');
+
+  if (estado === 'Foco') conFoco(c);
+  return c;
+}
+
+/* ---------- Campo ---------- */
+
+function crearCampo(estado) {
+  const c = comp('Estado=' + estado, true, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_1;
+  c.fills = [];
+
+  const deshabilitado = estado === 'Deshabilitado';
+  texto(c, {
+    name: 'Texto · Etiqueta',
+    characters: 'Campo',
+    size: 14,
+    weight: 'Medium',
+    fills: [tok(deshabilitado ? 'text/secondary' : 'text/primary')],
+  }, 'Etiqueta');
+
+  const marco = frame(c, {
+    name: 'Marco · Entrada',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    width: ANCHO_FORMULARIO,
+    height: ALTO_BOTON,
+    padding: ESPACIO_3,
+    cornerRadius: RADIO_SM,
+    fills: [tok(deshabilitado ? 'bg/inset' : 'bg/surface')],
+    strokes: [tok(estado === 'Foco' ? 'accent' : deshabilitado ? 'border/strong' : 'border/subtle')],
+    strokeWeight: estado === 'Foco' ? 2 : 1,
+  });
+  if (deshabilitado) marco.dashPattern = [4, 4];
+
+  /* Vacío: el campo está vacío de verdad. Lleno, foco y deshabilitado
+   * llevan un valor. */
+  if (estado !== 'Vacío') {
+    texto(marco, {
+      name: 'Texto · Valor',
+      characters: 'Valor',
+      size: 16,
+      weight: 'Regular',
+      fills: [tok(deshabilitado ? 'text/secondary' : 'text/primary')],
+    }, 'Cuerpo');
+  }
+
+  if (estado === 'Error') {
+    const ayuda = row(c, {
+      name: 'Ayuda · Error',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_1,
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    cruzEn(ayuda, ESPACIO_4, tok('danger'), 'Icono · Error');
+    texto(ayuda, {
+      name: 'Texto · Error',
+      characters: 'Este campo es obligatorio',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('danger')],
+    }, 'Pequeño');
+  } else {
+    texto(c, {
+      name: 'Texto · Ayuda',
+      characters: 'Texto de ayuda',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('text/secondary')],
+    }, 'Pequeño');
+  }
+
+  return c;
+}
+
+/* ---------- Campo de importe ---------- */
+
+function crearCampoImporte(estado) {
+  const c = comp('Estado=' + estado, true, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_1;
+  c.fills = [];
+
+  texto(c, {
+    name: 'Texto · Etiqueta',
+    characters: 'Importe',
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/primary')],
+  }, 'Etiqueta');
+
+  const marco = frame(c, {
+    name: 'Marco · Importe',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    width: ANCHO_FORMULARIO,
+    height: ALTO_BOTON,
+    paddingLeft: ESPACIO_3,
+    paddingRight: ESPACIO_3,
+    cornerRadius: RADIO_SM,
+    fills: [tok('bg/surface')],
+    strokes: [tok(estado === 'Error' ? 'danger' : 'border/subtle')],
+    strokeWeight: estado === 'Error' ? 2 : 1,
+  });
+  /* El importe va a la derecha, como lo formatea el núcleo. */
+  marco.primaryAxisAlignItems = 'MAX';
+
+  texto(marco, {
+    name: 'Texto · Importe',
+    characters: estado === 'Vacío' ? '0,00 €' : '1.234,56 €',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok(estado === 'Vacío' ? 'text/secondary' : 'text/primary')],
+  }, 'Cuerpo');
+
+  if (estado === 'Error') {
+    const ayuda = row(c, {
+      name: 'Ayuda · Error',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_1,
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    cruzEn(ayuda, ESPACIO_4, tok('danger'), 'Icono · Error');
+    texto(ayuda, {
+      name: 'Texto · Error',
+      characters: 'Este campo es obligatorio',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('danger')],
+    }, 'Pequeño');
+  }
+
+  return c;
+}
+
+/* ---------- Selector ---------- */
+
+const OPCIONES_SELECTOR = ['Fijo', 'Variable', 'Asignado'];
+
+function crearSelector(estado) {
+  const c = comp('Estado=' + estado, true, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_2;
+  c.fills = [];
+
+  const marco = frame(c, {
+    name: 'Marco · Selector',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    width: ANCHO_FORMULARIO,
+    height: ALTO_BOTON,
+    paddingLeft: ESPACIO_3,
+    paddingRight: ESPACIO_3,
+    cornerRadius: RADIO_SM,
+    fills: [tok('bg/surface')],
+    strokes: [tok('border/subtle')],
+    strokeWeight: 1,
+  });
+  marco.primaryAxisAlignItems = 'SPACE_BETWEEN';
+  marco.counterAxisAlignItems = 'CENTER';
+
+  texto(marco, {
+    name: 'Texto · Opción',
+    characters: 'Fijo',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+
+  /* La flecha gira al abrirse: la forma dice si el desplegable está abierto. */
+  chevronEn(marco, estado === 'Abierto' ? 'arriba' : 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Desplegar');
+
+  if (estado === 'Abierto') {
+    const segmentos = frame(c, {
+      name: 'Marco · Segmentos',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_1,
+      width: ANCHO_FORMULARIO,
+      height: ALTO_BOTON + ESPACIO_2,
+      padding: ESPACIO_1,
+      cornerRadius: RADIO_SM,
+      fills: [tok('bg/inset')],
+    });
+    OPCIONES_SELECTOR.forEach((opcion, i) => {
+      const elegida = i === 0;
+      const segmento = frame(segmentos, {
+        name: 'Segmento · ' + opcion,
+        layoutMode: 'HORIZONTAL',
+        width: 100,
+        height: ALTO_BOTON,
+        paddingLeft: ESPACIO_3,
+        paddingRight: ESPACIO_3,
+        cornerRadius: RADIO_SM,
+        fills: [tok(elegida ? 'bg/surface' : 'bg/inset')],
+        strokes: [tok(elegida ? 'border/subtle' : 'bg/inset')],
+        strokeWeight: 1,
+      });
+      segmento.primaryAxisAlignItems = 'CENTER';
+      segmento.counterAxisAlignItems = 'CENTER';
+      texto(segmento, {
+        name: 'Texto · ' + opcion,
+        characters: opcion,
+        size: 14,
+        weight: elegida ? 'SemiBold' : 'Regular',
+        fills: [tok(elegida ? 'text/primary' : 'text/secondary')],
+      }, elegida ? 'Cuerpo/Fuerte' : 'Pequeño');
+    });
+  }
+
+  return c;
+}
+
+/* ---------- Interruptor ---------- */
+
+function crearInterruptor(valor) {
+  const c = comp('Valor=' + valor, false, null, ALTO_BOTON);
+  c.itemSpacing = ESPACIO_2;
+  c.fills = [];
+
+  const encendido = valor === 'Sí';
+
+  /* La pista y el pomo: el pomo cambia de lado, la forma dice el valor. */
+  const pista = frame(c, {
+    name: 'Pista · Interruptor',
+    layoutMode: 'NONE',
+    width: 48,
+    height: 28,
+    cornerRadius: RADIO_PILDORA,
+    fills: [tok(encendido ? 'accent' : 'bg/inset')],
+    strokes: encendido ? [] : [tok('border/strong')],
+    strokeWeight: 1,
+  });
+  ellipse(pista, {
+    name: 'Pomo · Interruptor',
+    x: encendido ? 24 : 4,
+    y: 4,
+    width: 20,
+    height: 20,
+    fills: [tok(encendido ? 'text/on-accent' : 'text/secondary')],
+  });
+
+  texto(c, {
+    name: 'Texto · Valor',
+    characters: valor,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/primary')],
+  }, 'Etiqueta');
+
+  return c;
+}
+
+/* ---------- Distintivo de estado ---------- */
+
+/* Cada estado con su color, su icono y su texto. */
+const ESTADOS_DISTINTIVO = {
+  Pagado: { color: 'paid', fondo: 'paid/soft', icono: 'check', texto: 'Pagado' },
+  Parcial: { color: 'partial', fondo: 'partial/soft', icono: 'medio', texto: 'Parcial' },
+  Pendiente: { color: 'pending', fondo: 'pending/soft', icono: 'clock', texto: 'Pendiente' },
+};
+
+function crearDistintivoEstado(estado) {
+  const e = ESTADOS_DISTINTIVO[estado];
+  const c = comp('Estado=' + estado, false, null, null);
+  c.itemSpacing = ESPACIO_2;
+  c.paddingLeft = ESPACIO_3;
+  c.paddingRight = ESPACIO_3;
+  c.paddingTop = ESPACIO_1;
+  c.paddingBottom = ESPACIO_1;
+  c.cornerRadius = RADIO_PILDORA;
+  c.fills = [tok(e.fondo)];
+
+  if (e.icono === 'medio') {
+    /* Parcial: medio disco. El estado se ve en la forma, no solo en el color. */
+    const marco = frame(c, {
+      name: 'Icono · Parcial',
+      width: ESPACIO_4,
+      height: ESPACIO_4,
+      layoutMode: 'NONE',
+      fills: [],
+    });
+    const medio = ellipse(marco, {
+      name: 'Medio · Parcial',
+      x: 1,
+      y: 1,
+      width: ESPACIO_4 - 2,
+      height: ESPACIO_4 - 2,
+      fills: [tok(e.color)],
+    });
+    medio.arcData = { startingAngle: -Math.PI / 2, endingAngle: Math.PI / 2, innerRadius: 0 };
+  } else {
+    iconoEn(c, e.icono, ESPACIO_4, tok(e.color), 'Icono · ' + e.texto);
+  }
+
+  texto(c, {
+    name: 'Texto · ' + e.texto,
+    characters: e.texto,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/primary')],
+  }, 'Etiqueta');
+
+  return c;
+}
+
+/* ---------- Distintivo de rol ---------- */
+
+/* Cada rol con su fondo: el texto dice el rol, el color lo refuerza. */
+const ROLES_DISTINTIVO = {
+  Admin: { fondo: 'accent/soft', texto: 'accent' },
+  Editor: { fondo: 'bg/inset', texto: 'text/primary' },
+  Miembro: { fondo: 'bg/inset', texto: 'text/secondary' },
+  Tesorero: { fondo: 'pending/soft', texto: 'text/primary' },
+};
+
+function crearDistintivoRol(rol) {
+  const r = ROLES_DISTINTIVO[rol];
+  const c = comp('Rol=' + rol, false, null, null);
+  c.itemSpacing = ESPACIO_2;
+  c.paddingLeft = ESPACIO_3;
+  c.paddingRight = ESPACIO_3;
+  c.paddingTop = ESPACIO_1;
+  c.paddingBottom = ESPACIO_1;
+  c.cornerRadius = RADIO_PILDORA;
+  c.fills = [tok(r.fondo)];
+
+  texto(c, {
+    name: 'Texto · Rol',
+    characters: rol,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok(r.texto)],
+  }, 'Etiqueta');
+
+  return c;
+}
+
+/* ---------- Avatar ---------- */
+
+function crearAvatar(tamano) {
+  const alto = Number(tamano);
+  const c = comp('Tamaño=' + tamano, false, alto, alto);
+  c.fills = [tok('accent/soft')];
+  c.cornerRadius = RADIO_PILDORA;
+  c.primaryAxisAlignItems = 'CENTER';
+  c.counterAxisAlignItems = 'CENTER';
+
+  texto(c, {
+    name: 'Texto · Iniciales',
+    characters: 'MG',
+    size: alto === 32 ? 14 : 16,
+    weight: 'SemiBold',
+    fills: [tok('accent')],
+  }, alto === 32 ? 'Etiqueta' : 'Cuerpo/Fuerte');
+
+  return c;
+}
+
+/* ---------- Fila de lista ---------- */
+
+/* Las cuatro filas: lo que cambia es lo que llevan a la derecha. */
+const TIPOS_FILA = {
+  Simple: { derecha: 'chevron' },
+  'Con importe': { derecha: 'importe' },
+  'Con distintivo': { derecha: 'distintivo' },
+  'Con interruptor': { derecha: 'interruptor' },
+};
+
+function crearFila(tipo) {
+  const c = comp('Tipo=' + tipo, false, ANCHO_FORMULARIO, ALTO_FILA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = ESPACIO_3;
+  c.paddingBottom = ESPACIO_3;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.cornerRadius = RADIO_MD;
+  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+
+  /* A la izquierda, un avatar o un icono; a la derecha, lo que le toca a
+   * esta fila. */
+  const izquierda = row(c, {
+    name: 'Izquierda · Fila',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_3,
+    counterAxisAlignItems: 'CENTER',
+    fills: [],
+  });
+
+  if (tipo === 'Con importe') {
+    iconoEn(izquierda, 'report', ESPACIO_6, tok('text/secondary'), 'Icono · Fila');
+  } else {
+    const avatar = variante('Avatar', { Tamaño: '32' }).createInstance();
+    avatar.name = 'Avatar · Fila';
+    izquierda.appendChild(avatar);
+  }
+
+  const cuerpo = stack(izquierda, {
+    name: 'Cuerpo · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    fills: [],
+  });
+  texto(cuerpo, {
+    name: 'Texto · Título',
+    characters: 'Alquiler',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+  texto(cuerpo, {
+    name: 'Texto · Detalle',
+    characters: 'Fijo · Casa',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  const derecha = TIPOS_FILA[tipo].derecha;
+  if (derecha === 'chevron') {
+    chevronEn(c, 'derecha', ESPACIO_6, tok('text/secondary'), 'Icono · Chevron');
+  } else if (derecha === 'importe') {
+    texto(c, {
+      name: 'Texto · Importe',
+      characters: '1.234,56 €',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Importe');
+  } else if (derecha === 'distintivo') {
+    const distintivo = variante('Distintivo de estado', { Estado: 'Pagado' }).createInstance();
+    distintivo.name = 'Distintivo · Estado';
+    c.appendChild(distintivo);
+  } else {
+    const interruptor = variante('Interruptor', { Valor: 'Sí' }).createInstance();
+    interruptor.name = 'Interruptor · Fila';
+    c.appendChild(interruptor);
+  }
+
+  return c;
+}
+
+/* ---------- Tarjeta ---------- */
+
+function crearTarjeta() {
+  const c = comp('Tarjeta', true, ANCHO_CARD, null);
+  c.itemSpacing = ESPACIO_2;
+  relleno(c, ESPACIO_4);
+  c.cornerRadius = RADIO_MD;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+
+  texto(c, {
+    name: 'Texto · Título',
+    characters: 'Gastos de la casa',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+  texto(c, {
+    name: 'Texto · Apoyo',
+    characters: 'Texto de apoyo',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  return c;
+}
+
+/* ---------- Tarjeta de importe ---------- */
+
+/* El tono cambia el color del importe y la etiqueta que lo explica. */
+const TONOS_IMPORTE = {
+  Neutro: { etiqueta: 'Total', color: 'text/primary' },
+  'A favor': { etiqueta: 'A favor', color: 'paid' },
+  Debe: { etiqueta: 'Debe', color: 'danger' },
+};
+
+function crearTarjetaImporte(tono) {
+  const t = TONOS_IMPORTE[tono];
+  const c = comp('Tono=' + tono, true, ANCHO_CARD, null);
+  c.itemSpacing = ESPACIO_1;
+  relleno(c, ESPACIO_4);
+  c.cornerRadius = RADIO_MD;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+
+  texto(c, {
+    name: 'Texto · Etiqueta',
+    characters: t.etiqueta,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/secondary')],
+  }, 'Etiqueta');
+  texto(c, {
+    name: 'Texto · Importe',
+    characters: '1.234,56 €',
+    size: 32,
+    weight: 'Bold',
+    fills: [tok(t.color)],
+  }, 'Importe/Grande');
+  texto(c, {
+    name: 'Texto · Apoyo',
+    characters: 'Texto de apoyo',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  return c;
+}
+
+/* ---------- Barra superior ---------- */
+
+function crearBarraSuperior(tipo) {
+  const c = comp('Tipo=' + tipo, false, ANCHO_PANTALLA, ALTO_BARRA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.strokeTopWeight = 0;
+  c.strokeLeftWeight = 0;
+  c.strokeRightWeight = 0;
+
+  if (tipo === 'Principal') {
+    texto(c, {
+      name: 'Texto · Casa',
+      characters: 'Mi casa',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Cuerpo/Fuerte');
+    /* La flecha dice que el nombre se puede cambiar. */
+    const zona = frame(c, {
+      name: 'Zona · Cambiar casa',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: 0,
+      width: ALTO_BOTON,
+      height: ALTO_BOTON,
+      primaryAxisAlignItems: 'CENTER',
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    chevronEn(zona, 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Cambiar casa');
+  } else {
+    /* Volver: la flecha a la izquierda y el título de la pantalla. */
+    const zona = frame(c, {
+      name: 'Zona · Volver',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: 0,
+      width: ALTO_BOTON,
+      height: ALTO_BOTON,
+      primaryAxisAlignItems: 'CENTER',
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    chevronEn(zona, 'izquierda', ESPACIO_6, tok('text/primary'), 'Icono · Volver');
+    texto(c, {
+      name: 'Texto · Título',
+      characters: 'Título',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Cuerpo/Fuerte');
+  }
+
+  return c;
+}
+
+/* ---------- Barra de pestañas ---------- */
+
+/* Las cuatro pestañas con su icono y su texto. */
+const PESTANAS = [
+  { clave: 'Inicio', icono: 'home' },
+  { clave: 'Gastos', icono: 'report' },
+  { clave: 'Pagos', icono: 'clock' },
+  { clave: 'Cuenta', icono: 'settings' },
+];
+
+function crearBarraPestanas(activa) {
+  const c = comp('Activa=' + activa, false, ANCHO_PANTALLA, ALTO_PESTAÑA);
+  c.itemSpacing = 0;
+  c.paddingLeft = ESPACIO_3;
+  c.paddingRight = ESPACIO_3;
+  c.paddingTop = ESPACIO_2;
+  c.paddingBottom = ESPACIO_2;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.strokeBottomWeight = 0;
+  c.strokeLeftWeight = 0;
+  c.strokeRightWeight = 0;
+  c.primaryAxisAlignItems = 'CENTER';
+
+  PESTANAS.forEach((p) => {
+    const esActiva = p.clave === activa;
+    const pestana = stack(c, {
+      name: 'Pestaña · ' + p.clave,
+      layoutMode: 'VERTICAL',
+      itemSpacing: ESPACIO_1,
+      width: 91,
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    iconoEn(pestana, p.icono, ESPACIO_6, tok(esActiva ? 'accent' : 'text/secondary'), 'Icono · ' + p.clave);
+    texto(pestana, {
+      name: 'Texto · ' + p.clave,
+      characters: p.clave,
+      size: 14,
+      weight: esActiva ? 'SemiBold' : 'Regular',
+      fills: [tok(esActiva ? 'accent' : 'text/secondary')],
+      align: 'CENTER',
+      width: 91,
+    }, esActiva ? 'Cuerpo/Fuerte' : 'Pequeño');
+  });
+
+  return c;
+}
+
+/* ---------- Aviso ---------- */
+
+/* Los tres avisos: icono, texto y su color. El de error lleva el mensaje
+ * del servidor. */
+const TIPOS_AVISO = {
+  Información: {
+    fondo: 'bg/inset',
+    icono: 'target',
+    color: 'accent',
+    texto: 'Los gastos se reparten entre los miembros de la casa.',
+  },
+  Éxito: {
+    fondo: 'paid/soft',
+    icono: 'check',
+    color: 'paid',
+    texto: 'Cambios guardados.',
+  },
+  Error: {
+    fondo: 'danger/soft',
+    icono: 'cruz',
+    color: 'danger',
+    texto: 'solo los gastos asignados llevan reparto, y lo necesitan',
+  },
+};
+
+function crearAviso(tipo) {
+  const a = TIPOS_AVISO[tipo];
+  const c = comp('Tipo=' + tipo, false, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_3;
+  relleno(c, ESPACIO_4);
+  c.cornerRadius = RADIO_MD;
+  c.fills = [tok(a.fondo)];
+  c.primaryAxisAlignItems = 'MIN';
+  c.counterAxisAlignItems = 'MIN';
+
+  if (a.icono === 'cruz') {
+    cruzEn(c, ESPACIO_6, tok(a.color), 'Icono · Aviso');
+  } else {
+    iconoEn(c, a.icono, ESPACIO_6, tok(a.color), 'Icono · Aviso');
+  }
+  texto(c, {
+    name: 'Texto · Aviso',
+    characters: a.texto,
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/primary')],
+    width: ANCHO_FORMULARIO - ESPACIO_4 * 2 - ESPACIO_6 - ESPACIO_3,
+  }, 'Cuerpo');
+
+  return c;
+}
+
+/* ---------- Estado vacío ---------- */
+
+function crearEstadoVacio() {
+  const c = comp('Estado vacío', true, ANCHO_CARD, null);
+  c.itemSpacing = ESPACIO_3;
+  relleno(c, ESPACIO_6);
+  c.cornerRadius = RADIO_MD;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.counterAxisAlignItems = 'CENTER';
+
+  const icono = frame(c, {
+    name: 'Icono · Vacío',
+    width: ESPACIO_5 + ESPACIO_4,
+    height: ESPACIO_5 + ESPACIO_4,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  const dibujo = icon(icono, 'report', 8, 8, tok('text/secondary'), 1);
+  escalaIcono(dibujo, (ESPACIO_5 + ESPACIO_4) / 24);
+  dibujo.name = 'Trazo · Vacío';
+
+  texto(c, {
+    name: 'Texto · Título',
+    characters: 'Aún no hay gastos',
+    size: 18,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+    align: 'CENTER',
+    width: ANCHO_CARD - ESPACIO_6 * 2,
+  }, 'Título/Sección');
+  texto(c, {
+    name: 'Texto · Texto',
+    characters: 'Cuando añadáis un gasto, aparecerá aquí.',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+    align: 'CENTER',
+    width: ANCHO_CARD - ESPACIO_6 * 2,
+  }, 'Cuerpo');
+
+  /* El botón de la pantalla vacía es la instancia del botón. */
+  const boton = variante('Botón', { Tipo: 'Primario', Estado: 'Normal' }).createInstance();
+  boton.name = 'Botón · Estado vacío';
+  c.appendChild(boton);
+
+  return c;
+}
+
+/* ---------- Esqueleto ---------- */
+
+function crearEsqueleto(tipo) {
+  if (tipo === 'Fila') {
+    const c = comp('Tipo=Fila', false, ANCHO_FORMULARIO, ALTO_FILA);
+    c.itemSpacing = ESPACIO_3;
+    relleno(c, ESPACIO_4);
+    c.cornerRadius = RADIO_MD;
+    c.fills = [tok('bg/surface')];
+    c.strokes = [tok('border/subtle')];
+    c.strokeWeight = 1;
+
+    ellipse(c, {
+      name: 'Esqueleto · Avatar',
+      width: 32,
+      height: 32,
+      fills: [tok('bg/inset')],
+    });
+
+    const lineas = stack(c, {
+      name: 'Esqueleto · Líneas',
+      layoutMode: 'VERTICAL',
+      itemSpacing: ESPACIO_2,
+      fills: [],
+    });
+    rect(lineas, { name: 'Esqueleto · Línea 1', width: 140, height: 12, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+    rect(lineas, { name: 'Esqueleto · Línea 2', width: 90, height: 12, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+    return c;
+  }
+
+  const c = comp('Tipo=Tarjeta', true, ANCHO_CARD, null);
+  c.itemSpacing = ESPACIO_3;
+  relleno(c, ESPACIO_4);
+  c.cornerRadius = RADIO_MD;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+
+  rect(c, { name: 'Esqueleto · Bloque', width: ANCHO_CARD - ESPACIO_4 * 2, height: 72, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+  rect(c, { name: 'Esqueleto · Línea 1', width: 220, height: 12, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+  rect(c, { name: 'Esqueleto · Línea 2', width: 180, height: 12, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+  rect(c, { name: 'Esqueleto · Línea 3', width: 120, height: 12, cornerRadius: RADIO_SM, fills: [tok('bg/inset')] });
+  return c;
+}
+
+/* ---------- Contenido · vacío ---------- */
+
+/* El hueco de las ventanas base: ocupa la pantalla y avisa de que es un
+ * sitio vacío. */
+function crearContenidoVacio() {
+  const c = comp('Contenido · vacío', false, ANCHO_PANTALLA, 844);
+  c.fills = [tok('bg/base')];
+  c.primaryAxisAlignItems = 'CENTER';
+  c.counterAxisAlignItems = 'CENTER';
+
+  texto(c, {
+    name: 'Texto · Contenido',
+    characters: 'Contenido',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Cuerpo');
+
+  return c;
+}
+
+/* ---------- la lámina de la página ---------- */
+
+/**
+ * El bloque de un componente: su nombre, sus variantes con el nombre de cada
+ * una encima y, al final, el conjunto.
+ */
+function bloqueComponente(padre, nombre, ejes) {
+  const bloque = stack(padre, {
+    name: 'Bloque · ' + nombre,
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_6,
+    padding: ESPACIO_6,
+    width: CONTENIDO,
+    cornerRadius: RADIO_LG,
+    fills: [tok('bg/surface')],
+    strokes: [tok('border/subtle')],
+    strokeWeight: 1,
+  });
+
+  const titulos = stack(bloque, {
+    name: 'Títulos · ' + nombre,
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    fills: [],
+  });
+  texto(titulos, {
+    name: 'Título · ' + nombre,
+    characters: nombre,
+    size: 18,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Título/Sección');
+  texto(titulos, {
+    name: 'Subtítulo · ' + nombre,
+    characters: ejes,
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  const muestras = row(bloque, {
+    name: 'Muestras · ' + nombre,
+    layoutMode: 'HORIZONTAL',
+    layoutWrap: 'WRAP',
+    itemSpacing: ESPACIO_6,
+    counterAxisSpacing: ESPACIO_6,
+    width: CONTENIDO - ESPACIO_6 * 2,
+    fills: [],
+  });
+
+  return { bloque, muestras };
+}
+
+/** La celda de una variante: el nombre de la variante encima y la muestra. */
+function celdaVariante(muestras, nombreVariante, ancho) {
+  const celda = stack(muestras, {
+    name: 'Muestra · ' + nombreVariante,
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_2,
+    width: ancho,
+    fills: [],
+  });
+  texto(celda, {
+    name: 'Etiqueta · Variante',
+    characters: nombreVariante,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/secondary')],
+    width: ancho,
+  }, 'Etiqueta');
+  return celda;
+}
+
+/**
+ * Junta las variantes en un conjunto y lo coloca en la lámina.
+ *
+ * El conjunto se deja con sus variantes en rejilla (como en Figma, sin auto
+ * layout) para que quepa en el bloque.
+ */
+function conjunto(nombre, variantes, padre, columnas) {
+  const set = figma.combineAsVariants(variantes, padre);
+  set.name = nombre;
+  set.layoutMode = 'NONE';
+
+  let ancho = 0;
+  let alto = 0;
+  variantes.forEach((v) => {
+    ancho = Math.max(ancho, v.width);
+    alto = Math.max(alto, v.height);
+  });
+  const filas = Math.ceil(variantes.length / columnas);
+  set.resize(columnas * ancho + (columnas - 1) * ESPACIO_2, filas * alto + (filas - 1) * ESPACIO_2);
+  variantes.forEach((v, i) => {
+    v.x = (i % columnas) * (ancho + ESPACIO_2);
+    v.y = Math.floor(i / columnas) * (alto + ESPACIO_2);
+  });
+
+  COMP[nombre] = set;
+  return set;
+}
+
+/* ---------- buildComponents ---------- */
+
+function buildComponents(page) {
+  figma.currentPage = page;
+
+  const lienzo = stack(page, {
+    name: 'Lienzo · Componentes',
+    layoutMode: 'VERTICAL',
+    itemSpacing: 40,
+    padding: 40,
+    width: ANCHO,
+    fills: [tok('bg/base')],
+  });
+
+  /* Cabecera de la página. */
+  const cabecera = row(lienzo, {
+    name: 'Cabecera · Componentes',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_6,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'CENTER',
+    width: CONTENIDO,
+    fills: [],
+  });
+  const titulos = stack(cabecera, {
+    name: 'Títulos · Cabecera',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_2,
+    fills: [],
+  });
+  texto(titulos, {
+    name: 'Título · Componentes',
+    characters: 'CuentasDeCasa · Componentes',
+    size: 24,
+    weight: 'Bold',
+    fills: [tok('text/primary')],
+  }, 'Título/Pantalla');
+  texto(titulos, {
+    name: 'Subtítulo · Componentes',
+    characters: 'Los componentes que comparten todas las pantallas. Cada conjunto expone sus estados como variantes.',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Cuerpo');
+
+  /* ---- Botón ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Botón', 'Tipo · Estado');
+    const variantes = [];
+    Object.keys(TIPOS_BOTON).forEach((tipo) => {
+      ['Normal', 'Foco', 'Deshabilitado', 'Cargando'].forEach((estado) => {
+        const v = crearBoton(tipo, estado);
+        variantes.push(v);
+        const celda = celdaVariante(muestras, v.name, 220);
+        const instancia = v.createInstance();
+        instancia.name = v.name;
+        celda.appendChild(instancia);
+      });
+    });
+    conjunto('Botón', variantes, bloque, 4);
+  }
+
+  /* ---- Campo ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Campo', 'Estado');
+    const variantes = [];
+    ['Vacío', 'Lleno', 'Foco', 'Error', 'Deshabilitado'].forEach((estado) => {
+      const v = crearCampo(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Campo', variantes, bloque, 2);
+  }
+
+  /* ---- Campo de importe ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Campo de importe', 'Estado');
+    const variantes = [];
+    ['Vacío', 'Lleno', 'Error'].forEach((estado) => {
+      const v = crearCampoImporte(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Campo de importe', variantes, bloque, 2);
+    /* La anotación va en la lámina, no dentro del componente: así no viaja a
+     * las pantallas. */
+    texto(bloque, {
+      name: 'Anotación · Teclado numérico',
+      characters: 'Teclado numérico',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('text/secondary')],
+    }, 'Pequeño');
+  }
+
+  /* ---- Selector ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Selector', 'Estado');
+    const variantes = [];
+    ['Cerrado', 'Abierto'].forEach((estado) => {
+      const v = crearSelector(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Selector', variantes, bloque, 2);
+  }
+
+  /* ---- Interruptor ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Interruptor', 'Valor');
+    const variantes = [];
+    ['Sí', 'No'].forEach((valor) => {
+      const v = crearInterruptor(valor);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 200);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Interruptor', variantes, bloque, 2);
+  }
+
+  /* ---- Distintivo de estado ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Distintivo de estado', 'Estado');
+    const variantes = [];
+    Object.keys(ESTADOS_DISTINTIVO).forEach((estado) => {
+      const v = crearDistintivoEstado(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 220);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Distintivo de estado', variantes, bloque, 2);
+  }
+
+  /* ---- Distintivo de rol ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Distintivo de rol', 'Rol');
+    const variantes = [];
+    Object.keys(ROLES_DISTINTIVO).forEach((rol) => {
+      const v = crearDistintivoRol(rol);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 220);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Distintivo de rol', variantes, bloque, 2);
+  }
+
+  /* ---- Avatar ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Avatar', 'Tamaño');
+    const variantes = [];
+    ['32', '40'].forEach((tamano) => {
+      const v = crearAvatar(tamano);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 160);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Avatar', variantes, bloque, 2);
+  }
+
+  /* ---- Fila de lista ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de lista', 'Tipo');
+    const variantes = [];
+    Object.keys(TIPOS_FILA).forEach((tipo) => {
+      const v = crearFila(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Fila de lista', variantes, bloque, 2);
+  }
+
+  /* ---- Tarjeta ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta', 'Superficie de las tarjetas');
+    const v = crearTarjeta();
+    const celda = celdaVariante(muestras, 'Tarjeta', 340);
+    const instancia = v.createInstance();
+    instancia.name = v.name;
+    celda.appendChild(instancia);
+    COMP['Tarjeta'] = v;
+    bloque.appendChild(v);
+  }
+
+  /* ---- Tarjeta de importe ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta de importe', 'Tono');
+    const variantes = [];
+    Object.keys(TONOS_IMPORTE).forEach((tono) => {
+      const v = crearTarjetaImporte(tono);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 340);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Tarjeta de importe', variantes, bloque, 2);
+  }
+
+  /* ---- Barra superior ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Barra superior', 'Tipo');
+    const variantes = [];
+    ['Principal', 'Con volver'].forEach((tipo) => {
+      const v = crearBarraSuperior(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 420);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Barra superior', variantes, bloque, 1);
+  }
+
+  /* ---- Barra de pestañas ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Barra de pestañas', 'Activa');
+    const variantes = [];
+    PESTANAS.forEach((p) => {
+      const v = crearBarraPestanas(p.clave);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 420);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Barra de pestañas', variantes, bloque, 2);
+  }
+
+  /* ---- Aviso ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Aviso', 'Tipo');
+    const variantes = [];
+    Object.keys(TIPOS_AVISO).forEach((tipo) => {
+      const v = crearAviso(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Aviso', variantes, bloque, 2);
+  }
+
+  /* ---- Estado vacío ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Estado vacío', 'Icono, título, texto y un botón');
+    const v = crearEstadoVacio();
+    const celda = celdaVariante(muestras, 'Estado vacío', 340);
+    const instancia = v.createInstance();
+    instancia.name = v.name;
+    celda.appendChild(instancia);
+    COMP['Estado vacío'] = v;
+    bloque.appendChild(v);
+  }
+
+  /* ---- Esqueleto ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Esqueleto', 'Tipo');
+    const variantes = [];
+    ['Fila', 'Tarjeta'].forEach((tipo) => {
+      const v = crearEsqueleto(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Esqueleto', variantes, bloque, 2);
+  }
+
+  /* ---- Contenido · vacío ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Contenido · vacío', 'El hueco de las ventanas base');
+    const v = crearContenidoVacio();
+    const celda = celdaVariante(muestras, 'Contenido · vacío', 420);
+    const instancia = v.createInstance();
+    instancia.name = v.name;
+    celda.appendChild(instancia);
+    COMP['Contenido · vacío'] = v;
+    bloque.appendChild(v);
+  }
+
+  return COMP;
+}

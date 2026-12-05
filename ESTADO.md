@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 19:47_
+_Actualizado: 5/12/26, 20:26_
 
-**Tareas:** 1 de 10 hechas (10 %).
-**Ahora:** D1 — Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos) (en_curso, paso ejecutar).
+**Tareas:** 2 de 10 hechas (20 %).
+**Ahora:** D2 — Prototipo: componentes compartidos con sus variantes y estados (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,12 +16,11 @@ _Actualizado: 5/12/26, 19:47_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/4 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `░░░░░░░░░░` | 0/8 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█░░░░░░░░░` | 1/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D2 — Prototipo: componentes compartidos con sus variantes y estados _(depende de D1)_
 - D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras _(depende de D2)_
 - D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) _(depende de D3)_
 - D5 — Prototipo: pantallas de casas y miembros _(depende de D4)_
@@ -32,6 +31,7 @@ _Actualizado: 5/12/26, 19:47_
 
 ### Últimos commits
 
+- `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
 - `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
 - `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
 - `8b0f91e` WebApp: núcleo en TypeScript puro, entorno de tests contra el servidor y bucle
@@ -49,6 +49,7 @@ _Actualizado: 5/12/26, 19:47_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- D2 (5/12/26): cerrados los 17 componentes compartidos en la página «01 · Componentes», cada uno con sus variantes como conjunto de verdad, y `COMP` + `variante()` para que las ventanas los usen como instancias · el lint del prototipo da 0 errores y 0 avisos · quedan D3 (ventanas) y que el principal decida los textos de ejemplo que he puesto (el «MG» del avatar, «Alquiler», «Mi casa», «Texto de apoyo», «Valor»…).
 - D1 (5/12/26): fundamentos del prototipo cerrados: 21 variables de color en modo claro y oscuro, 8 de espacio, 4 de radio y 8 estilos de texto; página «00 · Fundamentos» y lint sin errores ni avisos · arreglado un fallo de `build.sh`: concatenaba el comprobador `estructura.js` y el `.fig` salía vacío · queda: D2 (componentes) y decidir los textos de ejemplo de los estilos.
 - W1 (5/12/26): atado el requisito de la cabecera `Authorization`: tests que comprueban `Bearer <token>` con token guardado y que con `auth: false` no se manda · 17 tests verdes contra el servidor real · siguiente: W2 (cuenta, login y sesiones).
 - W1 (5/12/26): corrección de `parseEuros`: los formatos ambiguos (varias comas o varios puntos) ahora dan `null` en vez de un importe inventado · se añade su test; 15 tests verdes contra el servidor real · siguiente: W2 (cuenta, login y sesiones).
