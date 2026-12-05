@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 23:12_
+_Actualizado: 5/12/26, 23:24_
 
-**Tareas:** 4 de 19 hechas (21 %).
-**Ahora:** D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) (en_curso, paso ejecutar).
+**Tareas:** 5 de 20 hechas (25 %).
+**Ahora:** F1 — Prototipo: el contenido de un formulario deja sitio a la barra de acciones (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,12 +16,12 @@ _Actualizado: 5/12/26, 23:12_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/5 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `███░░░░░░░` | 3/11 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████░░░░░░` | 4/11 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D5 — Prototipo: pantallas de casas y miembros _(depende de D4)_
+- D5 — Prototipo: pantallas de casas y miembros _(depende de D4 F1)_
 - D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
 - D7 — Épica · Prototipo: cargos del mes y el bote _(depende de D6)_
 - D8 — Épica · Prototipo: pagos de gastos, compras y saldos _(depende de D7)_
@@ -38,13 +38,14 @@ _Actualizado: 5/12/26, 23:12_
 
 ### Últimos commits
 
+- `158a8f5` F1: el contenido de un formulario deja sitio a la barra de acciones
+- `1797d6d` feat(D4): Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
 - `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
 - `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
 - `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
 - `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
 - `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
 - `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
-- `8b0f91e` WebApp: núcleo en TypeScript puro, entorno de tests contra el servidor y bucle
 
 <!-- estado:fin -->
 
@@ -59,6 +60,9 @@ _Actualizado: 5/12/26, 23:12_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- F1 (5/12/26): el contenido de toda pantalla con `Ventana · Formulario` deja 88 px libres abajo (`MARGEN_FORMULARIO = ALTO_BARRA_ACCIONES + ESPACIO_4`), aplicado en `pantalla()` antes de cambiar el hueco · lint con 0 errores y 0 avisos.
+- F1 (5/12/26): el «Contenido · Muestra» de las pantallas de muestra de D3 es el mismo para las cinco ventanas, así que también lleva el margen: las tarjetas de «Muestra de Ventana · Acceso» y «Muestra de Diálogo · Confirmar» salen 72 px más altas y cambian sus PNG.
+- F1 (5/12/26): dudas: el hueco de la ventana es una instancia con su propio relleno de 16 px, así que el margen queda en el componente de contenido y no se ve en la pantalla · `vistas.py` sigue sin exportar «Cambiar la contraseña» (su `find` corta a 100 nodos) y la he exportado a mano para mirarla.
 - D4 (5/12/26): corregidas las pantallas de la cuenta: el «Tu id: …» y el botón «Copiar» van dentro de la tarjeta (con la «Tarjeta · Contenido» de D3, que tiene ranura), las pantallas se quedan a la derecha de las de muestra y las 10 miniaturas de D3 vuelven al repo · lint con 0 errores y 0 avisos.
 - D4 (5/12/26): queda que el principal añada `--name`, `PREFIJO` (o `--limit`, `500`) al `openpencil find` de `design/build/vistas.py` (línea 31): corta a 100 nodos y con 16 pantallas solo exporta 13; ese fichero me está denegado.
 - D4 (5/12/26): dudas: el distintivo de «Archivo de recuperación» es «Sin descargar» (el «Descargado el 05/12/2026» del brief no cabe en la fila y ensancha la pantalla) · los datos de ejemplo (Ana, 34, 1.800,00 € al mes, el uuid y el enlace) son míos.

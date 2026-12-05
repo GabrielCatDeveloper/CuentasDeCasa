@@ -1,7 +1,7 @@
 ---
 id: F1
 titulo: Prototipo: el contenido de un formulario deja sitio a la barra de acciones
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D4
 intentos: 0

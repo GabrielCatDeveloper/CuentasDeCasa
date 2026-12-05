@@ -275,6 +275,12 @@ function crearDetalle() {
 
 /* ---------- Ventana · Formulario ---------- */
 
+/* El alto de la barra de acciones: la franja fija sobre las pestañas. */
+const ALTO_BARRA_ACCIONES = 72;
+
+/** Lo que tiene que dejar libre abajo el contenido de un formulario: la barra de acciones y aire. */
+const MARGEN_FORMULARIO = ALTO_BARRA_ACCIONES + ESPACIO_4; // 88
+
 /**
  * La ventana de formulario: la de detalle con una barra de acciones fija abajo,
  * sobre las pestañas, para cancelar o guardar.
@@ -300,7 +306,7 @@ function crearFormulario() {
     paddingTop: ESPACIO_3,
     paddingBottom: ESPACIO_4,
     width: ANCHO_PANTALLA,
-    height: 72,
+    height: ALTO_BARRA_ACCIONES,
     fills: [tok('bg/surface')],
     strokes: [tok('border/subtle')],
     strokeWeight: 1,
@@ -313,7 +319,7 @@ function crearFormulario() {
   acciones.x = 0;
   /* Encima de las pestañas, sin taparlas: las pestañas ocupan los últimos
    * ALTO_PESTAÑA píxeles de la ventana. */
-  acciones.y = 844 - ALTO_PESTAÑA - 72;
+  acciones.y = 844 - ALTO_PESTAÑA - ALTO_BARRA_ACCIONES;
 
   const cancelar = variante('Botón', { Tipo: 'Secundario', Estado: 'Normal' }).createInstance();
   cancelar.name = 'Botón · Cancelar';
@@ -503,6 +509,13 @@ function pantalla(page, ventana, nombre, contenido, textos) {
   if (hueco) {
     const ancho = hueco.layoutSizingHorizontal;
     const alto = hueco.layoutSizingVertical;
+    /* El contenido de un formulario deja libre abajo la barra de acciones: la
+     * barra va fija sobre las pestañas y taparía el final de un contenido
+     * largo. Se cambia el componente de contenido (es propio de la pantalla),
+     * no la instancia. */
+    if (ventana === 'Ventana · Formulario') {
+      contenido.paddingBottom = Math.max(contenido.paddingBottom, MARGEN_FORMULARIO);
+    }
     hueco.swapComponent(contenido);
     /* El intercambio cambia el componente y con él su tamaño: se deja como
      * estaba, para que el hueco siga ocupando lo que le toca. */
