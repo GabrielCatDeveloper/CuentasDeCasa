@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 19:38_
+_Actualizado: 5/12/26, 19:47_
 
 **Tareas:** 1 de 10 hechas (10 %).
-**Ahora:** ninguna tarea en curso.
+**Ahora:** D1 — Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 5/12/26, 19:38_
 
 ### Cola
 
-- D1 — Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
 - D2 — Prototipo: componentes compartidos con sus variantes y estados _(depende de D1)_
 - D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras _(depende de D2)_
 - D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) _(depende de D3)_
@@ -33,6 +32,7 @@ _Actualizado: 5/12/26, 19:38_
 
 ### Últimos commits
 
+- `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
 - `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
 - `8b0f91e` WebApp: núcleo en TypeScript puro, entorno de tests contra el servidor y bucle
 
@@ -49,6 +49,7 @@ _Actualizado: 5/12/26, 19:38_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- D1 (5/12/26): fundamentos del prototipo cerrados: 21 variables de color en modo claro y oscuro, 8 de espacio, 4 de radio y 8 estilos de texto; página «00 · Fundamentos» y lint sin errores ni avisos · arreglado un fallo de `build.sh`: concatenaba el comprobador `estructura.js` y el `.fig` salía vacío · queda: D2 (componentes) y decidir los textos de ejemplo de los estilos.
 - W1 (5/12/26): atado el requisito de la cabecera `Authorization`: tests que comprueban `Bearer <token>` con token guardado y que con `auth: false` no se manda · 17 tests verdes contra el servidor real · siguiente: W2 (cuenta, login y sesiones).
 - W1 (5/12/26): corrección de `parseEuros`: los formatos ambiguos (varias comas o varios puntos) ahora dan `null` en vez de un importe inventado · se añade su test; 15 tests verdes contra el servidor real · siguiente: W2 (cuenta, login y sesiones).
 - W1 (5/12/26): núcleo base cerrado (cliente HTTP, ApiError, token, dinero, periodos) con 14 tests verdes contra el servidor real · duda: `parseEuros` acepta "1.234,56" (punto de millares) y rechaza "1,234"; "1.234" suelto se trata como tres decimales y se rechaza · siguiente: W2 (cuenta, login y sesiones).

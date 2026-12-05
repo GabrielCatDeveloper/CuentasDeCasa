@@ -1,7 +1,7 @@
 ---
 id: D1
 titulo: Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
-estado: pendiente
+estado: hecha
 quien: flash
 depende:
 intentos: 0

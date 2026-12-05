@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CuentasDeCasa · El prototipo pantalla a pantalla</title>
+<!-- Lo genera make diseno-vistas: no lo edites a mano. -->
+<style>
+  :root { color-scheme: light dark; --acento: #0F766E; --borde: #8A979255; font-family: Inter, system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  nav { border-right: 1px solid var(--borde); padding: 16px; overflow: auto; }
+  nav h1 { font-size: 16px; margin: 0 0 12px; }
+  nav button { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 4px;
+    border: 1px solid transparent; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
+  nav button[aria-current="true"] { border-color: var(--acento); font-weight: 600; }
+  main { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .paso { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .paso img { width: 390px; max-width: 100%; border: 1px solid var(--borde); border-radius: 16px; }
+  .texto h2 { margin: 0 0 4px; font-size: 22px; }
+  .texto p { margin: 0 0 16px; max-width: 40ch; line-height: 1.5; }
+  .controles button { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--acento); background: none;
+    color: inherit; font: inherit; cursor: pointer; margin-right: 8px; }
+  .controles button:disabled { opacity: .4; cursor: default; }
+  .tira { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+  .tira button { border: 2px solid transparent; border-radius: 10px; padding: 0; background: none; cursor: pointer; }
+  .tira button[aria-current="true"] { border-color: var(--acento); }
+  .tira img { width: 98px; display: block; border-radius: 8px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .rejilla figure { margin: 0; } .rejilla img { width: 100%; border: 1px solid var(--borde); border-radius: 12px; }
+  .rejilla figcaption { font-size: 14px; margin-top: 4px; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<nav aria-label="Recorridos"><h1>El prototipo pantalla a pantalla</h1><div id="lista"></div></nav>
+<main id="principal"></main>
+<script>
+const DATOS = {"flujos": [], "todas": []};
+let flujo = 0, paso = 0;
+const lista = document.getElementById("lista"), principal = document.getElementById("principal");
+const img = (n, sub) => `vistas/${sub}/${n}.png`;
+function pintarLista() {
+  lista.innerHTML = "";
+  DATOS.flujos.forEach((f, i) => lista.append(boton(f.titulo, flujo === i, () => { flujo = i; paso = 0; pintar(); })));
+  lista.append(boton("Todas las pantallas", flujo === -1, () => { flujo = -1; pintar(); }));
+}
+function boton(texto, actual, alPulsar) {
+  const b = document.createElement("button"); b.textContent = texto;
+  b.setAttribute("aria-current", actual ? "true" : "false"); b.onclick = alPulsar; return b;
+}
+function pintar() {
+  pintarLista();
+  if (flujo === -1) {
+    principal.innerHTML = `<h2>Todas las pantallas</h2><div class="rejilla">${DATOS.todas.map((p) =>
+      `<figure><a href="${img(p.img, "pantallas")}"><img src="${img(p.img, "miniaturas")}" alt="${p.pantalla}"></a><figcaption>${p.pantalla}</figcaption></figure>`).join("")}</div>`;
+    return;
+  }
+  const f = DATOS.flujos[flujo], p = f.pasos[paso];
+  principal.innerHTML = `
+    <div class="paso">
+      <img src="${img(p.img, "pantallas")}" alt="${p.pantalla}">
+      <div class="texto">
+        <p>${f.titulo} · paso ${paso + 1} de ${f.pasos.length}</p>
+        <h2>${p.pantalla}</h2><p>${p.accion}</p>
+        <div class="controles">
+          <button id="ant" ${paso === 0 ? "disabled" : ""}>← Anterior</button>
+          <button id="sig" ${paso === f.pasos.length - 1 ? "disabled" : ""}>Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="tira" aria-label="Pasos">${f.pasos.map((q, i) =>
+      `<button data-i="${i}" aria-current="${i === paso}" title="${q.pantalla}"><img src="${img(q.img, "miniaturas")}" alt="${i + 1}. ${q.pantalla}"></button>`).join("")}</div>`;
+  document.getElementById("ant").onclick = () => mover(-1);
+  document.getElementById("sig").onclick = () => mover(1);
+  principal.querySelectorAll(".tira button").forEach((b) => b.onclick = () => { paso = +b.dataset.i; pintar(); });
+}
+function mover(d) {
+  if (flujo < 0) return;
+  const n = DATOS.flujos[flujo].pasos.length;
+  paso = Math.min(n - 1, Math.max(0, paso + d)); pintar();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") mover(1); if (e.key === "ArrowLeft") mover(-1); });
+pintar();
+</script>
+</body>
+</html>

@@ -9,7 +9,9 @@ WORK="$ROOT/design/.build"
 mkdir -p "$WORK"
 
 # Los módulos se concatenan en orden numérico: 00-lib, 10-tokens, 20-…, 99-main.
-cat "$BUILD"/*.js > "$WORK/generator.js"
+# Solo los numerados: estructura.js es el comprobador que corre aparte (lint.sh)
+# y su «return» cortaría el generador antes de que acabara de construir el .fig.
+cat "$BUILD"/[0-9][0-9]-*.js > "$WORK/generator.js"
 
 # Documento semilla (una página vacía) sobre el que corre el generador.
 cat > "$WORK/seed.pen" <<'SEED'
