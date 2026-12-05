@@ -40,12 +40,16 @@ depende de ella.
 
 ## Etapa 2 — Núcleo de lo que va llegando al servidor
 
+> Las **épicas** (N5–N9, D7–D10; `quien: m3`) las parte M3 en subtareas para Flash
+> (`tasks/<ÉPICA>.<n>-…`). Donde la épica y esta lista no coincidan, manda la épica.
+
 Cada una depende de su etapa en el servidor.
 
-- [ ] Cargos por periodo (Etapa 5 del servidor).
-- [ ] Aportaciones al bote, pagos de gastos y compras para la casa (Etapa 6).
-- [ ] Cuenta personal y deudas privadas (Etapa 6b).
-- [ ] Saldos: qué está pagado y qué pendiente (Etapa 7).
+- [ ] **N5** (épica) — Cargos por periodo (Etapa 5 del servidor).
+- [ ] **N6** (épica) — Aportaciones al bote, pagos de gastos y compras para la casa (Etapa 6).
+- [ ] **N7** (épica) — Cuenta personal y deudas privadas (Etapa 6b).
+- [ ] **N8** (épica) — Saldos: qué está pagado y qué pendiente (Etapa 7), y el escenario completo.
+- [ ] **N9** (épica) — Historial, avisos por Telegram, precio sugerido e invitaciones con código (Etapas 9–10).
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
 
@@ -60,7 +64,10 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
 - [ ] **D4** — Pantallas de la cuenta.
 - [ ] **D5** — Pantallas de casas y miembros.
 - [ ] **D6** — Pantallas de gastos.
-- [ ] Pantallas de cargos, pagos, saldos y cuenta personal (según el servidor).
+- [ ] **D7** (épica) — Pantallas de cargos del mes y del bote.
+- [ ] **D8** (épica) — Pantallas de pagos de gastos, compras y saldos.
+- [ ] **D9** (épica) — Pantallas de la cuenta personal.
+- [ ] **D10** (épica) — Pantallas de historial, avisos por Telegram e invitaciones con código.
 - [ ] Escritorio (después del móvil).
 
 ## Etapa 4 — Frontend definitivo

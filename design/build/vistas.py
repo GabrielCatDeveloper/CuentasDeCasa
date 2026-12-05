@@ -9,7 +9,9 @@ y, con los recorridos de design/flujos.json, escribe:
   design/flujo.html   un visor: elige un recorrido y avanza con las flechas
 
 Un recorrido que nombra una pantalla que aún no existe se apunta como pendiente; con
---estricto (cuando ya deberían estar todas) eso es un fallo. Uso: make diseno-vistas
+--estricto (cuando ya deberían estar todas) eso es un fallo. Un recorrido con "tarea": "D7"
+es de una épica que viene después: --estricto solo lo exige si se nombra
+(--estricto D7). Uso: make diseno-vistas
 """
 import json, os, re, shutil, subprocess, sys, unicodedata
 
@@ -172,13 +174,15 @@ def main():
     flujos = json.load(open(os.path.join(ROOT, "design", "flujos.json")))["flujos"]
     nodos = pantallas()
     estricto = "--estricto" in sys.argv
+    tareas = set(sys.argv[sys.argv.index("--estricto") + 1:]) if estricto else set()
     completos, pendientes = [], []
     for f in flujos:
         faltan = sorted({p["pantalla"] for p in f["pasos"]} - set(nodos))
         (pendientes.append((f, faltan)) if faltan else completos.append(f))
-    if pendientes and estricto:
+    exigidos = [(f, x) for f, x in pendientes if "tarea" not in f or f["tarea"] in tareas]
+    if exigidos and estricto:
         print("✗ los recorridos nombran pantallas que no existen: "
-              + "; ".join(f"{f['titulo']}: {', '.join(x)}" for f, x in pendientes))
+              + "; ".join(f"{f['titulo']}: {', '.join(x)}" for f, x in exigidos))
         return 1
     flujos = completos
     usadas = {p["pantalla"] for f in flujos for p in f["pasos"]}

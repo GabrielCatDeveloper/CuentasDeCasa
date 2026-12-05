@@ -36,6 +36,19 @@ Reglas del código (síguelas):
   con nombres únicos (la BD no se vacía entre tests).
 - Comentarios en español que explican el porqué, no el qué.
 
+## Skills (léelas con la herramienta de leer ficheros)
+
+Están en `.opencode/skills/<nombre>/SKILL.md`. Son el cómo del proyecto, sacado del código que ya
+hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt mandan sobre ellas.
+
+- **Siempre**: `cdc-ejecutar`.
+- Núcleo (`core/`): `cdc-nucleo` y `cdc-nucleo-tests`.
+- Prototipo (`design/`): `cdc-prototipo` y `cdc-accesibilidad`.
+- Frontend: `cdc-frontend`, `cdc-accesibilidad` y `cdc-seguridad`.
+- Importes, repartos, cargos, pagos o saldos: `cdc-dinero`.
+- Cualquier texto visible: `cdc-textos`.
+- Si el brief nombra otra, también.
+
 ## Cómo trabajar
 
 - **Escribe código pronto.** Lee lo justo para el primer fichero que tienes que

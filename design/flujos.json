@@ -81,6 +81,104 @@
         { "pantalla": "Perfil", "accion": "Su id, sus datos, el contacto de confianza y el archivo de recuperación." },
         { "pantalla": "Cambiar la contraseña", "accion": "Cambia la contraseña: se cierran sus otras sesiones." }
       ]
+    },
+    {
+      "titulo": "El mes en la casa",
+      "tarea": "D7",
+      "pasos": [
+        { "pantalla": "Casa", "accion": "Ana abre la casa a primeros de mes y pulsa la tarjeta «Este mes debes»." },
+        { "pantalla": "Cargos del mes", "accion": "Ve lo que toca pagar en diciembre y cuánto le toca a ella." },
+        { "pantalla": "Cargo", "accion": "Mira la luz: 75,00 € a partes iguales entre los tres." },
+        { "pantalla": "Cargos del mes", "accion": "Vuelve y adelanta enero con la flecha «›»." },
+        { "pantalla": "Sin cargos del mes", "accion": "Aún no hay cargos de enero: los podría generar ya." },
+        { "pantalla": "Cargos del mes", "accion": "De vuelta a diciembre, Bea ha organizado una fiesta: Ana pulsa «Cargo suelto»." },
+        { "pantalla": "Cargo suelto", "accion": "Apunta «Fiesta de Bea», 32,00 €, solo para este mes." },
+        { "pantalla": "Cargo pagado", "accion": "Internet ya está pagado: no se puede tocar." }
+      ]
+    },
+    {
+      "titulo": "Poner dinero en el bote",
+      "tarea": "D7",
+      "descripcion": "El bote es el dinero común: cada cual dice lo que pone y el tesorero lo confirma.",
+      "pasos": [
+        { "pantalla": "Bote vacío", "accion": "Primer mes: el bote está vacío." },
+        { "pantalla": "Poner dinero", "accion": "Carlos hace un Bizum de 50,00 € y lo apunta." },
+        { "pantalla": "Mi aportación por confirmar", "accion": "Lo ve pendiente: Ana tiene que confirmarlo." },
+        { "pantalla": "Aportación por confirmar", "accion": "Ana, la tesorera, comprueba el Bizum y lo confirma." },
+        { "pantalla": "Bote", "accion": "El bote sube; una aportación de noviembre que no llegó sale rechazada." },
+        { "pantalla": "Rechazar la aportación", "accion": "Así se ve rechazar una que no ha llegado." },
+        { "pantalla": "Lo tuyo lo confirma otro", "accion": "Si Ana pone dinero y Bea también es tesorera, lo confirma Bea." }
+      ]
+    },
+    {
+      "titulo": "Pagar la factura de la luz",
+      "tarea": "D8",
+      "pasos": [
+        { "pantalla": "Pagos de gastos", "accion": "Llega la factura de la luz de dos meses. Ana pulsa «Registrar un pago»." },
+        { "pantalla": "Registrar un pago", "accion": "Marca noviembre y diciembre: fue 152,30 €, y lo paga el bote." },
+        { "pantalla": "Pago por confirmar", "accion": "Queda pendiente hasta que un tesorero lo confirme." },
+        { "pantalla": "Registrar un pago a medias", "accion": "Otra factura la pagaron Ana y Bea a medias." },
+        { "pantalla": "Pago con error", "accion": "Si no suma lo que costó, el servidor lo dice." },
+        { "pantalla": "Solo un tesorero paga del bote", "accion": "Carlos no puede pagar desde el bote." },
+        { "pantalla": "He comprado algo", "accion": "Bea compra bombillas: se apunta y se reparte en un paso." }
+      ]
+    },
+    {
+      "titulo": "¿Quién debe a quién?",
+      "tarea": "D8",
+      "pasos": [
+        { "pantalla": "Casa con saldos", "accion": "Ana pulsa «Saldos»." },
+        { "pantalla": "Saldos", "accion": "Ha puesto más de lo que le toca; Bea y Carlos, menos." },
+        { "pantalla": "Saldo de una persona", "accion": "Mira el detalle de Bea: lo que ha puesto y lo que le toca." },
+        { "pantalla": "Mes", "accion": "El resumen de diciembre: cargado, pagado y lo que falta." },
+        { "pantalla": "No puedes salir con saldo", "accion": "Carlos quiere irse del piso, pero aún tiene saldo pendiente." }
+      ]
+    },
+    {
+      "titulo": "Le presto dinero a alguien que no usa la app",
+      "tarea": "D9",
+      "descripcion": "La cuenta personal es privada: solo la ve quien la lleva.",
+      "pasos": [
+        { "pantalla": "Sin deudas", "accion": "Ana aún no tiene nada apuntado." },
+        { "pantalla": "Contactos", "accion": "Añade a Marta, que no usa la app." },
+        { "pantalla": "Nuevo contacto", "accion": "Escribe su nombre." },
+        { "pantalla": "Apuntar una deuda", "accion": "Marta le debe 45,00 € de una cena." },
+        { "pantalla": "Deuda", "accion": "Marta le devuelve 20,00 €: quedan 25,00 €." },
+        { "pantalla": "No se puede borrar el contacto", "accion": "No puede borrar a Marta mientras tenga deudas." }
+      ]
+    },
+    {
+      "titulo": "Una deuda con alguien de casa",
+      "tarea": "D9",
+      "pasos": [
+        { "pantalla": "Apuntar una deuda", "accion": "Bea apunta que debe 20,00 € a Ana por las entradas del concierto." },
+        { "pantalla": "Mis deudas", "accion": "A Ana le sale «por aceptar»." },
+        { "pantalla": "Deuda por aceptar", "accion": "Ana la acepta." },
+        { "pantalla": "Apuntar una devolución", "accion": "Otra deuda: Ana devuelve a Carlos." },
+        { "pantalla": "Devolución demasiado grande", "accion": "Si pone más de lo que queda, no le deja." },
+        { "pantalla": "Devolución por confirmar", "accion": "Carlos confirma que lo ha recibido." }
+      ]
+    },
+    {
+      "titulo": "Invitar a Carlos con un código",
+      "tarea": "D10",
+      "pasos": [
+        { "pantalla": "Invitar con un código", "accion": "Ana crea un código de miembro para una persona." },
+        { "pantalla": "Código de invitación", "accion": "Se lo pasa a Carlos por WhatsApp. Solo se ve ahora." },
+        { "pantalla": "Entrar con un código", "accion": "Carlos lo escribe en la app." },
+        { "pantalla": "Código no válido", "accion": "Bea prueba el mismo código: ya está gastado." },
+        { "pantalla": "Historial", "accion": "En el historial de la casa se ve quién entró y qué ha pasado." }
+      ]
+    },
+    {
+      "titulo": "Avisos por Telegram",
+      "tarea": "D10",
+      "pasos": [
+        { "pantalla": "Avisos por Telegram", "accion": "Ana quiere enterarse de lo que pasa sin abrir la app." },
+        { "pantalla": "Código de Telegram", "accion": "Pide un código y se lo manda al bot." },
+        { "pantalla": "Telegram enlazado", "accion": "Listo: le llegarán los avisos." },
+        { "pantalla": "Precio sugerido", "accion": "El saco de los gatos costó más que lo previsto: la app propone cambiarlo." }
+      ]
     }
   ]
 }

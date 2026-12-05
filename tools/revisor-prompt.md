@@ -13,6 +13,16 @@ ni framework, que llama a la API del servidor (repositorio hermano
 `../Server`, que puedes leer). Todo se ejecuta en Docker con `make`
 (`make check`, `make test`; los tests van contra el servidor real).
 
+## Skills (léelas con la herramienta de leer ficheros)
+
+Están en `.opencode/skills/<nombre>/SKILL.md`. Son el cómo del proyecto, sacado del código que ya
+hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt mandan sobre ellas.
+
+- **Siempre**: `cdc-revisar`.
+- Y las mismas que el ejecutor según la tarea: `cdc-nucleo`, `cdc-nucleo-tests`, `cdc-prototipo`,
+  `cdc-frontend`, `cdc-accesibilidad`, `cdc-seguridad`, `cdc-dinero`, `cdc-textos`. Lo que dicen
+  es exigible: si el trabajo no lo cumple y el brief no dice otra cosa, es `CORRECCIONES`.
+
 ## Qué tienes que hacer, en este orden
 
 1. **Lee el brief entero**: Objetivo, Ficheros, Contrato, Requisitos,

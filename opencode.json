@@ -99,6 +99,53 @@
         "question": "deny",
         "doom_loop": "deny"
       }
+    },
+    "cuentasdecasa-planificador": {
+      "description": "Planificador (MiniMax-M3) de CuentasDeCasa (WebApp: núcleo y prototipo): parte una épica escrita por el principal en subtareas para Flash, en tasks/. Solo escribe en tasks/.",
+      "mode": "primary",
+      "model": "minimax/MiniMax-M3",
+      "permission": {
+        "*": "allow",
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny",
+          "*.env.example": "allow"
+        },
+        "edit": {
+          "*": "deny",
+          "*tasks/*": "allow",
+          "*.tasks/*": "deny"
+        },
+        "bash": {
+          "*": "allow",
+          "git commit*": "deny",
+          "git push*": "deny",
+          "git reset*": "deny",
+          "git checkout*": "deny",
+          "git switch*": "deny",
+          "git restore*": "deny",
+          "git stash*": "deny",
+          "git clean*": "deny",
+          "git rebase*": "deny",
+          "rm -rf*": "deny",
+          "bash tools/*": "deny",
+          "*cola.sh*": "deny",
+          "*bucle.sh*": "deny",
+          "*down -v*": "deny",
+          "*volume rm*": "deny",
+          "*system prune*": "deny",
+          "*cola.sh hijas*": "allow",
+          "*cola.sh listar*": "allow",
+          "*cola.sh ver*": "allow",
+          "git add*": "deny"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "skill": "deny",
+        "question": "deny",
+        "doom_loop": "deny"
+      }
     }
   }
 }
