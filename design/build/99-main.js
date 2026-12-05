@@ -28,6 +28,7 @@ async function main() {
 
   buildFundamentos(pFundamentos);
   buildComponents(pComponentes);
+  buildVentanas(pVentanas);
 
   figma.currentPage = pFundamentos;
 
@@ -36,6 +37,7 @@ async function main() {
     variables: Object.keys(VARS).length,
     textStyles: TEXT_STYLES.length,
     componentes: Object.keys(COMP).length,
+    ventanas: Object.keys(VENTANA).length,
   };
 }
 

@@ -1,10 +1,10 @@
 ---
 id: D3
 titulo: Prototipo: ventanas base con hueco de contenido, unas sobre otras
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D2
-intentos: 0
+intentos: 3
 reintentos: 3
 criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/30-ventanas.js && for v in 'Ventana · Acceso' 'Ventana · App' 'Ventana · Detalle' 'Ventana · Formulario' 'Diálogo · Confirmar'; do openpencil find design/ui.fig --page '02 · Ventanas' --name "$v" --type COMPONENT | grep -q "Found" || { echo "falta $v"; exit 1; }; done
 ---

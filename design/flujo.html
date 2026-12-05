@@ -35,7 +35,7 @@
 <nav aria-label="Recorridos"><h1>El prototipo pantalla a pantalla</h1><div id="lista"></div></nav>
 <main id="principal"></main>
 <script>
-const DATOS = {"flujos": [], "todas": []};
+const DATOS = {"flujos": [], "todas": [{"pantalla": "Muestra de Diálogo · Confirmar", "img": "muestra-de-dialogo-confirmar"}, {"pantalla": "Muestra de Ventana · Acceso", "img": "muestra-de-ventana-acceso"}, {"pantalla": "Muestra de Ventana · App", "img": "muestra-de-ventana-app"}, {"pantalla": "Muestra de Ventana · Detalle", "img": "muestra-de-ventana-detalle"}, {"pantalla": "Muestra de Ventana · Formulario", "img": "muestra-de-ventana-formulario"}]};
 let flujo = 0, paso = 0;
 const lista = document.getElementById("lista"), principal = document.getElementById("principal");
 const img = (n, sub) => `vistas/${sub}/${n}.png`;

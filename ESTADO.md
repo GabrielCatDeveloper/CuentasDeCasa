@@ -5,32 +5,42 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 20:26_
+_Actualizado: 5/12/26, 22:20_
 
-**Tareas:** 2 de 10 hechas (20 %).
-**Ahora:** D2 — Prototipo: componentes compartidos con sus variantes y estados (en_curso, paso ejecutar).
+**Tareas:** 3 de 19 hechas (16 %).
+**Ahora:** D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/4 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█░░░░░░░░░` | 1/8 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/5 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `██░░░░░░░░` | 2/11 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras _(depende de D2)_
 - D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) _(depende de D3)_
 - D5 — Prototipo: pantallas de casas y miembros _(depende de D4)_
 - D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
+- D7 — Épica · Prototipo: cargos del mes y el bote _(depende de D6)_
+- D8 — Épica · Prototipo: pagos de gastos, compras y saldos _(depende de D7)_
+- D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
+- D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
+- N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
+- N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
+- N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
+- N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
+- N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N8)_
 - W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta _(depende de W1)_
 - W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de W2)_
 - W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
+- `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
 - `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
 - `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
 - `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
@@ -49,6 +59,9 @@ _Actualizado: 5/12/26, 20:26_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- D3 (5/12/26): cerradas las cinco ventanas base en «02 · Ventanas» (Acceso, App, Detalle, Formulario y Diálogo), cada una con su hueco, y las pantallas de muestra que enseñan a cambiarlo; Detalle y Formulario llevan dentro la instancia de su base · lint con 0 errores y 0 avisos.
+- D3 (5/12/26): la «Tarjeta» de D2 queda intacta (320×84, sin ranura): el hueco va en componentes propios de D3 («Tarjeta · Contenido» y «Tarjeta · Diálogo», esta con los botones dentro de la tarjeta, detrás de la ranura) · la barra de acciones del formulario va sobre las pestañas (y=708) y las pestañas se ven.
+- D3 (5/12/26): dudas: los textos de ejemplo («Gastos de la casa», «Texto de apoyo», «¿Borrar «Arena de los gatos»?») son míos y los decide el principal, y las pantallas de muestra no salen en ningún recorrido de `design/flujos.json` (los decide él).
 - D2 (5/12/26): cerrados los 17 componentes compartidos en la página «01 · Componentes», cada uno con sus variantes como conjunto de verdad, y `COMP` + `variante()` para que las ventanas los usen como instancias · el lint del prototipo da 0 errores y 0 avisos · quedan D3 (ventanas) y que el principal decida los textos de ejemplo que he puesto (el «MG» del avatar, «Alquiler», «Mi casa», «Texto de apoyo», «Valor»…).
 - D1 (5/12/26): fundamentos del prototipo cerrados: 21 variables de color en modo claro y oscuro, 8 de espacio, 4 de radio y 8 estilos de texto; página «00 · Fundamentos» y lint sin errores ni avisos · arreglado un fallo de `build.sh`: concatenaba el comprobador `estructura.js` y el `.fig` salía vacío · queda: D2 (componentes) y decidir los textos de ejemplo de los estilos.
 - W1 (5/12/26): atado el requisito de la cabecera `Authorization`: tests que comprueban `Bearer <token>` con token guardado y que con `auth: false` no se manda · 17 tests verdes contra el servidor real · siguiente: W2 (cuenta, login y sesiones).
