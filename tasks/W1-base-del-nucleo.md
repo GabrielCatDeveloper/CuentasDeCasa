@@ -1,10 +1,10 @@
 ---
 id: W1
 titulo: Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
-estado: pendiente
+estado: hecha
 quien: flash
 depende:
-intentos: 0
+intentos: 2
 reintentos: 3
 criterio: make check && make test && test -f core/mod.ts && grep -q 'export class ApiError' core/src/errors.ts && grep -q 'export function createClient' core/src/client.ts && grep -q 'export function formatCents' core/src/money.ts && grep -q 'un error del servidor llega como ApiError con su código' core/tests/http_test.ts && grep -q 'sin conexión es un ApiError de red' core/tests/http_test.ts
 ---
