@@ -3,7 +3,7 @@ id: D5
 titulo: Prototipo: pantallas de casas y miembros
 estado: pendiente
 quien: flash
-depende: D4
+depende: D4 F1
 intentos: 0
 reintentos: 3
 criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/41-casas.js && for p in 'Mis casas' 'Sin casas' 'Crear una casa' 'Casa' 'Miembros' 'Añadir a alguien' 'Miembro' 'Salir de la casa'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
