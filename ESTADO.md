@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 22:20_
+_Actualizado: 5/12/26, 23:12_
 
-**Tareas:** 3 de 19 hechas (16 %).
-**Ahora:** D3 — Prototipo: ventanas base con hueco de contenido, unas sobre otras (en_curso, paso ejecutar).
+**Tareas:** 4 de 19 hechas (21 %).
+**Ahora:** D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,12 +16,11 @@ _Actualizado: 5/12/26, 22:20_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/5 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `██░░░░░░░░` | 2/11 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `███░░░░░░░` | 3/11 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D4 — Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil) _(depende de D3)_
 - D5 — Prototipo: pantallas de casas y miembros _(depende de D4)_
 - D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
 - D7 — Épica · Prototipo: cargos del mes y el bote _(depende de D6)_
@@ -39,6 +38,7 @@ _Actualizado: 5/12/26, 22:20_
 
 ### Últimos commits
 
+- `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
 - `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
 - `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
 - `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
@@ -59,6 +59,9 @@ _Actualizado: 5/12/26, 22:20_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- D4 (5/12/26): corregidas las pantallas de la cuenta: el «Tu id: …» y el botón «Copiar» van dentro de la tarjeta (con la «Tarjeta · Contenido» de D3, que tiene ranura), las pantallas se quedan a la derecha de las de muestra y las 10 miniaturas de D3 vuelven al repo · lint con 0 errores y 0 avisos.
+- D4 (5/12/26): queda que el principal añada `--name`, `PREFIJO` (o `--limit`, `500`) al `openpencil find` de `design/build/vistas.py` (línea 31): corta a 100 nodos y con 16 pantallas solo exporta 13; ese fichero me está denegado.
+- D4 (5/12/26): dudas: el distintivo de «Archivo de recuperación» es «Sin descargar» (el «Descargado el 05/12/2026» del brief no cabe en la fila y ensancha la pantalla) · los datos de ejemplo (Ana, 34, 1.800,00 € al mes, el uuid y el enlace) son míos.
 - D3 (5/12/26): cerradas las cinco ventanas base en «02 · Ventanas» (Acceso, App, Detalle, Formulario y Diálogo), cada una con su hueco, y las pantallas de muestra que enseñan a cambiarlo; Detalle y Formulario llevan dentro la instancia de su base · lint con 0 errores y 0 avisos.
 - D3 (5/12/26): la «Tarjeta» de D2 queda intacta (320×84, sin ranura): el hueco va en componentes propios de D3 («Tarjeta · Contenido» y «Tarjeta · Diálogo», esta con los botones dentro de la tarjeta, detrás de la ranura) · la barra de acciones del formulario va sobre las pestañas (y=708) y las pestañas se ven.
 - D3 (5/12/26): dudas: los textos de ejemplo («Gastos de la casa», «Texto de apoyo», «¿Borrar «Arena de los gatos»?») son míos y los decide el principal, y las pantallas de muestra no salen en ningún recorrido de `design/flujos.json` (los decide él).

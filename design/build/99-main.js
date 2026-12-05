@@ -29,6 +29,7 @@ async function main() {
   buildFundamentos(pFundamentos);
   buildComponents(pComponentes);
   buildVentanas(pVentanas);
+  buildCuenta(pPantallas);
 
   figma.currentPage = pFundamentos;
 

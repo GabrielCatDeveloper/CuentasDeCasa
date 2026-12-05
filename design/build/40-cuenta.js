@@ -1,0 +1,652 @@
+/* =============================================================================
+ * CuentasDeCasa — generador del prototipo en OpenPencil
+ * 40-cuenta.js — las pantallas de la cuenta: entrar, registrarse, recuperar la
+ * contraseña y el perfil.
+ *
+ * Cada pantalla es una instancia de su ventana con el hueco cambiado por un
+ * componente «Contenido · …» (página «04 · Contenidos») hecho solo de instancias
+ * de los componentes de D2 y de textos.
+ * ========================================================================== */
+
+/* ---------- medidas ---------- */
+
+/* El ancho del hueco de la tarjeta de acceso: la tarjeta menos sus rellenos. */
+const ANCHO_ACCESO = ANCHO_TARJETA - ESPACIO_4 * 2;
+
+/* El contenido del id de la cuenta: es una pieza de la tarjeta del perfil, no
+ * el contenido de una pantalla, así que se guarda aparte para colocarlo. */
+let CONTENIDO_ID = null;
+
+/* ---------- ayudantes ---------- */
+
+/** El tamaño y el peso de un estilo de texto del sistema. */
+function medidas(estilo) {
+  const e = TEXT_STYLES.find((s) => s.name === estilo);
+  if (!e) throw new Error('estilo de texto desconocido: ' + estilo);
+  return { size: e.size, weight: e.weight };
+}
+
+/**
+ * Un texto en un contenido: con un estilo de texto del sistema y su color.
+ *
+ * @param {object} padre     donde va el texto
+ * @param {string} nombre    el nombre de la capa («Tipo · Qué es»)
+ * @param {string} caracteres lo que dice
+ * @param {string} estilo    el estilo de texto del sistema
+ * @param {object} opciones  ancho, alineación y color
+ */
+function parrafo(padre, nombre, caracteres, estilo, opciones) {
+  const o = opciones || {};
+  const m = medidas(estilo);
+  return texto(
+    padre,
+    {
+      name: nombre,
+      characters: caracteres,
+      size: m.size,
+      weight: m.weight,
+      fills: [tok(o.color || 'text/primary')],
+      align: o.align,
+      width: o.width,
+    },
+    estilo,
+  );
+}
+
+/**
+ * El texto de error de un campo, para que se parta en varias líneas si el
+ * mensaje del servidor no cabe en una.
+ *
+ * @param {object} campo  la instancia del campo
+ */
+function errorQueCabe(campo) {
+  const ayuda = campo.findOne((x) => x.name === 'Ayuda · Error');
+  if (!ayuda) return;
+  ayuda.layoutSizingHorizontal = 'FILL';
+  const textoError = ayuda.findOne((x) => x.name === 'Texto · Error');
+  if (!textoError) return;
+  textoError.textAutoResize = 'HEIGHT';
+  textoError.layoutSizingHorizontal = 'FILL';
+}
+
+/**
+ * Un campo del formulario: una instancia del componente «Campo».
+ *
+ * El componente viene con un ancho fijo (el de la app); aquí se estira al del
+ * hueco donde se mete, con su marco de entrada. Los textos de ejemplo del
+ * componente («Valor», «Texto de ayuda») no se ven: solo los que pone el brief.
+ *
+ * @param {object} padre     donde va el campo
+ * @param {string} etiqueta  la etiqueta del campo
+ * @param {object} opciones  estado, valor, ayuda y error
+ */
+function campoEn(padre, etiqueta, opciones) {
+  const o = opciones || {};
+  const campo = variante('Campo', { Estado: o.estado || 'Vacío' }).createInstance();
+  campo.name = 'Campo · ' + etiqueta;
+  padre.appendChild(campo);
+  campo.layoutSizingHorizontal = 'FILL';
+  const marco = campo.findOne((x) => x.name === 'Marco · Entrada');
+  if (marco) marco.layoutSizingHorizontal = 'FILL';
+
+  const etiquetaTexto = campo.findOne((x) => x.name === 'Texto · Etiqueta');
+  if (etiquetaTexto) etiquetaTexto.characters = etiqueta;
+
+  const valor = campo.findOne((x) => x.name === 'Texto · Valor');
+  if (valor) {
+    if (o.valor) valor.characters = o.valor;
+    else valor.visible = false;
+  }
+
+  const ayuda = campo.findOne((x) => x.name === 'Texto · Ayuda');
+  if (ayuda) {
+    if (o.ayuda) ayuda.characters = o.ayuda;
+    else ayuda.visible = false;
+  }
+
+  const error = campo.findOne((x) => x.name === 'Texto · Error');
+  if (error && o.error) {
+    error.characters = o.error;
+    errorQueCabe(campo);
+  }
+
+  return campo;
+}
+
+/**
+ * El campo del importe: una instancia del componente «Campo de importe».
+ *
+ * @param {object} padre     donde va el campo
+ * @param {string} etiqueta  la etiqueta del campo
+ * @param {object} opciones  estado, importe y error
+ */
+function campoImporteEn(padre, etiqueta, opciones) {
+  const o = opciones || {};
+  const campo = variante('Campo de importe', { Estado: o.estado || 'Vacío' }).createInstance();
+  campo.name = 'Campo · ' + etiqueta;
+  padre.appendChild(campo);
+  campo.layoutSizingHorizontal = 'FILL';
+  const marco = campo.findOne((x) => x.name === 'Marco · Importe');
+  if (marco) marco.layoutSizingHorizontal = 'FILL';
+
+  const etiquetaTexto = campo.findOne((x) => x.name === 'Texto · Etiqueta');
+  if (etiquetaTexto) etiquetaTexto.characters = etiqueta;
+
+  const importe = campo.findOne((x) => x.name === 'Texto · Importe');
+  if (importe) importe.characters = o.importe || '0,00 €';
+
+  const error = campo.findOne((x) => x.name === 'Texto · Error');
+  if (error && o.error) {
+    error.characters = o.error;
+    errorQueCabe(campo);
+  }
+
+  return campo;
+}
+
+/**
+ * Un botón: una instancia del componente «Botón» con su texto.
+ *
+ * @param {object} padre      donde va el botón
+ * @param {string} nombre     el nombre de la capa
+ * @param {string} tipo       Primario, Secundario, Peligro o Fantasma
+ * @param {string} caracteres lo que dice
+ */
+function botonEn(padre, nombre, tipo, caracteres) {
+  const boton = variante('Botón', { Tipo: tipo, Estado: 'Normal' }).createInstance();
+  boton.name = nombre;
+  padre.appendChild(boton);
+  ponerTextoDeBoton(boton, caracteres);
+  return boton;
+}
+
+/**
+ * Una fila de la lista: una instancia del componente «Fila de lista».
+ *
+ * @param {object} padre     donde va la fila
+ * @param {string} nombre    el nombre de la capa
+ * @param {string} tipo      Simple, Con importe, Con distintivo o Con interruptor
+ * @param {string} titulo    la línea de arriba
+ * @param {string} detalle   la línea de abajo (si no, no se ve)
+ */
+function filaEn(padre, nombre, tipo, titulo, detalle) {
+  const fila = variante('Fila de lista', { Tipo: tipo }).createInstance();
+  fila.name = nombre;
+  padre.appendChild(fila);
+  const t = fila.findOne((x) => x.name === 'Texto · Título');
+  if (t) t.characters = titulo;
+  const d = fila.findOne((x) => x.name === 'Texto · Detalle');
+  if (d) {
+    if (detalle) d.characters = detalle;
+    else d.visible = false;
+  }
+  return fila;
+}
+
+/** Las iniciales del avatar de una fila. */
+function inicialesEn(fila, iniciales) {
+  const avatar = fila.findOne((x) => x.type === 'INSTANCE' && x.name === 'Avatar · Fila');
+  if (!avatar) return;
+  const t = avatar.findOne((x) => x.name === 'Texto · Iniciales');
+  if (t) t.characters = iniciales;
+}
+
+/** Quita el avatar de una fila (las filas de ajustes no llevan foto). */
+function sinAvatar(fila) {
+  const avatar = fila.findOne((x) => x.type === 'INSTANCE' && x.name === 'Avatar · Fila');
+  if (avatar) avatar.visible = false;
+}
+
+/** Quita la flecha de una fila (cuando la acción es un botón al lado). */
+function sinChevron(fila) {
+  const chevron = fila.findOne((x) => x.name === 'Icono · Chevron');
+  if (chevron) chevron.visible = false;
+}
+
+/**
+ * Un aviso: una instancia del componente «Aviso» con su texto.
+ *
+ * @param {object} padre      donde va el aviso
+ * @param {string} nombre     el nombre de la capa
+ * @param {string} tipo       Información, Éxito o Error
+ * @param {string} caracteres lo que dice
+ */
+function avisoEn(padre, nombre, tipo, caracteres) {
+  const aviso = variante('Aviso', { Tipo: tipo }).createInstance();
+  aviso.name = nombre;
+  padre.appendChild(aviso);
+  aviso.layoutSizingHorizontal = 'FILL';
+  const t = aviso.findOne((x) => x.name === 'Texto · Aviso');
+  if (t) {
+    t.characters = caracteres;
+    /* El texto se estira con el aviso: si no, se sale de la tarjeta. */
+    t.layoutSizingHorizontal = 'FILL';
+  }
+  return aviso;
+}
+
+/**
+ * Un interruptor: una instancia del componente «Interruptor» con su etiqueta.
+ *
+ * @param {object} padre     donde va el interruptor
+ * @param {string} nombre    el nombre de la capa
+ * @param {string} valor     Sí o No (de dónde está el interruptor)
+ * @param {string} etiqueta  lo que pone al lado
+ */
+function interruptorEn(padre, nombre, valor, etiqueta) {
+  const interruptor = variante('Interruptor', { Valor: valor }).createInstance();
+  interruptor.name = nombre;
+  padre.appendChild(interruptor);
+  const t = interruptor.findOne((x) => x.name === 'Texto · Valor');
+  if (t) t.characters = etiqueta;
+  return interruptor;
+}
+
+/**
+ * Una tarjeta: una instancia del componente «Tarjeta» con su título y su apoyo.
+ *
+ * @param {object} padre    donde va la tarjeta
+ * @param {string} nombre   el nombre de la capa
+ * @param {string} titulo   la línea de arriba
+ * @param {string} apoyo    la línea de abajo (si no, no se ve)
+ */
+function tarjetaEn(padre, nombre, titulo, apoyo) {
+  const tarjeta = COMP['Tarjeta'].createInstance();
+  tarjeta.name = nombre;
+  padre.appendChild(tarjeta);
+  tarjeta.layoutSizingHorizontal = 'FILL';
+  const t = tarjeta.findOne((x) => x.name === 'Texto · Título');
+  if (t) {
+    t.characters = titulo;
+    /* El título ocupa el ancho de la tarjeta: si no, un texto largo (un
+     * enlace) estira la tarjeta y con ella la pantalla. */
+    t.textAutoResize = 'HEIGHT';
+    t.layoutSizingHorizontal = 'FILL';
+  }
+  const a = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
+  if (a) {
+    if (apoyo) a.characters = apoyo;
+    else a.visible = false;
+  }
+  return tarjeta;
+}
+
+/**
+ * Una tarjeta con ranura: una instancia de la «Tarjeta · Contenido» de D3, que
+ * tiene un hueco donde meter lo que lleva dentro.
+ *
+ * @param {object} padre    donde va la tarjeta
+ * @param {string} nombre   el nombre de la capa
+ * @param {string} titulo   la línea de arriba
+ * @param {string} apoyo    la línea de abajo
+ */
+function tarjetaConRanuraEn(padre, nombre, titulo, apoyo) {
+  const tarjeta = TARJETA.createInstance();
+  tarjeta.name = nombre;
+  padre.appendChild(tarjeta);
+  tarjeta.layoutSizingHorizontal = 'FILL';
+  const t = tarjeta.findOne((x) => x.name === 'Texto · Título');
+  if (t) t.characters = titulo;
+  const a = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
+  if (a) a.characters = apoyo;
+  return tarjeta;
+}
+
+/**
+ * Una pieza dentro de la ranura de una tarjeta.
+ *
+ * La ranura solo admite instancias: por eso el id de la cuenta es un
+ * componente propio y no un texto suelto.
+ *
+ * @param {object} tarjeta  la tarjeta con ranura
+ * @param {object} pieza    la instancia que va dentro
+ * @param {string} nombre   el nombre de la capa
+ */
+function enRanura(tarjeta, pieza, nombre) {
+  const ranura = tarjeta.findOne((x) => x.type === 'SLOT' && x.name === 'Contenido');
+  if (!ranura) return null;
+  pieza.name = nombre;
+  ranura.appendChild(pieza);
+  pieza.layoutSizingHorizontal = 'FILL';
+  return pieza;
+}
+
+/**
+ * El contenido de una pantalla: un componente con lo que lleva, que se cambia
+ * en el hueco de su ventana.
+ *
+ * @param {string} nombre  el nombre del componente («Contenido · …»)
+ * @param {number} ancho   el ancho del hueco donde va
+ * @param {function} pinta lo que lleva dentro
+ */
+function contenido(nombre, ancho, pinta) {
+  const c = comp(nombre, true, ancho, null);
+  c.fills = [];
+  c.itemSpacing = ESPACIO_3;
+  c.paddingTop = ESPACIO_4;
+  c.paddingBottom = ESPACIO_4;
+  pinta(c);
+  return c;
+}
+
+/* ---------- los contenidos ---------- */
+
+/** «Entrar»: usuario, contraseña, el botón y los dos enlaces. */
+function contenidoEntrar() {
+  return contenido('Contenido · Entrar', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Entrar', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    campoEn(c, 'Usuario', {});
+    campoEn(c, 'Contraseña', {});
+    botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
+    botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
+    botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Entrar con error»: lo mismo, con el aviso del servidor. */
+function contenidoEntrarConError() {
+  return contenido('Contenido · Entrar con error', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Entrar', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    avisoEn(c, 'Aviso · Error', 'Error', 'Usuario o contraseña incorrectos');
+    campoEn(c, 'Usuario', {});
+    campoEn(c, 'Contraseña', {});
+    botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
+    botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
+    botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/**
+ * La ayuda del campo de los ingresos.
+ *
+ * El componente «Campo de importe» no tiene hueco de ayuda: el texto va
+ * justo debajo del campo.
+ */
+function ayudaIngresos(padre) {
+  parrafo(
+    padre,
+    'Texto · Ayuda',
+    'Solo lo ven tú y los admins de tus casas. Sirve para repartir por ingresos.',
+    'Pequeño',
+    { color: 'text/secondary', width: ANCHO_ACCESO },
+  );
+}
+
+/** «Registro»: los datos de la cuenta, sin correo electrónico. */
+function contenidoRegistro() {
+  return contenido('Contenido · Registro', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Crear una cuenta', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    campoEn(c, 'Usuario', {});
+    campoEn(c, 'Contraseña', {});
+    campoEn(c, 'Nombre', {});
+    campoEn(c, 'Edad', {});
+    interruptorEn(c, 'Interruptor · Trabajas', 'Sí', '¿Trabajas?');
+    campoImporteEn(c, '¿Cuánto cobras al mes, más o menos?', {});
+    ayudaIngresos(c);
+    botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Registro con errores»: lo mismo, con los campos que fallan. */
+function contenidoRegistroConErrores() {
+  return contenido('Contenido · Registro con errores', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Crear una cuenta', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    campoEn(c, 'Usuario', {});
+    campoEn(c, 'Contraseña', {
+      estado: 'Error',
+      error: 'la contraseña necesita al menos 8 caracteres',
+    });
+    campoEn(c, 'Nombre', {});
+    campoEn(c, 'Edad', {});
+    interruptorEn(c, 'Interruptor · Trabajas', 'Sí', '¿Trabajas?');
+    campoImporteEn(c, '¿Cuánto cobras al mes, más o menos?', {
+      estado: 'Error',
+      error: 'si trabajas, indica cuánto cobras al mes (más o menos)',
+    });
+    ayudaIngresos(c);
+    botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Invitación no válida»: el estado vacío de una invitación que ya no vale. */
+function contenidoInvitacionNoValida() {
+  return contenido('Contenido · Invitación no válida', ANCHO_ACCESO, (c) => {
+    const vacio = COMP['Estado vacío'].createInstance();
+    vacio.name = 'Estado vacío · Invitación';
+    c.appendChild(vacio);
+    vacio.layoutSizingHorizontal = 'FILL';
+    const titulo = vacio.findOne((x) => x.name === 'Texto · Título');
+    if (titulo) titulo.characters = 'Esta invitación no vale';
+    const texto = vacio.findOne((x) => x.name === 'Texto · Texto');
+    if (texto) texto.characters = 'Puede que ya se haya usado o que haya caducado. Pide otra a quien te invitó.';
+    const boton = vacio.findOne((x) => x.name === 'Botón · Estado vacío');
+    if (boton) ponerTextoDeBoton(boton, 'Volver');
+  });
+}
+
+/** «Recuperar con el archivo»: el código del archivo y una contraseña nueva. */
+function contenidoRecuperarConElArchivo() {
+  return contenido('Contenido · Recuperar con el archivo', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Recuperar la cuenta', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    campoEn(c, 'Usuario', {});
+    campoEn(c, 'Código de recuperación', {
+      ayuda: 'Está en el archivo que descargaste',
+    });
+    campoEn(c, 'Contraseña nueva', {});
+    botonEn(c, 'Botón · Poner la contraseña nueva', 'Primario', 'Poner la contraseña nueva')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Restablecer con el enlace»: la contraseña nueva de quien abrió el enlace. */
+function contenidoRestablecerConElEnlace() {
+  return contenido('Contenido · Restablecer con el enlace', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Contraseña nueva para @ana', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    campoEn(c, 'Contraseña nueva', {});
+    botonEn(c, 'Botón · Guardar la contraseña', 'Primario', 'Guardar la contraseña')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/**
+ * El id de la cuenta y el botón de copiarlo.
+ *
+ * Va en su propio componente porque la ranura de la tarjeta solo admite
+ * instancias: no se puede meter un texto suelto dentro. No se llama
+ * «Contenido · …» porque no es el contenido de una pantalla: la tarjeta del
+ * perfil ya tiene el suyo.
+ */
+function contenidoId() {
+  CONTENIDO_ID = comp('Id · Cuenta', true, ANCHO_ACCESO, null);
+  CONTENIDO_ID.fills = [];
+  CONTENIDO_ID.itemSpacing = ESPACIO_2;
+  parrafo(
+    CONTENIDO_ID,
+    'Texto · Id',
+    'Tu id: 3f9c2e4a-7b1d-4c6e-9a55-2d8f0b3e6c71',
+    'Pequeño',
+    { color: 'text/secondary', width: ANCHO_ACCESO },
+  );
+  botonEn(CONTENIDO_ID, 'Botón · Copiar', 'Secundario', 'Copiar');
+  return CONTENIDO_ID;
+}
+
+/** «Perfil»: quién eres, tus datos y lo que se puede cambiar. */
+function contenidoPerfil() {
+  return contenido('Contenido · Perfil', ANCHO_FORMULARIO, (c) => {
+    /* La tarjeta de la cuenta lleva el id dentro, con su botón de copiar: se
+     * comparte para que te añadan a una casa, así que tiene que poder copiarse
+     * de un vistazo. */
+    const tarjeta = tarjetaConRanuraEn(c, 'Tarjeta · Cuenta', 'Ana', '@ana');
+    enRanura(tarjeta, contenidoId().createInstance(), 'Id · Cuenta');
+
+    filaEn(c, 'Fila · Nombre', 'Simple', 'Nombre', 'Ana');
+    filaEn(c, 'Fila · Edad', 'Simple', 'Edad', '34');
+    filaEn(c, 'Fila · Trabajo e ingresos', 'Simple', 'Trabajo e ingresos', 'Trabaja · 1.800,00 € al mes');
+    filaEn(c, 'Fila · Contraseña', 'Simple', 'Contraseña', 'Cambiar la contraseña');
+    filaEn(c, 'Fila · Contacto de confianza', 'Simple', 'Contacto de confianza', 'Bea');
+    const archivo = filaEn(c, 'Fila · Archivo de recuperación', 'Con distintivo', 'Archivo de recuperación');
+    /* Los datos de la cuenta no llevan foto: es la misma persona en todas las
+     * filas, y una foto repetida distrae. */
+    c.children.filter((n) => n.name.startsWith('Fila · ')).forEach(sinAvatar);
+    /* El distintivo dice si hay archivo de recuperación. El de «Descargado el
+     * 05/12/2026» no cabe en la fila (se sale de la pantalla), así que va el
+     * otro: el archivo todavía no está descargado, con su reloj de pendiente. */
+    const distintivo = archivo.findOne((x) => x.type === 'INSTANCE' && x.name === 'Distintivo · Estado');
+    if (distintivo) {
+      distintivo.swapComponent(variante('Distintivo de estado', { Estado: 'Pendiente' }));
+      const texto = distintivo.findOne((x) => x.name === 'Texto · Pendiente');
+      if (texto) texto.characters = 'Sin descargar';
+    }
+
+    botonEn(c, 'Botón · Cerrar la sesión', 'Fantasma', 'Cerrar la sesión en todos los dispositivos')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Cambiar la contraseña»: la actual y la nueva. */
+function contenidoCambiarLaContrasena() {
+  return contenido('Contenido · Cambiar la contraseña', ANCHO_FORMULARIO, (c) => {
+    campoEn(c, 'Contraseña actual', {});
+    campoEn(c, 'Contraseña nueva', {});
+    avisoEn(c, 'Aviso · Información', 'Información', 'Se cerrará la sesión en tus otros dispositivos.');
+  });
+}
+
+/** «Ayudar a recuperar»: las personas que te han elegido y su enlace. */
+function contenidoAyudarARecuperar() {
+  return contenido('Contenido · Ayudar a recuperar', ANCHO_FORMULARIO, (c) => {
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Estas personas te han elegido como contacto de confianza. Si olvidan la contraseña, puedes darles un enlace para poner una nueva.',
+      'Cuerpo',
+      { width: ANCHO_FORMULARIO },
+    );
+    /* La fila de Ana lleva al lado el botón que crea su enlace. */
+    const conBoton = row(c, {
+      name: 'Fila con acción',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_3,
+      counterAxisAlignItems: 'CENTER',
+      width: ANCHO_FORMULARIO,
+      fills: [],
+    });
+    const fila = filaEn(conBoton, 'Fila · Ana', 'Simple', 'Ana', '@ana');
+    sinChevron(fila);
+    inicialesEn(fila, 'A');
+    /* La fila se ajusta al botón que va al lado. */
+    fila.layoutSizingHorizontal = 'HUG';
+    botonEn(conBoton, 'Botón · Crear un enlace', 'Primario', 'Crear un enlace');
+
+    tarjetaEn(
+      c,
+      'Tarjeta · Enlace',
+      'https://cuentasdecasa.es/r/8f2a7c19-d4b6-4e05-9c38-1a6b2f0d5e47',
+      'Caduca en 60 minutos',
+    );
+    botonEn(c, 'Botón · Copiar el enlace', 'Secundario', 'Copiar el enlace')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Contacto de confianza»: con quién puede contar quien olvidó la contraseña. */
+function contenidoContactoDeConfianza() {
+  return contenido('Contenido · Contacto de confianza', ANCHO_FORMULARIO, (c) => {
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Si olvidas la contraseña, esta persona podrá darte un enlace para poner una nueva.',
+      'Cuerpo',
+      { width: ANCHO_FORMULARIO },
+    );
+    const elegida = filaEn(c, 'Fila · Bea', 'Con distintivo', 'Bea', '@bea');
+    inicialesEn(elegida, 'B');
+    /* La elegida se marca con el distintivo: el color solo no dice nada. */
+    const distintivo = elegida.findOne((x) => x.name === 'Texto · Pagado');
+    if (distintivo) distintivo.characters = 'Tu contacto de confianza';
+    const otra = filaEn(c, 'Fila · Carlos', 'Simple', 'Carlos', '@carlos');
+    inicialesEn(otra, 'C');
+
+    botonEn(c, 'Botón · Quitar el contacto', 'Fantasma', 'Quitar el contacto')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/* ---------- buildCuenta ---------- */
+
+/**
+ * Crea los contenidos y las pantallas de la cuenta.
+ *
+ * @param {object} page  la página «03 · Pantallas»
+ */
+function buildCuenta(page) {
+  const paginaContenidos = paginaPorNombre('04 · Contenidos');
+  figma.currentPage = paginaContenidos;
+
+  /* Los contenidos, uno debajo de otro, y cada uno con su pantalla. */
+  const pantallas = [
+    ['Ventana · Acceso', 'Entrar', contenidoEntrar(), {}],
+    ['Ventana · Acceso', 'Entrar con error', contenidoEntrarConError(), {}],
+    ['Ventana · Acceso', 'Registro', contenidoRegistro(), {}],
+    ['Ventana · Acceso', 'Registro con errores', contenidoRegistroConErrores(), {}],
+    ['Ventana · Acceso', 'Invitación no válida', contenidoInvitacionNoValida(), {}],
+    ['Ventana · Acceso', 'Recuperar con el archivo', contenidoRecuperarConElArchivo(), {}],
+    ['Ventana · Acceso', 'Restablecer con el enlace', contenidoRestablecerConElEnlace(), {}],
+    ['Ventana · Detalle', 'Perfil', contenidoPerfil(), { 'Título': 'Tu cuenta' }],
+    ['Ventana · Formulario', 'Cambiar la contraseña', contenidoCambiarLaContrasena(), {
+      'Título': 'Cambiar la contraseña',
+    }],
+    ['Ventana · Detalle', 'Ayudar a recuperar', contenidoAyudarARecuperar(), { 'Título': 'Te han elegido' }],
+    ['Ventana · Detalle', 'Contacto de confianza', contenidoContactoDeConfianza(), {
+      'Título': 'Contacto de confianza',
+    }],
+  ];
+
+  let y = 400;
+  pantallas.forEach(([ventana, nombre, contenido, textos]) => {
+    contenido.x = 0;
+    contenido.y = y;
+    y += contenido.height + ESPACIO_8;
+    /* La pieza del id va debajo del perfil: es lo que va en su tarjeta. */
+    if (CONTENIDO_ID && nombre === 'Perfil') {
+      CONTENIDO_ID.x = 0;
+      CONTENIDO_ID.y = y;
+      y += CONTENIDO_ID.height + ESPACIO_8;
+    }
+  });
+
+  /* Las pantallas, en fila, a la derecha de las de muestra de D3.
+   *
+   * Van detrás de ellas porque la página se lee de izquierda a derecha: primero
+   * las ventanas de ejemplo y luego las pantallas de la cuenta. */
+  let x = 5 * (ANCHO_PANTALLA + ESPACIO_8);
+  pantallas.forEach(([ventana, nombre, contenido, textos]) => {
+    const instancia = pantalla(page, ventana, nombre, contenido, textos);
+    instancia.x = x;
+    instancia.y = 0;
+    x += ANCHO_PANTALLA + ESPACIO_8;
+  });
+}

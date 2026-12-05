@@ -1,10 +1,10 @@
 ---
 id: D4
 titulo: Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D3
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/40-cuenta.js && for p in 'Entrar' 'Registro' 'Invitación no válida' 'Recuperar con el archivo' 'Restablecer con el enlace' 'Perfil' 'Cambiar la contraseña' 'Contacto de confianza' 'Ayudar a recuperar'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
 ---
