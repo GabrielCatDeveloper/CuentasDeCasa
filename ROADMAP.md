@@ -1,0 +1,58 @@
+# Roadmap de la WebApp de CuentasDeCasa
+
+La WebApp se hace en dos partes, por decisión de la persona responsable (05/12/2026):
+
+1. **El núcleo (`core/`)**: TypeScript puro, sin DOM ni framework. Todas las funciones de la
+   aplicación (sesión, llamadas a la API, errores, formatos de dinero y de periodos), **probadas
+   contra el servidor real**. Es lo primero, y sirve igual para el prototipo y para el frontend
+   definitivo.
+2. **La interfaz**: primero un **prototipo** para validar la idea, y una vez validado el **frontend
+   definitivo**, con su estética. Las dos solo llaman a funciones del núcleo.
+
+El servidor es el repositorio hermano `../Server` (su `ROADMAP.md` manda en las reglas del dominio).
+El bucle trabaja en los dos a la vez: cada etapa del servidor va seguida de su parte del núcleo, que
+depende de ella.
+
+## Reglas
+
+1. **El núcleo no sabe nada de la interfaz**: ni DOM, ni `localStorage` directo, ni framework. Lo
+   que depende del entorno (dónde se guarda el token, `fetch`) se le inyecta.
+2. **Una función por petición**, con los nombres de campo del servidor y sus tipos. Los tipos salen
+   del código del servidor (sus funciones `*Out` y sus esquemas).
+3. **Toda respuesta no 2xx es un `ApiError`** con `status`, `code`, `message` y `details` del
+   servidor; un fallo de red también (`status: 0`, `code: "network"`). Los textos de error que se
+   enseñan son los del servidor.
+4. **Dinero en céntimos enteros** en todo el núcleo; solo se convierte a texto al enseñarlo.
+5. **Cada función tiene su test contra el servidor real** (`make test` levanta uno limpio).
+6. En el servidor, las rutas que ya existen **solo cambian añadiendo** (regla 19 del servidor): el
+   núcleo puede ignorar campos nuevos.
+
+---
+
+## Etapa 1 — Núcleo de lo que ya hay en el servidor
+
+- [ ] **W1** — Base: `createClient`, `ApiError`, el almacén del token, dinero y periodos, y los
+      helpers de los tests.
+- [ ] **W2** — Cuenta: registro, login, perfil, contraseña, cerrar sesiones y recuperar la cuenta
+      (contacto de confianza y archivo de recuperación).
+- [ ] **W3** — Casas y miembros: roles, tesorero, bajas de admin a 24 h, salir de una casa.
+- [ ] **W4** — Gastos: catálogo y reparto asignado.
+
+## Etapa 2 — Núcleo de lo que va llegando al servidor
+
+Cada una depende de su etapa en el servidor.
+
+- [ ] Cargos por periodo (Etapa 5 del servidor).
+- [ ] Aportaciones al bote, pagos de gastos y compras para la casa (Etapa 6).
+- [ ] Cuenta personal y deudas privadas (Etapa 6b).
+- [ ] Saldos: qué está pagado y qué pendiente (Etapa 7).
+
+## Etapa 3 — Prototipo
+
+- [ ] Elegir con qué se hace (pendiente de la persona responsable).
+- [ ] Pantallas funcionales, sin estética cuidada, que solo llaman al núcleo: registro, login,
+      casas, miembros, gastos y, según lleguen, cargos, pagos y saldos.
+
+## Etapa 4 — Frontend definitivo
+
+- [ ] Cuando el prototipo esté validado: diseño, estética y accesibilidad.
