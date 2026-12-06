@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 14:07_
+_Actualizado: 6/12/26, 14:11_
 
-**Tareas:** 57 de 64 hechas (89 %).
-**Ahora:** N5.3 — Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo (en_curso, paso ejecutar).
+**Tareas:** 58 de 64 hechas (91 %).
+**Ahora:** N5.4 — Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 14:07_
 
 ### Cola
 
-- N5.4 — Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día _(depende de N5.3)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
@@ -30,6 +29,7 @@ _Actualizado: 6/12/26, 14:07_
 
 ### Últimos commits
 
+- `d596a6c` feat(N5.3): Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo
 - `50e023f` feat(N5.2): Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo
 - `eb3dafa` tasks(N5): respuestas del principal a las notas de la épica
 - `f021ef5` feat(N5.1): Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo)
@@ -37,7 +37,6 @@ _Actualizado: 6/12/26, 14:07_
 - `07d70b0` feat(W4): Núcleo de gastos: catálogo de la casa y reparto asignado
 - `f2ee21d` feat(W3): Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `fbe540c` feat(W2): Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
-- `809c9bb` feat(F8): Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
 
 <!-- estado:fin -->
 
@@ -51,6 +50,8 @@ _Actualizado: 6/12/26, 14:07_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N5.4 (6/12/26): creado `core/README.md` con la sección de cargos (las seis funciones de `client.charges`, las dos puras y los tipos) y el `ESTADO.md` al día · dudas: ninguna; el README queda con la estructura pensada para que N6–N10 añadan su sección.
 
 - N5.3 (6/12/26): cerrado el núcleo del cargo suelto (crear, cambiar el importe o el nombre y borrar), con los repartos comprobados contra la API real y 55 tests en verde · dudas: el `update` de un cargo ya pagado (202 con la corrección de nombre) no entra aquí (es de N10).
 
