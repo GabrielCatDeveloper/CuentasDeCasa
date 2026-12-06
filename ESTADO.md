@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 22:54_
+_Actualizado: 6/12/26, 23:00_
 
-**Tareas:** 89 de 91 hechas (98 %).
-**Ahora:** N9.4 — Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código) (en_curso, paso ejecutar).
+**Tareas:** 90 de 91 hechas (99 %).
+**Ahora:** N9.5 — Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,10 +21,11 @@ _Actualizado: 6/12/26, 22:54_
 
 ### Cola
 
-- N9.5 — Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día _(depende de N9.2 N9.3 N9.4)_
+Vacía: el bucle espera tareas nuevas.
 
 ### Últimos commits
 
+- `1785397` feat(N9.4): Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código)
 - `5cca31e` feat(N9.3): Núcleo del historial, los avisos y las invitaciones: la API de los avisos por Telegram (pedir el código de enlace y quitar el enlace)
 - `43e0e12` feat(N9.2): Núcleo del historial, los avisos y las invitaciones: la API del historial de la casa (una página de sucesos y el ayudante que va pidiendo páginas)
 - `293db7c` feat(N9.1): Núcleo del historial, los avisos y las invitaciones: los tipos nuevos (historial, Telegram e invitaciones) y la lógica pura de los textos de un suceso y del código de invitación
@@ -32,7 +33,6 @@ _Actualizado: 6/12/26, 22:54_
 - `7ff07e9` feat(N10.7): Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día
 - `ff912a8` feat(N10.6): Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva
 - `a726f0b` feat(N10.5): Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto
-- `9fd2fac` feat(N10.4): Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones
 
 <!-- estado:fin -->
 
@@ -46,6 +46,8 @@ _Actualizado: 6/12/26, 22:54_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N9.5 (6/12/26): cerrado el README del núcleo con la sección «Historial, avisos e invitaciones» (las once funciones: el historial de la casa, los avisos por Telegram y las invitaciones con código) y con «Las funciones del cliente» ampliada al grupo nuevo «Las invitaciones con código» y a las cuatro funciones nuevas; el `ESTADO.md` al día · dudas: el brief mete `me.telegramLinkCode` y `me.unlinkTelegram` en «La cuenta personal», pero en el README ese grupo es el de `client.contacts` y `client.debts` (el de `client.me` se llama «La cuenta»): los he dejado en «La cuenta personal», que ya tiene otras de `client.me` (`me.account` y `me.responsibilities`).
 
 - N9.4 (6/12/26): cerrada la API de las invitaciones con código (`InvitesApi` con `create`, `list` y `revoke` en `core/src/invites.ts`, más `houses.join` en `core/src/houses.ts` y `client.invites`), con 4 tests contra el servidor real y 160 tests en verde · dudas: el brief pide `already_member` al entrar otra vez con un código de un solo uso, pero el servidor mira antes que el código esté gastado (`Server/src/modules/house-invites/routes.ts:283`): ese test usa una invitación de dos usos; el README del núcleo y el `ESTADO.md` al día son de N9.5.
 

@@ -8,8 +8,8 @@ sabe lo de la sesión, los errores, el dinero y los periodos.
 Se crea un cliente con `createClient({ baseUrl })` y se llama a lo que tiene: `client.auth`,
 `client.me`, `client.contacts`, `client.debts`, `client.recovery`, `client.houses`,
 `client.members`, `client.expenses`, `client.charges`, `client.contributions`, `client.payments`,
-`client.purchases`, `client.balances`, `client.nameCorrections`, `client.refunds` y
-`client.reserves`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
+`client.purchases`, `client.balances`, `client.nameCorrections`, `client.refunds`, `client.reserves`
+y `client.invites`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
 
 ## Las funciones del cliente
 
@@ -48,16 +48,29 @@ Con un contacto de confianza o con el archivo de recuperación: `client.recovery
 
 ### Las casas
 
-Crearlas, verlas, cambiarlas y borrarlas: `client.houses`.
+Crearlas, verlas, cambiarlas y borrarlas, ver su historial y entrar en ellas con un código:
+`client.houses`.
 
-| Función                          | Qué hace                                      | Ruta del servidor            |
-| -------------------------------- | --------------------------------------------- | ---------------------------- |
-| `houses.list()`                  | Las casas de las que soy miembro.             | `GET /houses`                |
-| `houses.create(name)`            | Crea la casa; quien la crea queda `admin`.    | `POST /houses`               |
-| `houses.get(houseId)`            | La casa.                                      | `GET /houses/:houseId`       |
-| `houses.update(houseId, patch)`  | Cambia el nombre o el modo de reparto.        | `PATCH /houses/:houseId`     |
-| `houses.remove(houseId)`         | Borra la casa.                                | `DELETE /houses/:houseId`    |
-| `houses.quota(houseId, period?)` | Lo que le toca poner a cada persona este mes. | `GET /houses/:houseId/quota` |
+| Función                            | Qué hace                                                       | Ruta del servidor              |
+| ---------------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| `houses.list()`                    | Las casas de las que soy miembro.                              | `GET /houses`                  |
+| `houses.create(name)`              | Crea la casa; quien la crea queda `admin`.                     | `POST /houses`                 |
+| `houses.get(houseId)`              | La casa.                                                       | `GET /houses/:houseId`         |
+| `houses.update(houseId, patch)`    | Cambia el nombre o el modo de reparto.                         | `PATCH /houses/:houseId`       |
+| `houses.remove(houseId)`           | Borra la casa.                                                 | `DELETE /houses/:houseId`      |
+| `houses.quota(houseId, period?)`   | Lo que le toca poner a cada persona este mes.                  | `GET /houses/:houseId/quota`   |
+| `houses.history(houseId, filter?)` | Una página de sucesos de la casa. Filtros: `before` y `limit`. | `GET /houses/:houseId/history` |
+| `houses.join(code)`                | Entra en una casa con el código de una invitación.             | `POST /houses/join`            |
+
+### Las invitaciones con código
+
+Los códigos con los que se entra en una casa: `client.invites`.
+
+| Función                             | Qué hace                                               | Ruta del servidor                           |
+| ----------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
+| `invites.create(houseId, input?)`   | Crea una invitación. Aquí sale el código, y solo aquí. | `POST /houses/:houseId/invites`             |
+| `invites.list(houseId)`             | Las invitaciones vigentes de la casa.                  | `GET /houses/:houseId/invites`              |
+| `invites.revoke(houseId, inviteId)` | Revoca una invitación (no la borra).                   | `DELETE /houses/:houseId/invites/:inviteId` |
 
 ### Los miembros
 
@@ -128,7 +141,8 @@ El dinero común de la casa: `client.contributions`, `client.payments` y `client
 
 ### La cuenta personal
 
-Lo que se debe por fuera de la casa: `client.contacts` y `client.debts`.
+Lo que se debe por fuera de la casa: `client.contacts` y `client.debts`. Y los avisos por Telegram
+de la cuenta propia: `client.me`.
 
 | Función                                       | Qué hace                                                                     | Ruta del servidor                                        |
 | --------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -147,6 +161,8 @@ Lo que se debe por fuera de la casa: `client.contacts` y `client.debts`.
 | `debts.rejectRepayment(debtId, repaymentId)`  | Rechaza una devolución pendiente (el acreedor).                              | `POST /me/debts/:debtId/repayments/:repaymentId/reject`  |
 | `me.account()`                                | El resumen de la cuenta personal: lo que te deben y lo que debes.            | `GET /me/account`                                        |
 | `me.responsibilities(status?)`                | Lo que esta persona tiene por aceptar.                                       | `GET /me/responsibilities`                               |
+| `me.telegramLinkCode()`                       | Pide el código de 6 cifras para enlazar Telegram.                            | `POST /me/telegram/link-code`                            |
+| `me.unlinkTelegram()`                         | Quita el Telegram enlazado.                                                  | `DELETE /me/telegram`                                    |
 
 ### Los saldos
 
@@ -509,7 +525,84 @@ confirmarse, de la reserva sale `min(reservedCents, lo que pagó el bote)`.
 
 Los tipos que salen son `Reserve` y `ReserveMovement`, y están en `core/src/types.ts`.
 
+## Historial, avisos e invitaciones
+
+Lo que ha pasado en la casa, los avisos por Telegram y las invitaciones con código.
+
+### El historial de la casa
+
+El historial son los sucesos de la casa: lo que ha pasado en ella. **Lo ve cualquiera de la casa** y
+los sucesos salen **del más nuevo al más antiguo**.
+
+La página se pide con `before` (el `next` de la página anterior) y con `limit`. Cuando ya no hay más
+páginas, `next` es `null`.
+
+| Función                            | Qué hace                                                       |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `houses.history(houseId, filter?)` | Una página de sucesos de la casa. Filtros: `before` y `limit`. |
+| `historyPages(client, houseId)`    | Todos los sucesos, uno a uno, del más nuevo al más antiguo.    |
+
+`historyPages` va pidiendo páginas hasta que no hay más. Y el texto de cada suceso sale de una
+función pura:
+
+| Función                | Qué hace                                   |
+| ---------------------- | ------------------------------------------ |
+| `describeEvent(event)` | El texto corto de un suceso del historial. |
+
+`describeEvent` da **un texto corto** por suceso: a quién, qué y con qué importe. El mes va dicho de
+otra manera («diciembre de 2026») y los importes en euros.
+
+Un suceso que hizo **el servidor** (los cargos que se generan solos) **no tiene actor**: el texto
+pone entonces «Alguien».
+
+### Los avisos por Telegram
+
+Los avisos por Telegram son los que llegan al chat de la persona: para recibirlos, su cuenta se
+enlaza con el bot.
+
+El código de enlace son **6 cifras** y caduca a los **10 minutos**. Se manda al bot con
+`/enlazar 123456`. Y **desenlazar no es un error** aunque no esté enlazado.
+
+| Función                 | Qué hace                                          |
+| ----------------------- | ------------------------------------------------- |
+| `me.telegramLinkCode()` | Pide el código de 6 cifras para enlazar Telegram. |
+| `me.unlinkTelegram()`   | Quita el Telegram enlazado.                       |
+
+### Las invitaciones con código
+
+Las invitaciones con código son los códigos con los que se entra en una casa.
+
+El código son **10 caracteres** y sale **una sola vez**: en la respuesta que lo crea. Se acepta **en
+minúsculas** y **con espacios o guiones**. Las tres rutas de invitación son **de los admins** de la
+casa.
+
+**Revocar no es borrar**: la invitación se queda con la hora de la revocación. Y un código
+**gastado** ya no vale.
+
+| Función                             | Qué hace                                               |
+| ----------------------------------- | ------------------------------------------------------ |
+| `invites.create(houseId, input?)`   | Crea una invitación. Aquí sale el código, y solo aquí. |
+| `invites.list(houseId)`             | Las invitaciones vigentes de la casa.                  |
+| `invites.revoke(houseId, inviteId)` | Revoca una invitación (no la borra).                   |
+| `houses.join(code)`                 | Entra en una casa con el código de una invitación.     |
+
+Y el código, antes de mandarlo:
+
+| Función                     | Qué hace                                                                 |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `normalizeInviteCode(code)` | Limpia el código de invitación: sin espacios ni guiones y en mayúsculas. |
+
+Un código que no vale sale como cadena vacía. Y su alfabeto no tiene `0`, `O`, `1`, `I` ni `L`, que
+se confunden con otros.
+
+Los tipos que salen son `HouseEventKind`, `HouseEvent`, `HistoryPage`, `HouseInvite`,
+`HouseInviteCreated` y `TelegramLinkCode`, y están en `core/src/types.ts`.
+
 ## Los tipos
 
 Los tipos que devuelve la API están en `core/src/types.ts`, copiados campo por campo de las formas
 del servidor: `Charge`, `ChargeShare`, `ChargeInput` y `GenerateResult` son los de los cargos.
+
+Y del historial, los avisos por Telegram y las invitaciones con código son `HouseEventKind`,
+`HouseEvent`, `HistoryPage`, `HouseInvite`, `HouseInviteCreated` y `TelegramLinkCode`, que también
+están en `core/src/types.ts`.
