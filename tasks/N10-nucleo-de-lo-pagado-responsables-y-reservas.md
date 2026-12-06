@@ -1,7 +1,7 @@
 ---
 id: N10
 titulo: Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
-estado: pendiente
+estado: hecha
 quien: m3
 depende: E14 N8
 intentos: 0
