@@ -6,8 +6,9 @@ sabe lo de la sesión, los errores, el dinero y los periodos.
 ## Cómo se usa
 
 Se crea un cliente con `createClient({ baseUrl })` y se llama a lo que tiene: `client.auth`,
-`client.me`, `client.recovery`, `client.houses`, `client.members`, `client.expenses` y
-`client.charges`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
+`client.me`, `client.recovery`, `client.houses`, `client.members`, `client.expenses`,
+`client.charges`, `client.contributions`, `client.payments` y `client.purchases`. La interfaz solo
+usa estas funciones; el núcleo no sabe de pantallas.
 
 ## Cargos
 
@@ -38,6 +39,60 @@ Los tipos de los cargos son `Charge`, `ChargeShare`, `ChargeInput` y `GenerateRe
 
 Toda respuesta no 2xx llega como `ApiError`, con el `status`, el `code` y el `message` del servidor:
 el núcleo no los traduce.
+
+## Bote, pagos y compras
+
+El bote es el dinero común de la casa: lo que cada persona aporta y lo que se paga de verdad por los
+cargos. Las **aportaciones** son lo que cada persona echa en el bote, los **pagos de gastos** son lo
+que se pagó de verdad por unos cargos, y las **compras** son las compras puntuales de la casa, que
+crean su cargo y su pago en un paso.
+
+Quien pone dinero en un pago es un **pagador**: una persona de la casa o el bote, que es el pagador
+con `userId: null` (el dinero recogido de todos).
+
+Ver las aportaciones y los pagos puede cualquiera de la casa; registrarlos es de cualquiera;
+cambiarlos y borrarlos es de quien los registró; confirmarlos y rechazarlos es de un tesorero.
+
+Los tipos que salen son `PaymentStatus`, `Contribution`, `ContributionInput`, `Payer`,
+`ExpensePayment`, `ExpensePaymentInput`, `Purchase` y `PurchaseInput`, y están en
+`core/src/types.ts`.
+
+### Aportaciones
+
+| Función                                                | Qué hace                                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| `contributions.create(houseId, input)`                 | Registra una aportación al bote.                           |
+| `contributions.list(houseId, filter?)`                 | Las aportaciones de la casa. Filtros: `userId` y `status`. |
+| `contributions.get(houseId, contributionId)`           | Una aportación.                                            |
+| `contributions.update(houseId, contributionId, patch)` | Cambia el importe o la nota de una aportación.             |
+| `contributions.remove(houseId, contributionId)`        | Borra una aportación.                                      |
+| `contributions.confirm(houseId, contributionId)`       | Confirma una aportación (tesorero).                        |
+| `contributions.reject(houseId, contributionId)`        | Rechaza una aportación (tesorero).                         |
+
+### Pagos de gastos
+
+| Función                                | Qué hace                                                    |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `payments.create(houseId, input)`      | Registra un pago: lo que se pagó de verdad por unos cargos. |
+| `payments.list(houseId, filter?)`      | Los pagos de la casa. Filtros: `expenseId` y `status`.      |
+| `payments.get(houseId, paymentId)`     | Un pago.                                                    |
+| `payments.remove(houseId, paymentId)`  | Borra un pago.                                              |
+| `payments.confirm(houseId, paymentId)` | Confirma un pago (tesorero).                                |
+| `payments.reject(houseId, paymentId)`  | Rechaza un pago (tesorero).                                 |
+
+### Compras
+
+| Función                            | Qué hace                                                 |
+| ---------------------------------- | -------------------------------------------------------- |
+| `purchases.create(houseId, input)` | Registra una compra: crea el cargo y su pago en un paso. |
+
+### La lógica pura
+
+| Función                             | Qué hace                                                   |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `payersTotal(payers)`               | Los céntimos que ponen los pagadores, sumados.             |
+| `splitEvenly(amountCents, userIds)` | Reparte un importe a partes iguales entre varias personas. |
+| `unpaidCharges(charges)`            | Los cargos que ningún pago cubre.                          |
 
 ## Los tipos
 
