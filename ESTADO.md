@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 6:03_
+_Actualizado: 6/12/26, 6:17_
 
-**Tareas:** 19 de 39 hechas (49 %).
-**Ahora:** D7.1 — Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña (en_curso, paso ejecutar).
+**Tareas:** 20 de 39 hechas (51 %).
+**Ahora:** D7.2 — Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta (revision, paso revisar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 6:03_
 
 ### Cola
 
-- D7.2 — Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta _(depende de D7.1)_
 - D7.3 — Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos _(depende de D7.2)_
 - D7.4 — Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero _(depende de D7.3)_
 - D7.5 — Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia _(depende de D7.4)_
@@ -43,6 +42,7 @@ _Actualizado: 6/12/26, 6:03_
 
 ### Últimos commits
 
+- `cc49d90` feat(D7.1): Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña
 - `a3ecbe7` D7.1: el criterio no busca «Tamaño=Pequeño» escrito tal cual
 - `4069d52` D7.1: el criterio busca los iconos como son en el prototipo
 - `3a1bb80` D7: lo que no se paga tiene su propio distintivo
@@ -50,7 +50,6 @@ _Actualizado: 6/12/26, 6:03_
 - `abaa4ab` plan(D7): Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote
 - `de4248f` feat(F6): Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba, la casa se llama «Piso Gràcia», el icono ✓ se ve bien y los nombres de las filas de persona van a la izquierda
 - `df9f921` F6: también el icono ✓ y los nombres de la fila de persona a la izquierda
-- `41e8f46` feat(F4): Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes
 
 <!-- estado:fin -->
 
@@ -64,6 +63,9 @@ _Actualizado: 6/12/26, 6:03_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D7.2 (6/12/26): cerrada la pantalla «Pantalla · Este mes» (instancia de «Ventana · App», pestaña «Pagos» y casa «Piso Gràcia») con su «Contenido · Este mes» en «04 · Contenidos»: cabecera con las dos flechas y «diciembre de 2026», las tres tesoras en una fila y las tres secciones con sus seis filas · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D7.2 (6/12/26): dudas: el contenido mide 676 px de alto y el hueco ofrece 692 (724 − sus 32 de relleno), así que con `itemSpacing = ESPACIO_2` entra entero y sobran 16 px; el brief lo calculaba en 736 px · «Este mes» sale en «sin recorrido» de `design/FLUJO.md` porque el recorrido 9 sigue pendiente (le faltan las pantallas de D7.3 a D7.5) y `vistas.py` deja el recorrido entero fuera mientras le falte una.
 
 - D7.1 (6/12/26): el «Distintivo de estado» gana «Aplazado» (flecha) y «No se paga» (cruz, neutro) —cinco variantes— y la «Tarjeta de importe» gana el eje «Tamaño»: las tres «Pequeño» miden 114 px con el importe en 16 px · criterio en verde y lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D7.1 (6/12/26): dudas: la tarjeta pequeña mide 88 px de alto, no los 64 que dice el brief: con las tres capas que pide (Etiqueta, Importe y Apoyo) no cabe en 64 · además, el «chevronRight» y el «close» de `00-lib.js` salían torcidos (el giro de OpenPencil es sobre la esquina, como el ✓) y se han redibujado con `trazoGirado`: solo los usan los dos distintivos nuevos.

@@ -212,7 +212,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Este mes, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
+- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 - **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
@@ -222,6 +222,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
+
+**Este mes**
+
+[![Este mes](vistas/miniaturas/este-mes.png)](vistas/pantallas/este-mes.png)
 
 **Mi rol (lo ve Bea)**
 

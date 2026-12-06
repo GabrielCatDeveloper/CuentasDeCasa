@@ -35,6 +35,7 @@ async function main() {
   buildNuevoGasto(pPantallas);
   buildResponsables(pPantallas);
   buildCambiarGasto(pPantallas);
+  buildMes(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);
