@@ -125,7 +125,11 @@
       "titulo": "13 · Roles, tesorero y salir de una casa",
       "tarea": "D8",
       "pasos": [
-        { "pantalla": "Miembro", "accion": "Ana nombra a Bea editora y tesorera." },
+        { "pantalla": "Miembro", "accion": "Ana nombra a Bea admin y tesorera." },
+        { "pantalla": "Miembros", "accion": "Bea decide dejar de ser admin: tarda 24 h. Ana lo ve, pero no puede cancelarlo." },
+        { "pantalla": "Miembros (lo ve Carlos)", "accion": "Carlos tampoco." },
+        { "pantalla": "Mi rol (lo ve Bea)", "accion": "Solo Bea puede cancelarlo y seguir siendo admin." },
+        { "pantalla": "No puedes dejar de ser admin", "accion": "Si fuera la única admin, antes tendría que nombrar a otra persona." },
         { "pantalla": "Salir de la casa", "accion": "Ana quiere salir: como es admin, sale en 24 h." },
         { "pantalla": "No puedes salir", "accion": "Si es la única admin, no puede." },
         { "pantalla": "No puedes salir con saldo", "accion": "Y nadie sale con saldo pendiente." }
