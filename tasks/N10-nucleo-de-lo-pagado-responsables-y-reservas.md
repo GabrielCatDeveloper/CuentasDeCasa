@@ -1,6 +1,6 @@
 ---
 id: N10
-titulo: Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
+titulo: Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
 estado: pendiente
 quien: m3
 depende: E14 N8
@@ -31,6 +31,12 @@ margen) y E14 (reservas del bote) del servidor en el núcleo.
 
 - `Charge` gana `status: "planned" | "paid" | "skipped"`; `charges.skip(houseId, chargeId, scope)`
   con `scope: "this_month" | "cancel_recurring"` y `charges.unskip(houseId, chargeId)`.
+- `Charge` gana `postponedTo`; `charges.postpone(houseId, chargeId)` y
+  `charges.unpostpone(houseId, chargeId)`.
+- Corregir el nombre de lo pagado: `ExpenseInput`/`update` ganan `correctPaid?`;
+  `charges.update` con solo `name` sobre un cargo pagado devuelve la `NameCorrection` (202 o 200);
+  `nameCorrections.list(houseId, status?)`, `.approve(houseId, id)` y `.reject(houseId, id)`;
+  `Expense` y `Charge` ganan `pendingNameCorrection`.
 - `houses.quota(houseId, period?)` → la cuota del mes; `members.setSurplus(houseId, mode)`
   (`"carry" | "refund"`); `Member` gana `surplus`; `refunds.create(houseId, { userId, amountCents,
   note? })` y `refunds.list(houseId)`; `Month` gana `refundsDue`.
@@ -48,6 +54,10 @@ margen) y E14 (reservas del bote) del servidor en el núcleo.
 
 - Netflix: `skip` con `this_month` → `skipped` y fuera de la cuota; `unskip` → `planned`;
   `cancel_recurring` → el gasto queda inactivo.
+- Agua de noviembre: `postpone` → sale en la lista de diciembre con `postponedTo`; `unpostpone` →
+  vuelve; `unpostpone` de uno sin aplazar → 409 `charge_not_postponed`.
+- «Jabon» → «Jabón de manos» con `correctPaid`: quien lo pide no puede aprobarlo (403
+  `own_correction`); otra persona sí; aprobar otra vez → 409 `correction_not_pending`.
 - Luz prevista en 9000 entre tres, pagada en 8230 → el cargo `paid` en 8230 y la cuota del mes
   siguiente de cada uno baja lo que le sobró.
 - Bea `refund`: el tesorero le devuelve lo que tiene a favor; devolver más → 409

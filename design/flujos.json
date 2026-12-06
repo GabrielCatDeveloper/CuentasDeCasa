@@ -76,15 +76,17 @@
       ]
     },
     {
-      "titulo": "9 · El mes: pagar y reservar",
+      "titulo": "9 · El mes: pagar, aplazar, eliminar y reservar",
       "tarea": "D7",
       "pasos": [
-        { "pantalla": "Este mes", "accion": "Ana ve lo que toca este mes y lo que lleva pagado." },
-        { "pantalla": "Marcar como pagado", "accion": "Llega la factura de la luz: 82,30 €. Pulsa «Marcar como pagado»." },
+        { "pantalla": "Este mes", "accion": "Ana ve lo que toca este mes y lo que lleva pagado. El agua de noviembre se aplazó y sale ahora." },
+        { "pantalla": "Qué hacemos con este pago", "accion": "Pulsa la luz: ¿pagado, aplazar o eliminar?" },
+        { "pantalla": "Marcar como pagado", "accion": "Llega la factura: 82,30 €. Pulsa «Pagado»." },
         { "pantalla": "¿De dónde ha salido el dinero?", "accion": "Le pregunta de dónde ha salido: del bote o de alguien." },
         { "pantalla": "Pagado entre varios", "accion": "Esta vez la pagaron Ana y Bea: pone cuánto puso cada una." },
         { "pantalla": "Ha sobrado", "accion": "Se previeron 90,00 €: lo que ha sobrado queda a favor de cada uno." },
-        { "pantalla": "No pagar este mes", "accion": "Este mes no se paga Netflix: solo este mes o dejarlo." },
+        { "pantalla": "Aplazar el pago", "accion": "El jabón aún no se ha comprado: lo aplazan a enero. Sigue pendiente." },
+        { "pantalla": "Eliminar el pago", "accion": "Netflix: este mes no se paga. Solo este mes, o este y los siguientes (se deja el gasto)." },
         { "pantalla": "Reservas", "accion": "El IBI se paga una vez al año: el tesorero va apartando en el bote." },
         { "pantalla": "Apartar dinero", "accion": "Aparta 100,00 € para el IBI." },
         { "pantalla": "Usar en una emergencia", "accion": "Se rompe la nevera: usa 50,00 € de la reserva. Quedan por reponer." }
@@ -98,6 +100,17 @@
         { "pantalla": "Editar gasto", "accion": "Lo cambia a 4,50 €. Lo pagado no cambia; desde este mes, sí." },
         { "pantalla": "Dejar el gasto", "accion": "Ya no quieren Netflix: lo dejan. Lo ya pagado se queda como está." },
         { "pantalla": "Gasto pagado", "accion": "Un mes ya pagado se ve tal cual, sin poder cambiarlo." }
+      ]
+    },
+    {
+      "titulo": "10b · Corregir el nombre de algo pagado",
+      "tarea": "F5",
+      "descripcion": "Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona de la casa (salvo que viva sola).",
+      "pasos": [
+        { "pantalla": "Gasto", "accion": "Ana abre el jabón: en los meses ya pagados se escribió «Jabon». Pulsa «Editar»." },
+        { "pantalla": "Corregir el nombre", "accion": "Lo cambia a «Jabón de manos» y marca que se corrija también en lo pagado." },
+        { "pantalla": "Corrección pendiente", "accion": "Desde ya se llama así; en los meses pagados, cuando otra persona lo apruebe." },
+        { "pantalla": "Corrección por aprobar", "accion": "A Bea le sale para aprobarlo. Lo aprueba." }
       ]
     },
     {
