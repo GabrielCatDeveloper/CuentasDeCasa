@@ -1,7 +1,7 @@
 ---
 id: D6
 titulo: Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D5 F3
 intentos: 0
