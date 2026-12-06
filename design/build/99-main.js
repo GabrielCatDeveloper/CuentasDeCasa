@@ -46,6 +46,7 @@ async function main() {
   buildNoPuedesSalirConSaldo(pPantallas);
   buildCuentaPersonal(pPantallas);
   buildApuntarUnaDeuda(pPantallas);
+  buildContactos(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

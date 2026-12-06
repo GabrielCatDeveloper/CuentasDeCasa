@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 9:31_
+_Actualizado: 6/12/26, 9:54_
 
-**Tareas:** 35 de 52 hechas (67 %).
-**Ahora:** D9.3 — Prototipo: la pantalla «Apuntar una deuda» (en_curso, paso ejecutar).
+**Tareas:** 36 de 52 hechas (69 %).
+**Ahora:** D9.4 — Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto» (revision, paso revisar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 9:31_
 
 ### Cola
 
-- D9.4 — Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto» _(depende de D9.3)_
 - D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» _(depende de D9.4)_
 - D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» _(depende de D9.5)_
 - D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito _(depende de D9.6)_
@@ -40,6 +39,7 @@ _Actualizado: 6/12/26, 9:31_
 
 ### Últimos commits
 
+- `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
 - `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
 - `bacf5d9` D9: los totales de «Mis deudas» cuadran y «Apuntar una deuda» tiene dos versiones
 - `c9e2488` feat(D9.1): Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar»
@@ -47,7 +47,6 @@ _Actualizado: 6/12/26, 9:31_
 - `3756bb0` feat(D8.6): Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros
 - `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
 - `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
-- `24a216c` feat(D8.3): Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar»
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 6/12/26, 9:31_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.4 (6/12/26): cerradas las tres pantallas («Pantalla · Contactos», «Pantalla · Nuevo contacto» y «Pantalla · No se puede borrar el contacto»), cada una instancia de su ventana («Detalle», «Formulario» y «Diálogo · Confirmar») con su «Contenido · …» en «04 · Contenidos»; las dos primeras con la pestaña «Cuenta» y el diálogo sin barra de pestañas, con el «Cancelar» y el «Texto de apoyo» tapados y el «Confirmar» renombrado a «Botón · Entendido» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D9.4 (6/12/26): dudas: el «Entendido» sale en rojo (tipo «Peligro» del «Botón · Confirmar» de la ventana), como ya pasaba en «No puedes dejar de ser admin» y en «No puedes salir con saldo» · la épica no dice cómo se borra un contacto, así que las filas no llevan botón de borrar (está en `tasks/D9-notas.md`, punto 3).
+- D9.4 (6/12/26): las tres pantallas salen en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: el recorrido 15 sigue incompleto (le falta la pantalla «Deuda» de D9.5) y `design/flujos.json` no se toca.
 
 - D9.3 (6/12/26): cerradas las dos pantallas («Pantalla · Apuntar una deuda» y «Pantalla · Apuntar una deuda (lo ve Bea)»), cada una instancia de «Ventana · Formulario» con la pestaña «Cuenta» y su «Contenido · …» en «04 · Contenidos»; el ayudante nuevo es «selectorDeDosOpcionesEn» (el «Selector» de D2 con dos segmentos y el tercero tapado) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D9.3 (6/12/26): dudas: el espaciado del contenido hay que ponerlo en el hueco de la ventana, no en el componente (el hueco conserva su propio `itemSpacing` de 12 y `contenido()` no lo cambia): con 12 px el campo de la nota quedaba tapado por la barra de acciones · la «Fila de persona» de casilla marcada enseña su casilla, así que en la pantalla de Ana «Marta» sale con la casilla marcada y «Bea» y «Carlos» con la vacía.
