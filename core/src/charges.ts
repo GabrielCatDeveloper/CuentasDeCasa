@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { Charge, GenerateResult } from "./types.ts";
+import type { Charge, ChargeInput, GenerateResult } from "./types.ts";
 
 export interface ChargesApi {
   /** GET /houses/:houseId/charges — los cargos de la casa (con filtro). */
@@ -8,7 +8,16 @@ export interface ChargesApi {
   get(houseId: string, chargeId: string): Promise<Charge>;
   /** POST /houses/:houseId/charges/generate — genera los cargos que tocan (200). */
   generate(houseId: string, period: string): Promise<GenerateResult>;
-  // (crear, cambiar y borrar llegan en N5.3: no los añadas todavía)
+  /** POST /houses/:houseId/charges — crea un cargo suelto (201). */
+  create(houseId: string, input: ChargeInput): Promise<Charge>;
+  /** PATCH /houses/:houseId/charges/:chargeId — cambia el nombre o el importe. */
+  update(
+    houseId: string,
+    chargeId: string,
+    patch: { name?: string; amountCents?: number },
+  ): Promise<Charge>;
+  /** DELETE /houses/:houseId/charges/:chargeId — borra el cargo (204). */
+  remove(houseId: string, chargeId: string): Promise<void>;
 }
 
 /**
@@ -32,6 +41,15 @@ export function chargesApi(http: Http): ChargesApi {
     // El periodo lo decide quien llama: el núcleo no lo calcula ni lo valida.
     generate: (houseId, period) =>
       http.request<GenerateResult>("POST", `${base(houseId)}/generate`, { body: { period } }),
+    // El cuerpo va entero: el servidor lo valida y reparte el cargo con los
+    // pesos que se le dan.
+    create: (houseId, input) => http.request<Charge>("POST", base(houseId), { body: input }),
+    update: (houseId, chargeId, patch) =>
+      http.request<Charge>("PATCH", cargo(houseId, chargeId), { body: patch }),
+    remove: async (houseId, chargeId) => {
+      // El 204 no tiene cuerpo: `Http` devuelve undefined.
+      await http.request<void>("DELETE", cargo(houseId, chargeId));
+    },
   };
 }
 
