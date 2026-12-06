@@ -152,7 +152,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **8 · Añadir un gasto**: faltan Gasto por aceptar, Nuevo gasto, Nuevo gasto puntual, Nuevo gasto variable, Rechazar el gasto, Responsables del gasto, Te toca aceptar
+- **8 · Añadir un gasto**: faltan Gasto por aceptar, Rechazar el gasto, Responsables del gasto, Te toca aceptar
 - **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Este mes, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
 - **10 · Cambiar un gasto**: faltan Dejar el gasto, Editar gasto, Gasto, Gasto pagado
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre, Gasto
@@ -176,6 +176,18 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **No puedes salir**
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
+
+**Nuevo gasto**
+
+[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
+
+**Nuevo gasto puntual**
+
+[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
+
+**Nuevo gasto variable**
+
+[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
 
 **Salir de la casa**
 
