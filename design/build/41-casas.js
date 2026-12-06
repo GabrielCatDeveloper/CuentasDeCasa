@@ -14,6 +14,11 @@
  * rellenos. */
 const ANCHO_DIALOGO = ANCHO_TARJETA - ESPACIO_4 * 2;
 
+/* El ancho del texto de la baja de admin: lo que queda en la línea de la fila
+ * (menos su relleno). El texto es largo y, sin esto, se saldría de la
+ * tarjeta. */
+const ANCHO_BAJA_ADMIN = ANCHO_FORMULARIO - ESPACIO_4;
+
 /* ---------- ayudantes ---------- */
 
 /**
@@ -53,25 +58,8 @@ function distintivoRolEn(padre, nombre, rol) {
 }
 
 /**
- * Un distintivo de estado con su texto: el de «Pendiente», que con su reloj
- * dice que algo está en marcha.
- *
- * @param {object} padre  donde va el distintivo
- * @param {string} nombre el nombre de la capa
- * @param {string} texto  lo que dice
- */
-function distintivoPendienteEn(padre, nombre, texto) {
-  const distintivo = variante('Distintivo de estado', { Estado: 'Pendiente' }).createInstance();
-  distintivo.name = nombre;
-  padre.appendChild(distintivo);
-  const t = distintivo.findOne((x) => x.name === 'Texto · Pendiente');
-  if (t) t.characters = texto;
-  return distintivo;
-}
-
-/**
  * La línea de debajo de una fila de la lista: lo que va aparte de la fila,
- * como otro distintivo o el botón de cancelar una baja.
+ * como otro distintivo o el texto de la baja de admin.
  *
  * @param {object} padre  donde va la línea
  * @param {string} nombre el nombre de la capa
@@ -132,6 +120,44 @@ function selectorDeRolesEn(padre, nombre, estado, valor, opciones) {
   });
 
   return selector;
+}
+
+/**
+ * La lista de miembros de la casa: las filas de Ana, Bea y Carlos.
+ *
+ * La lista es la misma para quien la mire: lo único que cambia es si quien
+ * mira es admin (y entonces puede añadir a alguien) o no.
+ *
+ * @param {object} padre  donde va la lista
+ */
+function listaDeMiembrosEn(padre) {
+  /* Ana: admin y tesorera. En la fila solo cabe un distintivo, así que el
+   * segundo rol va en la línea de abajo. */
+  const ana = filaEn(padre, 'Fila · Ana', 'Con distintivo', 'Ana', '@ana');
+  inicialesEn(ana, 'A');
+  distintivoDeRolEn(ana, 'Admin');
+  const lineaAna = lineaDeFila(padre, 'Línea · Ana');
+  distintivoRolEn(lineaAna, 'Distintivo · Tesorero', 'Tesorero');
+
+  /* Bea: ha decidido dejar de ser admin. Durante las 24 h sigue siendo admin
+   * (lo dice el distintivo) y su baja la ve todo el mundo, pero solo ella
+   * puede cancelarla: aquí no hay ningún botón. */
+  const bea = filaEn(padre, 'Fila · Bea', 'Con distintivo', 'Bea', '@bea');
+  inicialesEn(bea, 'B');
+  distintivoDeRolEn(bea, 'Admin');
+  const lineaBea = lineaDeFila(padre, 'Línea · Bea');
+  parrafo(
+    lineaBea,
+    'Texto · Baja de admin',
+    'Deja de ser admin en 24 h (lo ha decidido ella)',
+    'Pequeño',
+    { color: 'text/secondary', width: ANCHO_BAJA_ADMIN },
+  );
+
+  /* Carlos: miembro y nada más. */
+  const carlos = filaEn(padre, 'Fila · Carlos', 'Con distintivo', 'Carlos', '@carlos');
+  inicialesEn(carlos, 'C');
+  distintivoDeRolEn(carlos, 'Miembro');
 }
 
 /**
@@ -215,32 +241,37 @@ function contenidoCasa() {
   });
 }
 
-/** «Miembros»: la lista de la casa, con el rol de cada uno. */
+/** «Miembros»: la lista de la casa, con el rol de cada uno. Lo que ve Ana. */
 function contenidoMiembros() {
   return contenido('Contenido · Miembros', ANCHO_FORMULARIO, (c) => {
-    /* Ana: admin y tesorera. En la fila solo cabe un distintivo, así que el
-     * segundo rol va en la línea de abajo. */
-    const ana = filaEn(c, 'Fila · Ana', 'Con distintivo', 'Ana', '@ana');
-    inicialesEn(ana, 'A');
-    distintivoDeRolEn(ana, 'Admin');
-    const lineaAna = lineaDeFila(c, 'Línea · Ana');
-    distintivoRolEn(lineaAna, 'Distintivo · Tesorero', 'Tesorero');
-
-    /* Bea: con la baja de admin ya programada. El distintivo lleva su texto,
-     * para que no se vea solo por el color. */
-    const bea = filaEn(c, 'Fila · Bea', 'Con distintivo', 'Bea', '@bea');
-    inicialesEn(bea, 'B');
-    distintivoDeRolEn(bea, 'Editor');
-    const lineaBea = lineaDeFila(c, 'Línea · Bea');
-    distintivoPendienteEn(lineaBea, 'Distintivo · Baja programada', 'Deja de ser admin en 24 h');
-    botonEn(lineaBea, 'Botón · Cancelar', 'Secundario', 'Cancelar');
-
-    /* Carlos: miembro y nada más. */
-    const carlos = filaEn(c, 'Fila · Carlos', 'Con distintivo', 'Carlos', '@carlos');
-    inicialesEn(carlos, 'C');
-    distintivoDeRolEn(carlos, 'Miembro');
-
+    listaDeMiembrosEn(c);
+    /* Solo quien es admin puede añadir a alguien a la casa. */
     botonEn(c, 'Botón · Añadir a alguien', 'Primario', 'Añadir a alguien')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/** «Miembros (lo ve Carlos)»: la misma lista, sin «Añadir a alguien». */
+function contenidoMiembrosDeCarlos() {
+  return contenido('Contenido · Miembros (lo ve Carlos)', ANCHO_FORMULARIO, (c) => {
+    listaDeMiembrosEn(c);
+  });
+}
+
+/** «Mi rol (lo ve Bea)»: su rol y lo único que puede cancelar: su baja. */
+function contenidoMiRolDeBea() {
+  return contenido('Contenido · Mi rol (lo ve Bea)', ANCHO_FORMULARIO, (c) => {
+    const distintivo = distintivoRolEn(c, 'Distintivo · Rol', 'Admin');
+    /* El distintivo va a la izquierda, como el resto de las etiquetas: el hueco
+     * de la ventana centra lo que no se estira. */
+    distintivo.layoutAlign = 'MIN';
+    avisoEn(
+      c,
+      'Aviso · Información',
+      'Información',
+      'Has decidido dejar de ser admin: dejarás de serlo en 24 h. Solo tú puedes cancelarlo.',
+    );
+    botonEn(c, 'Botón · Seguir siendo admin', 'Secundario', 'Seguir siendo admin')
       .layoutSizingHorizontal = 'FILL';
   });
 }
@@ -312,6 +343,19 @@ function contenidoNoPuedesSalir() {
   });
 }
 
+/** «No puedes dejar de ser admin»: hay que nombrar a otra persona admin antes. */
+function contenidoNoPuedesDejarDeSerAdmin() {
+  return contenido('Contenido · No puedes dejar de ser admin', ANCHO_DIALOGO, (c) => {
+    parrafo(
+      c,
+      'Texto · Mensaje',
+      'Eres el único admin de la casa. Nombra a otra persona admin antes.',
+      'Cuerpo',
+      { width: ANCHO_DIALOGO },
+    );
+  });
+}
+
 /* ---------- buildCasas ---------- */
 
 /**
@@ -329,11 +373,14 @@ function buildCasas(page) {
     ['Ventana · Formulario', 'Crear una casa', contenidoCrearUnaCasa, { Título: 'Crear una casa' }],
     ['Ventana · App', 'Casa', contenidoCasa, {}],
     ['Ventana · Detalle', 'Miembros', contenidoMiembros, { Título: 'Miembros' }],
+    ['Ventana · Detalle', 'Miembros (lo ve Carlos)', contenidoMiembrosDeCarlos, { Título: 'Miembros' }],
+    ['Ventana · Detalle', 'Mi rol (lo ve Bea)', contenidoMiRolDeBea, { Título: 'Bea' }],
     ['Ventana · Formulario', 'Añadir a alguien', contenidoAnadirAlguien, { Título: 'Añadir a alguien' }],
     ['Ventana · Formulario', 'Añadir: no existe', contenidoAnadirNoExiste, { Título: 'Añadir a alguien' }],
     ['Ventana · Detalle', 'Miembro', contenidoMiembro, { Título: 'Bea' }],
     ['Diálogo · Confirmar', 'Salir de la casa', contenidoSalirDeLaCasa, { Título: '¿Salir de la casa?' }],
     ['Diálogo · Confirmar', 'No puedes salir', contenidoNoPuedesSalir, { Título: 'No puedes salir' }],
+    ['Diálogo · Confirmar', 'No puedes dejar de ser admin', contenidoNoPuedesDejarDeSerAdmin, { Título: 'No puedes dejar de ser admin' }],
   ];
 
   /* Los contenidos van debajo de los que ya hay en la página. */
@@ -368,10 +415,29 @@ function buildCasas(page) {
 
   /* Los diálogos llevan su mensaje en el hueco de la tarjeta: el texto de
    * apoyo de la tarjeta se esconde, porque si no salía dos veces. */
-  ['Salir de la casa', 'No puedes salir'].forEach((nombre) => {
+  ['Salir de la casa', 'No puedes salir', 'No puedes dejar de ser admin'].forEach((nombre) => {
     const instancia = page.children.find((nodo) => nodo.name === 'Pantalla · ' + nombre);
     if (!instancia) return;
     const apoyo = instancia.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Apoyo');
     if (apoyo) apoyo.visible = false;
   });
+
+  /* El diálogo de dejar de ser admin solo lleva un botón: «Entendido». El de
+   * cancelar se esconde y el de confirmar dice eso. */
+  const soloEntendido = page.children.find(
+    (nodo) => nodo.name === 'Pantalla · No puedes dejar de ser admin',
+  );
+  if (soloEntendido) {
+    const cancelar = soloEntendido.findOne(
+      (x) => x.type === 'INSTANCE' && x.name === 'Botón · Cancelar',
+    );
+    if (cancelar) cancelar.visible = false;
+    const entendido = soloEntendido.findOne(
+      (x) => x.type === 'INSTANCE' && x.name === 'Botón · Confirmar',
+    );
+    if (entendido) {
+      entendido.name = 'Botón · Entendido';
+      ponerTextoDeBoton(entendido, 'Entendido');
+    }
+  }
 }

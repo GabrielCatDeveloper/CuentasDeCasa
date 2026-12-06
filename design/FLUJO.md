@@ -215,7 +215,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Este mes, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 - **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
-- **13 · Roles, tesorero y salir de una casa**: faltan Mi rol (lo ve Bea), Miembros (lo ve Carlos), No puedes dejar de ser admin, No puedes salir con saldo
+- **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
 - **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
@@ -223,9 +223,21 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Pantallas que no están en ningún recorrido
 
+**Mi rol (lo ve Bea)**
+
+[![Mi rol (lo ve Bea)](vistas/miniaturas/mi-rol-lo-ve-bea.png)](vistas/pantallas/mi-rol-lo-ve-bea.png)
+
 **Miembro**
 
 [![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
+
+**Miembros (lo ve Carlos)**
+
+[![Miembros (lo ve Carlos)](vistas/miniaturas/miembros-lo-ve-carlos.png)](vistas/pantallas/miembros-lo-ve-carlos.png)
+
+**No puedes dejar de ser admin**
+
+[![No puedes dejar de ser admin](vistas/miniaturas/no-puedes-dejar-de-ser-admin.png)](vistas/pantallas/no-puedes-dejar-de-ser-admin.png)
 
 **No puedes salir**
 

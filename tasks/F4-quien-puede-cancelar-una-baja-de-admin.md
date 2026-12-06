@@ -1,7 +1,7 @@
 ---
 id: F4
 titulo: Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes
-estado: pendiente
+estado: hecha
 quien: flash
 depende: F3
 intentos: 0

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 3:23_
+_Actualizado: 6/12/26, 3:36_
 
-**Tareas:** 15 de 32 hechas (47 %).
-**Ahora:** D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
+**Tareas:** 16 de 32 hechas (50 %).
+**Ahora:** F4 — Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -25,7 +25,6 @@ _Actualizado: 6/12/26, 3:23_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
-- F4 — Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes _(depende de F3)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
 - F6 — Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba y la casa se llama «Piso Gràcia» _(depende de D6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
@@ -40,6 +39,7 @@ _Actualizado: 6/12/26, 3:23_
 
 ### Últimos commits
 
+- `ea7b88c` feat(D6.6): Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito
 - `9998b00` feat(D6.5): Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado
 - `8de9012` F6: cada pantalla con su pestaña, el contenido arriba y «Piso Gràcia»
 - `364fa03` feat(D6.4): Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo
@@ -47,7 +47,6 @@ _Actualizado: 6/12/26, 3:23_
 - `1eb050e` feat(D6.2): Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos»)
 - `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
 - `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
-- `3f6ee3f` D7, F5 y N10: pagado, aplazado o eliminado, y corregir el nombre de lo pagado
 
 <!-- estado:fin -->
 
@@ -61,6 +60,9 @@ _Actualizado: 6/12/26, 3:23_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F4 (6/12/26): las tres pantallas nuevas («Miembros (lo ve Carlos)», «Mi rol (lo ve Bea)» y «No puedes dejar de ser admin») y el cambio de «Miembros»: Bea sale «Admin» con su baja debajo y sin botón, y solo ella tiene el «Seguir siendo admin» · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- F4 (6/12/26): dudas: la baja de admin es un texto de 14 px en la línea de la fila y no el distintivo «Pendiente» de antes, porque dentro de una instancia OpenPencil no deja ajustar el ancho del texto y el distintivo se salía de la tarjeta · el «Entendido» del diálogo sale en rojo, porque es el botón «Confirmar» de la ventana y el brief no dice de qué tipo es.
 
 - D6.6 (6/12/26): los tres recorridos de D6 salen enteros: «7 · Me añaden a una casa», «8 · Añadir un gasto» y «10 · Cambiar un gasto» tienen su sección en «03 · Pantallas» (con las pantallas en el orden de los pasos) y sus pasos con miniatura en `design/FLUJO.md` y `design/flujo.html`; `vistas.py --estricto D6` sale con 0 · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D6.6 (6/12/26): las catorce pantallas de D6 están exportadas en `design/vistas/pantallas/`; los estados («Previsto», «Pagado», «Aceptado», «Por aceptar») llevan icono y texto, y también la casilla marcada y la sin marcar.
