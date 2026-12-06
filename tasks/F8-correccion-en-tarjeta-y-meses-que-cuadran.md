@@ -1,7 +1,7 @@
 ---
 id: F8
 titulo: Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
-estado: pendiente
+estado: hecha
 quien: flash
 depende: F7
 intentos: 0

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 12:59_
+_Actualizado: 6/12/26, 13:17_
 
-**Tareas:** 49 de 59 hechas (83 %).
-**Ahora:** F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar (en_curso, paso ejecutar).
+**Tareas:** 50 de 60 hechas (83 %).
+**Ahora:** F8 — Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -33,14 +33,14 @@ _Actualizado: 6/12/26, 12:59_
 
 ### Últimos commits
 
+- `1dfa0f3` tasks(F8): «Corrección por aprobar» en una tarjeta y los tres meses pagados
+- `9ae9f51` feat(F7): Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar
 - `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
 - `3acb16e` tasks(F7): «Crear código» en vez de «Guardar» al invitar con un código
 - `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
 - `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
 - `0e891f0` feat(D10.5): Prototipo: las pantallas «Entrar con un código» y «Código no válido»
 - `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
-- `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
-- `5d07251` feat(D10.3): Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado»
 
 <!-- estado:fin -->
 
@@ -54,6 +54,10 @@ _Actualizado: 6/12/26, 12:59_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F8 (6/12/26): «Corrección por aprobar» es ya una tarjeta (358 × 148) con el avatar de Ana a la izquierda del texto (12 px de aire) y los botones «Aprobar» y «Rechazar» dentro, repartiendo el ancho; «Corrección pendiente» lleva los cuatro meses (diciembre pendiente y los tres pagados) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero · dudas: el 32 del avatar es a mano (no hay constante), como el 90 del botón «Anular» de D10.4.
+- F8 (6/12/26): el texto de la tarjeta se estira con `FILL` y se parte en tres líneas a 282 px (lo que queda tras el avatar y el aire), como el «Texto · Aviso» del componente «Aviso» · las dos pantallas salen en el recorrido 10b de `design/flujos.json`, así que `design/FLUJO.md` no cambia.
+- F8 (6/12/26): comprobado nodo a nodo contra el `.fig` anterior: solo cambian estas dos pantallas; las demás 86, igual.
 
 - F7 (6/12/26): corregidos los dos comentarios de la revisión (el del `FILL` del cuerpo de la «Fila de persona», que ya no dice que el nombre vaya pegado al avatar, y el del estado «Tú», que ahora va junto a la casilla, a su izquierda) · sin tocar nada más: mismo `design/ui.fig`, mismas vistas y el criterio entero, que sigue pasando.
 

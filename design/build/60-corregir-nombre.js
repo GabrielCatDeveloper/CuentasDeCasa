@@ -46,6 +46,8 @@ function contenidoCorregirElNombre() {
  *
  * El distintivo va arriba (es el estado de la corrección) y debajo se explica
  * que lo pagado sigue con el nombre viejo hasta que otra persona lo apruebe.
+ * Abajo van los cuatro meses: diciembre, que ya se llama así, y los tres
+ * meses ya pagados, que es lo que espera la aprobación.
  */
 function contenidoCorreccionPendiente() {
   return contenido('Contenido · Corrección pendiente', ANCHO_FORMULARIO, (c) => {
@@ -69,40 +71,79 @@ function contenidoCorreccionPendiente() {
     parrafo(c, 'Texto · Sección', 'Meses', 'Título/Sección', {
       width: ANCHO_FORMULARIO,
     });
-    /* Diciembre ya se llama así (lo previsto); noviembre, lo pagado, sigue con
-     * el nombre viejo hasta que lo apruebe otra persona. */
+    /* Diciembre ya se llama así (lo previsto); los tres meses pagados siguen
+     * con el nombre viejo hasta que lo apruebe otra persona. */
     filaDeMesEn(c, 'Fila · Diciembre', 'Pendiente', 'diciembre de 2026', '4,50 €');
     filaDeMesEn(c, 'Fila · Noviembre', 'Pagado', 'noviembre de 2026', '3,00 €');
+    filaDeMesEn(c, 'Fila · Octubre', 'Pagado', 'octubre de 2026', '3,00 €');
+    filaDeMesEn(c, 'Fila · Septiembre', 'Pagado', 'septiembre de 2026', '3,00 €');
   });
 }
 
 /**
  * «Corrección por aprobar»: lo que ve Bea.
  *
- * El avatar de Ana va arriba (quién lo pide) y el texto dice qué quiere
- * cambiar y en cuántos meses ya pagados. Los dos botones, en una fila: las
- * dos respuestas posibles tienen que verse la una al lado de la otra.
+ * La corrección va en una tarjeta, como la de «Por aceptar» de «Mis deudas»:
+ * arriba, el avatar de Ana con lo que quiere cambiar a su derecha (con 12 px
+ * de aire entre los dos) y, debajo y dentro de la misma tarjeta, los dos
+ * botones, que se reparten el ancho: las dos respuestas posibles tienen que
+ * verse la una al lado de la otra.
  */
 function contenidoCorreccionPorAprobar() {
   return contenido('Contenido · Corrección por aprobar', ANCHO_FORMULARIO, (c) => {
+    const tarjeta = stack(c, {
+      name: 'Item · Corrección por aprobar',
+      layoutMode: 'VERTICAL',
+      itemSpacing: ESPACIO_2,
+      width: ANCHO_FORMULARIO,
+      fills: [tok('bg/surface')],
+      strokes: [tok('border/subtle')],
+      strokeWeight: 1,
+      cornerRadius: RADIO_MD,
+      paddingTop: ESPACIO_3,
+      paddingBottom: ESPACIO_3,
+      paddingLeft: ESPACIO_4,
+      paddingRight: ESPACIO_4,
+    });
+    tarjeta.counterAxisSizingMode = 'FIXED';
+    tarjeta.primaryAxisSizingMode = 'AUTO';
+
+    /* Arriba, el avatar de Ana y, a su derecha, lo que quiere cambiar. */
+    const fila = row(tarjeta, {
+      name: 'Fila · Ana',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_3,
+      counterAxisAlignItems: 'CENTER',
+      width: ANCHO_FORMULARIO - ESPACIO_4 * 2,
+      fills: [],
+    });
+    fila.primaryAxisSizingMode = 'FIXED';
+    fila.counterAxisSizingMode = 'AUTO';
+
     const avatar = variante('Avatar', { Tamaño: '32' }).createInstance();
     avatar.name = 'Avatar · Ana';
-    c.appendChild(avatar);
-    /* El avatar se queda a la izquierda, como el texto que tiene debajo: el
-     * hueco de la ventana centra lo que no se estira. */
-    avatar.layoutAlign = 'MIN';
+    fila.appendChild(avatar);
     const iniciales = avatar.findOne(
       (x) => x.type === 'TEXT' && x.name === 'Texto · Iniciales',
     );
     if (iniciales) iniciales.characters = 'A';
-    parrafo(
-      c,
+
+    /* El texto se estira con la fila y baja de línea: si no, se sale de la
+     * tarjeta. Lo que le queda a la derecha del avatar (32 px) y del aire
+     * (ESPACIO_3) es suyo. */
+    const anchoTexto = ANCHO_FORMULARIO - ESPACIO_4 * 2 - 32 - ESPACIO_3;
+    const aviso = parrafo(
+      fila,
       'Texto · Aviso',
       'Ana quiere cambiar «Jabon» por «Jabón de manos» en 3 meses ya pagados.',
       'Cuerpo',
-      { width: ANCHO_FORMULARIO },
+      { width: anchoTexto },
     );
-    const botones = filaDeBotones(c, 'Botones · Aprobar');
+    aviso.layoutSizingHorizontal = 'FILL';
+
+    /* Abajo, los dos botones, dentro de la misma tarjeta. */
+    const botones = filaDeBotones(tarjeta, 'Botones · Aprobar');
+    botones.layoutSizingHorizontal = 'FILL';
     botonEn(botones, 'Botón · Aprobar', 'Primario', 'Aprobar').layoutSizingHorizontal = 'FILL';
     botonEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar').layoutSizingHorizontal = 'FILL';
   });
