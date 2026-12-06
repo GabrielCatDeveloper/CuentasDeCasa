@@ -1,7 +1,7 @@
 ---
 id: N7
 titulo: Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: E7 N6
 intentos: 0
