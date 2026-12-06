@@ -20,6 +20,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
 - [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
+- [18 · Avisos por Telegram](#18-avisos-por-telegram)
 
 ## 1 · Registro
 
@@ -412,25 +413,31 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
 
 
-## Recorridos pendientes
+## 18 · Avisos por Telegram
 
-- **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **18 · Avisos por Telegram**: faltan Precio sugerido
-
-## Pantallas que no están en ningún recorrido
-
-**Avisos por Telegram**
+**1. Avisos por Telegram** — Ana quiere enterarse de lo que pasa sin abrir la app.
 
 [![Avisos por Telegram](vistas/miniaturas/avisos-por-telegram.png)](vistas/pantallas/avisos-por-telegram.png)
 
-**Código de Telegram**
+**2. Código de Telegram** — Pide un código y se lo manda al bot.
 
 [![Código de Telegram](vistas/miniaturas/codigo-de-telegram.png)](vistas/pantallas/codigo-de-telegram.png)
+
+**3. Telegram enlazado** — Listo: le llegarán los avisos.
+
+[![Telegram enlazado](vistas/miniaturas/telegram-enlazado.png)](vistas/pantallas/telegram-enlazado.png)
+
+**4. Precio sugerido** — El saco de los gatos costó más que lo previsto: la app propone cambiarlo.
+
+[![Precio sugerido](vistas/miniaturas/precio-sugerido.png)](vistas/pantallas/precio-sugerido.png)
+
+
+## Recorridos pendientes
+
+- **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
+
+## Pantallas que no están en ningún recorrido
 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
-
-**Telegram enlazado**
-
-[![Telegram enlazado](vistas/miniaturas/telegram-enlazado.png)](vistas/pantallas/telegram-enlazado.png)

@@ -53,6 +53,7 @@ async function main() {
   buildTelegram(pPantallas);
   buildInvitaciones(pPantallas);
   buildEntrarConUnCodigo(pPantallas);
+  buildPrecioSugerido(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);
