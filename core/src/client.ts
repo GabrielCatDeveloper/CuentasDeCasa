@@ -18,6 +18,8 @@ import type { MeApi } from "./me.ts";
 import { meApi } from "./me.ts";
 import type { MembersApi } from "./members.ts";
 import { membersApi } from "./members.ts";
+import type { NameCorrectionsApi } from "./name-corrections.ts";
+import { nameCorrectionsApi } from "./name-corrections.ts";
 import type { ContributionsApi, ExpensePaymentsApi, PurchasesApi } from "./payments.ts";
 import { contributionsApi, expensePaymentsApi, purchasesApi } from "./payments.ts";
 import type { RecoveryApi } from "./recovery.ts";
@@ -43,6 +45,8 @@ export interface Client {
   readonly expenses: ExpensesApi;
   /** Los cargos de una casa: lo que se debe cada mes. */
   readonly charges: ChargesApi;
+  /** Las correcciones del nombre de lo pagado: las ve la casa y las decide. */
+  readonly nameCorrections: NameCorrectionsApi;
   /** Las aportaciones al bote: lo que cada persona pone. */
   readonly contributions: ContributionsApi;
   /** Los pagos de gastos: lo que se pagó de verdad por cada cargo. */
@@ -73,6 +77,7 @@ export function createClient(opts: ClientOptions): Client {
     members: membersApi(http),
     expenses: expensesApi(http),
     charges: chargesApi(http),
+    nameCorrections: nameCorrectionsApi(http),
     contributions: contributionsApi(http),
     payments: expensePaymentsApi(http),
     purchases: purchasesApi(http),

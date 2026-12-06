@@ -13,6 +13,7 @@ export * from "./src/http.ts";
 export * from "./src/me.ts";
 export * from "./src/members.ts";
 export * from "./src/money.ts";
+export * from "./src/name-corrections.ts";
 export * from "./src/period.ts";
 export * from "./src/plan.ts";
 export * from "./src/payments.ts";

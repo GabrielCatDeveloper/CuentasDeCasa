@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 17:21_
+_Actualizado: 6/12/26, 17:29_
 
-**Tareas:** 79 de 86 hechas (92 %).
-**Ahora:** N10.2 — Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado (en_curso, paso ejecutar).
+**Tareas:** 80 de 86 hechas (93 %).
+**Ahora:** N10.3 — Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 6/12/26, 17:21_
 ### Cola
 
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10.3 — Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar) _(depende de N10.2)_
 - N10.4 — Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones _(depende de N10.3)_
 - N10.5 — Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto _(depende de N10.4)_
 - N10.6 — Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva _(depende de N10.5)_
@@ -30,6 +29,7 @@ _Actualizado: 6/12/26, 17:21_
 
 ### Últimos commits
 
+- `ea32f0c` feat(N10.2): Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado
 - `9c26e48` feat(N10.1): Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra
 - `27101d2` plan(N10): Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
 - `6df2596` feat(N8.5): Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día
@@ -37,7 +37,6 @@ _Actualizado: 6/12/26, 17:21_
 - `0f16bc6` skills(partir-epicas): sondas fuera del repo y grep -F en los criterios
 - `a379562` feat(N8.3): Núcleo de saldos: la API del estado de los gastos y del resumen del mes
 - `4e777d3` feat(N8.2): Núcleo de saldos: la API del saldo de la casa y del detalle de una persona
-- `c3df1f2` tasks(N8-notas.md): respuestas del principal a las notas de la épica
 
 <!-- estado:fin -->
 
@@ -51,6 +50,8 @@ _Actualizado: 6/12/26, 17:21_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N10.3 (6/12/26): cerrada la API de las correcciones del nombre de lo pagado (`NameCorrectionsApi` con `list`, `approve` y `reject` en `core/src/name-corrections.ts`, más `client.nameCorrections` y el export en `core/mod.ts`), con 3 tests contra el servidor real y 131 tests en verde · dudas: el export nuevo va justo después de la línea de `money.ts`, como manda el brief, pero en ese fichero `period.ts` y `plan.ts` van antes que `payments.ts` (el brief daba el orden inverso).
 
 - N10.2 (6/12/26): cerrada la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado (`ChargesApi` gana `skip`, `unskip`, `postpone` y `unpostpone`, y su `update` devuelve `Charge | NameCorrection`), con 3 tests contra el servidor real y 128 tests en verde · dudas: el `export * from "./src/plan.ts";` va justo después de la línea de `period.ts`, como manda el brief, pero en ese fichero `period.ts` va antes que `payments.ts` (el brief daba el orden inverso); el cargo previsto del test del nombre sale del mismo gasto «Jabon» del mes siguiente.
 
