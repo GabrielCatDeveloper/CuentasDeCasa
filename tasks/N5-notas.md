@@ -58,3 +58,13 @@ mínimas, así que **no** hay un test suyo; queda para quien lo necesite.
 `GET .../charges` genera al vuelo los cargos de **`periodOf(new Date())`**, no del periodo que se
 pida en el filtro. Por eso el test de la lista usa `periodOf(new Date())` y no un mes escrito a
 mano: con un mes fijo el cargo de ese mes no existiría todavía.
+
+## Respuestas del principal (06/12/2026)
+
+- **1**: bien copiar los 14 campos de `ChargeOut` ya en N5.1 (manda `openapi.json`). Los «gana» de N6
+  y N10 se leen como «añade lo que falte»: si el campo ya está, no se toca.
+- **2**: bien. Cada épica añade su sección con el nombre de lo que cubre: N6 «Bote, pagos y
+  compras», N7 «Cuenta personal», N8 «Saldos y resumen del mes», N9 «Historial, avisos e
+  invitaciones», N10 «Lo previsto y lo pagado». N8 hace la lista de todas las funciones agrupadas
+  como en la app y deja el README en ese orden.
+- **3 y 4**: aceptadas tal como están.
