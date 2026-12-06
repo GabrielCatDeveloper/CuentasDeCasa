@@ -763,6 +763,359 @@ function crearFila(tipo) {
   return c;
 }
 
+/* ---------- Casilla ---------- */
+
+/**
+ * La casilla de marcar: el cuadrado y, si está marcada, la marca.
+ *
+ * La marca es el icono «check», no solo el color: el estado no se puede
+ * decir solo con el color (cdc-accesibilidad). El texto va debajo del
+ * cuadrado y, en D6, no se enseña: el nombre de la persona ya dice a quién
+ * es la casilla y «Marcada» no cabe en los 24 px de ancho.
+ *
+ * @param {string} estado  Marcada o Sin marcar
+ */
+function crearCasilla(estado) {
+  const marcada = estado === 'Marcada';
+  const c = comp('Estado=' + estado, true, ESPACIO_6, null);
+  c.itemSpacing = ESPACIO_1;
+  /* El cuadrado va centrado: el texto de abajo es más ancho que él. */
+  c.counterAxisAlignItems = 'CENTER';
+  c.fills = [];
+
+  const marco = frame(c, {
+    name: 'Marco · Casilla',
+    layoutMode: 'NONE',
+    width: ESPACIO_6,
+    height: ESPACIO_6,
+    cornerRadius: RADIO_SM,
+    fills: [tok(marcada ? 'accent' : 'bg/surface')],
+    strokes: [tok('border/strong')],
+    strokeWeight: 1,
+  });
+
+  if (marcada) {
+    /* La marca, centrada en el cuadrado. */
+    const icono = iconoEn(marco, 'check', ESPACIO_4, tok('text/on-accent'), 'Icono · Casilla');
+    icono.x = ESPACIO_1;
+    icono.y = ESPACIO_1;
+  }
+
+  const etiqueta = texto(c, {
+    name: 'Texto · Casilla',
+    characters: estado,
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/secondary')],
+  }, 'Etiqueta');
+  etiqueta.visible = false;
+
+  return c;
+}
+
+/* ---------- Fila de persona ---------- */
+
+/**
+ * La fila de una persona: su avatar, su nombre y lo que lleva a la derecha.
+ *
+ * La variante con casilla lleva la casilla; la de sin casilla lleva el
+ * distintivo, que quien la use cambia con `swapComponent`: dentro de una
+ * instancia no se puede añadir una capa, solo cambiarla.
+ *
+ * @param {string} casilla  Sin casilla, Marcada o Sin marcar
+ */
+function crearFilaPersona(casilla) {
+  const c = comp('Casilla=' + casilla, false, ANCHO_FORMULARIO, ALTO_FILA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = ESPACIO_3;
+  c.paddingBottom = ESPACIO_3;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.cornerRadius = RADIO_MD;
+  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+
+  const avatar = variante('Avatar', { Tamaño: '32' }).createInstance();
+  avatar.name = 'Avatar · Fila';
+  c.appendChild(avatar);
+
+  const cuerpo = stack(c, {
+    name: 'Cuerpo · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    fills: [],
+  });
+  texto(cuerpo, {
+    name: 'Texto · Título',
+    characters: 'Ana',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+  texto(cuerpo, {
+    name: 'Texto · Detalle',
+    characters: '@ana',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  /* Lo de la derecha: el estado (su texto) y, debajo, el distintivo o la
+   * casilla. */
+  const derecha = frame(c, {
+    name: 'Derecha · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'MAX',
+    fills: [],
+  });
+
+  /* El estado no se ve en el componente: quien lo use le cambia el texto y
+   * lo enseña. */
+  const estado = texto(derecha, {
+    name: 'Texto · Estado',
+    characters: 'Tú',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+  estado.visible = false;
+
+  if (casilla === 'Sin casilla') {
+    /* La ranura del distintivo: dentro de una instancia no se puede añadir
+     * una capa, así que la fila la trae puesta y quien la usa la cambia. */
+    const distintivo = variante('Distintivo de estado', { Estado: 'Pendiente' }).createInstance();
+    distintivo.name = 'Distintivo · Estado';
+    derecha.appendChild(distintivo);
+  } else {
+    const caja = variante('Casilla', { Estado: casilla }).createInstance();
+    caja.name = 'Casilla · Persona';
+    derecha.appendChild(caja);
+  }
+
+  return c;
+}
+
+/* ---------- Fila de gasto ---------- */
+
+/**
+ * La fila de un gasto: su nombre, cada cuánto se paga y el importe.
+ *
+ * La variante con estado lleva el distintivo debajo del importe.
+ *
+ * @param {string} tipo  Normal o Con estado
+ */
+function crearFilaGasto(tipo) {
+  const c = comp('Tipo=' + tipo, false, ANCHO_FORMULARIO, ALTO_FILA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = ESPACIO_3;
+  c.paddingBottom = ESPACIO_3;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.cornerRadius = RADIO_MD;
+  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+
+  const cuerpo = stack(c, {
+    name: 'Cuerpo · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    fills: [],
+  });
+  texto(cuerpo, {
+    name: 'Texto · Título',
+    characters: 'IBI',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+  texto(cuerpo, {
+    name: 'Texto · Detalle',
+    characters: 'Cada año',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  /* El importe y, debajo, el distintivo: el estado no cabe al lado del
+   * importe (el distintivo es largo) y así la fila no se sale de ancho. */
+  const derecha = frame(c, {
+    name: 'Derecha · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'MAX',
+    fills: [],
+  });
+  texto(derecha, {
+    name: 'Texto · Importe',
+    characters: '600,00 €',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Importe');
+
+  if (tipo === 'Con estado') {
+    const distintivo = variante('Distintivo de estado', { Estado: 'Pendiente' }).createInstance();
+    distintivo.name = 'Distintivo · Estado';
+    derecha.appendChild(distintivo);
+  }
+
+  return c;
+}
+
+/* ---------- Fila de mes ---------- */
+
+/**
+ * La fila de un mes de un gasto: el mes, lo que se prevé y su estado.
+ *
+ * @param {string} estado  Pendiente o Pagado
+ */
+function crearFilaMes(estado) {
+  const c = comp('Estado=' + estado, false, ANCHO_FORMULARIO, ALTO_FILA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = ESPACIO_3;
+  c.paddingBottom = ESPACIO_3;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.cornerRadius = RADIO_MD;
+  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+
+  /* El mes y su importe van en el cuerpo, uno debajo del otro. */
+  const cuerpo = stack(c, {
+    name: 'Cuerpo · Fila',
+    layoutMode: 'VERTICAL',
+    itemSpacing: ESPACIO_1,
+    fills: [],
+  });
+  texto(cuerpo, {
+    name: 'Texto · Mes',
+    characters: 'diciembre de 2026',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+  texto(cuerpo, {
+    name: 'Texto · Importe',
+    characters: '3,00 €',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Importe');
+
+  /* El estado del mes: con su icono y su texto, no solo con el color. */
+  const distintivo = variante('Distintivo de estado', { Estado: estado }).createInstance();
+  distintivo.name = 'Distintivo · Estado';
+  c.appendChild(distintivo);
+
+  return c;
+}
+
+/* ---------- Selector de opciones ---------- */
+
+/**
+ * El selector con muchas opciones: cuatro o cinco.
+ *
+ * El «Selector» de D2 tiene tres segmentos fijos; este tiene los que haga
+ * falta. Los segmentos se nombran por su número porque su texto cambia en
+ * cada pantalla: quien lo use cambia el `characters` de cada texto.
+ *
+ * @param {number} cantidad  cuántas opciones tiene (4 o 5)
+ * @param {string} estado    Cerrado o Abierto
+ */
+function crearSelectorOpciones(cantidad, estado) {
+  const c = comp('Cantidad=' + cantidad + ', Estado=' + estado, true, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_2;
+  c.fills = [];
+
+  const marco = frame(c, {
+    name: 'Marco · Selector',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    width: ANCHO_FORMULARIO,
+    height: ALTO_BOTON,
+    paddingLeft: ESPACIO_3,
+    paddingRight: ESPACIO_3,
+    cornerRadius: RADIO_SM,
+    fills: [tok('bg/surface')],
+    strokes: [tok('border/subtle')],
+    strokeWeight: 1,
+  });
+  marco.primaryAxisAlignItems = 'SPACE_BETWEEN';
+  marco.counterAxisAlignItems = 'CENTER';
+
+  texto(marco, {
+    name: 'Texto · Opción',
+    characters: 'Opción',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
+
+  /* La flecha gira al abrirse: la forma dice si el desplegable está abierto. */
+  chevronEn(marco, estado === 'Abierto' ? 'arriba' : 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Desplegar');
+
+  if (estado === 'Abierto') {
+    /* Los segmentos se reparten en dos filas si no caben. */
+    const segmentos = frame(c, {
+      name: 'Marco · Segmentos',
+      layoutMode: 'HORIZONTAL',
+      layoutWrap: 'WRAP',
+      itemSpacing: ESPACIO_1,
+      counterAxisSpacing: ESPACIO_1,
+      width: ANCHO_FORMULARIO,
+      height: ALTO_BOTON,
+      padding: ESPACIO_1,
+      cornerRadius: RADIO_SM,
+      fills: [tok('bg/inset')],
+    });
+    /* El alto crece con las filas de segmentos. */
+    segmentos.counterAxisSizingMode = 'AUTO';
+
+    for (let i = 1; i <= cantidad; i++) {
+      const elegida = i === 1;
+      const segmento = frame(segmentos, {
+        name: 'Segmento · ' + i,
+        layoutMode: 'HORIZONTAL',
+        width: 100,
+        height: ESPACIO_6,
+        paddingLeft: ESPACIO_3,
+        paddingRight: ESPACIO_3,
+        paddingTop: ESPACIO_1,
+        paddingBottom: ESPACIO_1,
+        cornerRadius: RADIO_SM,
+        fills: [tok(elegida ? 'bg/surface' : 'bg/inset')],
+        strokes: [tok(elegida ? 'border/subtle' : 'bg/inset')],
+        strokeWeight: 1,
+      });
+      segmento.primaryAxisAlignItems = 'CENTER';
+      segmento.counterAxisAlignItems = 'CENTER';
+      /* El ancho lo pide el texto, no un número fijo: con «Cada dos meses» un
+       * ancho fijo lo solaparía con el siguiente. */
+      segmento.layoutSizingHorizontal = 'HUG';
+      segmento.minWidth = 100;
+
+      texto(segmento, {
+        name: 'Texto · ' + i,
+        characters: String(i),
+        size: 14,
+        weight: elegida ? 'SemiBold' : 'Regular',
+        fills: [tok(elegida ? 'text/primary' : 'text/secondary')],
+      }, elegida ? 'Cuerpo/Fuerte' : 'Pequeño');
+    }
+  }
+
+  return c;
+}
+
 /* ---------- Tarjeta ---------- */
 
 function crearTarjeta() {
@@ -1403,6 +1756,83 @@ function buildComponents(page) {
       celda.appendChild(instancia);
     });
     conjunto('Fila de lista', variantes, bloque, 2);
+  }
+
+  /* ---- Casilla ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Casilla', 'Estado');
+    const variantes = [];
+    ['Marcada', 'Sin marcar'].forEach((estado) => {
+      const v = crearCasilla(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 120);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Casilla', variantes, bloque, 2);
+  }
+
+  /* ---- Fila de persona ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de persona', 'Casilla');
+    const variantes = [];
+    ['Sin casilla', 'Marcada', 'Sin marcar'].forEach((casilla) => {
+      const v = crearFilaPersona(casilla);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Fila de persona', variantes, bloque, 2);
+  }
+
+  /* ---- Fila de gasto ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de gasto', 'Tipo');
+    const variantes = [];
+    ['Normal', 'Con estado'].forEach((tipo) => {
+      const v = crearFilaGasto(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Fila de gasto', variantes, bloque, 2);
+  }
+
+  /* ---- Fila de mes ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de mes', 'Estado');
+    const variantes = [];
+    ['Pendiente', 'Pagado'].forEach((estado) => {
+      const v = crearFilaMes(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Fila de mes', variantes, bloque, 2);
+  }
+
+  /* ---- Selector de opciones ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Selector de opciones', 'Cantidad · Estado');
+    const variantes = [];
+    [4, 5].forEach((cantidad) => {
+      ['Cerrado', 'Abierto'].forEach((estado) => {
+        const v = crearSelectorOpciones(cantidad, estado);
+        variantes.push(v);
+        const celda = celdaVariante(muestras, v.name, 380);
+        const instancia = v.createInstance();
+        instancia.name = v.name;
+        celda.appendChild(instancia);
+      });
+    });
+    conjunto('Selector de opciones', variantes, bloque, 2);
   }
 
   /* ---- Tarjeta ---- */

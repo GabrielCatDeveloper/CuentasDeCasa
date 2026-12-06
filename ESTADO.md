@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 1:36_
+_Actualizado: 6/12/26, 2:30_
 
-**Tareas:** 8 de 23 hechas (35 %).
-**Ahora:** F3 — Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas» (en_curso, paso ejecutar).
+**Tareas:** 10 de 31 hechas (32 %).
+**Ahora:** D6.1 — Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones) (revision, paso revisar).
 
 ### Etapas
 
@@ -16,36 +16,42 @@ _Actualizado: 6/12/26, 1:36_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████░░░░░` | 6/13 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `██████░░░░` | 8/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D6 — Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto _(depende de D5 F3)_
-- D7 — Épica · Prototipo: el mes, marcar como pagado (de dónde ha salido el dinero), no pagar este mes y las reservas del bote _(depende de D6)_
+- D6.2 — Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos») _(depende de D6.1)_
+- D6.3 — Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual) _(depende de D6.1)_
+- D6.4 — Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo _(depende de D6.1)_
+- D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado _(depende de D6.1)_
+- D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito _(depende de D6.2 D6.3 D6.4 D6.5)_
+- D7 — Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote _(depende de D6)_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
+- F4 — Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes _(depende de F3)_
+- F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de D6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
+- N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
 - W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta _(depende de W1)_
 - W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de W2)_
 - W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `3f6ee3f` D7, F5 y N10: pagado, aplazado o eliminado, y corregir el nombre de lo pagado
+- `e4bbc22` plan(D6): Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
+- `fd75907` F4: dejar de ser admin es tu decisión y nadie más la cancela
+- `8d60666` feat(F3): Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas»
 - `b705199` feat(F2): Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo
 - `ed5e525` Recorridos numerados, gastos rehechos (D6–D8), F2, F3 e imágenes de una vez
 - `7e740d5` feat(D5): Prototipo: pantallas de casas y miembros
 - `ab3639c` feat(F1): Prototipo: el contenido de un formulario deja sitio a la barra de acciones
-- `158a8f5` F1: el contenido de un formulario deja sitio a la barra de acciones
-- `1797d6d` feat(D4): Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
-- `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
-- `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
 
 <!-- estado:fin -->
 
@@ -59,6 +65,9 @@ _Actualizado: 6/12/26, 1:36_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D6.1 (6/12/26): los cinco conjuntos nuevos en «01 · Componentes» (Casilla, Fila de persona, Fila de gasto, Fila de mes y Selector de opciones), cada uno con sus variantes y su muestra · lint con 0 errores y 0 avisos.
+- D6.1 (6/12/26): dudas: en «Fila de gasto» el distintivo va en un marco `Derecha · Fila` (como en «Fila de persona»), debajo del importe, porque al lado la fila de «Netflix» se salía de ancho · el texto de ejemplo de «Texto · Opción» es «Opción» y el de «Texto · Estado» es «Tú», porque el brief no da ninguno.
 
 - F3 (6/12/26): «03 · Pantallas» agrupada por recorrido: 11 secciones (una por recorrido, en el orden de `design/flujos.json`), con sus pasos de izquierda a derecha y debajo el texto del paso; las pantallas repetidas son copias con `clone()` y las que aún no existen se saltan · lint con 0 errores y 0 avisos.
 - F3 (6/12/26): dudas: en «Sin recorrido» quedan las cinco pantallas de muestra de D3, porque no salen en ningún recorrido · `vistas.py` sigue contando «Miembro», «Salir de la casa» y «No puedes salir» como sueltas: mira solo los recorridos completos, y el 13 aún no lo está.
