@@ -1,5 +1,6 @@
 import { assertEquals, assertExists, assertRejects } from "@std/assert";
 import { addMonths, ApiError, periodOf } from "../mod.ts";
+import type { Charge } from "../mod.ts";
 import { registered } from "./helpers.ts";
 
 /** Ana (admin), Bea (editor) y Carlos (member) en la misma casa. */
@@ -239,7 +240,9 @@ Deno.test("cambiar el importe reparte otra vez con los mismos pesos", async () =
 
   // El importe nuevo se reparte con los mismos pesos congelados: 6000 son
   // 2000 y 4000.
-  const cambiado = await bea.client.charges.update(casa.id, cargo.id, { amountCents: 6000 });
+  const cambiado = await bea.client.charges.update(casa.id, cargo.id, {
+    amountCents: 6000,
+  }) as Charge;
   assertEquals(cambiado.amountCents, 6000);
   const parteAna = cambiado.shares.find((p) => p.userId === ana.me.id);
   assertExists(parteAna);
@@ -255,7 +258,7 @@ Deno.test("cambiar el importe reparte otra vez con los mismos pesos", async () =
   // Cambiar solo el nombre no toca el reparto.
   const renombrado = await bea.client.charges.update(casa.id, cargo.id, {
     name: "Veterinario 24 h",
-  });
+  }) as Charge;
   assertEquals(renombrado.name, "Veterinario 24 h");
   assertEquals(renombrado.amountCents, 6000);
   const parteAna2 = renombrado.shares.find((p) => p.userId === ana.me.id);

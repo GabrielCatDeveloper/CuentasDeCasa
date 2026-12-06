@@ -1,5 +1,21 @@
 import type { Http } from "./http.ts";
-import type { Charge, ChargeInput, GenerateResult } from "./types.ts";
+import type { Charge, ChargeInput, GenerateResult, NameCorrection } from "./types.ts";
+
+/** Lo que decide la casa al saltarse un cargo: solo este mes o este y los siguientes. */
+export type SkipScope = "this_month" | "cancel_recurring";
+
+/**
+ * El cambio de un cargo. Con `name` sobre un cargo **pagado** el servidor no
+ * devuelve el cargo: devuelve la **corrección de nombre** pendiente (202), o la
+ * corrección ya aprobada (200) si la casa tiene un solo miembro.
+ *
+ * El cuerpo del servidor solo admite `name` y `amountCents`: `correctPaid` **no**
+ * va aquí (es del `PATCH` del **gasto**).
+ */
+export interface ChargeNameUpdate {
+  name?: string;
+  amountCents?: number;
+}
 
 export interface ChargesApi {
   /** GET /houses/:houseId/charges — los cargos de la casa (con filtro). */
@@ -13,14 +29,26 @@ export interface ChargesApi {
   generate(houseId: string, period: string): Promise<GenerateResult>;
   /** POST /houses/:houseId/charges — crea un cargo suelto (201). */
   create(houseId: string, input: ChargeInput): Promise<Charge>;
-  /** PATCH /houses/:houseId/charges/:chargeId — cambia el nombre o el importe. */
+  /**
+   * PATCH /houses/:houseId/charges/:chargeId — cambia el nombre o el importe.
+   * Con **solo** `name` sobre un cargo pagado devuelve la corrección de nombre
+   * (202 pendiente, 200 ya aprobada), no el cargo.
+   */
   update(
     houseId: string,
     chargeId: string,
-    patch: { name?: string; amountCents?: number },
-  ): Promise<Charge>;
+    patch: ChargeNameUpdate,
+  ): Promise<Charge | NameCorrection>;
   /** DELETE /houses/:houseId/charges/:chargeId — borra el cargo (204). */
   remove(houseId: string, chargeId: string): Promise<void>;
+  /** POST /houses/:houseId/charges/:chargeId/skip — no pagar el cargo (200). */
+  skip(houseId: string, chargeId: string, scope: SkipScope): Promise<Charge>;
+  /** POST /houses/:houseId/charges/:chargeId/unskip — volver a prever el cargo (200). */
+  unskip(houseId: string, chargeId: string): Promise<Charge>;
+  /** POST /houses/:houseId/charges/:chargeId/postpone — aplazar el cargo al mes siguiente (200). */
+  postpone(houseId: string, chargeId: string): Promise<Charge>;
+  /** POST /houses/:houseId/charges/:chargeId/unpostpone — devolver el cargo a su mes (200). */
+  unpostpone(houseId: string, chargeId: string): Promise<Charge>;
 }
 
 /**
@@ -51,12 +79,23 @@ export function chargesApi(http: Http): ChargesApi {
     // El cuerpo va entero: el servidor lo valida y reparte el cargo con los
     // pesos que se le dan.
     create: (houseId, input) => http.request<Charge>("POST", base(houseId), { body: input }),
+    // El `update` puede devolver el cargo o la corrección de su nombre: el
+    // servidor decide cuál (202 o 200), así que aquí se devuelve tal cual.
     update: (houseId, chargeId, patch) =>
-      http.request<Charge>("PATCH", cargo(houseId, chargeId), { body: patch }),
+      http.request<Charge | NameCorrection>("PATCH", cargo(houseId, chargeId), { body: patch }),
     remove: async (houseId, chargeId) => {
       // El 204 no tiene cuerpo: `Http` devuelve undefined.
       await http.request<void>("DELETE", cargo(houseId, chargeId));
     },
+    // El alcance va en el cuerpo; el resto de las cuatro no lleva cuerpo.
+    skip: (houseId, chargeId, scope) =>
+      http.request<Charge>("POST", `${cargo(houseId, chargeId)}/skip`, { body: { scope } }),
+    unskip: (houseId, chargeId) =>
+      http.request<Charge>("POST", `${cargo(houseId, chargeId)}/unskip`),
+    postpone: (houseId, chargeId) =>
+      http.request<Charge>("POST", `${cargo(houseId, chargeId)}/postpone`),
+    unpostpone: (houseId, chargeId) =>
+      http.request<Charge>("POST", `${cargo(houseId, chargeId)}/unpostpone`),
   };
 }
 
