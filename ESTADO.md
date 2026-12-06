@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 14:22_
+_Actualizado: 6/12/26, 14:33_
 
-**Tareas:** 60 de 69 hechas (87 %).
-**Ahora:** N6.1 — Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero (en_curso, paso ejecutar).
+**Tareas:** 61 de 69 hechas (88 %).
+**Ahora:** N6.2 — Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 14:22_
 
 ### Cola
 
-- N6.2 — Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) _(depende de N6.1)_
 - N6.3 — Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar) _(depende de N6.2)_
 - N6.4 — Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso) _(depende de N6.3)_
 - N6.5 — Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día _(depende de N6.4)_
@@ -32,14 +31,14 @@ _Actualizado: 6/12/26, 14:22_
 
 ### Últimos commits
 
+- `e9d41a2` tasks(N6): respuestas del principal a las notas de la épica
+- `fc3bf13` feat(N6.1): Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero
 - `3be7c4d` plan(N6): Épica · Núcleo del bote, los pagos de gastos y las compras
 - `7e4ac6e` feat(N5.4): Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día
 - `d596a6c` feat(N5.3): Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo
 - `50e023f` feat(N5.2): Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo
 - `eb3dafa` tasks(N5): respuestas del principal a las notas de la épica
 - `f021ef5` feat(N5.1): Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo)
-- `e1f1216` plan(N5): Épica · Núcleo de cargos por periodo
-- `07d70b0` feat(W4): Núcleo de gastos: catálogo de la casa y reparto asignado
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 6/12/26, 14:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N6.2 (6/12/26): corregido el filtrado de `list`: la casa del test tiene dos aportaciones (la de Carlos, confirmada, y la de Bea, pendiente) y se comprueba longitud e id de `list` sin filtro (2), por `status: "confirmed"` (1), por `status: "pending"` (1) y por `userId` (1) · dudas: ninguna; quitando `status`, `userId` o la query entera, el test falla.
+
+- N6.2 (6/12/26): cerrada la API de las aportaciones (`ContributionsApi` en `core/src/payments.ts`, `client.contributions` y el export en `core/mod.ts`): registrar, listar con filtro, ver, cambiar, borrar, confirmar y rechazar, con 7 tests contra el servidor real y 68 tests en verde · dudas: una aportación ya decidida no se puede borrar (409 `not_pending`), así que el borrado se prueba con una pendiente; `paidBy` sigue fuera (es de N7).
 
 - N6.1 (6/12/26): cerrados los tipos del bote copiados del servidor (`Contribution`, `ContributionInput`, `Payer`, `ExpensePayment`, `ExpensePaymentInput`, `Purchase`, `PurchaseInput` y `PaymentStatus`), las tres funciones puras de `core/src/payments.ts` y el filtro `status` de `charges.list` · 6 tests nuevos sin servidor y 61 tests en verde · dudas: el brief dice «16 campos» de `ExpensePayment`, pero `expensePaymentOutSchema` del servidor tiene 15; se han copiado los 15 del servidor tal cual.
 

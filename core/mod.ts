@@ -11,5 +11,6 @@ export * from "./src/me.ts";
 export * from "./src/members.ts";
 export * from "./src/money.ts";
 export * from "./src/period.ts";
+export * from "./src/payments.ts";
 export * from "./src/recovery.ts";
 export * from "./src/types.ts";

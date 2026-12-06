@@ -1,4 +1,5 @@
-import type { Charge, Payer } from "./types.ts";
+import type { Http } from "./http.ts";
+import type { Charge, Contribution, ContributionInput, Payer, PaymentStatus } from "./types.ts";
 
 /**
  * Los céntimos que ponen los pagadores, sumados. Es el importe real del
@@ -46,4 +47,62 @@ export function unpaidCharges(charges: Charge[]): Charge[] {
   // Se trabaja sobre una copia: los cargos que llegan no se tocan, y el
   // orden en que vienen es el que se devuelve.
   return [...charges].filter((cargo) => cargo.paymentId === null);
+}
+
+export interface ContributionsApi {
+  /** POST /houses/:houseId/contributions — registra una aportación (201). */
+  create(houseId: string, input: ContributionInput): Promise<Contribution>;
+  /** GET /houses/:houseId/contributions — las aportaciones de la casa (con filtro). */
+  list(
+    houseId: string,
+    filter?: { userId?: string; status?: PaymentStatus },
+  ): Promise<Contribution[]>;
+  /** GET /houses/:houseId/contributions/:contributionId — una aportación. */
+  get(houseId: string, contributionId: string): Promise<Contribution>;
+  /** PATCH /houses/:houseId/contributions/:contributionId — cambia el importe o la nota. */
+  update(
+    houseId: string,
+    contributionId: string,
+    patch: { amountCents?: number; note?: string | null },
+  ): Promise<Contribution>;
+  /** DELETE /houses/:houseId/contributions/:contributionId — borra la aportación (204). */
+  remove(houseId: string, contributionId: string): Promise<void>;
+  /** POST /houses/:houseId/contributions/:contributionId/confirm — la confirma (200). */
+  confirm(houseId: string, contributionId: string): Promise<Contribution>;
+  /** POST /houses/:houseId/contributions/:contributionId/reject — la rechaza (200). */
+  reject(houseId: string, contributionId: string): Promise<Contribution>;
+}
+
+/**
+ * Las aportaciones al bote: lo que cada persona pone en el dinero común.
+ *
+ * Verlas puede cualquiera de la casa; registrarlas, cambiarlas y borrarlas es
+ * de quien las registra; confirmarlas y rechazarlas, de un tesorero.
+ */
+export function contributionsApi(http: Http): ContributionsApi {
+  const base = (houseId: string) => `/houses/${encodeURIComponent(houseId)}/contributions`;
+  const aportacion = (houseId: string, contributionId: string) =>
+    `${base(houseId)}/${encodeURIComponent(contributionId)}`;
+  return {
+    // El cuerpo va entero: el servidor lo valida.
+    create: (houseId, input) => http.request<Contribution>("POST", base(houseId), { body: input }),
+    // El filtro que no viene no se manda: el servidor lo toma como "todos".
+    list: (houseId, filter = {}) =>
+      http.request<Contribution[]>("GET", base(houseId), {
+        query: { userId: filter.userId, status: filter.status },
+      }),
+    get: (houseId, contributionId) =>
+      http.request<Contribution>("GET", aportacion(houseId, contributionId)),
+    update: (houseId, contributionId, patch) =>
+      http.request<Contribution>("PATCH", aportacion(houseId, contributionId), { body: patch }),
+    remove: async (houseId, contributionId) => {
+      // El 204 no tiene cuerpo: `Http` devuelve undefined.
+      await http.request<void>("DELETE", aportacion(houseId, contributionId));
+    },
+    // Sin cuerpo: la aportación que se decide ya está en la URL.
+    confirm: (houseId, contributionId) =>
+      http.request<Contribution>("POST", `${aportacion(houseId, contributionId)}/confirm`),
+    reject: (houseId, contributionId) =>
+      http.request<Contribution>("POST", `${aportacion(houseId, contributionId)}/reject`),
+  };
 }
