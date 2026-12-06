@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 9:54_
+_Actualizado: 6/12/26, 10:00_
 
-**Tareas:** 36 de 52 hechas (69 %).
-**Ahora:** D9.4 — Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto» (revision, paso revisar).
+**Tareas:** 37 de 52 hechas (71 %).
+**Ahora:** D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 9:54_
 
 ### Cola
 
-- D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» _(depende de D9.4)_
 - D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» _(depende de D9.5)_
 - D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito _(depende de D9.6)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
@@ -39,6 +38,7 @@ _Actualizado: 6/12/26, 9:54_
 
 ### Últimos commits
 
+- `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 - `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
 - `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
 - `bacf5d9` D9: los totales de «Mis deudas» cuadran y «Apuntar una deuda» tiene dos versiones
@@ -46,7 +46,6 @@ _Actualizado: 6/12/26, 9:54_
 - `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
 - `3756bb0` feat(D8.6): Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros
 - `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
-- `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
 
 <!-- estado:fin -->
 
@@ -60,6 +59,9 @@ _Actualizado: 6/12/26, 9:54_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.5 (6/12/26): cerradas las dos pantallas («Pantalla · Deuda» y «Pantalla · Deuda por aceptar»), cada una instancia de «Ventana · Detalle» con su «Contenido · …» en «04 · Contenidos» y la pestaña «Cuenta»; en «Deuda» la fila de la devolución usa la «Fila de gasto» con el «Texto · Detalle» tapado y el distintivo cambiado a «Pagado» (icono ✓ y texto) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D9.5 (6/12/26): dudas: el importe «25,00 €» y el apoyo «Quedan de 45,00 €» no cuadran entre sí, pero son los textos de la épica y no se tocan (`tasks/D9-notas.md`, punto 1) · «Deuda por aceptar» sale en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: el recorrido 16 sigue incompleto (le faltan las pantallas de D9.6) y `design/flujos.json` no se toca.
 
 - D9.4 (6/12/26): cerradas las tres pantallas («Pantalla · Contactos», «Pantalla · Nuevo contacto» y «Pantalla · No se puede borrar el contacto»), cada una instancia de su ventana («Detalle», «Formulario» y «Diálogo · Confirmar») con su «Contenido · …» en «04 · Contenidos»; las dos primeras con la pestaña «Cuenta» y el diálogo sin barra de pestañas, con el «Cancelar» y el «Texto de apoyo» tapados y el «Confirmar» renombrado a «Botón · Entendido» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D9.4 (6/12/26): dudas: el «Entendido» sale en rojo (tipo «Peligro» del «Botón · Confirmar» de la ventana), como ya pasaba en «No puedes dejar de ser admin» y en «No puedes salir con saldo» · la épica no dice cómo se borra un contacto, así que las filas no llevan botón de borrar (está en `tasks/D9-notas.md`, punto 3).

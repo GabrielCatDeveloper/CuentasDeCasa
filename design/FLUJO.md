@@ -17,6 +17,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
+- [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 
 ## 1 · Registro
 
@@ -330,44 +331,56 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Invitación no válida](vistas/miniaturas/invitacion-no-valida.png)](vistas/pantallas/invitacion-no-valida.png)
 
 
+## 15 · Le presto dinero a alguien que no usa la app
+
+La cuenta personal es privada: solo la ve quien la lleva.
+
+**1. Sin deudas** — Ana aún no tiene nada apuntado.
+
+[![Sin deudas](vistas/miniaturas/sin-deudas.png)](vistas/pantallas/sin-deudas.png)
+
+**2. Contactos** — Añade a Marta, que no usa la app.
+
+[![Contactos](vistas/miniaturas/contactos.png)](vistas/pantallas/contactos.png)
+
+**3. Nuevo contacto** — Escribe su nombre.
+
+[![Nuevo contacto](vistas/miniaturas/nuevo-contacto.png)](vistas/pantallas/nuevo-contacto.png)
+
+**4. Apuntar una deuda** — Marta le debe 45,00 € de una cena. Con un contacto no hay nada que aceptar.
+
+[![Apuntar una deuda](vistas/miniaturas/apuntar-una-deuda.png)](vistas/pantallas/apuntar-una-deuda.png)
+
+**5. Deuda** — Marta le devuelve 20,00 €: quedan 25,00 €.
+
+[![Deuda](vistas/miniaturas/deuda.png)](vistas/pantallas/deuda.png)
+
+**6. No se puede borrar el contacto** — No puede borrar a Marta mientras tenga deudas.
+
+[![No se puede borrar el contacto](vistas/miniaturas/no-se-puede-borrar-el-contacto.png)](vistas/pantallas/no-se-puede-borrar-el-contacto.png)
+
+
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **15 · Le presto dinero a alguien que no usa la app**: faltan Deuda
-- **16 · Una deuda con alguien de casa**: faltan Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar
+- **16 · Una deuda con alguien de casa**: faltan Apuntar una devolución, Devolución demasiado grande, Devolución por confirmar
 - **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
 
-**Apuntar una deuda**
-
-[![Apuntar una deuda](vistas/miniaturas/apuntar-una-deuda.png)](vistas/pantallas/apuntar-una-deuda.png)
-
 **Apuntar una deuda (lo ve Bea)**
 
 [![Apuntar una deuda (lo ve Bea)](vistas/miniaturas/apuntar-una-deuda-lo-ve-bea.png)](vistas/pantallas/apuntar-una-deuda-lo-ve-bea.png)
 
-**Contactos**
+**Deuda por aceptar**
 
-[![Contactos](vistas/miniaturas/contactos.png)](vistas/pantallas/contactos.png)
+[![Deuda por aceptar](vistas/miniaturas/deuda-por-aceptar.png)](vistas/pantallas/deuda-por-aceptar.png)
 
 **Mis deudas**
 
 [![Mis deudas](vistas/miniaturas/mis-deudas.png)](vistas/pantallas/mis-deudas.png)
 
-**No se puede borrar el contacto**
-
-[![No se puede borrar el contacto](vistas/miniaturas/no-se-puede-borrar-el-contacto.png)](vistas/pantallas/no-se-puede-borrar-el-contacto.png)
-
-**Nuevo contacto**
-
-[![Nuevo contacto](vistas/miniaturas/nuevo-contacto.png)](vistas/pantallas/nuevo-contacto.png)
-
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
-
-**Sin deudas**
-
-[![Sin deudas](vistas/miniaturas/sin-deudas.png)](vistas/pantallas/sin-deudas.png)
