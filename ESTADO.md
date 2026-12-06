@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 10:47_
+_Actualizado: 6/12/26, 10:58_
 
-**Tareas:** 41 de 59 hechas (69 %).
-**Ahora:** D10.1 — Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10 (en_curso, paso ejecutar).
+**Tareas:** 42 de 59 hechas (71 %).
+**Ahora:** D10.2 — Prototipo: la pantalla «Historial» de la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 10:47_
 
 ### Cola
 
-- D10.2 — Prototipo: la pantalla «Historial» de la casa _(depende de D10.1)_
 - D10.3 — Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado» _(depende de D10.1)_
 - D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» _(depende de D10.1)_
 - D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» _(depende de D10.1)_
@@ -41,6 +40,7 @@ _Actualizado: 6/12/26, 10:47_
 
 ### Últimos commits
 
+- `4d2f16d` feat(D10.1): Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10
 - `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
 - `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
 - `8e59ed3` feat(D9.7): Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito
@@ -48,7 +48,6 @@ _Actualizado: 6/12/26, 10:47_
 - `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
 - `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 - `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
-- `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 6/12/26, 10:47_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.2 (6/12/26): cerrada la pantalla «Pantalla · Historial» (instancia de «Ventana · Detalle» con su «Contenido · Historial» en «04 · Contenidos», la barra con el título «Historial» y la pestaña «Inicio» activa): los tres días («Hoy», «Ayer», «3 de diciembre») con su «Texto · Día» en «Título/Sección» antes de sus filas, las cuatro «Fila de historial» con los sucesos y las horas exactos y, al final, el «Esqueleto · Cargando más» (Tipo=Fila) sin texto · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D10.2 (6/12/26): cada día va en su «stack» («Día · …») dentro de otro («Días · Historial»), para que las filas de días distintos no se mezclen; el esqueleto va fuera de ese «stack», al final del contenido, y no lleva nada debajo (la épica no nombra botón de «cargar más»).
+- D10.2 (6/12/26): dudas: «Historial» sí es el último paso del recorrido 17 de `design/flujos.json` y sale en su sección de «03 · Pantallas», pero en `design/FLUJO.md` aparece en «Pantallas que no están en ningún recorrido» porque `vistas.py` deja el recorrido 17 entero fuera mientras le falten las pantallas de D10.4 a D10.6 · en OpenPencil el auto layout no descuenta el `itemSpacing` del ancho del hijo que se estira, así que entre el suceso y la hora hay 0 px en vez de 12 (como ya pasaba con la «Fila de historial» de D10.1): la hora no se sale de la fila, pero se ve pegada al suceso en las dos filas largas.
 
 - D10.1 (6/12/26): cerrados los dos componentes que le faltaban a D10 en «01 · Componentes»: «Fila de historial» (una sola variante «Tipo=Fila», 358 × 64, con «Texto · Suceso» que se estira y «Texto · Hora» a la derecha, sin estirar) y «Contador» (una sola variante «Tipo=Número», 44 de alto, con «Texto · Valor» de 32 px y los botones «−» (U+2212) y «+» como instancias del «Botón» de D2, de 44 × 44) · lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio pasa entero y las pantallas de antes siguen iguales (comparadas nodo a nodo con el .fig anterior).
 - D10.1 (6/12/26): dudas: el ancho y el alto del botón se ponen con `resize(ALTO_BOTON, ALTO_BOTON)` (en el API de Figma `width` y `height` son de solo lectura) y con el relleno lateral a 0, que es lo que hace que mida 44 × 44 en vez de más · en OpenPencil el auto layout no descuanta el `itemSpacing` del ancho del hijo que se estira, así que entre el suceso y la hora hay 0 px en vez de 12: es lo que hace ya la «Fila de persona» y el texto no se sale de la fila.

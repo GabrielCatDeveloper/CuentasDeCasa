@@ -391,10 +391,14 @@ La cuenta personal es privada: solo la ve quien la lleva.
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
+- **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Invitar con un código
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
+
+**Historial**
+
+[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
 
 **Pagar desde el bote sin ser tesorero**
 
