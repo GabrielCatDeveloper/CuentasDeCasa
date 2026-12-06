@@ -151,3 +151,10 @@ Es decir: la API de las deudas y su lógica pura están **en el mismo fichero**,
 tienen nada que ver con las deudas.
 
 **Lo que hay que decidir**: nada, si se lee como N7.2 y N7.3.
+
+## Respuestas del principal (06/12/2026)
+
+- **1–10**: aceptadas tal como están. `summary(debts)` sin `myUserId` (la dirección ya viene del
+  servidor); `remaining(debt)` calcula con las devoluciones confirmadas; `paidBy` solo en los tipos
+  de entrada; y **no** se reordena N7.2 con N7.3: N7.3 necesita los contactos en sus tests, así que
+  el `fetch` directo de N7.2 para crear la deuda es lo correcto.
