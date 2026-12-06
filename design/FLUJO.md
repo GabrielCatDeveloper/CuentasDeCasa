@@ -10,6 +10,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
+- [8 · Añadir un gasto](#8-anadir-un-gasto)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 
@@ -128,6 +129,45 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Te han añadido](vistas/miniaturas/te-han-anadido.png)](vistas/pantallas/te-han-anadido.png)
 
 
+## 8 · Añadir un gasto
+
+**1. Sin gastos** — Al principio «Piso Gràcia» no tiene gastos: Ana pulsa «Nuevo gasto».
+
+[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)
+
+**2. Nuevo gasto** — Fijo: el IBI, 600,00 € al año.
+
+[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
+
+**3. Nuevo gasto variable** — Variable: la luz no se sabe; pone que suele estar entre 60 y 90 € y se prevé con margen.
+
+[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
+
+**4. Nuevo gasto puntual** — Puntual: la pintura del salón, una vez.
+
+[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
+
+**5. Responsables del gasto** — Elige quién se hace responsable: Ana y Bea.
+
+[![Responsables del gasto](vistas/miniaturas/responsables-del-gasto.png)](vistas/pantallas/responsables-del-gasto.png)
+
+**6. Gasto por aceptar** — El gasto ya cuenta; Bea tiene que aceptarlo.
+
+[![Gasto por aceptar](vistas/miniaturas/gasto-por-aceptar.png)](vistas/pantallas/gasto-por-aceptar.png)
+
+**7. Te toca aceptar** — A Bea le sale el gasto por aceptar.
+
+[![Te toca aceptar](vistas/miniaturas/te-toca-aceptar.png)](vistas/pantallas/te-toca-aceptar.png)
+
+**8. Rechazar el gasto** — Si lo rechaza, sale del reparto y lo pagan los demás responsables. Esta vez lo acepta.
+
+[![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
+
+**9. Gastos** — Listo.
+
+[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
+
+
 ## 12 · Recuperar la cuenta con un contacto de confianza
 
 **1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
@@ -152,7 +192,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **8 · Añadir un gasto**: faltan Gasto por aceptar, Rechazar el gasto, Responsables del gasto, Te toca aceptar
 - **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Este mes, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
 - **10 · Cambiar un gasto**: faltan Dejar el gasto, Editar gasto, Gasto, Gasto pagado
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre, Gasto
@@ -165,10 +204,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Pantallas que no están en ningún recorrido
 
-**Gastos**
-
-[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
-
 **Miembro**
 
 [![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
@@ -177,22 +212,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
 
-**Nuevo gasto**
-
-[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
-
-**Nuevo gasto puntual**
-
-[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
-
-**Nuevo gasto variable**
-
-[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
-
 **Salir de la casa**
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
-
-**Sin gastos**
-
-[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)

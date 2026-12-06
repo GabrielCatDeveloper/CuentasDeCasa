@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 2:53_
+_Actualizado: 6/12/26, 3:00_
 
-**Tareas:** 12 de 31 hechas (39 %).
-**Ahora:** D6.3 — Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual) (en_curso, paso ejecutar).
+**Tareas:** 13 de 31 hechas (42 %).
+**Ahora:** D6.4 — Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 2:53_
 
 ### Cola
 
-- D6.4 — Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo _(depende de D6.1)_
 - D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado _(depende de D6.1)_
 - D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito _(depende de D6.2 D6.3 D6.4 D6.5)_
 - D7 — Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote _(depende de D6)_
@@ -42,6 +41,7 @@ _Actualizado: 6/12/26, 2:53_
 
 ### Últimos commits
 
+- `31694ec` feat(D6.3): Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual)
 - `1eb050e` feat(D6.2): Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos»)
 - `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
 - `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
@@ -49,7 +49,6 @@ _Actualizado: 6/12/26, 2:53_
 - `e4bbc22` plan(D6): Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
 - `fd75907` F4: dejar de ser admin es tu decisión y nadie más la cancela
 - `8d60666` feat(F3): Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas»
-- `b705199` feat(F2): Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo
 
 <!-- estado:fin -->
 
@@ -63,6 +62,10 @@ _Actualizado: 6/12/26, 2:53_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D6.4 (6/12/26): las cuatro pantallas del final del recorrido 8 («Responsables del gasto», «Gasto por aceptar», «Te toca aceptar» y «Rechazar el gasto»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos» · lint con 0 errores y 0 avisos.
+- D6.4 (6/12/26): los distintivos de «Gasto por aceptar» se cambian con `swapComponent` (de «Pendiente» a «Pagado») y luego se les cambia el texto; el «Texto · Apoyo» de la tarjeta del diálogo se esconde, para que el mensaje no salga dos veces.
+- D6.4 (6/12/26): dudas: el «Texto · Detalle» de las filas de persona («@ana») se queda en el componente, pero escondido; el «Interruptor» va en «No» (el knob a la izquierda) y los dos botones de cada fila se reparten el ancho del hueco.
 
 - D6.3 (6/12/26): las tres pantallas del formulario de «Nuevo gasto» (fija, variable y puntual), cada una instancia de «Ventana · Formulario» con su «Contenido · …» en «04 · Contenidos» y el título «Nuevo gasto» en las tres · lint con 0 errores y 0 avisos.
 - D6.3 (6/12/26): dudas: el desplegable de periodo va cerrado (como dice el brief) y la variante cerrada del «Selector de opciones» no tiene segmentos, así que sus cinco textos («Cada dos meses»…) no salen en la pantalla: están en el componente · los importes salen en gris, porque `campoImporteEn` usa el estado «Vacío» (el brief no pone `estado: 'Lleno'`).
