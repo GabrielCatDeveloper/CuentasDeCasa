@@ -30,7 +30,8 @@
           "*design/build/lint.sh": "deny",
           "*design/build/estructura.js": "deny",
           "*design/build/vistas.py": "deny",
-          "*design/flujos.json": "deny"
+          "*design/flujos.json": "deny",
+          "*design/build/vistas_de_una_vez.mjs": "deny"
         },
         "bash": {
           "*": "allow",

@@ -3,7 +3,7 @@ id: N9
 titulo: Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código
 estado: pendiente
 quien: m3
-depende: E11 N8
+depende: E11 N10
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas N9

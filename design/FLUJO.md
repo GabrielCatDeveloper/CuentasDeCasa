@@ -3,60 +3,160 @@
 Lo genera `make diseno-vistas` desde `design/ui.fig` y `design/flujos.json`; no lo edites a
 mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el navegador.
 
-- [Una invitación que ya no vale](#una-invitacion-que-ya-no-vale)
+- [1 · Registro](#1-registro)
+- [2 · Entrar](#2-entrar)
+- [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
+- [4 · Recuperar el acceso con el archivo](#4-recuperar-el-acceso-con-el-archivo)
+- [5 · Crear una casa](#5-crear-una-casa)
+- [6 · Añadir a alguien](#6-anadir-a-alguien)
+- [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
+- [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 
-## Una invitación que ya no vale
+## 1 · Registro
 
-**1. Invitación no válida** — El enlace ya se usó o caducó: tiene que pedir otro.
+En la beta solo se registra quien tiene un enlace de invitación del bot de Telegram.
+
+**1. Registro** — Carlos abre el enlace de invitación del bot y rellena sus datos.
+
+[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
+
+**2. Registro con errores** — Se ha dejado los ingresos: el servidor dice qué campo falla.
+
+[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)
+
+**3. Sin casas** — Cuenta creada. Aún no está en ninguna casa.
+
+[![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
+
+
+## 2 · Entrar
+
+**1. Entrar** — Ana escribe su usuario y una contraseña equivocada.
+
+[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
+
+**2. Entrar con error** — El servidor dice que no. Lo vuelve a intentar con la buena.
+
+[![Entrar con error](vistas/miniaturas/entrar-con-error.png)](vistas/pantallas/entrar-con-error.png)
+
+**3. Mis casas** — Dentro: ve sus casas.
+
+[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
+
+
+## 3 · Cambiar la contraseña
+
+**1. Perfil** — Ana entra en «Tu cuenta» y pulsa «Contraseña».
+
+[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
+
+**2. Cambiar la contraseña** — Pone la actual y la nueva. Se cierran sus otras sesiones.
+
+[![Cambiar la contraseña](vistas/miniaturas/cambiar-la-contrasena.png)](vistas/pantallas/cambiar-la-contrasena.png)
+
+**3. Perfil** — Vuelve a su cuenta.
+
+[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
+
+
+## 4 · Recuperar el acceso con el archivo
+
+**1. Entrar** — Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña».
+
+[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
+
+**2. Recuperar con el archivo** — Copia el código del archivo de recuperación y pone una contraseña nueva.
+
+[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
+
+**3. Mis casas** — Dentro.
+
+[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
+
+
+## 5 · Crear una casa
+
+**1. Sin casas** — Ana aún no tiene casa: pulsa «Crear una casa».
+
+[![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
+
+**2. Crear una casa** — Le pone nombre. Será admin y tesorera.
+
+[![Crear una casa](vistas/miniaturas/crear-una-casa.png)](vistas/pantallas/crear-una-casa.png)
+
+**3. Casa** — Ya tiene su casa.
+
+[![Casa](vistas/miniaturas/casa.png)](vistas/pantallas/casa.png)
+
+
+## 6 · Añadir a alguien
+
+**1. Casa** — Ana pulsa «Miembros».
+
+[![Casa](vistas/miniaturas/casa.png)](vistas/pantallas/casa.png)
+
+**2. Miembros** — Pulsa «Añadir a alguien».
+
+[![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
+
+**3. Añadir a alguien** — Pega el id que le ha pasado Carlos.
+
+[![Añadir a alguien](vistas/miniaturas/anadir-a-alguien.png)](vistas/pantallas/anadir-a-alguien.png)
+
+**4. Añadir: no existe** — Si el id está mal, el servidor lo dice.
+
+[![Añadir: no existe](vistas/miniaturas/anadir-no-existe.png)](vistas/pantallas/anadir-no-existe.png)
+
+**5. Miembros** — Carlos ya está en la casa.
+
+[![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
+
+
+## 12 · Recuperar la cuenta con un contacto de confianza
+
+**1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
+
+[![Contacto de confianza](vistas/miniaturas/contacto-de-confianza.png)](vistas/pantallas/contacto-de-confianza.png)
+
+**2. Ayudar a recuperar** — Ana olvida la contraseña: Bea crea un enlace y se lo pasa.
+
+[![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
+
+**3. Restablecer con el enlace** — Ana abre el enlace y pone una contraseña nueva.
+
+[![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
+
+
+## 14 · Una invitación que ya no vale
+
+**1. Invitación no válida** — El enlace ya se usó o caducó: hay que pedir otro.
 
 [![Invitación no válida](vistas/miniaturas/invitacion-no-valida.png)](vistas/pantallas/invitacion-no-valida.png)
 
 
 ## Recorridos pendientes
 
-- **Entrar**: faltan Mis casas
-- **Registrarse con una invitación**: faltan Sin casas
-- **Recuperar la cuenta con el archivo**: faltan Mis casas
-- **Recuperar la cuenta con un contacto de confianza**: faltan Ayudar a recuperar, Contacto de confianza, Mis casas
-- **Crear una casa y meter a la gente**: faltan Añadir a alguien, Añadir: no existe, Casa, Crear una casa, Miembros, Sin casas
-- **Roles, tesorero y salir de una casa**: faltan Miembro, Miembros, No puedes salir, Salir de la casa
-- **Los gastos de la casa**: faltan Borrar el gasto, Gasto, Gastos, Nuevo gasto, Nuevo gasto asignado, Reparto asignado, Sin gastos
-- **Tu cuenta**: faltan Cambiar la contraseña
-- **El mes en la casa**: faltan Cargo, Cargo pagado, Cargo suelto, Cargos del mes, Casa, Sin cargos del mes
-- **Poner dinero en el bote**: faltan Aportación por confirmar, Bote, Bote vacío, Lo tuyo lo confirma otro, Mi aportación por confirmar, Poner dinero, Rechazar la aportación
-- **Pagar la factura de la luz**: faltan He comprado algo, Pago con error, Pago por confirmar, Pagos de gastos, Registrar un pago, Registrar un pago a medias, Solo un tesorero paga del bote
-- **¿Quién debe a quién?**: faltan Casa con saldos, Mes, No puedes salir con saldo, Saldo de una persona, Saldos
-- **Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
-- **Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
-- **Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
-- **Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
+- **7 · Me añaden a una casa**: faltan Te han añadido
+- **8 · Añadir un gasto**: faltan Gasto por aceptar, Gastos, Nuevo gasto, Nuevo gasto puntual, Nuevo gasto variable, Responsables del gasto, Te toca aceptar
+- **9 · El mes: pagar y reservar**: faltan Apartar dinero, Este mes, Ha sobrado, Marcar como pagado, No pagar este mes, Pagado entre varios, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
+- **10 · Cambiar un gasto**: faltan Dejar el gasto, Editar gasto, Gasto, Gasto pagado
+- **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
+- **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
+- **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
+- **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
+- **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
+- **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
 
-**Entrar**
+**Miembro**
 
-[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
+[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
 
-**Entrar con error**
+**No puedes salir**
 
-[![Entrar con error](vistas/miniaturas/entrar-con-error.png)](vistas/pantallas/entrar-con-error.png)
+[![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
 
-**Perfil**
+**Salir de la casa**
 
-[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
-
-**Recuperar con el archivo**
-
-[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
-
-**Registro**
-
-[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
-
-**Registro con errores**
-
-[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)
-
-**Restablecer con el enlace**
-
-[![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
+[![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)

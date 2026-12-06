@@ -13,7 +13,7 @@ Un recorrido que nombra una pantalla que aún no existe se apunta como pendiente
 es de una épica que viene después: --estricto solo lo exige si se nombra
 (--estricto D7). Uso: make diseno-vistas
 """
-import json, os, re, shutil, subprocess, sys, unicodedata
+import json, os, re, shutil, subprocess, sys, tempfile, unicodedata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FIG = os.path.join(ROOT, "design", "ui.fig")
@@ -28,21 +28,53 @@ def slug(nombre):
 
 def pantallas():
     out = subprocess.run(
-        ["openpencil", "find", FIG, "--page", "03 · Pantallas", "--type", "INSTANCE", "--json"],
+        # Sin --limit, find se queda en 100 resultados, y cuenta también las instancias de dentro
+        # de cada pantalla: con más de una docena de pantallas se perdían.
+        ["openpencil", "find", FIG, "--page", "03 · Pantallas", "--type", "INSTANCE", "--json",
+         "--limit", "1000000"],
         check=True, capture_output=True, text=True).stdout
     nodos = json.loads(out[out.index("["):]) if "[" in out else []
     return {n["name"][len(PREFIJO):]: n["id"] for n in nodos if n["name"].startswith(PREFIJO)}
 
 
 def exportar(nodos):
+    """Las imágenes de cada pantalla (miniatura a 0,5 y pantalla a 1).
+
+    Se cargan todas de una vez con vistas_de_una_vez.mjs (el .fig se lee una sola vez y sin
+    ventana); `openpencil export --node` por pantalla tarda unas 15 veces más, porque cada llamada
+    vuelve a cargar el .fig. Si el rápido falla, se usa el lento."""
     for sub in ("miniaturas", "pantallas"):
         shutil.rmtree(os.path.join(VISTAS, sub), ignore_errors=True)
         os.makedirs(os.path.join(VISTAS, sub))
-    for nombre, nodo in nodos.items():
-        for sub, escala in (("miniaturas", "0.5"), ("pantallas", "1")):
-            destino = os.path.join(VISTAS, sub, slug(nombre) + ".png")
-            subprocess.run(["openpencil", "export", FIG, "--node", nodo, "-s", escala, "-o", destino],
+    lista = [{"id": nodo,
+              "miniatura": os.path.join(VISTAS, "miniaturas", slug(nombre) + ".png"),
+              "pantalla": os.path.join(VISTAS, "pantallas", slug(nombre) + ".png")}
+             for nombre, nodo in nodos.items()]
+    if exportar_de_una_vez(lista):
+        return
+    for it in lista:
+        for clave, escala in (("miniatura", "0.5"), ("pantalla", "1")):
+            subprocess.run(["openpencil", "export", FIG, "--node", it["id"], "-s", escala, "-o", it[clave]],
                            check=True, capture_output=True)
+
+
+def exportar_de_una_vez(lista):
+    """True si vistas_de_una_vez.mjs ha sacado todas las imágenes."""
+    cli = shutil.which("openpencil")
+    if not cli:
+        return False
+    modulos = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(cli))), "node_modules")
+    with tempfile.TemporaryDirectory() as tmp:
+        os.symlink(modulos, os.path.join(tmp, "node_modules"))
+        shutil.copy(os.path.join(os.path.dirname(__file__), "vistas_de_una_vez.mjs"), tmp)
+        ruta = os.path.join(tmp, "lista.json")
+        json.dump(lista, open(ruta, "w"))
+        r = subprocess.run(["nice", "-n", "10", "node", "vistas_de_una_vez.mjs", FIG, ruta],
+                           cwd=tmp, capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0:
+        print("aviso: el exportador rápido ha fallado; vuelvo a una pantalla por llamada\n"
+              + r.stderr[-500:], file=sys.stderr)
+    return r.returncode == 0
 
 
 def markdown(flujos, nodos, sueltas, pendientes):

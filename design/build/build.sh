@@ -11,7 +11,8 @@ mkdir -p "$WORK"
 # Los módulos se concatenan en orden numérico: 00-lib, 10-tokens, 20-…, 99-main.
 # Solo los numerados: estructura.js es el comprobador que corre aparte (lint.sh)
 # y su «return» cortaría el generador antes de que acabara de construir el .fig.
-cat "$BUILD"/[0-9][0-9]-*.js > "$WORK/generator.js"
+# Los recorridos de flujos.json, para agrupar las pantallas por recorrido (95-recorridos.js).
+{ printf 'const FLUJOS = '; node -e 'process.stdout.write(JSON.stringify(require(process.argv[1]).flujos))' "$ROOT/design/flujos.json"; printf ';\n'; cat "$BUILD"/[0-9][0-9]-*.js; } > "$WORK/generator.js"
 
 # Documento semilla (una página vacía) sobre el que corre el generador.
 cat > "$WORK/seed.pen" <<'SEED'

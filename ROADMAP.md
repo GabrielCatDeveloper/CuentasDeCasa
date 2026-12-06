@@ -49,6 +49,7 @@ Cada una depende de su etapa en el servidor.
 - [ ] **N6** (épica) — Aportaciones al bote, pagos de gastos y compras para la casa (Etapa 6).
 - [ ] **N7** (épica) — Cuenta personal y deudas privadas (Etapa 6b).
 - [ ] **N8** (épica) — Saldos: qué está pagado y qué pendiente (Etapa 7), y el escenario completo.
+- [ ] **N10** (épica) — Lo previsto y lo pagado, cuota, devoluciones, responsables y reservas (E12–E14).
 - [ ] **N9** (épica) — Historial, avisos por Telegram, precio sugerido e invitaciones con código (Etapas 9–10).
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
@@ -63,9 +64,13 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
       detalle, diálogo).
 - [ ] **D4** — Pantallas de la cuenta.
 - [ ] **D5** — Pantallas de casas y miembros.
-- [ ] **D6** — Pantallas de gastos.
-- [ ] **D7** (épica) — Pantallas de cargos del mes y del bote.
-- [ ] **D8** (épica) — Pantallas de pagos de gastos, compras y saldos.
+- [ ] **F2** — La tarjeta del acceso mide siempre lo mismo (06/12/2026: «las pantallas bailan»).
+- [ ] **F3** — Las pantallas, agrupadas por recorrido en «03 · Pantallas».
+- [ ] **D6** (épica) — Recorridos 7, 8 y 10: me añaden a una casa, añadir un gasto (fijo, variable con
+      margen, puntual) con responsables que lo aceptan, y cambiar un gasto.
+- [ ] **D7** (épica) — Recorrido 9: el mes, marcar como pagado (de dónde ha salido el dinero), no
+      pagar este mes y las reservas del bote.
+- [ ] **D8** (épica) — Recorridos 11 y 13: la cuota del mes, lo que sobra, saldos y devoluciones.
 - [ ] **D9** (épica) — Pantallas de la cuenta personal.
 - [ ] **D10** (épica) — Pantallas de historial, avisos por Telegram e invitaciones con código.
 - [ ] Escritorio (después del móvil).
