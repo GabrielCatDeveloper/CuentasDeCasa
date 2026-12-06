@@ -1,0 +1,41 @@
+import type { Http } from "./http.ts";
+import type { Me } from "./types.ts";
+
+export interface MeApi {
+  /** GET /me — la cuenta propia. */
+  get(): Promise<Me>;
+  /** PATCH /me — cambia el perfil y devuelve la cuenta con los cambios. */
+  update(
+    patch: {
+      name?: string;
+      age?: number;
+      works?: boolean;
+      monthlyIncomeCents?: number | null;
+    },
+  ): Promise<Me>;
+  /** PATCH /me/password — cambia la contraseña y deja la sesión hecha con el token nuevo. */
+  changePassword(currentPassword: string, newPassword: string): Promise<Me>;
+  /** POST /me/logout-all — cierra las sesiones de todos los dispositivos. */
+  logoutAll(): Promise<void>;
+}
+
+/** La cuenta propia: el perfil, la contraseña y las sesiones. */
+export function meApi(http: Http): MeApi {
+  return {
+    get: () => http.request<Me>("GET", "/me"),
+    update: (patch) => http.request<Me>("PATCH", "/me", { body: patch }),
+    changePassword: async (currentPassword, newPassword) => {
+      const sesion = await http.request<{ token: string; user: Me }>("PATCH", "/me/password", {
+        body: { currentPassword, newPassword },
+      });
+      // El servidor manda un token nuevo (los anteriores dejan de valer): se guarda.
+      http.tokens.set(sesion.token);
+      return sesion.user;
+    },
+    logoutAll: async () => {
+      await http.request<void>("POST", "/me/logout-all");
+      // El servidor ya no deja pasar este token: se borra de este dispositivo.
+      http.tokens.set(null);
+    },
+  };
+}

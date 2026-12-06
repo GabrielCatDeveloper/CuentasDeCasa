@@ -1,5 +1,5 @@
 import { createClient } from "../mod.ts";
-import type { Client } from "../mod.ts";
+import type { Client, Me, RegisterInput } from "../mod.ts";
 
 export const API_URL: string = Deno.env.get("API_URL") ?? "http://localhost:8180";
 
@@ -32,4 +32,26 @@ export function uniqueUsername(prefix: string): string {
     sufijo += alfabeto[Math.floor(Math.random() * alfabeto.length)];
   }
   return `${prefix}${sufijo}`.toLowerCase();
+}
+
+/** La contraseña de las cuentas de los tests. */
+const CONTRASENA = "contraseña-segura";
+
+/** Un cliente con una cuenta nueva ya registrada (y su contraseña). */
+export async function registered(
+  prefix: string,
+  extra?: Partial<RegisterInput>,
+): Promise<{ client: Client; me: Me; password: string }> {
+  const client = testClient();
+  // El prefijo da el nombre; lo que viene en `extra` puede cambiarlo.
+  const entrada = {
+    username: uniqueUsername(prefix),
+    password: CONTRASENA,
+    name: prefix,
+    age: 30,
+    works: false,
+    ...extra,
+  };
+  const me = await client.auth.register(entrada);
+  return { client, me, password: entrada.password };
 }

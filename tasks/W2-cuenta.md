@@ -1,10 +1,10 @@
 ---
 id: W2
 titulo: Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
-estado: pendiente
+estado: hecha
 quien: flash
 depende: W1
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make test && grep -q 'export interface Me ' core/src/types.ts && grep -q 'downloadKit' core/src/recovery.ts && grep -q 'registrarse guarda la sesión' core/tests/auth_test.ts && grep -q 'recuperar con el archivo' core/tests/recovery_test.ts && grep -q 'el contacto de confianza genera el enlace' core/tests/recovery_test.ts
 ---
@@ -132,6 +132,13 @@ añadiendo al otro con `POST /houses/:id/members` (W3 aún no existe):
 
 Ficheros tocados, los tipos de `types.ts` con la función del servidor de la que sale cada uno, y la
 salida final de `make test`.
+
+## Cambio del principal (06/12/2026): `deno.json`
+
+`deno fmt --check` ya fallaba antes de esta tarea en los Markdown de `.opencode/` (las skills de los
+agentes) y en `ROADMAP.md`, que no son código. **Se quedan fuera** de `fmt`, `lint` y `exclude` en
+`deno.json` (las dos entradas, `.opencode/` y `ROADMAP.md`, en las tres listas). Ese cambio es
+parte de esta tarea y lo ha decidido el principal: **no** se pide quitarlo en la revisión.
 
 ## Revisión (MiniMax‑M3)
 

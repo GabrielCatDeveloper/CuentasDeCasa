@@ -16,7 +16,9 @@
       ".tasks/",
       "opencode.json",
       "ESTADO.md",
-      "design/"
+      "design/",
+      ".opencode/",
+      "ROADMAP.md"
     ]
   },
   "lint": {
@@ -27,7 +29,9 @@
       ".tasks/",
       "opencode.json",
       "ESTADO.md",
-      "design/"
+      "design/",
+      ".opencode/",
+      "ROADMAP.md"
     ]
   },
   "exclude": [
@@ -37,6 +41,8 @@
     ".tasks/",
     "opencode.json",
     "ESTADO.md",
-    "design/"
+    "design/",
+    ".opencode/",
+    "ROADMAP.md"
   ]
 }

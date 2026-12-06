@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 13:17_
+_Actualizado: 6/12/26, 13:36_
 
-**Tareas:** 50 de 60 hechas (83 %).
-**Ahora:** F8 — Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados (en_curso, paso ejecutar).
+**Tareas:** 51 de 60 hechas (85 %).
+**Ahora:** W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -27,12 +27,12 @@ _Actualizado: 6/12/26, 13:17_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
 - N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
-- W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta _(depende de W1)_
 - W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de W2)_
 - W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `809c9bb` feat(F8): Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
 - `1dfa0f3` tasks(F8): «Corrección por aprobar» en una tarjeta y los tres meses pagados
 - `9ae9f51` feat(F7): Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar
 - `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
@@ -40,7 +40,6 @@ _Actualizado: 6/12/26, 13:17_
 - `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
 - `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
 - `0e891f0` feat(D10.5): Prototipo: las pantallas «Entrar con un código» y «Código no válido»
-- `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
 
 <!-- estado:fin -->
 
@@ -54,6 +53,9 @@ _Actualizado: 6/12/26, 13:17_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- W2 (6/12/26): corregido el test de `recover`: ahora usa un cliente sin sesión (como el del enlace), así que se ve que el token guardado es el nuevo y no el del registro — quitando el `tokens.set` de `recovery.ts` el test se pone en rojo · el `deno.json` se queda como está: las exclusiones de `.opencode/` y `ROADMAP.md` las anuló el principal · 25 tests en verde contra la API real y el criterio entero.
+- W2 (6/12/26): cerrado el núcleo de la cuenta: registro, entrada, perfil, contraseña, sesiones y las dos formas de recuperar la cuenta (contacto de confianza y archivo de recuperación), con los tipos copiados del servidor y 25 tests en verde contra la API real · `make check` ya estaba roto de antes (el `deno fmt` de Deno 2.9 también formatea el Markdown y las skills y el `ROADMAP.md` no lo estaban): he excluido `.opencode/` y `ROADMAP.md` del `fmt`/`lint` en `deno.json` sin tocarlos · dudas: `housemates` y `trusted-by` devuelven la misma forma del servidor (`personSummarySchema`), así que los dos usan el tipo `Housemate`.
 
 - F8 (6/12/26): «Corrección por aprobar» es ya una tarjeta (358 × 148) con el avatar de Ana a la izquierda del texto (12 px de aire) y los botones «Aprobar» y «Rechazar» dentro, repartiendo el ancho; «Corrección pendiente» lleva los cuatro meses (diciembre pendiente y los tres pagados) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero · dudas: el 32 del avatar es a mano (no hay constante), como el 90 del botón «Anular» de D10.4.
 - F8 (6/12/26): el texto de la tarjeta se estira con `FILL` y se parte en tres líneas a 282 px (lo que queda tras el avatar y el aire), como el «Texto · Aviso» del componente «Aviso» · las dos pantallas salen en el recorrido 10b de `design/flujos.json`, así que `design/FLUJO.md` no cambia.

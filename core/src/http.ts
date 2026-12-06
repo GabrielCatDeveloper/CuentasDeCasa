@@ -27,7 +27,7 @@ export interface RequestOptions {
   body?: unknown; // se manda como JSON
   query?: Record<string, string | number | boolean | undefined>; // los undefined no se mandan
   auth?: boolean; // por defecto true: manda el token si lo hay
-  as?: "json" | "text"; // cómo leer una respuesta 2xx; por defecto "json"
+  as?: "json" | "text" | "response"; // cómo leer una respuesta 2xx; por defecto "json"
 }
 
 type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -67,12 +67,23 @@ export class Http {
     this.fetchImpl = opts.fetch ?? ((input, init) => globalThis.fetch(input, init));
   }
 
+  /** Hace una petición y devuelve la respuesta 2xx tal cual (con sus cabeceras). */
+  async request(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    opts: RequestOptions & { as: "response" },
+  ): Promise<Response>;
   /** Hace una petición y devuelve el cuerpo de la respuesta. */
   async request<T>(
     method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
+    opts?: RequestOptions,
+  ): Promise<T>;
+  async request<T>(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
     opts: RequestOptions = {},
-  ): Promise<T> {
+  ): Promise<T | Response> {
     const url = this.url(path, opts.query);
     const headers: Record<string, string> = {};
 
@@ -99,6 +110,9 @@ export class Http {
       if (res.status === 401 && llevaToken) this.tokens.set(null);
       throw await this.errorDe(res);
     }
+
+    // La respuesta entera: para descargar archivos, que traen su nombre en las cabeceras.
+    if (opts.as === "response") return res;
 
     // El 204 no tiene cuerpo: no hay nada que leer.
     if (res.status === 204) return undefined as T;

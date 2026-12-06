@@ -1,8 +1,20 @@
+import type { AuthApi } from "./auth.ts";
+import { authApi } from "./auth.ts";
 import type { ClientOptions } from "./http.ts";
 import { Http } from "./http.ts";
+import type { MeApi } from "./me.ts";
+import { meApi } from "./me.ts";
+import type { RecoveryApi } from "./recovery.ts";
+import { recoveryApi } from "./recovery.ts";
 
 export interface Client {
   readonly http: Http;
+  /** El registro, las invitaciones y la entrada. */
+  readonly auth: AuthApi;
+  /** La cuenta propia: el perfil, la contraseña y las sesiones. */
+  readonly me: MeApi;
+  /** Recuperar la cuenta: el contacto de confianza y el archivo de recuperación. */
+  readonly recovery: RecoveryApi;
   /** GET /health */
   health(): Promise<{ status: "ok"; registration: "invite" | "open" }>;
   /** ¿Hay token guardado? (no comprueba si sigue valiendo) */
@@ -16,6 +28,9 @@ export function createClient(opts: ClientOptions): Client {
   const http = new Http(opts);
   return {
     http,
+    auth: authApi(http),
+    me: meApi(http),
+    recovery: recoveryApi(http),
     // El estado del servidor es público: no hace falta mandar el token.
     health: () =>
       http.request<{ status: "ok"; registration: "invite" | "open" }>(
