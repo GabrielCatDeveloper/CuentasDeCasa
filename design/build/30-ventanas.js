@@ -155,18 +155,19 @@ function crearTarjetaConHueco(nombre, conBotones) {
       fills: [],
     });
     botones.layoutSizingHorizontal = 'FILL';
+    /* Cada botón mide lo que su texto: si los dos se repartieran el ancho, un
+     * texto largo («Este y los siguientes») se saldría de su botón. */
+    botones.primaryAxisAlignItems = 'SPACE_BETWEEN';
 
     const cancelar = variante('Botón', { Tipo: 'Fantasma', Estado: 'Normal' }).createInstance();
     cancelar.name = 'Botón · Cancelar';
     ponerTextoDeBoton(cancelar, 'Cancelar');
     botones.appendChild(cancelar);
-    cancelar.layoutSizingHorizontal = 'FILL';
 
     const confirmar = variante('Botón', { Tipo: 'Peligro', Estado: 'Normal' }).createInstance();
     confirmar.name = 'Botón · Confirmar';
     ponerTextoDeBoton(confirmar, 'Confirmar');
     botones.appendChild(confirmar);
-    confirmar.layoutSizingHorizontal = 'FILL';
   }
 
   return c;

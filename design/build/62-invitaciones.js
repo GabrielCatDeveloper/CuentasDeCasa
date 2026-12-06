@@ -215,4 +215,13 @@ function buildInvitaciones(page) {
     codigo.x = 0;
     codigo.y = y;
   }
+
+  /* Esta pantalla no guarda nada: crea un código. El botón de la barra de
+   * acciones dice «Guardar» en los demás formularios; aquí dice «Crear
+   * código». */
+  const invitar = page.children.find((nodo) => nodo.name === 'Pantalla · Invitar con un código');
+  if (invitar) {
+    const crear = invitar.findOne((x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar');
+    if (crear) ponerTextoDeBoton(crear, 'Crear código');
+  }
 }

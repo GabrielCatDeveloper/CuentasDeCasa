@@ -126,7 +126,7 @@ function contenidoGastos() {
 /** «Sin gastos»: la lista vacía, con el motivo y el botón de añadir uno. */
 function contenidoSinGastos() {
   return contenido('Contenido · Sin gastos', ANCHO_FORMULARIO, (c) => {
-    const vacio = COMP['Estado vacío'].createInstance();
+    const vacio = variante('Estado vacío', { Icono: 'Gastos' }).createInstance();
     vacio.name = 'Estado vacío · Sin gastos';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';

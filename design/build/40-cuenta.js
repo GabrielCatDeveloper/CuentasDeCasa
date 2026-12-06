@@ -427,7 +427,7 @@ function contenidoRegistroConErrores() {
 /** «Invitación no válida»: el estado vacío de una invitación que ya no vale. */
 function contenidoInvitacionNoValida() {
   return contenido('Contenido · Invitación no válida', ANCHO_ACCESO, (c) => {
-    const vacio = COMP['Estado vacío'].createInstance();
+    const vacio = variante('Estado vacío', { Icono: 'Gastos' }).createInstance();
     vacio.name = 'Estado vacío · Invitación';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';

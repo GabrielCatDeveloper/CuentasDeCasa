@@ -941,7 +941,10 @@ function crearFilaPersona(casilla) {
   c.strokes = [tok('border/subtle')];
   c.strokeWeight = 1;
   c.cornerRadius = RADIO_MD;
-  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+  /* Los hijos van a la izquierda y con el espaciado de siempre (12 px): con
+   * «SPACE_BETWEEN» el espaciado de la fila no se respeta. Lo que queda libre
+   * se lo lleva el cuerpo, que se estira. */
+  c.primaryAxisAlignItems = 'MIN';
 
   const avatar = variante('Avatar', { Tamaño: '32' }).createInstance();
   avatar.name = 'Avatar · Fila';
@@ -953,9 +956,10 @@ function crearFilaPersona(casilla) {
     itemSpacing: ESPACIO_1,
     fills: [],
   });
-  /* El nombre va pegado al avatar, como en la fila de lista: el cuerpo
-   * llena el ancho que queda y se queda a la izquierda (si no, queda en
-   * medio de la fila y el nombre se va de aquí). */
+  /* El cuerpo se estira (FILL) para que lo de la derecha (el estado y la
+   * casilla) se quede en el borde derecho de la fila. Estirarse no aprieta el
+   * espaciado: entre el avatar y el nombre siguen los 12 px (ESPACIO_3) que
+   * pide la fila. */
   cuerpo.layoutSizingHorizontal = 'FILL';
   texto(cuerpo, {
     name: 'Texto · Título',
@@ -974,14 +978,19 @@ function crearFilaPersona(casilla) {
     align: 'LEFT',
   }, 'Pequeño');
 
-  /* Lo de la derecha: el estado (su texto) y, debajo, el distintivo o la
-   * casilla. */
+  /* Lo de la derecha: el estado (su texto) y la casilla o el distintivo.
+   *
+   * Con casilla, el estado («Tú») va a la izquierda de la casilla y a su
+   * misma altura, centrada en vertical: es lo que dice de esa persona, no un
+   * rótulo aparte arriba. Sin casilla, el estado es el importe y el
+   * distintivo va debajo, como en las demás filas. */
+  const conCasilla = casilla !== 'Sin casilla';
   const derecha = frame(c, {
     name: 'Derecha · Fila',
-    layoutMode: 'VERTICAL',
-    itemSpacing: ESPACIO_1,
-    primaryAxisAlignItems: 'SPACE_BETWEEN',
-    counterAxisAlignItems: 'MAX',
+    layoutMode: conCasilla ? 'HORIZONTAL' : 'VERTICAL',
+    itemSpacing: conCasilla ? ESPACIO_2 : ESPACIO_1,
+    primaryAxisAlignItems: conCasilla ? 'MIN' : 'SPACE_BETWEEN',
+    counterAxisAlignItems: conCasilla ? 'CENTER' : 'MAX',
     fills: [],
   });
 
@@ -1578,8 +1587,18 @@ function crearAviso(tipo) {
 
 /* ---------- Estado vacío ---------- */
 
-function crearEstadoVacio() {
-  const c = comp('Estado vacío', true, ANCHO_CARD, null);
+/**
+ * El estado vacío: su icono, el título, el texto y un botón.
+ *
+ * El icono va por variante: el de los gastos (las barras) y el de las deudas
+ * (la balanza) son dibujos distintos, y dentro de una instancia no se puede
+ * añadir una capa (tampoco un icono pintado encima).
+ *
+ * @param {string} propiedad  Gastos o Deudas (el eje de la variante)
+ * @param {string} nombreIcono  report (las barras) o scale (la balanza)
+ */
+function crearEstadoVacio(propiedad, nombreIcono) {
+  const c = comp('Icono=' + propiedad, true, ANCHO_CARD, null);
   c.itemSpacing = ESPACIO_3;
   relleno(c, ESPACIO_6);
   c.cornerRadius = RADIO_MD;
@@ -1595,7 +1614,7 @@ function crearEstadoVacio() {
     layoutMode: 'NONE',
     fills: [],
   });
-  const dibujo = icon(icono, 'report', 8, 8, tok('text/secondary'), 1);
+  const dibujo = icon(icono, nombreIcono, 8, 8, tok('text/secondary'), 1);
   escalaIcono(dibujo, (ESPACIO_5 + ESPACIO_4) / 24);
   dibujo.name = 'Trazo · Vacío';
 
@@ -2193,14 +2212,18 @@ function buildComponents(page) {
 
   /* ---- Estado vacío ---- */
   {
-    const { bloque, muestras } = bloqueComponente(lienzo, 'Estado vacío', 'Icono, título, texto y un botón');
-    const v = crearEstadoVacio();
-    const celda = celdaVariante(muestras, 'Estado vacío', 340);
-    const instancia = v.createInstance();
-    instancia.name = v.name;
-    celda.appendChild(instancia);
-    COMP['Estado vacío'] = v;
-    bloque.appendChild(v);
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Estado vacío', 'Icono');
+    const variantes = [];
+    /* Cada estado vacío con su icono: el de los gastos y el de las deudas. */
+    [['Gastos', 'report'], ['Deudas', 'scale']].forEach(([propiedad, nombreIcono]) => {
+      const v = crearEstadoVacio(propiedad, nombreIcono);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 340);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Estado vacío', variantes, bloque, 2);
   }
 
   /* ---- Esqueleto ---- */

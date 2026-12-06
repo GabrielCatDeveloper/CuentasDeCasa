@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 12:18_
+_Actualizado: 6/12/26, 12:59_
 
-**Tareas:** 48 de 59 hechas (81 %).
-**Ahora:** F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa (en_curso, paso ejecutar).
+**Tareas:** 49 de 59 hechas (83 %).
+**Ahora:** F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 12:18_
 
 ### Cola
 
-- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -34,6 +33,7 @@ _Actualizado: 6/12/26, 12:18_
 
 ### Últimos commits
 
+- `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
 - `3acb16e` tasks(F7): «Crear código» en vez de «Guardar» al invitar con un código
 - `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
 - `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
@@ -41,7 +41,6 @@ _Actualizado: 6/12/26, 12:18_
 - `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
 - `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
 - `5d07251` feat(D10.3): Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado»
-- `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
 
 <!-- estado:fin -->
 
@@ -55,6 +54,11 @@ _Actualizado: 6/12/26, 12:18_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F7 (6/12/26): corregidos los dos comentarios de la revisión (el del `FILL` del cuerpo de la «Fila de persona», que ya no dice que el nombre vaya pegado al avatar, y el del estado «Tú», que ahora va junto a la casilla, a su izquierda) · sin tocar nada más: mismo `design/ui.fig`, mismas vistas y el criterio entero, que sigue pasando.
+
+- F7 (6/12/26): cerrados los ocho detalles: 12 px entre el avatar y el nombre de la «Fila de persona», «Tú» a la izquierda de la casilla y a su misma altura (8 px entre los dos), el interruptor de «Responsables» empezando en x = 16 y ocupando el ancho, los botones de la «Tarjeta · Diálogo» con 16 px a cada lado de su texto, la cuota del mes en tono neutro, «Aceptar» y «Rechazar» dentro de la tarjeta de Bea, la balanza en «Sin deudas» y «Crear código» al invitar · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- F7 (6/12/26): el «Estado vacío» pasa a ser un conjunto con el eje «Icono» («Gastos» con las barras y «Deudas» con la balanza), así que «Sin gastos», «Sin casas» y «Invitación» ahora usan `variante('Estado vacío', { Icono: 'Gastos' })` · en la fila de dentro de la tarjeta de Bea se le quitan el borde, el fondo y el relleno con sobrescrituras de instancia (OpenPencil las guarda) · el «Guardar» de «Invitar con un código» se cambia en la pantalla, no en la ventana · dudas: en la «Tarjeta · Diálogo» los dos botones ya no se reparten el ancho (miden lo que su texto y quedan en los extremos de la fila), así que en los diálogos con textos cortos queda un hueco entre ellos · el icono de la balanza es el «scale» de `00-lib.js`, que es solo el poste, el brazo y la base.
 
 - F5 (6/12/26): cerradas las tres pantallas («Corregir el nombre», «Corrección pendiente» y «Corrección por aprobar»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos» y la pestaña «Gastos»; el recorrido 10b sale entero en `design/FLUJO.md` y en su sección de «03 · Pantallas» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - F5 (6/12/26): dudas: el «Guardar» es el de la barra de acciones de «Ventana · Formulario» (como en «Editar gasto»), no un botón del contenido · el interruptor de la fila lleva el texto «Sí» del propio componente «Interruptor», y su avatar se tapa porque ahí no hay ninguna persona · los distintivos de las dos «Fila de mes» («Pendiente» y «Pagado») son los del componente: el brief no da texto para ellos.

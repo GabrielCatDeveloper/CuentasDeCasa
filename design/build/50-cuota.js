@@ -26,7 +26,9 @@ function contenidoTuCuota() {
   const c = contenido('Contenido · Tu cuota', ANCHO_FORMULARIO, (c) => {
     /* ---------- la tarjeta de la cuota ---------- */
 
-    const tarjeta = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Normal' })
+    /* La cuota no es una deuda: lo que no se ha pagado no ha pasado, así que
+     * va en tono neutro (el rojo es para lo que de verdad se debe). */
+    const tarjeta = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Normal' })
       .createInstance();
     tarjeta.name = 'Tarjeta · Tu cuota';
     c.appendChild(tarjeta);

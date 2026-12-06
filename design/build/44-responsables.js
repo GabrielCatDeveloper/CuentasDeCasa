@@ -15,14 +15,14 @@
  * nombre de quien es.
  *
  * El detalle no se ve: aquí el nombre basta, y con el avatar y la casilla la
- * fila ya dice de quién es. El estado de arriba a la derecha («Tú») solo se
- * enseña en la fila de quien mira la pantalla.
+ * fila ya dice de quién es. El estado («Tú») va a la izquierda de la casilla,
+ * a su misma altura, y solo se enseña en la fila de quien mira la pantalla.
  *
  * @param {object} padre    donde va la fila
  * @param {string} nombre   el nombre de la capa
  * @param {string} casilla  Sin casilla, Marcada o Sin marcar
  * @param {string} titulo   el nombre de la persona
- * @param {string} estado   lo de arriba a la derecha («Tú»); si no, no se ve
+ * @param {string} estado   el estado, junto a la casilla («Tú»); si no, no se ve
  */
 function filaDePersonaEn(padre, nombre, casilla, titulo, estado) {
   const fila = variante('Fila de persona', { Casilla: casilla }).createInstance();
@@ -108,7 +108,10 @@ function contenidoResponsables() {
       'Cuerpo',
       { width: ANCHO_FORMULARIO },
     );
-    interruptorEn(c, 'Interruptor · Todos los que participan', 'No', 'Todos los que participan');
+    /* El interruptor va a la izquierda, alineado con el texto de arriba y con
+     * las filas de debajo: ocupa todo el ancho. */
+    const interruptor = interruptorEn(c, 'Interruptor · Todos los que participan', 'No', 'Todos los que participan');
+    interruptor.layoutSizingHorizontal = 'FILL';
     const ana = filaDePersonaEn(c, 'Fila · Ana', 'Marcada', 'Ana', 'Tú');
     inicialesEn(ana, 'A');
     const bea = filaDePersonaEn(c, 'Fila · Bea', 'Marcada', 'Bea', null);

@@ -141,12 +141,21 @@ function contenidoMisDeudas() {
       width: ANCHO_FORMULARIO,
     });
 
+    /* Lo que está por aceptar es una tarjeta: la fila de la persona y sus dos
+     * respuestas van dentro, con el borde y el fondo de la tarjeta. */
     const porAceptar = stack(c, {
       name: 'Item · Por aceptar',
       layoutMode: 'VERTICAL',
       itemSpacing: ESPACIO_2,
       width: ANCHO_FORMULARIO,
-      fills: [],
+      fills: [tok('bg/surface')],
+      strokes: [tok('border/subtle')],
+      strokeWeight: 1,
+      cornerRadius: RADIO_MD,
+      paddingTop: ESPACIO_3,
+      paddingBottom: ESPACIO_3,
+      paddingLeft: ESPACIO_4,
+      paddingRight: ESPACIO_4,
     });
     porAceptar.counterAxisSizingMode = 'FIXED';
     porAceptar.primaryAxisSizingMode = 'AUTO';
@@ -155,6 +164,15 @@ function contenidoMisDeudas() {
      * derecha. */
     const bea = filaDeDeudaEn(porAceptar, 'Fila · Bea', 'Bea dice que le debes 20,00 €', null, null);
     inicialesEn(bea, 'B');
+    /* La fila va dentro de la tarjeta: sin borde ni fondo propios y sin su
+     * propio relleno (el de la tarjeta es el de las demás filas). */
+    bea.fills = [];
+    bea.strokes = [];
+    bea.paddingTop = 0;
+    bea.paddingBottom = 0;
+    bea.paddingLeft = 0;
+    bea.paddingRight = 0;
+    bea.layoutSizingHorizontal = 'FILL';
 
     /* Los dos botones pequeños no se estiran: cada uno mide lo que su texto. */
     const botones = row(porAceptar, {
@@ -196,7 +214,9 @@ function contenidoMisDeudas() {
  */
 function contenidoSinDeudas() {
   return contenido('Contenido · Sin deudas', ANCHO_FORMULARIO, (c) => {
-    const vacio = COMP['Estado vacío'].createInstance();
+    /* Sin deudas no es lo mismo que sin gastos: el icono es la balanza, no
+     * las barras. */
+    const vacio = variante('Estado vacío', { Icono: 'Deudas' }).createInstance();
     vacio.name = 'Estado vacío · Sin deudas';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';
