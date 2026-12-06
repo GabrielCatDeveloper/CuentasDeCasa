@@ -1,7 +1,7 @@
 ---
 id: D10
 titulo: Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D9
 intentos: 0
