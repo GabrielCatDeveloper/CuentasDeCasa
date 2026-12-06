@@ -283,7 +283,7 @@ export interface ExpensePayment {
 }
 
 // Los datos con los que se registra un pago de gastos (`createSchema` del
-// servidor). Los `reserveId` son de la épica N10: aquí no hay.
+// servidor).
 export interface ExpensePaymentInput {
   /** Los cargos que cubre el pago; todos del mismo gasto (o uno suelto). */
   chargeIds: string[];
@@ -292,6 +292,11 @@ export interface ExpensePaymentInput {
   /** El día que se pagó: "YYYY-MM-DD". */
   paidAt: string;
   note?: string;
+  /**
+   * La reserva de la que sale el dinero del pago. **Solo** si el pago paga desde
+   * el bote (un pagador con `userId: null`).
+   */
+  reserveId?: string;
 }
 
 // Una compra tal y como sale del servidor (`purchaseOutSchema` en

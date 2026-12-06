@@ -26,6 +26,8 @@ import type { RecoveryApi } from "./recovery.ts";
 import { recoveryApi } from "./recovery.ts";
 import type { RefundsApi } from "./refunds.ts";
 import { refundsApi } from "./refunds.ts";
+import type { ReservesApi } from "./reserves.ts";
+import { reservesApi } from "./reserves.ts";
 
 export interface Client {
   readonly http: Http;
@@ -59,6 +61,8 @@ export interface Client {
   readonly purchases: PurchasesApi;
   /** Los saldos de una casa: el de todos, el de una persona y el resumen del mes. */
   readonly balances: BalancesApi;
+  /** Las reservas del bote: lo que se aparta para los gastos anuales. */
+  readonly reserves: ReservesApi;
   /** GET /health */
   health(): Promise<{ status: "ok"; registration: "invite" | "open" }>;
   /** ¿Hay token guardado? (no comprueba si sigue valiendo) */
@@ -87,6 +91,7 @@ export function createClient(opts: ClientOptions): Client {
     payments: expensePaymentsApi(http),
     purchases: purchasesApi(http),
     balances: balancesApi(http),
+    reserves: reservesApi(http),
     // El estado del servidor es público: no hace falta mandar el token.
     health: () =>
       http.request<{ status: "ok"; registration: "invite" | "open" }>(
