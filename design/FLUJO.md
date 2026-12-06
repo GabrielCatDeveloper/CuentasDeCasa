@@ -261,7 +261,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Casa con saldos, Devolver lo que sobra, Poner dinero, Saldo de una persona, Saldos
+- **11 · Lo que te toca y los saldos**: faltan Casa con saldos, Devolver lo que sobra, Saldo de una persona, Saldos
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
@@ -269,6 +269,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
+
+**Aportación por confirmar**
+
+[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
 
 **Lo que me sobre**
 
@@ -297,6 +301,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
+**Poner dinero**
+
+[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
 
 **Salir de la casa**
 

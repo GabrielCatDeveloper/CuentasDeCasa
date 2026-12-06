@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 7:43_
+_Actualizado: 6/12/26, 7:57_
 
-**Tareas:** 27 de 45 hechas (60 %).
-**Ahora:** D8.2 — Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre» (revision, paso revisar).
+**Tareas:** 28 de 45 hechas (62 %).
+**Ahora:** D8.3 — Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar» (revision, paso revisar).
 
 ### Etapas
 
@@ -21,14 +21,13 @@ _Actualizado: 6/12/26, 7:43_
 
 ### Cola
 
-- D8.3 — Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar» _(depende de D8.2)_
 - D8.4 — Prototipo: la pantalla «Saldos» y la de «Saldo de una persona» _(depende de D8.3)_
 - D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» _(depende de D8.4)_
 - D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros _(depende de D8.5)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
-- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda y botones de diálogo con margen _(depende de F6)_
+- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -41,14 +40,14 @@ _Actualizado: 6/12/26, 7:43_
 
 ### Últimos commits
 
+- `681e074` F7: la cuota del mes en tono neutro; la skill de partir épicas aprende de los criterios rotos
+- `0e1d852` feat(D8.2): Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre»
 - `6ba752b` D8: el IBI «lo va apartando el bote» y el recorrido 11 empieza en «Casa con saldos»
 - `60c4324` feat(D8.1): Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra
 - `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
 - `26029b9` feat(D7.6): Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito
 - `9079472` feat(D7.5): Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia
 - `ee28c8b` F7: también los botones del diálogo con margen
-- `3f487ec` feat(D7.4): Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero
-- `d6dc1c2` feat(D7.3): Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos
 
 <!-- estado:fin -->
 
@@ -62,6 +61,9 @@ _Actualizado: 6/12/26, 7:43_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D8.3 (6/12/26): cerradas las dos pantallas («Pantalla · Poner dinero», de «Ventana · Formulario», y «Pantalla · Aportación por confirmar», de «Ventana · Detalle»), cada una con su «Contenido · …» en «04 · Contenidos»; el «Pendiente» con su reloj y los dos botones («Confirmar» primario y «Rechazar» de peligro) en una fila dentro del contenido · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D8.3 (6/12/26): el criterio corregido pasa entero: el «Información» del fallo anterior era el tipo del aviso, no un texto visible (el componente «Aviso» solo lleva icono y `Texto · Aviso`), así que el contenido no lo lleva · las dos salen en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md` porque `vistas.py` deja el recorrido 11 entero fuera mientras le falten las pantallas de D8.4 a D8.6.
 
 - D8.2 (6/12/26): cerradas las dos pantallas («Pantalla · Tu cuota», de «Ventana · App», y «Pantalla · Lo que me sobre», de «Ventana · Formulario»), cada una con su «Contenido · …» en «04 · Contenidos»; la de la cuota mide 564 px de alto, dentro de los 724 del hueco, y la otra 248 · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D8.2 (6/12/26): las dos salen en el apartado «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: `vistas.py` deja el recorrido 11 entero fuera mientras le falten las pantallas de D8.3 a D8.6, aunque en «03 · Pantallas» ya están en su sección · el «azul» del brief (el botón «Poner dinero») es en el sistema el botón «Primario», con el acento (#0F766E).
