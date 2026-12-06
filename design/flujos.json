@@ -118,7 +118,8 @@
       "titulo": "11 · Lo que te toca y los saldos",
       "tarea": "D8",
       "pasos": [
-        { "pantalla": "Tu cuota", "accion": "Carlos ve lo que le toca poner este mes, con lo que tenía a favor descontado." },
+        { "pantalla": "Casa con saldos", "accion": "Carlos entra en la casa: este mes le toca poner 38,94 €." },
+        { "pantalla": "Tu cuota", "accion": "Pulsa «Este mes»: lo que le toca, con lo que tenía a favor descontado." },
         { "pantalla": "Lo que me sobre", "accion": "Elige qué hacer con lo que le sobre: descontarlo o que se lo devuelvan." },
         { "pantalla": "Poner dinero", "accion": "Pone su parte en el bote." },
         { "pantalla": "Aportación por confirmar", "accion": "Ana, tesorera, lo confirma." },

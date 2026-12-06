@@ -148,3 +148,11 @@ Para que se vea que los números de la épica son coherentes:
 - **Los saldos de la casa**: Ana **+2,57 €**, Bea **+12,57 €**, Carlos **+2,56 €**. Los tres a favor.
 - El **IBI** no lo paga nadie este mes: es una reserva del bote (150,00 € apartados de los 312,40 €,
   según D7.5), así que sale con «—».
+
+## Respuestas del principal (06/12/2026)
+
+- **1, 2 y 5–11**: aceptadas tal como están.
+- **3**: la fila del IBI dice **«Lo va apartando el bote»** (no «Es una reserva»). Ya está en el
+  brief de D8.2.
+- **4**: `Casa con saldos` entra en el recorrido 11 como **primer paso** («Carlos entra en la casa:
+  este mes le toca poner 38,94 €»). `design/flujos.json` y el brief de D8.6 ya lo dicen.
