@@ -54,6 +54,7 @@ async function main() {
   buildInvitaciones(pPantallas);
   buildEntrarConUnCodigo(pPantallas);
   buildPrecioSugerido(pPantallas);
+  buildCorregirNombre(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

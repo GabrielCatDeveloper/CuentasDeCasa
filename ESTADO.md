@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 11:59_
+_Actualizado: 6/12/26, 12:18_
 
-**Tareas:** 47 de 59 hechas (80 %).
-**Ahora:** D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
+**Tareas:** 48 de 59 hechas (81 %).
+**Ahora:** F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,8 +21,7 @@ _Actualizado: 6/12/26, 11:59_
 
 ### Cola
 
-- F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
-- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas» _(depende de F6)_
+- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -35,14 +34,14 @@ _Actualizado: 6/12/26, 11:59_
 
 ### Últimos commits
 
+- `3acb16e` tasks(F7): «Crear código» en vez de «Guardar» al invitar con un código
+- `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
 - `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
 - `0e891f0` feat(D10.5): Prototipo: las pantallas «Entrar con un código» y «Código no válido»
 - `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
 - `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
 - `5d07251` feat(D10.3): Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado»
 - `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
-- `4d2f16d` feat(D10.1): Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10
-- `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
 
 <!-- estado:fin -->
 
@@ -56,6 +55,9 @@ _Actualizado: 6/12/26, 11:59_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F5 (6/12/26): cerradas las tres pantallas («Corregir el nombre», «Corrección pendiente» y «Corrección por aprobar»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos» y la pestaña «Gastos»; el recorrido 10b sale entero en `design/FLUJO.md` y en su sección de «03 · Pantallas» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- F5 (6/12/26): dudas: el «Guardar» es el de la barra de acciones de «Ventana · Formulario» (como en «Editar gasto»), no un botón del contenido · el interruptor de la fila lleva el texto «Sí» del propio componente «Interruptor», y su avatar se tapa porque ahí no hay ninguna persona · los distintivos de las dos «Fila de mes» («Pendiente» y «Pagado») son los del componente: el brief no da texto para ellos.
 
 - D10.7 (6/12/26): cerrados los recorridos 17 y 18: salen enteros en `design/FLUJO.md` y `design/flujo.html` y en sus dos secciones de «03 · Pantallas» (5 y 4 pantallas, en el orden de los pasos); las nueve pantallas de D10 exportadas y miradas una a una, sin texto cortado ni solapado · quedan fuera de D10 el recorrido «10b · Corregir el nombre de algo pagado» (F5) y la pantalla «Pagar desde el bote sin ser tesorero», que sigue sin recorrido.
 

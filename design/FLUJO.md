@@ -13,6 +13,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [8 · Añadir un gasto](#8-anadir-un-gasto)
 - [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
+- [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
 - [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
@@ -242,6 +243,27 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Gasto pagado](vistas/miniaturas/gasto-pagado.png)](vistas/pantallas/gasto-pagado.png)
 
 
+## 10b · Corregir el nombre de algo pagado
+
+Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona de la casa (salvo que viva sola).
+
+**1. Gasto** — Ana abre el jabón: en los meses ya pagados se escribió «Jabon». Pulsa «Editar».
+
+[![Gasto](vistas/miniaturas/gasto.png)](vistas/pantallas/gasto.png)
+
+**2. Corregir el nombre** — Lo cambia a «Jabón de manos» y marca que se corrija también en lo pagado.
+
+[![Corregir el nombre](vistas/miniaturas/corregir-el-nombre.png)](vistas/pantallas/corregir-el-nombre.png)
+
+**3. Corrección pendiente** — Desde ya se llama así; en los meses pagados, cuando otra persona lo apruebe.
+
+[![Corrección pendiente](vistas/miniaturas/correccion-pendiente.png)](vistas/pantallas/correccion-pendiente.png)
+
+**4. Corrección por aprobar** — A Bea le sale para aprobarlo. Lo aprueba.
+
+[![Corrección por aprobar](vistas/miniaturas/correccion-por-aprobar.png)](vistas/pantallas/correccion-por-aprobar.png)
+
+
 ## 11 · Lo que te toca y los saldos
 
 **1. Casa con saldos** — Carlos entra en la casa: este mes le toca poner 38,94 €.
@@ -431,10 +453,6 @@ La cuenta personal es privada: solo la ve quien la lleva.
 
 [![Precio sugerido](vistas/miniaturas/precio-sugerido.png)](vistas/pantallas/precio-sugerido.png)
 
-
-## Recorridos pendientes
-
-- **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 
 ## Pantallas que no están en ningún recorrido
 

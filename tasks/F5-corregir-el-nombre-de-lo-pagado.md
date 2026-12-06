@@ -1,7 +1,7 @@
 ---
 id: F5
 titulo: Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
-estado: pendiente
+estado: hecha
 quien: flash
 depende: F6
 intentos: 0
