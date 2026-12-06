@@ -14,6 +14,8 @@ import type { HousesApi } from "./houses.ts";
 import { housesApi } from "./houses.ts";
 import type { ClientOptions } from "./http.ts";
 import { Http } from "./http.ts";
+import type { InvitesApi } from "./invites.ts";
+import { invitesApi } from "./invites.ts";
 import type { MeApi } from "./me.ts";
 import { meApi } from "./me.ts";
 import type { MembersApi } from "./members.ts";
@@ -43,6 +45,8 @@ export interface Client {
   readonly recovery: RecoveryApi;
   /** Las casas: crearlas, verlas, cambiarlas y borrarlas. */
   readonly houses: HousesApi;
+  /** Las invitaciones de una casa: los códigos con los que se entra. */
+  readonly invites: InvitesApi;
   /** Los miembros de una casa: roles, tesorero y bajas. */
   readonly members: MembersApi;
   /** Las devoluciones de la casa: lo que el bote le devuelve a alguien. */
@@ -82,6 +86,7 @@ export function createClient(opts: ClientOptions): Client {
     debts: debtsApi(http),
     recovery: recoveryApi(http),
     houses: housesApi(http),
+    invites: invitesApi(http),
     members: membersApi(http),
     refunds: refundsApi(http),
     expenses: expensesApi(http),

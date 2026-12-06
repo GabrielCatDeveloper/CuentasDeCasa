@@ -12,6 +12,7 @@ export * from "./src/expenses.ts";
 export * from "./src/houses.ts";
 export * from "./src/history.ts";
 export * from "./src/http.ts";
+export * from "./src/invites.ts";
 export * from "./src/me.ts";
 export * from "./src/members.ts";
 export * from "./src/money.ts";

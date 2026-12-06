@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { HistoryPage, House, Quota, SplitMode } from "./types.ts";
+import type { HistoryPage, House, Member, Quota, SplitMode } from "./types.ts";
 
 export interface HousesApi {
   /** GET /houses — las casas de las que soy miembro. */
@@ -22,6 +22,12 @@ export interface HousesApi {
    * nuevo al más antiguo), con el `before` de la página siguiente.
    */
   history(houseId: string, filter?: { before?: string; limit?: number }): Promise<HistoryPage>;
+  /**
+   * POST /houses/join — entra en una casa con el código de una invitación
+   * (201). La ruta **no** lleva la casa en la URL: la casa es la de la
+   * invitación.
+   */
+  join(code: string): Promise<Member>;
 }
 
 /** Las casas: crearlas, verlas y cambiarlas. */
@@ -43,5 +49,7 @@ export function housesApi(http: Http): HousesApi {
       http.request<HistoryPage>("GET", `${casa(houseId)}/history`, {
         query: { before: filter.before, limit: filter.limit },
       }),
+    // El código va en el cuerpo, tal cual lo escribe la persona.
+    join: (code) => http.request<Member>("POST", "/houses/join", { body: { code } }),
   };
 }
