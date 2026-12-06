@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { House, Quota, SplitMode } from "./types.ts";
+import type { HistoryPage, House, Quota, SplitMode } from "./types.ts";
 
 export interface HousesApi {
   /** GET /houses — las casas de las que soy miembro. */
@@ -17,6 +17,11 @@ export interface HousesApi {
   remove(houseId: string): Promise<void>;
   /** GET /houses/:houseId/quota — lo que le toca poner a cada persona este mes. */
   quota(houseId: string, period?: string): Promise<Quota>;
+  /**
+   * GET /houses/:houseId/history — una página de sucesos de la casa (del más
+   * nuevo al más antiguo), con el `before` de la página siguiente.
+   */
+  history(houseId: string, filter?: { before?: string; limit?: number }): Promise<HistoryPage>;
 }
 
 /** Las casas: crearlas, verlas y cambiarlas. */
@@ -33,5 +38,10 @@ export function housesApi(http: Http): HousesApi {
     // El mes que no viene no se manda: el servidor toma el mes en curso.
     quota: (houseId, period) =>
       http.request<Quota>("GET", `${casa(houseId)}/quota`, { query: { period } }),
+    // El filtro que no viene no se manda: el servidor lo toma como "todo".
+    history: (houseId, filter = {}) =>
+      http.request<HistoryPage>("GET", `${casa(houseId)}/history`, {
+        query: { before: filter.before, limit: filter.limit },
+      }),
   };
 }
