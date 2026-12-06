@@ -1131,6 +1131,111 @@ function crearFilaMes(estado) {
   return c;
 }
 
+/* ---------- Fila de historial ---------- */
+
+/**
+ * La fila del historial: lo que ha pasado a la izquierda y la hora a la derecha.
+ *
+ * Es una fila propia porque ninguna de las que hay lleva la hora a la derecha:
+ * la «Fila de lista» pone el detalle debajo del título y la «Fila de mes» el
+ * importe debajo del mes.
+ */
+function crearFilaHistorial() {
+  const c = comp('Tipo=Fila', false, ANCHO_FORMULARIO, ALTO_FILA);
+  c.itemSpacing = ESPACIO_3;
+  c.paddingLeft = ESPACIO_4;
+  c.paddingRight = ESPACIO_4;
+  c.paddingTop = ESPACIO_3;
+  c.paddingBottom = ESPACIO_3;
+  c.fills = [tok('bg/surface')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+  c.cornerRadius = RADIO_MD;
+  /* El suceso a la izquierda y la hora a la derecha, las dos centradas en la
+   * altura de la fila. */
+  c.primaryAxisAlignItems = 'SPACE_BETWEEN';
+  c.counterAxisAlignItems = 'CENTER';
+
+  /* El suceso se estira con la fila: si no, un suceso largo empuja la hora
+   * fuera de la fila. */
+  const suceso = texto(c, {
+    name: 'Texto · Suceso',
+    characters: 'Alguien hizo algo',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo');
+  suceso.layoutSizingHorizontal = 'FILL';
+  suceso.textAutoResize = 'HEIGHT';
+
+  /* La hora, al revés: se ajusta a su texto y no crece, para que se quede a
+   * la derecha. */
+  texto(c, {
+    name: 'Texto · Hora',
+    characters: '10:42',
+    size: 14,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+  }, 'Pequeño');
+
+  return c;
+}
+
+/* ---------- Contador ---------- */
+
+/**
+ * El contador: el «−», el número y el «+».
+ *
+ * Los dos botones son instancias del «Botón» de D2 (nunca se redibujan): lo
+ * único que se les cambia es el texto, el nombre de la capa y el relleno
+ * lateral, que se quita para que el botón mida 44 × 44 (el área pulsable
+ * mínima) en vez de medir más por los 16 px de relleno de cada lado.
+ *
+ * @returns {object} el componente del contador
+ */
+function crearContador() {
+  const c = comp('Tipo=Número', false, null, ALTO_BOTON);
+  c.itemSpacing = ESPACIO_2;
+  c.counterAxisAlignItems = 'CENTER';
+  c.fills = [];
+  c.strokes = [];
+
+  const menos = variante('Botón', { Tipo: 'Secundario', Estado: 'Normal' }).createInstance();
+  menos.name = 'Botón · Menos';
+  c.appendChild(menos);
+  ponerTextoDeBoton(menos, '−');
+  menos.paddingLeft = 0;
+  menos.paddingRight = 0;
+  menos.layoutSizingHorizontal = 'FIXED';
+  menos.layoutSizingVertical = 'FIXED';
+  menos.resize(ALTO_BOTON, ALTO_BOTON);
+
+  /* El número, en medio y con ancho fijo: así el «−» y el «+» no bailan
+   * cuando el número cambia de cifras. */
+  const valor = texto(c, {
+    name: 'Texto · Valor',
+    characters: '1',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+    align: 'CENTER',
+    width: 32,
+  }, 'Cuerpo/Fuerte');
+  valor.layoutSizingHorizontal = 'FIXED';
+
+  const mas = variante('Botón', { Tipo: 'Secundario', Estado: 'Normal' }).createInstance();
+  mas.name = 'Botón · Más';
+  c.appendChild(mas);
+  ponerTextoDeBoton(mas, '+');
+  mas.paddingLeft = 0;
+  mas.paddingRight = 0;
+  mas.layoutSizingHorizontal = 'FIXED';
+  mas.layoutSizingVertical = 'FIXED';
+  mas.resize(ALTO_BOTON, ALTO_BOTON);
+
+  return c;
+}
+
 /* ---------- Selector de opciones ---------- */
 
 /**
@@ -1967,6 +2072,32 @@ function buildComponents(page) {
       celda.appendChild(instancia);
     });
     conjunto('Fila de mes', variantes, bloque, 2);
+  }
+
+  /* ---- Fila de historial ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de historial', 'Tipo');
+    const variantes = [];
+    const v = crearFilaHistorial();
+    variantes.push(v);
+    const celda = celdaVariante(muestras, 'Tipo=Fila', 380);
+    const instancia = v.createInstance();
+    instancia.name = v.name;
+    celda.appendChild(instancia);
+    conjunto('Fila de historial', variantes, bloque, 1);
+  }
+
+  /* ---- Contador ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Contador', 'Tipo');
+    const variantes = [];
+    const v = crearContador();
+    variantes.push(v);
+    const celda = celdaVariante(muestras, 'Tipo=Número', 200);
+    const instancia = v.createInstance();
+    instancia.name = v.name;
+    celda.appendChild(instancia);
+    conjunto('Contador', variantes, bloque, 1);
   }
 
   /* ---- Selector de opciones ---- */

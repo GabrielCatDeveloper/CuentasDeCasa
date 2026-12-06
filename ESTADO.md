@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 10:26_
+_Actualizado: 6/12/26, 10:47_
 
-**Tareas:** 39 de 52 hechas (75 %).
-**Ahora:** D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
+**Tareas:** 41 de 59 hechas (69 %).
+**Ahora:** D10.1 — Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10 (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,14 +16,19 @@ _Actualizado: 6/12/26, 10:26_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████████░░` | 11/13 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
+- D10.2 — Prototipo: la pantalla «Historial» de la casa _(depende de D10.1)_
+- D10.3 — Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado» _(depende de D10.1)_
+- D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» _(depende de D10.1)_
+- D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» _(depende de D10.1)_
+- D10.6 — Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos») _(depende de D10.1)_
+- D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito _(depende de D10.6)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
-- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro _(depende de F6)_
+- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas» _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -36,14 +41,14 @@ _Actualizado: 6/12/26, 10:26_
 
 ### Últimos commits
 
+- `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
+- `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
+- `8e59ed3` feat(D9.7): Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito
 - `41ce7fb` feat(D9.6): Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar»
 - `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
 - `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 - `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
 - `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
-- `bacf5d9` D9: los totales de «Mis deudas» cuadran y «Apuntar una deuda» tiene dos versiones
-- `c9e2488` feat(D9.1): Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar»
-- `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
 
 <!-- estado:fin -->
 
@@ -57,6 +62,10 @@ _Actualizado: 6/12/26, 10:26_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.1 (6/12/26): cerrados los dos componentes que le faltaban a D10 en «01 · Componentes»: «Fila de historial» (una sola variante «Tipo=Fila», 358 × 64, con «Texto · Suceso» que se estira y «Texto · Hora» a la derecha, sin estirar) y «Contador» (una sola variante «Tipo=Número», 44 de alto, con «Texto · Valor» de 32 px y los botones «−» (U+2212) y «+» como instancias del «Botón» de D2, de 44 × 44) · lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio pasa entero y las pantallas de antes siguen iguales (comparadas nodo a nodo con el .fig anterior).
+- D10.1 (6/12/26): dudas: el ancho y el alto del botón se ponen con `resize(ALTO_BOTON, ALTO_BOTON)` (en el API de Figma `width` y `height` son de solo lectura) y con el relleno lateral a 0, que es lo que hace que mida 44 × 44 en vez de más · en OpenPencil el auto layout no descuanta el `itemSpacing` del ancho del hijo que se estira, así que entre el suceso y la hora hay 0 px en vez de 12: es lo que hace ya la «Fila de persona» y el texto no se sale de la fila.
+- D10.1 (6/12/26): el ancho de 32 px del «Texto · Valor» viene del brief y no hay constante para él · en las pantallas, la instancia se llamará «Fila de historial · <lo que pasó>» y «Contador · <la etiqueta>» · `make diseno-vistas` no cambia ni `design/vistas/` ni `design/FLUJO.md` (aquí no hay pantallas nuevas) y los recorridos 17 y 18 de `design/flujos.json` siguen pendientes hasta D10.2–D10.7.
 
 - D9.7 (6/12/26): cerrados los recorridos 15 y 16: su sección propia en «03 · Pantallas» con las seis pantallas en el orden de los pasos, sus pasos con miniatura en `design/FLUJO.md` y en `design/flujo.html`, y `vistas.py --estricto D9` sale con 0 sin que ninguno salga en «Recorridos pendientes» · las doce pantallas de D9 exportadas y revisadas una a una: nada cortado, nada solapado, ningún hueco sin cambiar y los estados «Pagado» y «Pendiente» con icono y texto.
 - D9.7 (6/12/26): dudas: la lista de imágenes del brief describe «Apuntar una deuda» con el importe vacío, la nota «Entradas del concierto» y el aviso azul, pero esa es la versión de «lo ve Bea»; la de Ana lleva «45,00 €», «Cena del sábado» y sin aviso, que es lo que decidió el principal (nota 2 de `tasks/D9-notas.md`) y lo que exige el criterio de D9.3 · en «Mis deudas» la tarjeta dice «Te deben 25,00 €» (no 45,00 €), también por decisión del principal (nota 1).
