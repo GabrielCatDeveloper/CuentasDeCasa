@@ -1,7 +1,7 @@
 ---
 id: N9
 titulo: Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código
-estado: pendiente
+estado: hecha
 quien: m3
 depende: E11 N10
 intentos: 0
