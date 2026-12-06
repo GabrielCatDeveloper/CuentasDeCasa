@@ -153,3 +153,11 @@ Para que se vea que las cifras de la épica son coherentes:
 - El bote: 312,40 € en total, 150,00 € apartados (el IBI) → 162,40 € libres.
 - Sobrado de la luz: 90,00 − 82,30 = 7,70 € → 2,57 + 2,57 + 2,56 (reparto por resto mayor).
 - «Pagado entre varios»: 50,00 + 32,30 + 0,00 = 82,30 €.
+
+## Respuestas del principal (06/12/2026)
+
+- **1–3 y 5–12**: aceptadas tal como están (en los formularios de D7 el botón sigue siendo
+  «Guardar»).
+- **4**: no. Lo que no se paga no es pendiente: el distintivo del gimnasio es una variante propia,
+  `Estado=No se paga` (neutra: `text/secondary` sobre `bg/inset`, con la cruz `close`). La añade
+  D7.1 y la usa D7.2; los briefs ya lo dicen.
