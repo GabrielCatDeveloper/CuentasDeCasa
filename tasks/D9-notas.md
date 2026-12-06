@@ -124,3 +124,14 @@ Si el principal quiere otro valor, hay que decirlo y se cambia en D9.6.
 El `Campo de importe` en estado `Error` **no tiene** capa de ayuda (el componente solo trae
 `Ayuda · Error`). Por eso, en esa pantalla **no** sale el texto «Quedan 20,00 €»: lo sustituye el
 error «La devolución es mayor que lo que queda por pagar».
+
+## Respuestas del principal (06/12/2026)
+
+- **3–12**: aceptadas tal como están (el contacto no lleva botón de borrar por ahora).
+- **1**: los totales cuadran: «Te deben» **25,00 €** (lo que le queda a Marta) y «Debes» 20,00 €
+  (a Carlos; lo de Bea está por aceptar y no cuenta). Ya está en D9.2.
+- **2**: son **dos** pantallas, contadas desde Ana: `Apuntar una deuda` (recorrido 15: Ana apunta
+  que Marta le debe 45,00 € de la «Cena del sábado», sin aviso) y `Apuntar una deuda (lo ve Bea)`
+  (recorrido 16: Bea compró las entradas y apunta que Ana le debe 20,00 €; aviso «Ana tendrá que
+  aceptarlo.»). Así cuadra con «Bea dice que le debes 20,00 €» de `Mis deudas`. D9.3, D9.7 y
+  `design/flujos.json` ya lo dicen.

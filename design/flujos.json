@@ -164,7 +164,7 @@
         { "pantalla": "Sin deudas", "accion": "Ana aún no tiene nada apuntado." },
         { "pantalla": "Contactos", "accion": "Añade a Marta, que no usa la app." },
         { "pantalla": "Nuevo contacto", "accion": "Escribe su nombre." },
-        { "pantalla": "Apuntar una deuda", "accion": "Marta le debe 45,00 € de una cena." },
+        { "pantalla": "Apuntar una deuda", "accion": "Marta le debe 45,00 € de una cena. Con un contacto no hay nada que aceptar." },
         { "pantalla": "Deuda", "accion": "Marta le devuelve 20,00 €: quedan 25,00 €." },
         { "pantalla": "No se puede borrar el contacto", "accion": "No puede borrar a Marta mientras tenga deudas." }
       ]
@@ -173,8 +173,8 @@
       "titulo": "16 · Una deuda con alguien de casa",
       "tarea": "D9",
       "pasos": [
-        { "pantalla": "Apuntar una deuda", "accion": "Bea apunta que debe 20,00 € a Ana por las entradas del concierto." },
-        { "pantalla": "Mis deudas", "accion": "A Ana le sale «por aceptar»." },
+        { "pantalla": "Apuntar una deuda (lo ve Bea)", "accion": "Bea compró las entradas del concierto: apunta que Ana le debe 20,00 €." },
+        { "pantalla": "Mis deudas", "accion": "A Ana le sale «por aceptar»: hasta que lo acepte, no cuenta." },
         { "pantalla": "Deuda por aceptar", "accion": "Ana la acepta." },
         { "pantalla": "Apuntar una devolución", "accion": "Otra deuda: Ana devuelve a Carlos." },
         { "pantalla": "Devolución demasiado grande", "accion": "Si pone más de lo que queda, no le deja." },
