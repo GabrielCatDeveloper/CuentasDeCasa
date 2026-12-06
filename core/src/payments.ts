@@ -7,6 +7,8 @@ import type {
   ExpensePaymentInput,
   Payer,
   PaymentStatus,
+  Purchase,
+  PurchaseInput,
 } from "./types.ts";
 
 /**
@@ -164,5 +166,28 @@ export function expensePaymentsApi(http: Http): ExpensePaymentsApi {
       http.request<ExpensePayment>("POST", `${pago(houseId, paymentId)}/confirm`),
     reject: (houseId, paymentId) =>
       http.request<ExpensePayment>("POST", `${pago(houseId, paymentId)}/reject`),
+  };
+}
+
+export interface PurchasesApi {
+  /**
+   * POST /houses/:houseId/purchases — registra una compra (201): crea el
+   * cargo suelto y su pago en un paso.
+   */
+  create(houseId: string, input: PurchaseInput): Promise<Purchase>;
+}
+
+/**
+ * Las compras puntuales de la casa: en un solo paso se crea el cargo suelto
+ * y el pago que lo cubre.
+ *
+ * Registrarlas puede cualquiera de la casa, incluidos los `member`.
+ */
+export function purchasesApi(http: Http): PurchasesApi {
+  const base = (houseId: string) => `/houses/${encodeURIComponent(houseId)}/purchases`;
+  return {
+    // El cuerpo va entero: el servidor lo valida (el día que se pagó lo pone
+    // quien llama, el núcleo no lo calcula).
+    create: (houseId, input) => http.request<Purchase>("POST", base(houseId), { body: input }),
   };
 }
