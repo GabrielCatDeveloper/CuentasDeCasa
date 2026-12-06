@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 6:22_
+_Actualizado: 6/12/26, 6:35_
 
-**Tareas:** 21 de 39 hechas (54 %).
-**Ahora:** D7.3 — Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos (en_curso, paso ejecutar).
+**Tareas:** 22 de 39 hechas (56 %).
+**Ahora:** D7.4 — Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 6:22_
 
 ### Cola
 
-- D7.4 — Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero _(depende de D7.3)_
 - D7.5 — Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia _(depende de D7.4)_
 - D7.6 — Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito _(depende de D7.2 D7.3 D7.4 D7.5)_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
@@ -41,6 +40,7 @@ _Actualizado: 6/12/26, 6:22_
 
 ### Últimos commits
 
+- `d6dc1c2` feat(D7.3): Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos
 - `b4304f3` feat(D7.2): Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta
 - `cc49d90` feat(D7.1): Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña
 - `a3ecbe7` D7.1: el criterio no busca «Tamaño=Pequeño» escrito tal cual
@@ -48,7 +48,6 @@ _Actualizado: 6/12/26, 6:22_
 - `3a1bb80` D7: lo que no se paga tiene su propio distintivo
 - `4a57538` F7: aire entre avatar y nombre, «Tú» junto a la casilla e interruptor a la izquierda
 - `abaa4ab` plan(D7): Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote
-- `de4248f` feat(F6): Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba, la casa se llama «Piso Gràcia», el icono ✓ se ve bien y los nombres de las filas de persona van a la izquierda
 
 <!-- estado:fin -->
 
@@ -62,6 +61,9 @@ _Actualizado: 6/12/26, 6:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D7.4 (6/12/26): cerradas las cuatro pantallas («¿De dónde ha salido el dinero?», «Pagado entre varios», «Ha sobrado» y «Pagar desde el bote sin ser tesorero»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos»; el «Selector» de D2 con dos opciones («Del bote» y «De alguien»), el tercero tapado y el resaltado movido a la elegida · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D7.4 (6/12/26): dudas: «Pagar desde el bote sin ser tesorero» no sale en ningún recorrido de `design/flujos.json` (los decide el principal) y las cuatro quedan en «sin recorrido» de `design/FLUJO.md` porque el recorrido 9 sigue pendiente (le faltan las pantallas de D7.5).
 
 - D7.3 (6/12/26): cerradas las cuatro pantallas del recorrido 9 («Qué hacemos con este pago», «Marcar como pagado», «Aplazar el pago» y «Eliminar el pago»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos»; en los dos diálogos el «Confirmar» de la tarjeta pasa a «Aplazar» (Primario) y a «Este y los siguientes» (Peligro), y el «Solo este mes» (Secundario) va dentro del hueco · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D7.3 (6/12/26): dudas: el botón de «Solo este mes» usa `filaDeBotones` (que trae el ancho del formulario, 358) y hay que ajustarlo al del diálogo (326), o se saldría de la tarjeta · las cuatro pantallas salen en «sin recorrido» de `design/FLUJO.md` porque el recorrido 9 sigue pendiente (le faltan las pantallas de D7.4 y D7.5) y `vistas.py` deja el recorrido entero fuera mientras le falte una.

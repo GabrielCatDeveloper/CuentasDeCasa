@@ -212,7 +212,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Ha sobrado, Pagado entre varios, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
+- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Reservas, Usar en una emergencia
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 - **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
@@ -234,6 +234,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **Este mes**
 
 [![Este mes](vistas/miniaturas/este-mes.png)](vistas/pantallas/este-mes.png)
+
+**Ha sobrado**
+
+[![Ha sobrado](vistas/miniaturas/ha-sobrado.png)](vistas/pantallas/ha-sobrado.png)
 
 **Marcar como pagado**
 
@@ -259,6 +263,14 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
 
+**Pagado entre varios**
+
+[![Pagado entre varios](vistas/miniaturas/pagado-entre-varios.png)](vistas/pantallas/pagado-entre-varios.png)
+
+**Pagar desde el bote sin ser tesorero**
+
+[![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
 **Qué hacemos con este pago**
 
 [![Qué hacemos con este pago](vistas/miniaturas/que-hacemos-con-este-pago.png)](vistas/pantallas/que-hacemos-con-este-pago.png)
@@ -266,3 +278,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **Salir de la casa**
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
+
+**¿De dónde ha salido el dinero?**
+
+[![¿De dónde ha salido el dinero?](vistas/miniaturas/de-donde-ha-salido-el-dinero.png)](vistas/pantallas/de-donde-ha-salido-el-dinero.png)
