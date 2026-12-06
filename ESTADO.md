@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 11:07_
+_Actualizado: 6/12/26, 11:26_
 
-**Tareas:** 43 de 59 hechas (73 %).
-**Ahora:** D10.3 — Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado» (en_curso, paso ejecutar).
+**Tareas:** 44 de 59 hechas (75 %).
+**Ahora:** D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 11:07_
 
 ### Cola
 
-- D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» _(depende de D10.1)_
 - D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» _(depende de D10.1)_
 - D10.6 — Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos») _(depende de D10.1)_
 - D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito _(depende de D10.6)_
@@ -39,14 +38,14 @@ _Actualizado: 6/12/26, 11:07_
 
 ### Últimos commits
 
+- `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
+- `5d07251` feat(D10.3): Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado»
 - `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
 - `4d2f16d` feat(D10.1): Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10
 - `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
 - `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
 - `8e59ed3` feat(D9.7): Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito
 - `41ce7fb` feat(D9.6): Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar»
-- `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
-- `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 6/12/26, 11:07_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.4 (6/12/26): cerradas las dos pantallas («Pantalla · Invitar con un código» y «Pantalla · Código de invitación»), instancias de «Ventana · Formulario» y «Ventana · Detalle» con el hueco cambiado por un «Contenido · …» propio en «04 · Contenidos», las dos con la pestaña «Inicio» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D10.4 (6/12/26): el código va en un componente propio («Código · Invitación») dentro de la ranura de la «Tarjeta · Contenido» (el «Texto · Título» y el «Texto · Apoyo» de la tarjeta se tapan); la fila del código vigente se acota a 256 px para que su título largo baje de línea y el botón «Anular» quepa al lado: con «HUG» el texto se salía de la pantalla y el botón se iba con él.
+- D10.4 (6/12/26): dudas: el ancho del botón «Anular» (90 px) está medido a mano, y las dos pantallas no salen todavía en ningún recorrido entero (el 17 sigue pendiente: faltan «Entrar con un código» y «Código no válido», de D10.5).
 
 - D10.3 (6/12/26): cerradas las tres pantallas («Pantalla · Avisos por Telegram», «Pantalla · Código de Telegram» y «Pantalla · Telegram enlazado»), las tres instancias de «Ventana · Detalle» con su hueco cambiado por un «Contenido · …» propio en «04 · Contenidos», la barra con el título «Avisos por Telegram» y la pestaña «Inicio» activa · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D10.3 (6/12/26): el botón «Copiar» va dentro de la tarjeta del código, en un componente propio («Copiar · Código») porque la ranura de la «Tarjeta · Contenido» solo admite instancias; el «Texto · Apoyo» de esa tarjeta se tapa (si no salía «Texto de apoyo») y la caducidad va en un texto aparte debajo.

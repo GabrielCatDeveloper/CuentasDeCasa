@@ -51,6 +51,7 @@ async function main() {
   buildDevoluciones(pPantallas);
   buildHistorial(pPantallas);
   buildTelegram(pPantallas);
+  buildInvitaciones(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

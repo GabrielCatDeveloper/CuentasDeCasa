@@ -391,7 +391,7 @@ La cuenta personal es privada: solo la ve quien la lleva.
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Invitar con un código
+- **17 · Invitar a Carlos con un código**: faltan Código no válido, Entrar con un código
 - **18 · Avisos por Telegram**: faltan Precio sugerido
 
 ## Pantallas que no están en ningún recorrido
@@ -404,9 +404,17 @@ La cuenta personal es privada: solo la ve quien la lleva.
 
 [![Código de Telegram](vistas/miniaturas/codigo-de-telegram.png)](vistas/pantallas/codigo-de-telegram.png)
 
+**Código de invitación**
+
+[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
+
 **Historial**
 
 [![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
+
+**Invitar con un código**
+
+[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
 
 **Pagar desde el bote sin ser tesorero**
 
