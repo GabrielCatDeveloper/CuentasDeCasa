@@ -52,6 +52,7 @@ async function main() {
   buildHistorial(pPantallas);
   buildTelegram(pPantallas);
   buildInvitaciones(pPantallas);
+  buildEntrarConUnCodigo(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

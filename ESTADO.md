@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 11:26_
+_Actualizado: 6/12/26, 11:41_
 
-**Tareas:** 44 de 59 hechas (75 %).
-**Ahora:** D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» (en_curso, paso ejecutar).
+**Tareas:** 45 de 59 hechas (76 %).
+**Ahora:** D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 11:26_
 
 ### Cola
 
-- D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» _(depende de D10.1)_
 - D10.6 — Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos») _(depende de D10.1)_
 - D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito _(depende de D10.6)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
@@ -38,6 +37,7 @@ _Actualizado: 6/12/26, 11:26_
 
 ### Últimos commits
 
+- `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
 - `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
 - `5d07251` feat(D10.3): Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado»
 - `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
@@ -45,7 +45,6 @@ _Actualizado: 6/12/26, 11:26_
 - `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
 - `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
 - `8e59ed3` feat(D9.7): Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito
-- `41ce7fb` feat(D9.6): Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar»
 
 <!-- estado:fin -->
 
@@ -59,6 +58,9 @@ _Actualizado: 6/12/26, 11:26_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.5 (6/12/26): cerradas las dos pantallas («Pantalla · Entrar con un código» y «Pantalla · Código no válido»), instancias de «Ventana · Formulario» con el hueco cambiado por un «Contenido · …» propio en «04 · Contenidos», las dos con la barra «Entrar en una casa» y la pestaña «Inicio» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D10.5 (6/12/26): dudas: el error «Ese código no vale. Pide otro a quien te invitó.» cabe en una línea a 358 px, así que no hay que partirlo · el campo con el error no va en estado «Foco» (el brief pide solo «Error» y el criterio lo comprueba): el foco al primer campo que falla queda para el frontend · las dos pantallas ya salen en el recorrido 17 de `design/FLUJO.md`; el 18 sigue pendiente por «Precio sugerido» (D10.6).
 
 - D10.4 (6/12/26): cerradas las dos pantallas («Pantalla · Invitar con un código» y «Pantalla · Código de invitación»), instancias de «Ventana · Formulario» y «Ventana · Detalle» con el hueco cambiado por un «Contenido · …» propio en «04 · Contenidos», las dos con la pestaña «Inicio» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D10.4 (6/12/26): el código va en un componente propio («Código · Invitación») dentro de la ranura de la «Tarjeta · Contenido» (el «Texto · Título» y el «Texto · Apoyo» de la tarjeta se tapan); la fila del código vigente se acota a 256 px para que su título largo baje de línea y el botón «Anular» quepa al lado: con «HUG» el texto se salía de la pantalla y el botón se iba con él.

@@ -19,6 +19,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
+- [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
 
 ## 1 · Registro
 
@@ -388,10 +389,32 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Devolución por confirmar](vistas/miniaturas/devolucion-por-confirmar.png)](vistas/pantallas/devolucion-por-confirmar.png)
 
 
+## 17 · Invitar a Carlos con un código
+
+**1. Invitar con un código** — Ana crea un código de miembro para una persona.
+
+[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
+
+**2. Código de invitación** — Se lo pasa a Carlos por WhatsApp. Solo se ve ahora.
+
+[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
+
+**3. Entrar con un código** — Carlos lo escribe en la app.
+
+[![Entrar con un código](vistas/miniaturas/entrar-con-un-codigo.png)](vistas/pantallas/entrar-con-un-codigo.png)
+
+**4. Código no válido** — Bea prueba el mismo código: ya está gastado.
+
+[![Código no válido](vistas/miniaturas/codigo-no-valido.png)](vistas/pantallas/codigo-no-valido.png)
+
+**5. Historial** — En el historial de la casa se ve quién entró y qué ha pasado.
+
+[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
+
+
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **17 · Invitar a Carlos con un código**: faltan Código no válido, Entrar con un código
 - **18 · Avisos por Telegram**: faltan Precio sugerido
 
 ## Pantallas que no están en ningún recorrido
@@ -403,18 +426,6 @@ La cuenta personal es privada: solo la ve quien la lleva.
 **Código de Telegram**
 
 [![Código de Telegram](vistas/miniaturas/codigo-de-telegram.png)](vistas/pantallas/codigo-de-telegram.png)
-
-**Código de invitación**
-
-[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
-
-**Historial**
-
-[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
-
-**Invitar con un código**
-
-[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
 
 **Pagar desde el bote sin ser tesorero**
 
