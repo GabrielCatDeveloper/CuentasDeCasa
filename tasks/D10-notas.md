@@ -143,6 +143,10 @@ La épica escribe: ««Bea añadió el gasto «Arena de los gatos»»». Las com
 
 (con comillas angulares dentro). Copiado tal cual, sin cambiar ni un signo.
 
-## Respuestas del principal
+## Respuestas del principal (06/12/2026)
 
-- (pendiente)
+- **1, 2 y 4–11**: aceptadas tal como están.
+- **3**: ni campo de texto ni desplegable. El servidor (E11) acepta `days` de 1 a 30 (7 por
+  defecto), así que la caducidad es **otro `Contador`**, como el de personas: etiqueta
+  **«¿En cuántos días caduca?»** y el contador con **«7»**. D10.4 y D10.7 ya lo dicen (y el
+  criterio de D10.4 cuenta dos contadores).

@@ -38,7 +38,7 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas D10
 | `Avisos por Telegram` | Detalle (título «Avisos por Telegram») | Texto «Te avisaremos por Telegram cuando confirmen lo que pones, cuando haya algo que confirmar y cuando salgan los cargos del mes.»; botón «Pedir un código» |
 | `Código de Telegram` | Detalle (título «Avisos por Telegram») | Pasos: «1. Abre el bot de CuentasDeCasa en Telegram.» «2. Mándale esto:»; `Tarjeta` con «/enlazar 482913» y botón «Copiar»; «Caduca en 10 minutos.» |
 | `Telegram enlazado` | Detalle (título «Avisos por Telegram») | `Aviso` de éxito «Telegram enlazado: te avisaremos allí.»; botón Peligro «Dejar de avisarme» |
-| `Invitar con un código` | Formulario (título «Invitar con un código») | `Selector` «Miembro · Editor · Admin»; «¿Cuántas personas pueden usarlo?» con contador «1»; «Caduca en» «7 días» |
+| `Invitar con un código` | Formulario (título «Invitar con un código») | `Selector` «Miembro · Editor · Admin»; «¿Cuántas personas pueden usarlo?» con contador «1»; «¿En cuántos días caduca?» con contador «7» |
 | `Código de invitación` | Detalle (título «Código de invitación») | `Tarjeta` con «K7QM-PX3R-9T» en `Importe/Grande` y botón «Copiar»; «Para 1 persona · caduca el 12 de diciembre»; `Aviso` de información «Solo se ve ahora. Si lo pierdes, crea otro.»; abajo, sección «Códigos vigentes»: «Miembro · 0 de 1 usos · caduca el 12 de diciembre» con botón Fantasma «Anular» |
 | `Entrar con un código` | Formulario (título «Entrar en una casa») | `Campo` «Código» con ayuda «Te lo pasa alguien de la casa» |
 | `Código no válido` | Formulario | El mismo con el campo en error «Ese código no vale. Pide otro a quien te invitó.» |
