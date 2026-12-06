@@ -261,7 +261,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **11 · Lo que te toca y los saldos**: faltan Casa con saldos, Devolver lo que sobra, Saldo de una persona, Saldos
+- **11 · Lo que te toca y los saldos**: faltan Casa con saldos, Devolver lo que sobra
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
@@ -305,6 +305,14 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **Poner dinero**
 
 [![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
+
+**Saldo de una persona**
+
+[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
+
+**Saldos**
+
+[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
 
 **Salir de la casa**
 

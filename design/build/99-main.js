@@ -41,6 +41,7 @@ async function main() {
   buildReservas(pPantallas);
   buildCuota(pPantallas);
   buildAportarDinero(pPantallas);
+  buildSaldos(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);
