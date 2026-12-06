@@ -26,6 +26,11 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas D8
   `design/flujos.json` (ya escritos, con `"tarea": "<ÉPICA>"`) tienen que salir enteros, y salen
   solos en su sección (F3). `flujos.json` no se toca.
 - Gente del ejemplo: Ana (admin y tesorera), Bea (editora), Carlos (miembro), en «Piso Gràcia».
+- **Cada pantalla con su pestaña** (F6): `pantalla(page, ventana, nombre, contenido, textos,
+  { pestana })` con `'Inicio' | 'Gastos' | 'Pagos' | 'Cuenta'` según la sección de la app (las del
+  mes, los pagos, la cuota y los saldos van en `Pagos`; la cuenta personal, en `Cuenta`; el
+  historial y las invitaciones de la casa, en `Inicio`). El contenido empieza arriba; los estados
+  vacíos llevan `centrado: true`. En la barra superior, la casa es «Piso Gràcia».
 - Las reglas del dinero son las del servidor desde el 06/12/2026 (`../Server/ROADMAP.md`, reglas 5
   y 8, y sus épicas E12–E14): **lo que no se ha pagado no ha pasado**; un cargo está *previsto*,
   *pagado* o *no se paga*; solo lo pagado queda fijo.

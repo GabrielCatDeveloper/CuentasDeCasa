@@ -3,7 +3,7 @@ id: F5
 titulo: Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
 estado: pendiente
 quien: flash
-depende: D6
+depende: F6
 intentos: 0
 reintentos: 3
 criterio: make diseno && make diseno-lint && test -f design/build/60-corregir-nombre.js && grep -q "buildCorregirNombre" design/build/99-main.js && for p in 'Corregir el nombre' 'Corrección pendiente' 'Corrección por aprobar'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done && python3 design/build/vistas.py --estricto F5
@@ -29,6 +29,7 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md`, `cdc-prototipo`, `cdc-accesibilida
   (D6.5): es el modelo a seguir (contenido en `04 · Contenidos`, pantalla con `pantalla(...)`).
 - El recorrido ya está en `design/flujos.json`: «10b · Corregir el nombre de algo pagado», con
   `"tarea": "F5"`. `flujos.json` no se toca.
+- Las tres pantallas van en la pestaña `Gastos`: `pantalla(..., { pestana: 'Gastos' })` (F6).
 - Solo instancias de los componentes que ya hay (D2 y D6); nada redibujado. Si falta algo, a
   `tasks/F5-notas.md` y se para; no se inventa.
 - **Los textos son literales** (tabla de abajo). Si falta uno, va a las notas.
