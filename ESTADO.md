@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 10:58_
+_Actualizado: 6/12/26, 11:07_
 
-**Tareas:** 42 de 59 hechas (71 %).
-**Ahora:** D10.2 — Prototipo: la pantalla «Historial» de la casa (en_curso, paso ejecutar).
+**Tareas:** 43 de 59 hechas (73 %).
+**Ahora:** D10.3 — Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 10:58_
 
 ### Cola
 
-- D10.3 — Prototipo: las pantallas «Avisos por Telegram», «Código de Telegram» y «Telegram enlazado» _(depende de D10.1)_
 - D10.4 — Prototipo: las pantallas «Invitar con un código» y «Código de invitación» _(depende de D10.1)_
 - D10.5 — Prototipo: las pantallas «Entrar con un código» y «Código no válido» _(depende de D10.1)_
 - D10.6 — Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos») _(depende de D10.1)_
@@ -40,6 +39,7 @@ _Actualizado: 6/12/26, 10:58_
 
 ### Últimos commits
 
+- `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
 - `4d2f16d` feat(D10.1): Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10
 - `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
 - `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
@@ -47,7 +47,6 @@ _Actualizado: 6/12/26, 10:58_
 - `41ce7fb` feat(D9.6): Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar»
 - `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
 - `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
-- `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 6/12/26, 10:58_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.3 (6/12/26): cerradas las tres pantallas («Pantalla · Avisos por Telegram», «Pantalla · Código de Telegram» y «Pantalla · Telegram enlazado»), las tres instancias de «Ventana · Detalle» con su hueco cambiado por un «Contenido · …» propio en «04 · Contenidos», la barra con el título «Avisos por Telegram» y la pestaña «Inicio» activa · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D10.3 (6/12/26): el botón «Copiar» va dentro de la tarjeta del código, en un componente propio («Copiar · Código») porque la ranura de la «Tarjeta · Contenido» solo admite instancias; el «Texto · Apoyo» de esa tarjeta se tapa (si no salía «Texto de apoyo») y la caducidad va en un texto aparte debajo.
+- D10.3 (6/12/26): dudas: el párrafo de «Avisos por Telegram» sale en tres líneas y no en dos (es el texto entero de la épica con el estilo «Cuerpo» a 358 px) · las tres pantallas están en su sección «18 · Avisos por Telegram» de «03 · Pantallas», pero en `design/FLUJO.md` salen en «Pantallas que no están en ningún recorrido» porque a `vistas.py` le falta «Precio sugerido» (D10.6) para dar el recorrido 18 por entero; `design/flujos.json` no se toca.
 
 - D10.2 (6/12/26): cerrada la pantalla «Pantalla · Historial» (instancia de «Ventana · Detalle» con su «Contenido · Historial» en «04 · Contenidos», la barra con el título «Historial» y la pestaña «Inicio» activa): los tres días («Hoy», «Ayer», «3 de diciembre») con su «Texto · Día» en «Título/Sección» antes de sus filas, las cuatro «Fila de historial» con los sucesos y las horas exactos y, al final, el «Esqueleto · Cargando más» (Tipo=Fila) sin texto · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D10.2 (6/12/26): cada día va en su «stack» («Día · …») dentro de otro («Días · Historial»), para que las filas de días distintos no se mezclen; el esqueleto va fuera de ese «stack», al final del contenido, y no lleva nada debajo (la épica no nombra botón de «cargar más»).

@@ -50,6 +50,7 @@ async function main() {
   buildDeudas(pPantallas);
   buildDevoluciones(pPantallas);
   buildHistorial(pPantallas);
+  buildTelegram(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);
