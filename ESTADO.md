@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 7:22_
+_Actualizado: 6/12/26, 7:43_
 
-**Tareas:** 26 de 45 hechas (58 %).
-**Ahora:** D8.1 — Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra (en_curso, paso ejecutar).
+**Tareas:** 27 de 45 hechas (60 %).
+**Ahora:** D8.2 — Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre» (revision, paso revisar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 7:22_
 
 ### Cola
 
-- D8.2 — Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre» _(depende de D8.1)_
 - D8.3 — Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar» _(depende de D8.2)_
 - D8.4 — Prototipo: la pantalla «Saldos» y la de «Saldo de una persona» _(depende de D8.3)_
 - D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» _(depende de D8.4)_
@@ -42,14 +41,14 @@ _Actualizado: 6/12/26, 7:22_
 
 ### Últimos commits
 
+- `6ba752b` D8: el IBI «lo va apartando el bote» y el recorrido 11 empieza en «Casa con saldos»
+- `60c4324` feat(D8.1): Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra
 - `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
 - `26029b9` feat(D7.6): Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito
 - `9079472` feat(D7.5): Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia
 - `ee28c8b` F7: también los botones del diálogo con margen
 - `3f487ec` feat(D7.4): Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero
 - `d6dc1c2` feat(D7.3): Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos
-- `b4304f3` feat(D7.2): Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta
-- `cc49d90` feat(D7.1): Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña
 
 <!-- estado:fin -->
 
@@ -63,6 +62,9 @@ _Actualizado: 6/12/26, 7:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D8.2 (6/12/26): cerradas las dos pantallas («Pantalla · Tu cuota», de «Ventana · App», y «Pantalla · Lo que me sobre», de «Ventana · Formulario»), cada una con su «Contenido · …» en «04 · Contenidos»; la de la cuota mide 564 px de alto, dentro de los 724 del hueco, y la otra 248 · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D8.2 (6/12/26): las dos salen en el apartado «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: `vistas.py` deja el recorrido 11 entero fuera mientras le falten las pantallas de D8.3 a D8.6, aunque en «03 · Pantallas» ya están en su sección · el «azul» del brief (el botón «Poner dinero») es en el sistema el botón «Primario», con el acento (#0F766E).
 
 - D8.1 (6/12/26): cerrado el componente «Opción» (el radio) en «01 · Componentes»: conjunto con las dos variantes «Estado=Marcada» y «Estado=Sin marcar», el círculo de 24 px con el punto de 10 px dentro y el texto «Descontarlo del mes siguiente» al lado · lint con 0 errores, 0 avisos y 0 problemas de estructura, y las pantallas de antes sin cambios.
 - D8.1 (6/12/26): dudas: el círculo son 24 × 24 px, como la «Casilla», así que el área pulsable de 44 × 44 px que pide cdc-accesibilidad la tendrá que dar la fila (o la etiqueta) en el frontend, no el componente · el texto del componente no lleva ancho fijo, como pide el brief: quien lo use tiene que poner `layoutSizingHorizontal = 'FILL'` en la instancia y en el texto para que quepa «Que me lo devuelvan del bote a final de mes».

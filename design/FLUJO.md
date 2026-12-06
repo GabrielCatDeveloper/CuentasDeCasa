@@ -261,7 +261,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
+- **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Casa con saldos, Devolver lo que sobra, Poner dinero, Saldo de una persona, Saldos
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
@@ -269,6 +269,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
+
+**Lo que me sobre**
+
+[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
 
 **Mi rol (lo ve Bea)**
 
@@ -297,3 +301,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **Salir de la casa**
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
+
+**Tu cuota**
+
+[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)
