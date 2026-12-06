@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 8:11_
+_Actualizado: 6/12/26, 8:21_
 
-**Tareas:** 30 de 45 hechas (67 %).
-**Ahora:** D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» (en_curso, paso ejecutar).
+**Tareas:** 31 de 45 hechas (69 %).
+**Ahora:** D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 8:11_
 
 ### Cola
 
-- D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros _(depende de D8.5)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
@@ -38,6 +37,7 @@ _Actualizado: 6/12/26, 8:11_
 
 ### Últimos commits
 
+- `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
 - `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
 - `24a216c` feat(D8.3): Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar»
 - `681e074` F7: la cuota del mes en tono neutro; la skill de partir épicas aprende de los criterios rotos
@@ -45,7 +45,6 @@ _Actualizado: 6/12/26, 8:11_
 - `6ba752b` D8: el IBI «lo va apartando el bote» y el recorrido 11 empieza en «Casa con saldos»
 - `60c4324` feat(D8.1): Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra
 - `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
-- `26029b9` feat(D7.6): Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito
 
 <!-- estado:fin -->
 
@@ -59,6 +58,9 @@ _Actualizado: 6/12/26, 8:11_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D8.6 (6/12/26): cerrada la pantalla «Pantalla · No puedes salir con saldo» (instancia de «Diálogo · Confirmar», con su «Contenido · No puedes salir con saldo» en «04 · Contenidos», el texto de apoyo tapado y solo el botón «Entendido») · los recorridos 11 y 13 salen enteros: sección propia en «03 · Pantallas» con sus pantallas en el orden de los pasos, pasos con miniatura en `design/FLUJO.md` y `design/flujo.html`, y las nueve pantallas de D8 exportadas en `design/vistas/pantallas/`.
+- D8.6 (6/12/26): dudas: el «Entendido» sale en rojo (tipo «Peligro» del «Botón · Confirmar» de la ventana), como ya pasaba en «No puedes dejar de ser admin» · `vistas.py --estricto D8` sale con 0 y ni el 11 ni el 13 salen en «Recorridos pendientes» · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 
 - D8.5 (6/12/26): cerradas las dos pantallas («Pantalla · Devolver lo que sobra», de «Ventana · Formulario», y «Pantalla · Casa con saldos», de «Ventana · App»), cada una con su «Contenido · …» en «04 · Contenidos»; la ayuda «Tiene 12,57 € a favor» va como texto aparte debajo del «Campo de importe» (que no tiene capa de ayuda) y las seis filas de la casa van sin avatar · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D8.5 (6/12/26): dudas: el check de la pestaña del criterio busca `x.name === 'INSTANCE'` y eso no encuentra nada (ningún nodo se llama así): falla igual en «Saldos» (D8.4), así que es un error del criterio, y con `x.type === 'INSTANCE'` el criterio pasa entero · «Casa con saldos» ya sale en el recorrido 11 (primer paso), no en «Sin recorrido»: `design/flujos.json` lo cambió en 6ba752b.

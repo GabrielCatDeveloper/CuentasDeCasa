@@ -15,6 +15,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
+- [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 
 ## 1 · Registro
@@ -287,6 +288,41 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
 
 
+## 13 · Roles, tesorero y salir de una casa
+
+**1. Miembro** — Ana nombra a Bea admin y tesorera.
+
+[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
+
+**2. Miembros** — Bea decide dejar de ser admin: tarda 24 h. Ana lo ve, pero no puede cancelarlo.
+
+[![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
+
+**3. Miembros (lo ve Carlos)** — Carlos tampoco.
+
+[![Miembros (lo ve Carlos)](vistas/miniaturas/miembros-lo-ve-carlos.png)](vistas/pantallas/miembros-lo-ve-carlos.png)
+
+**4. Mi rol (lo ve Bea)** — Solo Bea puede cancelarlo y seguir siendo admin.
+
+[![Mi rol (lo ve Bea)](vistas/miniaturas/mi-rol-lo-ve-bea.png)](vistas/pantallas/mi-rol-lo-ve-bea.png)
+
+**5. No puedes dejar de ser admin** — Si fuera la única admin, antes tendría que nombrar a otra persona.
+
+[![No puedes dejar de ser admin](vistas/miniaturas/no-puedes-dejar-de-ser-admin.png)](vistas/pantallas/no-puedes-dejar-de-ser-admin.png)
+
+**6. Salir de la casa** — Ana quiere salir: como es admin, sale en 24 h.
+
+[![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
+
+**7. No puedes salir** — Si es la única admin, no puede.
+
+[![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
+
+**8. No puedes salir con saldo** — Y nadie sale con saldo pendiente.
+
+[![No puedes salir con saldo](vistas/miniaturas/no-puedes-salir-con-saldo.png)](vistas/pantallas/no-puedes-salir-con-saldo.png)
+
+
 ## 14 · Una invitación que ya no vale
 
 **1. Invitación no válida** — El enlace ya se usó o caducó: hay que pedir otro.
@@ -297,7 +333,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
 - **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
@@ -305,30 +340,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Pantallas que no están en ningún recorrido
 
-**Mi rol (lo ve Bea)**
-
-[![Mi rol (lo ve Bea)](vistas/miniaturas/mi-rol-lo-ve-bea.png)](vistas/pantallas/mi-rol-lo-ve-bea.png)
-
-**Miembro**
-
-[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
-
-**Miembros (lo ve Carlos)**
-
-[![Miembros (lo ve Carlos)](vistas/miniaturas/miembros-lo-ve-carlos.png)](vistas/pantallas/miembros-lo-ve-carlos.png)
-
-**No puedes dejar de ser admin**
-
-[![No puedes dejar de ser admin](vistas/miniaturas/no-puedes-dejar-de-ser-admin.png)](vistas/pantallas/no-puedes-dejar-de-ser-admin.png)
-
-**No puedes salir**
-
-[![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
-
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
-
-**Salir de la casa**
-
-[![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
