@@ -205,3 +205,110 @@ export interface GenerateResult {
   created: number;
   skipped: { expenseId: string; period: string; reason: "no_participants" | "zero_weights" }[];
 }
+
+// El estado de una aportación o de un pago: pendiente, confirmado o rechazado
+// (`PaymentStatus` del servidor, el enum de Prisma).
+export type PaymentStatus = "pending" | "confirmed" | "rejected";
+
+// Una aportación al bote tal y como sale del servidor (`ContributionOut` en
+// `contributions/routes.ts`): lo que pone cada persona, y si el tesorero ya
+// lo ha decidido.
+export interface Contribution {
+  id: string;
+  /** Quién aporta: el `userId` es el de quien aporta, no el de quien la registró. */
+  userId: string;
+  username: string;
+  name: string;
+  amountCents: number;
+  note: string | null;
+  status: PaymentStatus;
+  /** Quién la registró. */
+  createdById: string;
+  createdAt: string;
+  /** Quién la decidió (el tesorero), o null si nadie la ha decidido. */
+  decidedById: string | null;
+  decidedAt: string | null;
+}
+
+// Los datos con los que se registra una aportación (`createSchema` del servidor).
+export interface ContributionInput {
+  amountCents: number;
+  note?: string;
+  /** De quién es la aportación; si no viene, es de quien la registra. */
+  userId?: string;
+}
+
+// Quién pone qué en un pago: una persona de la casa, o el bote (`userId: null`).
+export interface Payer {
+  /** `null` es **el bote** (el dinero recogido de todos). */
+  userId: string | null;
+  amountCents: number;
+}
+
+// Un pago de gastos tal y como sale del servidor (`ExpensePaymentOut` en
+// `payments/routes.ts`): lo que se pagó de verdad, por quién y para qué cargos.
+export interface ExpensePayment {
+  id: string;
+  /** El gasto al que pertenece el pago; null si es una compra o un cargo suelto. */
+  expenseId: string | null;
+  /** Si el pago es el de una compra. */
+  isPurchase: boolean;
+  /** El día que se pagó: "YYYY-MM-DD". */
+  paidAt: string;
+  note: string | null;
+  status: PaymentStatus;
+  /** Lo que se pagó de verdad: la suma de los pagadores. */
+  amountCents: number;
+  /** Lo que estaba previsto: la suma de los cargos que cubre. */
+  plannedCents: number;
+  /** La diferencia entre lo pagado y lo previsto (va con signo). */
+  differenceCents: number;
+  /** Los pagadores: el bote va primero y los demás por nombre de usuario. */
+  payers: {
+    userId: string | null;
+    username: string | null;
+    name: string | null;
+    amountCents: number;
+  }[];
+  /** Los cargos que cubre este pago. */
+  charges: { id: string; period: string; name: string; amountCents: number }[];
+  createdById: string;
+  createdAt: string;
+  decidedById: string | null;
+  decidedAt: string | null;
+}
+
+// Los datos con los que se registra un pago de gastos (`createSchema` del
+// servidor). Los `reserveId` son de la épica N10: aquí no hay.
+export interface ExpensePaymentInput {
+  /** Los cargos que cubre el pago; todos del mismo gasto (o uno suelto). */
+  chargeIds: string[];
+  /** Quién pone qué. Un `userId: null` es el bote. */
+  payers: Payer[];
+  /** El día que se pagó: "YYYY-MM-DD". */
+  paidAt: string;
+  note?: string;
+}
+
+// Una compra tal y como sale del servidor (`purchaseOutSchema` en
+// `purchases/routes.ts`): el cargo suelto que se crea y el pago que lo cubre.
+export interface Purchase {
+  charge: Charge;
+  payment: ExpensePayment;
+}
+
+// Los datos con los que se registra una compra (`purchaseSchema` del servidor).
+export interface PurchaseInput {
+  name: string;
+  category: Category;
+  amountCents: number;
+  /** El mes de la compra; si no viene, es el mes en curso. */
+  period?: string;
+  /** El reparto: solo lo llevan las compras `assigned` y lo necesitan. */
+  allocations?: { userId: string; weight: number }[];
+  /** El día que se pagó: "YYYY-MM-DD". */
+  paidAt: string;
+  note?: string;
+  /** Quién pone qué. Si no viene, paga quien registra la compra, entero. */
+  payers?: Payer[];
+}

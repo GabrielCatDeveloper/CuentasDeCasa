@@ -5,23 +5,26 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 14:11_
+_Actualizado: 6/12/26, 14:22_
 
-**Tareas:** 58 de 64 hechas (91 %).
-**Ahora:** N5.4 — Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día (en_curso, paso ejecutar).
+**Tareas:** 60 de 69 hechas (87 %).
+**Ahora:** N6.1 — Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `██░░░░░░░░` | 1/6 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `███░░░░░░░` | 2/6 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
+- N6.2 — Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) _(depende de N6.1)_
+- N6.3 — Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar) _(depende de N6.2)_
+- N6.4 — Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso) _(depende de N6.3)_
+- N6.5 — Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día _(depende de N6.4)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
@@ -29,14 +32,14 @@ _Actualizado: 6/12/26, 14:11_
 
 ### Últimos commits
 
+- `3be7c4d` plan(N6): Épica · Núcleo del bote, los pagos de gastos y las compras
+- `7e4ac6e` feat(N5.4): Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día
 - `d596a6c` feat(N5.3): Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo
 - `50e023f` feat(N5.2): Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo
 - `eb3dafa` tasks(N5): respuestas del principal a las notas de la épica
 - `f021ef5` feat(N5.1): Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo)
 - `e1f1216` plan(N5): Épica · Núcleo de cargos por periodo
 - `07d70b0` feat(W4): Núcleo de gastos: catálogo de la casa y reparto asignado
-- `f2ee21d` feat(W3): Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
-- `fbe540c` feat(W2): Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
 
 <!-- estado:fin -->
 
@@ -50,6 +53,8 @@ _Actualizado: 6/12/26, 14:11_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N6.1 (6/12/26): cerrados los tipos del bote copiados del servidor (`Contribution`, `ContributionInput`, `Payer`, `ExpensePayment`, `ExpensePaymentInput`, `Purchase`, `PurchaseInput` y `PaymentStatus`), las tres funciones puras de `core/src/payments.ts` y el filtro `status` de `charges.list` · 6 tests nuevos sin servidor y 61 tests en verde · dudas: el brief dice «16 campos» de `ExpensePayment`, pero `expensePaymentOutSchema` del servidor tiene 15; se han copiado los 15 del servidor tal cual.
 
 - N5.4 (6/12/26): creado `core/README.md` con la sección de cargos (las seis funciones de `client.charges`, las dos puras y los tipos) y el `ESTADO.md` al día · dudas: ninguna; el README queda con la estructura pensada para que N6–N10 añadan su sección.
 

@@ -3,7 +3,10 @@ import type { Charge, ChargeInput, GenerateResult } from "./types.ts";
 
 export interface ChargesApi {
   /** GET /houses/:houseId/charges — los cargos de la casa (con filtro). */
-  list(houseId: string, filter?: { period?: string; expenseId?: string }): Promise<Charge[]>;
+  list(
+    houseId: string,
+    filter?: { period?: string; expenseId?: string; status?: "paid" | "unpaid" },
+  ): Promise<Charge[]>;
   /** GET /houses/:houseId/charges/:chargeId — un cargo. */
   get(houseId: string, chargeId: string): Promise<Charge>;
   /** POST /houses/:houseId/charges/generate — genera los cargos que tocan (200). */
@@ -35,7 +38,11 @@ export function chargesApi(http: Http): ChargesApi {
     // El filtro que no viene no se manda: el servidor lo toma como "todos".
     list: (houseId, filter = {}) =>
       http.request<Charge[]>("GET", base(houseId), {
-        query: { period: filter.period, expenseId: filter.expenseId },
+        query: {
+          period: filter.period,
+          expenseId: filter.expenseId,
+          status: filter.status,
+        },
       }),
     get: (houseId, chargeId) => http.request<Charge>("GET", cargo(houseId, chargeId)),
     // El periodo lo decide quien llama: el núcleo no lo calcula ni lo valida.
