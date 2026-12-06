@@ -1,7 +1,7 @@
 ---
 id: N6
 titulo: Épica · Núcleo del bote, los pagos de gastos y las compras
-estado: pendiente
+estado: hecha
 quien: m3
 depende: E6 N5
 intentos: 0
