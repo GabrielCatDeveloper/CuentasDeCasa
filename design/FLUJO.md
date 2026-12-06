@@ -212,7 +212,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Aplazar el pago, Eliminar el pago, Ha sobrado, Marcar como pagado, Pagado entre varios, Qué hacemos con este pago, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
+- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Ha sobrado, Pagado entre varios, Reservas, Usar en una emergencia, ¿De dónde ha salido el dinero?
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 - **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
@@ -223,9 +223,21 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Pantallas que no están en ningún recorrido
 
+**Aplazar el pago**
+
+[![Aplazar el pago](vistas/miniaturas/aplazar-el-pago.png)](vistas/pantallas/aplazar-el-pago.png)
+
+**Eliminar el pago**
+
+[![Eliminar el pago](vistas/miniaturas/eliminar-el-pago.png)](vistas/pantallas/eliminar-el-pago.png)
+
 **Este mes**
 
 [![Este mes](vistas/miniaturas/este-mes.png)](vistas/pantallas/este-mes.png)
+
+**Marcar como pagado**
+
+[![Marcar como pagado](vistas/miniaturas/marcar-como-pagado.png)](vistas/pantallas/marcar-como-pagado.png)
 
 **Mi rol (lo ve Bea)**
 
@@ -246,6 +258,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **No puedes salir**
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
+
+**Qué hacemos con este pago**
+
+[![Qué hacemos con este pago](vistas/miniaturas/que-hacemos-con-este-pago.png)](vistas/pantallas/que-hacemos-con-este-pago.png)
 
 **Salir de la casa**
 
