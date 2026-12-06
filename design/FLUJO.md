@@ -13,6 +13,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [8 · Añadir un gasto](#8-anadir-un-gasto)
 - [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
+- [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 
@@ -236,6 +237,41 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Gasto pagado](vistas/miniaturas/gasto-pagado.png)](vistas/pantallas/gasto-pagado.png)
 
 
+## 11 · Lo que te toca y los saldos
+
+**1. Casa con saldos** — Carlos entra en la casa: este mes le toca poner 38,94 €.
+
+[![Casa con saldos](vistas/miniaturas/casa-con-saldos.png)](vistas/pantallas/casa-con-saldos.png)
+
+**2. Tu cuota** — Pulsa «Este mes»: lo que le toca, con lo que tenía a favor descontado.
+
+[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)
+
+**3. Lo que me sobre** — Elige qué hacer con lo que le sobre: descontarlo o que se lo devuelvan.
+
+[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
+
+**4. Poner dinero** — Pone su parte en el bote.
+
+[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
+
+**5. Aportación por confirmar** — Ana, tesorera, lo confirma.
+
+[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
+
+**6. Saldos** — Quién ha puesto más y quién menos.
+
+[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
+
+**7. Saldo de una persona** — El detalle de Bea.
+
+[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
+
+**8. Devolver lo que sobra** — Bea pidió que se lo devolvieran: Ana se lo devuelve del bote.
+
+[![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
+
+
 ## 12 · Recuperar la cuenta con un contacto de confianza
 
 **1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
@@ -261,7 +297,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **11 · Lo que te toca y los saldos**: faltan Casa con saldos, Devolver lo que sobra
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
 - **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
 - **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
@@ -269,14 +304,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
-
-**Aportación por confirmar**
-
-[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
-
-**Lo que me sobre**
-
-[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
 
 **Mi rol (lo ve Bea)**
 
@@ -302,22 +329,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
 
-**Poner dinero**
-
-[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
-
-**Saldo de una persona**
-
-[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
-
-**Saldos**
-
-[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
-
 **Salir de la casa**
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
-
-**Tu cuota**
-
-[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)

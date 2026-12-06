@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 8:07_
+_Actualizado: 6/12/26, 8:11_
 
-**Tareas:** 29 de 45 hechas (64 %).
-**Ahora:** D8.4 — Prototipo: la pantalla «Saldos» y la de «Saldo de una persona» (revision, paso revisar).
+**Tareas:** 30 de 45 hechas (67 %).
+**Ahora:** D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 8:07_
 
 ### Cola
 
-- D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» _(depende de D8.4)_
 - D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros _(depende de D8.5)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
@@ -39,6 +38,7 @@ _Actualizado: 6/12/26, 8:07_
 
 ### Últimos commits
 
+- `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
 - `24a216c` feat(D8.3): Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar»
 - `681e074` F7: la cuota del mes en tono neutro; la skill de partir épicas aprende de los criterios rotos
 - `0e1d852` feat(D8.2): Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre»
@@ -46,7 +46,6 @@ _Actualizado: 6/12/26, 8:07_
 - `60c4324` feat(D8.1): Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra
 - `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
 - `26029b9` feat(D7.6): Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito
-- `9079472` feat(D7.5): Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia
 
 <!-- estado:fin -->
 
@@ -60,6 +59,9 @@ _Actualizado: 6/12/26, 8:07_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D8.5 (6/12/26): cerradas las dos pantallas («Pantalla · Devolver lo que sobra», de «Ventana · Formulario», y «Pantalla · Casa con saldos», de «Ventana · App»), cada una con su «Contenido · …» en «04 · Contenidos»; la ayuda «Tiene 12,57 € a favor» va como texto aparte debajo del «Campo de importe» (que no tiene capa de ayuda) y las seis filas de la casa van sin avatar · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D8.5 (6/12/26): dudas: el check de la pestaña del criterio busca `x.name === 'INSTANCE'` y eso no encuentra nada (ningún nodo se llama así): falla igual en «Saldos» (D8.4), así que es un error del criterio, y con `x.type === 'INSTANCE'` el criterio pasa entero · «Casa con saldos» ya sale en el recorrido 11 (primer paso), no en «Sin recorrido»: `design/flujos.json` lo cambió en 6ba752b.
 
 - D8.4 (6/12/26): cerradas las dos pantallas («Pantalla · Saldos» y «Pantalla · Saldo de una persona»), cada una instancia de «Ventana · Detalle» con su «Contenido · …» en «04 · Contenidos»; el ayudante nuevo «filaDeSaldoEn» enseña el detalle solo en la fila de Bea · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D8.4 (6/12/26): las dos salen en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: `vistas.py` deja el recorrido 11 entero fuera mientras le falten las pantallas de D8.5 y D8.6, aunque en «03 · Pantallas» ya están en su sección.
