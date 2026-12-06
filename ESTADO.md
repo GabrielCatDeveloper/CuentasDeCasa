@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 11:50_
+_Actualizado: 6/12/26, 11:59_
 
-**Tareas:** 46 de 59 hechas (78 %).
-**Ahora:** D10.6 — Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos») (en_curso, paso ejecutar).
+**Tareas:** 47 de 59 hechas (80 %).
+**Ahora:** D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 11:50_
 
 ### Cola
 
-- D10.7 — Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito _(depende de D10.6)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
 - F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas» _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
@@ -36,6 +35,7 @@ _Actualizado: 6/12/26, 11:50_
 
 ### Últimos commits
 
+- `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
 - `0e891f0` feat(D10.5): Prototipo: las pantallas «Entrar con un código» y «Código no válido»
 - `670145e` feat(D10.4): Prototipo: las pantallas «Invitar con un código» y «Código de invitación»
 - `6eb84ba` tasks(D10): la caducidad del código de invitación es un contador de días
@@ -43,7 +43,6 @@ _Actualizado: 6/12/26, 11:50_
 - `d51d8f7` feat(D10.2): Prototipo: la pantalla «Historial» de la casa
 - `4d2f16d` feat(D10.1): Prototipo: los componentes «Fila de historial» y «Contador» que necesita D10
 - `1161f86` plan(D10): Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código
-- `e033656` tasks(F7): también las deudas — botones dentro de la tarjeta y la balanza en «Sin deudas»
 
 <!-- estado:fin -->
 
@@ -57,6 +56,8 @@ _Actualizado: 6/12/26, 11:50_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D10.7 (6/12/26): cerrados los recorridos 17 y 18: salen enteros en `design/FLUJO.md` y `design/flujo.html` y en sus dos secciones de «03 · Pantallas» (5 y 4 pantallas, en el orden de los pasos); las nueve pantallas de D10 exportadas y miradas una a una, sin texto cortado ni solapado · quedan fuera de D10 el recorrido «10b · Corregir el nombre de algo pagado» (F5) y la pantalla «Pagar desde el bote sin ser tesorero», que sigue sin recorrido.
 
 - D10.6 (6/12/26): cerrada la pantalla «Pantalla · Precio sugerido» (instancia de «Ventana · Detalle» con su «Contenido · Precio sugerido» en «04 · Contenidos», la barra «Saco de los gatos» y la pestaña «Gastos»): el aviso de Información y el botón «Poner 16,00 €» van arriba, y debajo el resumen, «Responsables» y «Meses» con los importes de «Gasto» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D10.6 (6/12/26): el recorrido 18 de `design/FLUJO.md` sale entero (le faltaba esta pantalla); `design/flujos.json` no se ha tocado · dudas: los importes son los de «Gasto» («3,00 €») porque la épica no da los del «Saco de los gatos», y el importe de la fila de responsable sale en la capa «Texto · Estado» del componente «Fila de persona» (igual que en «Gasto»).
