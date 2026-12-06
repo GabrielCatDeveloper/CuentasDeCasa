@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { Account, Me } from "./types.ts";
+import type { Account, Me, Responsibility, ResponsibilityStatus } from "./types.ts";
 
 export interface MeApi {
   /** GET /me — la cuenta propia. */
@@ -19,6 +19,8 @@ export interface MeApi {
   logoutAll(): Promise<void>;
   /** GET /me/account — el resumen de la cuenta personal. */
   account(): Promise<Account>;
+  /** GET /me/responsibilities — lo que esta persona tiene por aceptar. */
+  responsibilities(status?: ResponsibilityStatus): Promise<Responsibility[]>;
 }
 
 /** La cuenta propia: el perfil, la contraseña y las sesiones. */
@@ -41,5 +43,8 @@ export function meApi(http: Http): MeApi {
     },
     // El resumen de la cuenta: lo que te deben y lo que debes, por persona.
     account: () => http.request<Account>("GET", "/me/account"),
+    // El estado que no viene no se manda: el servidor lo toma como "todos".
+    responsibilities: (status) =>
+      http.request<Responsibility[]>("GET", "/me/responsibilities", { query: { status } }),
   };
 }

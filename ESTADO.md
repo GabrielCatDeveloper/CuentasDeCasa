@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 17:37_
+_Actualizado: 6/12/26, 17:43_
 
-**Tareas:** 81 de 86 hechas (94 %).
-**Ahora:** N10.4 — Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones (en_curso, paso ejecutar).
+**Tareas:** 82 de 86 hechas (95 %).
+**Ahora:** N10.5 — Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,12 +22,12 @@ _Actualizado: 6/12/26, 17:37_
 ### Cola
 
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10.5 — Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto _(depende de N10.4)_
 - N10.6 — Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva _(depende de N10.5)_
 - N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día _(depende de N10.6)_
 
 ### Últimos commits
 
+- `9fd2fac` feat(N10.4): Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones
 - `f7b2da7` feat(N10.3): Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar)
 - `ea32f0c` feat(N10.2): Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado
 - `9c26e48` feat(N10.1): Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra
@@ -35,7 +35,6 @@ _Actualizado: 6/12/26, 17:37_
 - `6df2596` feat(N8.5): Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día
 - `f9f899a` feat(N8.4): Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo
 - `0f16bc6` skills(partir-epicas): sondas fuera del repo y grep -F en los criterios
-- `a379562` feat(N8.3): Núcleo de saldos: la API del estado de los gastos y del resumen del mes
 
 <!-- estado:fin -->
 
@@ -49,6 +48,8 @@ _Actualizado: 6/12/26, 17:37_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N10.5 (6/12/26): cerrada la API de los responsables de un gasto, del margen de los variables y de la corrección del nombre de lo pagado (`ExpensesApi` gana `accept` y `reject`, `MeApi` gana `responsibilities`, `ExpenseInput` y el `patch` de `update` ganan responsibles, margen y `correctPaid`, y `types.ts` gana `ResponsibilityStatus`), con 7 tests contra el servidor real y 143 tests en verde · dudas: el brief manda importar `ResponsibilityStatus` en `core/src/expenses.ts`, pero como `Expense` no se toca ese tipo no se usa ahí y `deno lint` (no-unused-vars) lo rechaza: se importa solo en `core/src/me.ts`, donde sí se usa; la «segunda parte» de «no se puede aceptar dos veces» (cambiar los responsables) va en su propio test, porque Deno no admite dos tests con el mismo nombre.
 
 - N10.4 (6/12/26): cerrada la API de la cuota del mes, el modo de excedente y las devoluciones (`houses.quota`, `members.setSurplus` y el nuevo `RefundsApi` de `core/src/refunds.ts`, más `client.refunds` y el export en `core/mod.ts`), con 5 tests contra el servidor real y 136 tests en verde · dudas: el brief pide una devolución de 100 a Bea con 201, pero en ese montaje solo Ana tiene crédito (Bea debe 2743) y el servidor responde 409 `refund_too_big`, así que la devolución con nota se le hace a Ana; los tres usuarios se registran con `{ name: "Ana" }` (y «Bea», «Carlos») para que el `name` salga como lo pide el brief.
 

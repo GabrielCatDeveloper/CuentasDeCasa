@@ -648,3 +648,7 @@ export interface Responsibility {
   houseName: string;
   expense: Expense;
 }
+
+// El estado de la fila de responsabilidad de una persona en un gasto
+// (`ResponsibilityStatus` del servidor, el enum de Prisma).
+export type ResponsibilityStatus = "pending" | "accepted" | "rejected";

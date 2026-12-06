@@ -10,6 +10,15 @@ export interface ExpenseInput {
   startPeriod: string;
   /** El reparto: solo lo llevan los gastos `assigned` y lo necesitan. */
   allocations?: { userId: string; weight: number }[];
+  /**
+   * Los responsables: una lista de ids de personas de la casa. Solo lo admiten
+   * los gastos `fixed` y `variable` (en un `assigned` son los de su reparto).
+   */
+  responsibles?: string[];
+  /** El margen orientativo de un variable: el mínimo (los dos o ninguno). */
+  estimateMinCents?: number;
+  /** El margen orientativo de un variable: el máximo (los dos o ninguno). */
+  estimateMaxCents?: number;
 }
 
 export interface ExpensesApi {
@@ -19,7 +28,12 @@ export interface ExpensesApi {
   get(houseId: string, expenseId: string): Promise<Expense>;
   /** POST /houses/:houseId/expenses — crea un gasto (201). */
   create(houseId: string, input: ExpenseInput): Promise<Expense>;
-  /** PATCH /houses/:houseId/expenses/:expenseId — cambia un gasto. */
+  /**
+   * PATCH /houses/:houseId/expenses/:expenseId — cambia un gasto.
+   *
+   * `responsibles: null` devuelve el gasto al modo "all". `correctPaid: true`
+   * (junto con un `name` nuevo) pide la corrección del nombre de lo pagado.
+   */
   update(
     houseId: string,
     expenseId: string,
@@ -29,6 +43,14 @@ export interface ExpensesApi {
       frequency?: Frequency;
       startPeriod?: string;
       active?: boolean;
+      /** Pedir la corrección del nombre de lo pagado (con un `name` nuevo). */
+      correctPaid?: boolean;
+      /** Los responsables: `null` devuelve el gasto al modo "all". */
+      responsibles?: string[] | null;
+      /** El margen orientativo: `null` quita el margen (los dos o ninguno). */
+      estimateMinCents?: number | null;
+      /** El margen orientativo: `null` quita el margen (los dos o ninguno). */
+      estimateMaxCents?: number | null;
     },
   ): Promise<Expense>;
   /** DELETE /houses/:houseId/expenses/:expenseId — borra un gasto (204). */
@@ -39,6 +61,10 @@ export interface ExpensesApi {
     expenseId: string,
     allocations: { userId: string; weight: number }[],
   ): Promise<Expense>;
+  /** POST /houses/:houseId/expenses/:expenseId/accept — acepta ser responsable (200). */
+  accept(houseId: string, expenseId: string): Promise<Expense>;
+  /** POST /houses/:houseId/expenses/:expenseId/reject — rechaza ser responsable (200). */
+  reject(houseId: string, expenseId: string): Promise<Expense>;
 }
 
 /**
@@ -71,5 +97,10 @@ export function expensesApi(http: Http): ExpensesApi {
       http.request<Expense>("PUT", `${gasto(houseId, expenseId)}/allocations`, {
         body: { allocations },
       }),
+    // Sin cuerpo: el gasto que se contesta ya está en la URL.
+    accept: (houseId, expenseId) =>
+      http.request<Expense>("POST", `${gasto(houseId, expenseId)}/accept`),
+    reject: (houseId, expenseId) =>
+      http.request<Expense>("POST", `${gasto(houseId, expenseId)}/reject`),
   };
 }
