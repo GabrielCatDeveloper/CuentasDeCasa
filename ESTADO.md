@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 14:33_
+_Actualizado: 6/12/26, 14:45_
 
-**Tareas:** 61 de 69 hechas (88 %).
-**Ahora:** N6.2 — Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) (en_curso, paso ejecutar).
+**Tareas:** 62 de 69 hechas (90 %).
+**Ahora:** N6.3 — Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 14:33_
 
 ### Cola
 
-- N6.3 — Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar) _(depende de N6.2)_
 - N6.4 — Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso) _(depende de N6.3)_
 - N6.5 — Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día _(depende de N6.4)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -31,6 +30,7 @@ _Actualizado: 6/12/26, 14:33_
 
 ### Últimos commits
 
+- `4621152` feat(N6.2): Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 - `e9d41a2` tasks(N6): respuestas del principal a las notas de la épica
 - `fc3bf13` feat(N6.1): Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero
 - `3be7c4d` plan(N6): Épica · Núcleo del bote, los pagos de gastos y las compras
@@ -38,7 +38,6 @@ _Actualizado: 6/12/26, 14:33_
 - `d596a6c` feat(N5.3): Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo
 - `50e023f` feat(N5.2): Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo
 - `eb3dafa` tasks(N5): respuestas del principal a las notas de la épica
-- `f021ef5` feat(N5.1): Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo)
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 6/12/26, 14:33_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N6.3 (6/12/26): corregido el filtrado de `list`: la casa del test tiene dos pagos (el de la luz, pendiente, y el del bote sobre el agua, ya confirmado) y se comprueba longitud e id de `list` sin filtro (2), por `status: "pending"` (1), por `status: "confirmed"` (1) y por `expenseId` de cada gasto (1) · dudas: ninguna; quitando `status`, `expenseId` o la query entera, el test falla.
+
+- N6.3 (6/12/26): cerrada la API de los pagos de gastos (`ExpensePaymentsApi` en `core/src/payments.ts` y `client.payments`): registrar, listar con filtro, ver, borrar, confirmar y rechazar, con 9 tests contra el servidor real y 77 tests en verde · dudas: ninguna; el `reserveId` y el `paidBy` siguen fuera (son de N10 y N7) y el servidor no tiene ruta para cambiar un pago.
 
 - N6.2 (6/12/26): corregido el filtrado de `list`: la casa del test tiene dos aportaciones (la de Carlos, confirmada, y la de Bea, pendiente) y se comprueba longitud e id de `list` sin filtro (2), por `status: "confirmed"` (1), por `status: "pending"` (1) y por `userId` (1) · dudas: ninguna; quitando `status`, `userId` o la query entera, el test falla.
 

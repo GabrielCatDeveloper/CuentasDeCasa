@@ -1,5 +1,13 @@
 import type { Http } from "./http.ts";
-import type { Charge, Contribution, ContributionInput, Payer, PaymentStatus } from "./types.ts";
+import type {
+  Charge,
+  Contribution,
+  ContributionInput,
+  ExpensePayment,
+  ExpensePaymentInput,
+  Payer,
+  PaymentStatus,
+} from "./types.ts";
 
 /**
  * Los céntimos que ponen los pagadores, sumados. Es el importe real del
@@ -104,5 +112,57 @@ export function contributionsApi(http: Http): ContributionsApi {
       http.request<Contribution>("POST", `${aportacion(houseId, contributionId)}/confirm`),
     reject: (houseId, contributionId) =>
       http.request<Contribution>("POST", `${aportacion(houseId, contributionId)}/reject`),
+  };
+}
+
+export interface ExpensePaymentsApi {
+  /** POST /houses/:houseId/expense-payments — registra un pago (201). */
+  create(houseId: string, input: ExpensePaymentInput): Promise<ExpensePayment>;
+  /** GET /houses/:houseId/expense-payments — los pagos de la casa (con filtro). */
+  list(
+    houseId: string,
+    filter?: { expenseId?: string; status?: PaymentStatus },
+  ): Promise<ExpensePayment[]>;
+  /** GET /houses/:houseId/expense-payments/:paymentId — un pago. */
+  get(houseId: string, paymentId: string): Promise<ExpensePayment>;
+  /** DELETE /houses/:houseId/expense-payments/:paymentId — borra el pago (204). */
+  remove(houseId: string, paymentId: string): Promise<void>;
+  /** POST /houses/:houseId/expense-payments/:paymentId/confirm — lo confirma (200). */
+  confirm(houseId: string, paymentId: string): Promise<ExpensePayment>;
+  /** POST /houses/:houseId/expense-payments/:paymentId/reject — lo rechaza (200). */
+  reject(houseId: string, paymentId: string): Promise<ExpensePayment>;
+}
+
+/**
+ * Los pagos de gastos: lo que se pagó de verdad por una factura o por el saco
+ * de la compra, y quién lo puso.
+ *
+ * Verlos puede cualquiera de la casa; registrarlos es de cualquiera; borrarlos
+ * es de quien los registró; confirmarlos y rechazarlos, de un tesorero.
+ */
+export function expensePaymentsApi(http: Http): ExpensePaymentsApi {
+  const base = (houseId: string) => `/houses/${encodeURIComponent(houseId)}/expense-payments`;
+  const pago = (houseId: string, paymentId: string) =>
+    `${base(houseId)}/${encodeURIComponent(paymentId)}`;
+  return {
+    // El cuerpo va entero: el servidor lo valida (el día que se pagó lo pone
+    // quien llama, el núcleo no lo calcula).
+    create: (houseId, input) =>
+      http.request<ExpensePayment>("POST", base(houseId), { body: input }),
+    // El filtro que no viene no se manda: el servidor lo toma como "todos".
+    list: (houseId, filter = {}) =>
+      http.request<ExpensePayment[]>("GET", base(houseId), {
+        query: { expenseId: filter.expenseId, status: filter.status },
+      }),
+    get: (houseId, paymentId) => http.request<ExpensePayment>("GET", pago(houseId, paymentId)),
+    remove: async (houseId, paymentId) => {
+      // El 204 no tiene cuerpo: `Http` devuelve undefined.
+      await http.request<void>("DELETE", pago(houseId, paymentId));
+    },
+    // Sin cuerpo: el pago que se decide ya está en la URL.
+    confirm: (houseId, paymentId) =>
+      http.request<ExpensePayment>("POST", `${pago(houseId, paymentId)}/confirm`),
+    reject: (houseId, paymentId) =>
+      http.request<ExpensePayment>("POST", `${pago(houseId, paymentId)}/reject`),
   };
 }

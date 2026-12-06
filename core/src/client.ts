@@ -12,8 +12,8 @@ import type { MeApi } from "./me.ts";
 import { meApi } from "./me.ts";
 import type { MembersApi } from "./members.ts";
 import { membersApi } from "./members.ts";
-import type { ContributionsApi } from "./payments.ts";
-import { contributionsApi } from "./payments.ts";
+import type { ContributionsApi, ExpensePaymentsApi } from "./payments.ts";
+import { contributionsApi, expensePaymentsApi } from "./payments.ts";
 import type { RecoveryApi } from "./recovery.ts";
 import { recoveryApi } from "./recovery.ts";
 
@@ -35,6 +35,8 @@ export interface Client {
   readonly charges: ChargesApi;
   /** Las aportaciones al bote: lo que cada persona pone. */
   readonly contributions: ContributionsApi;
+  /** Los pagos de gastos: lo que se pagó de verdad por cada cargo. */
+  readonly payments: ExpensePaymentsApi;
   /** GET /health */
   health(): Promise<{ status: "ok"; registration: "invite" | "open" }>;
   /** ¿Hay token guardado? (no comprueba si sigue valiendo) */
@@ -56,6 +58,7 @@ export function createClient(opts: ClientOptions): Client {
     expenses: expensesApi(http),
     charges: chargesApi(http),
     contributions: contributionsApi(http),
+    payments: expensePaymentsApi(http),
     // El estado del servidor es público: no hace falta mandar el token.
     health: () =>
       http.request<{ status: "ok"; registration: "invite" | "open" }>(
