@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 2:30_
+_Actualizado: 6/12/26, 2:37_
 
-**Tareas:** 10 de 31 hechas (32 %).
-**Ahora:** D6.1 — Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones) (revision, paso revisar).
+**Tareas:** 11 de 31 hechas (35 %).
+**Ahora:** D6.2 — Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos») (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 2:30_
 
 ### Cola
 
-- D6.2 — Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos») _(depende de D6.1)_
 - D6.3 — Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual) _(depende de D6.1)_
 - D6.4 — Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo _(depende de D6.1)_
 - D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado _(depende de D6.1)_
@@ -44,14 +43,14 @@ _Actualizado: 6/12/26, 2:30_
 
 ### Últimos commits
 
+- `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
+- `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
 - `3f6ee3f` D7, F5 y N10: pagado, aplazado o eliminado, y corregir el nombre de lo pagado
 - `e4bbc22` plan(D6): Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
 - `fd75907` F4: dejar de ser admin es tu decisión y nadie más la cancela
 - `8d60666` feat(F3): Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas»
 - `b705199` feat(F2): Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo
 - `ed5e525` Recorridos numerados, gastos rehechos (D6–D8), F2, F3 e imágenes de una vez
-- `7e740d5` feat(D5): Prototipo: pantallas de casas y miembros
-- `ab3639c` feat(F1): Prototipo: el contenido de un formulario deja sitio a la barra de acciones
 
 <!-- estado:fin -->
 
@@ -65,6 +64,9 @@ _Actualizado: 6/12/26, 2:30_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D6.2 (6/12/26): las tres pantallas («Te han añadido», «Gastos» y «Sin gastos»), cada una instancia de «Ventana · App» con su «Contenido · …» en «04 · Contenidos»; pestañas «Gastos» activas en las dos de gastos · lint con 0 errores y 0 avisos.
+- D6.2 (6/12/26): dudas: el avatar de «Piso Gràcia» lleva «P» (las iniciales son mías) y la barra superior dice «Mi casa», porque el brief no da textos de ventana · «Gastos» y «Sin gastos» salen aún como pantallas sueltas: el recorrido 8 está a medias hasta D6.6.
 
 - D6.1 (6/12/26): los cinco conjuntos nuevos en «01 · Componentes» (Casilla, Fila de persona, Fila de gasto, Fila de mes y Selector de opciones), cada uno con sus variantes y su muestra · lint con 0 errores y 0 avisos.
 - D6.1 (6/12/26): dudas: en «Fila de gasto» el distintivo va en un marco `Derecha · Fila` (como en «Fila de persona»), debajo del importe, porque al lado la fila de «Netflix» se salía de ancho · el texto de ejemplo de «Texto · Opción» es «Opción» y el de «Texto · Estado» es «Tú», porque el brief no da ninguno.
