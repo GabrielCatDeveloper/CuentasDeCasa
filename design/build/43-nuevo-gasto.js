@@ -224,7 +224,7 @@ function buildNuevoGasto(page) {
      * distinto. */
     const instancia = pantalla(page, 'Ventana · Formulario', nombre, pieza, {
       'Título': 'Nuevo gasto',
-    });
+    }, { 'pestana': 'Gastos' });
     /* El hueco de la ventana deja libre abajo el sitio de la barra de
      * acciones (88 px, como en el resto de formularios). El hueco viene con 16
      * px de relleno y, sin este margen, el formulario variable se iba 8 px más

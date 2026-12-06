@@ -205,16 +205,16 @@ function buildCambiarGasto(page) {
 
   /* Cada pantalla, su ventana, su contenido y los textos de su ventana. */
   const pantallas = [
-    ['Ventana · Detalle', 'Gasto', contenidoGasto, { 'Título': 'Jabón' }],
+    ['Ventana · Detalle', 'Gasto', contenidoGasto, { 'Título': 'Jabón' }, { 'pestana': 'Gastos' }],
     ['Ventana · Formulario', 'Editar gasto', contenidoEditarGasto, {
       'Título': 'Editar «Jabón»',
-    }],
+    }, { 'pestana': 'Gastos' }],
     ['Diálogo · Confirmar', 'Dejar el gasto', contenidoDejarElGasto, {
       'Título': '¿Dejar «Netflix»?',
     }],
     ['Ventana · Detalle', 'Gasto pagado', contenidoGastoPagado, {
       'Título': 'Jabón · noviembre de 2026',
-    }],
+    }, { 'pestana': 'Gastos' }],
   ];
 
   /* Los contenidos, uno por pantalla. */
@@ -235,8 +235,8 @@ function buildCambiarGasto(page) {
   });
   x += ESPACIO_8;
 
-  pantallas.forEach(([ventana, nombre, , textos], indice) => {
-    const instancia = pantalla(page, ventana, nombre, piezas[indice], textos);
+  pantallas.forEach(([ventana, nombre, , textos, opciones], indice) => {
+    const instancia = pantalla(page, ventana, nombre, piezas[indice], textos, opciones);
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

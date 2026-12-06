@@ -209,11 +209,13 @@ function buildResponsables(page) {
   const pantallas = [
     ['Ventana · Formulario', 'Responsables del gasto', contenidoResponsables, {
       'Título': 'Responsables',
+    }, { 'pestana': 'Gastos' }],
+    ['Ventana · Detalle', 'Gasto por aceptar', contenidoGastoPorAceptar, { 'Título': 'Netflix' }, {
+      'pestana': 'Gastos',
     }],
-    ['Ventana · Detalle', 'Gasto por aceptar', contenidoGastoPorAceptar, { 'Título': 'Netflix' }],
     ['Ventana · Detalle', 'Te toca aceptar', contenidoTeTocaAceptar, {
       'Título': 'Te toca aceptar',
-    }],
+    }, { 'pestana': 'Gastos' }],
     ['Diálogo · Confirmar', 'Rechazar el gasto', contenidoRechazarElGasto, {
       'Título': '¿Rechazar «Netflix»?',
     }],
@@ -237,8 +239,8 @@ function buildResponsables(page) {
   });
   x += ESPACIO_8;
 
-  pantallas.forEach(([ventana, nombre, , textos], indice) => {
-    const instancia = pantalla(page, ventana, nombre, piezas[indice], textos);
+  pantallas.forEach(([ventana, nombre, , textos, opciones], indice) => {
+    const instancia = pantalla(page, ventana, nombre, piezas[indice], textos, opciones);
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

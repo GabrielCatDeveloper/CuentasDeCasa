@@ -87,23 +87,6 @@ function selectorDeGastosEn(padre, nombre) {
   return selector;
 }
 
-/**
- * La pestaña activa de la barra de pestañas de una pantalla.
- *
- * La ventana de la app viene con «Inicio» activa: las pantallas de gastos
- * cambian su barra por la variante «Gastos», para que se vea en qué pestaña
- * está quien la mira.
- *
- * @param {object} pantalla  la pantalla
- * @param {string} activa    Inicio, Gastos, Pagos o Cuenta
- */
-function pestanaActivaEn(pantalla, activa) {
-  const barra = instanciaDe(pantalla, 'Activa=Inicio');
-  if (!barra) return null;
-  barra.swapComponent(variante('Barra de pestañas', { Activa: activa }));
-  return barra;
-}
-
 /* ---------- los contenidos ---------- */
 
 /** «Te han añadido»: el aviso y la casa en la que te han añadido. */
@@ -168,11 +151,17 @@ function buildListaDeGastos(page) {
   const paginaContenidos = paginaPorNombre('04 · Contenidos');
   figma.currentPage = paginaContenidos;
 
-  /* Cada pantalla, su ventana, su contenido y la pestaña que va activa. */
+  /* Cada pantalla, su ventana, su contenido, sus textos y la pestaña que va
+   * activa. */
   const pantallas = [
-    ['Ventana · App', 'Te han añadido', contenidoTeHanAnadido, 'Inicio'],
-    ['Ventana · App', 'Gastos', contenidoGastos, 'Gastos'],
-    ['Ventana · App', 'Sin gastos', contenidoSinGastos, 'Gastos'],
+    ['Ventana · App', 'Te han añadido', contenidoTeHanAnadido, { Casa: 'Piso Gràcia' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · App', 'Gastos', contenidoGastos, { Casa: 'Piso Gràcia' }, { 'pestana': 'Gastos' }],
+    ['Ventana · App', 'Sin gastos', contenidoSinGastos, { Casa: 'Piso Gràcia' }, {
+      'pestana': 'Gastos',
+      'centrado': true,
+    }],
   ];
 
   /* Los contenidos van debajo de los que ya hay en la página. */
@@ -182,12 +171,12 @@ function buildListaDeGastos(page) {
   });
   y += ESPACIO_8;
 
-  const contenidos = pantallas.map(([ventana, nombre, fabrica, activa]) => {
+  const contenidos = pantallas.map(([ventana, nombre, fabrica, textos, opciones]) => {
     const pieza = fabrica();
     pieza.x = 0;
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
-    return [ventana, nombre, pieza, activa];
+    return [ventana, nombre, pieza, textos, opciones];
   });
 
   /* Las pantallas, a la derecha de las que ya hay. */
@@ -198,12 +187,10 @@ function buildListaDeGastos(page) {
   });
   x += ESPACIO_8;
 
-  contenidos.forEach(([ventana, nombre, pieza, activa]) => {
-    const instancia = pantalla(page, ventana, nombre, pieza, {});
+  contenidos.forEach(([ventana, nombre, pieza, textos, opciones]) => {
+    const instancia = pantalla(page, ventana, nombre, pieza, textos, opciones);
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;
-    /* La barra de pestañas dice en qué pestaña está la pantalla. */
-    pestanaActivaEn(instancia, activa);
   });
 }

@@ -350,8 +350,16 @@ const ICONS = {
   },
   check(parent, c) {
     const g = canvas(parent, { name: 'icon/check', width: 24, height: 24 });
-    rect(g, { name: 'a', x: 4, y: 11, width: 9, height: 3, cornerRadius: 2, rotation: 45, fills: [c] });
-    rect(g, { name: 'b', x: 10, y: 7, width: 12, height: 3, cornerRadius: 2, rotation: -45, fills: [c] });
+    /* El ✓ son dos trazos: uno corto que baja de (5, 12) a (10, 17) y otro
+     * largo que sube de (10, 17) a (19, 7), de grosor 3 y con las puntas
+     * redondeadas. Los dos se juntan en (10, 17) y no se salen del cuadro.
+     *
+     * En OpenPencil el giro de un rectángulo es sobre su esquina superior
+     * izquierda (en Figma, sobre el centro): por eso los trazos se colocan
+     * con `trazoGirado` (de 20-componentes.js), que ya los deja donde tienen
+     * que estar. Con el giro en crudo el icono salía como un garabato. */
+    trazoGirado(g, 'a', 7.5, 14.5, Math.sqrt(50), 3, -45, c);
+    trazoGirado(g, 'b', 14.5, 12, Math.sqrt(181), 3, (Math.atan2(10, 9) * 180) / Math.PI, c);
     return g;
   },
   close(parent, c) {

@@ -368,16 +368,29 @@ function buildCasas(page) {
   figma.currentPage = paginaContenidos;
 
   const pantallas = [
-    ['Ventana · App', 'Mis casas', contenidoMisCasas, { Casa: 'Mis casas' }],
-    ['Ventana · App', 'Sin casas', contenidoSinCasas, { Casa: 'Mis casas' }],
-    ['Ventana · Formulario', 'Crear una casa', contenidoCrearUnaCasa, { Título: 'Crear una casa' }],
-    ['Ventana · App', 'Casa', contenidoCasa, {}],
-    ['Ventana · Detalle', 'Miembros', contenidoMiembros, { Título: 'Miembros' }],
+    ['Ventana · App', 'Mis casas', contenidoMisCasas, { Casa: 'Mis casas' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · App', 'Sin casas', contenidoSinCasas, { Casa: 'Mis casas' }, {
+      'pestana': 'Inicio',
+      'centrado': true,
+    }],
+    ['Ventana · Formulario', 'Crear una casa', contenidoCrearUnaCasa, { Título: 'Crear una casa' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · App', 'Casa', contenidoCasa, { Casa: 'Piso Gràcia' }, { 'pestana': 'Inicio' }],
+    ['Ventana · Detalle', 'Miembros', contenidoMiembros, { Título: 'Miembros' }, {
+      'pestana': 'Inicio',
+    }],
     ['Ventana · Detalle', 'Miembros (lo ve Carlos)', contenidoMiembrosDeCarlos, { Título: 'Miembros' }],
     ['Ventana · Detalle', 'Mi rol (lo ve Bea)', contenidoMiRolDeBea, { Título: 'Bea' }],
-    ['Ventana · Formulario', 'Añadir a alguien', contenidoAnadirAlguien, { Título: 'Añadir a alguien' }],
-    ['Ventana · Formulario', 'Añadir: no existe', contenidoAnadirNoExiste, { Título: 'Añadir a alguien' }],
-    ['Ventana · Detalle', 'Miembro', contenidoMiembro, { Título: 'Bea' }],
+    ['Ventana · Formulario', 'Añadir a alguien', contenidoAnadirAlguien, { Título: 'Añadir a alguien' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · Formulario', 'Añadir: no existe', contenidoAnadirNoExiste, { Título: 'Añadir a alguien' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · Detalle', 'Miembro', contenidoMiembro, { Título: 'Bea' }, { 'pestana': 'Inicio' }],
     ['Diálogo · Confirmar', 'Salir de la casa', contenidoSalirDeLaCasa, { Título: '¿Salir de la casa?' }],
     ['Diálogo · Confirmar', 'No puedes salir', contenidoNoPuedesSalir, { Título: 'No puedes salir' }],
     ['Diálogo · Confirmar', 'No puedes dejar de ser admin', contenidoNoPuedesDejarDeSerAdmin, { Título: 'No puedes dejar de ser admin' }],
@@ -390,12 +403,12 @@ function buildCasas(page) {
   });
   y += ESPACIO_8;
 
-  const contenidos = pantallas.map(([ventana, nombre, fabrica, textos]) => {
+  const contenidos = pantallas.map(([ventana, nombre, fabrica, textos, opciones]) => {
     const pieza = fabrica();
     pieza.x = 0;
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
-    return [ventana, nombre, pieza, textos];
+    return [ventana, nombre, pieza, textos, opciones];
   });
 
   /* Las pantallas, a la derecha de las que ya hay. */
@@ -406,8 +419,8 @@ function buildCasas(page) {
   });
   x += ESPACIO_8;
 
-  contenidos.forEach(([ventana, nombre, pieza, textos]) => {
-    const instancia = pantalla(page, ventana, nombre, pieza, textos);
+  contenidos.forEach(([ventana, nombre, pieza, textos, opciones]) => {
+    const instancia = pantalla(page, ventana, nombre, pieza, textos, opciones);
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

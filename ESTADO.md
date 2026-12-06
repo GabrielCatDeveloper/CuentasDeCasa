@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 3:36_
+_Actualizado: 6/12/26, 4:02_
 
-**Tareas:** 16 de 32 hechas (50 %).
-**Ahora:** F4 — Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes (en_curso, paso ejecutar).
+**Tareas:** 17 de 32 hechas (53 %).
+**Ahora:** F6 — Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba, la casa se llama «Piso Gràcia», el icono ✓ se ve bien y los nombres de las filas de persona van a la izquierda (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -26,7 +26,6 @@ _Actualizado: 6/12/26, 3:36_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
-- F6 — Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba y la casa se llama «Piso Gràcia» _(depende de D6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -39,14 +38,14 @@ _Actualizado: 6/12/26, 3:36_
 
 ### Últimos commits
 
+- `df9f921` F6: también el icono ✓ y los nombres de la fila de persona a la izquierda
+- `41e8f46` feat(F4): Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes
 - `ea7b88c` feat(D6.6): Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito
 - `9998b00` feat(D6.5): Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado
 - `8de9012` F6: cada pantalla con su pestaña, el contenido arriba y «Piso Gràcia»
 - `364fa03` feat(D6.4): Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo
 - `31694ec` feat(D6.3): Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual)
 - `1eb050e` feat(D6.2): Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos»)
-- `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
-- `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
 
 <!-- estado:fin -->
 
@@ -60,6 +59,9 @@ _Actualizado: 6/12/26, 3:36_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F6 (6/12/26): cada pantalla con su pestaña activa («Cuenta», «Gastos» o «Inicio»), el contenido de las ventanas App, Detalle y Formulario arriba (los dos vacíos, centrados) y la casa «Piso Gràcia» en «Casa», «Te han añadido», «Gastos» y «Sin gastos» · el icono ✓ de `00-lib.js` sale ya como un ✓ (dos trazos, con el giro de OpenPencil, que es sobre la esquina) y el nombre de las filas de persona va pegado al avatar.
+- F6 (6/12/26): dudas: OpenPencil solo guarda como cambio lo que de verdad cambia, así que el hueco se pone primero en el valor contrario y luego en el bueno (si no, al recargar el hueco volvía a quedar centrado) · las muestras de las ventanas base se quedan como estaban, con su contenido centrado · «Miembros (lo ve Carlos)» y «Mi rol (lo ve Bea)» no llevan pestaña: les sale «Inicio», que es la suya.
 
 - F4 (6/12/26): las tres pantallas nuevas («Miembros (lo ve Carlos)», «Mi rol (lo ve Bea)» y «No puedes dejar de ser admin») y el cambio de «Miembros»: Bea sale «Admin» con su baja debajo y sin botón, y solo ella tiene el «Seguir siendo admin» · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - F4 (6/12/26): dudas: la baja de admin es un texto de 14 px en la línea de la fila y no el distintivo «Pendiente» de antes, porque dentro de una instancia OpenPencil no deja ajustar el ancho del texto y el distintivo se salía de la tarjeta · el «Entendido» del diálogo sale en rojo, porque es el botón «Confirmar» de la ventana y el brief no dice de qué tipo es.

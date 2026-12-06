@@ -16,6 +16,14 @@ const ESPACIO_8 = SPACE['space/8'];
 /* La tarjeta de las ventanas: la pantalla menos el margen de los lados. */
 const ANCHO_TARJETA = ANCHO_PANTALLA - ESPACIO_4 * 2;
 
+/* Las ventanas cuyo hueco pone el contenido arriba, bajo la barra superior.
+ * El acceso y el diálogo llevan su contenido donde toca (en su tarjeta). */
+const VENTANAS_CON_CONTENIDO = [
+  'Ventana · App',
+  'Ventana · Detalle',
+  'Ventana · Formulario',
+];
+
 /* Nombre de la ventana → su componente. */
 const VENTANA = {};
 
@@ -69,6 +77,23 @@ function ponerTextoDeBoton(boton, caracteres) {
   const texto = boton.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Botón');
   if (texto) texto.characters = caracteres;
   return boton;
+}
+
+/**
+ * La pestaña activa de la barra de pestañas de una pantalla.
+ *
+ * La ventana de la app viene con «Inicio» activa: cada pantalla cambia su
+ * barra por la variante de su pestaña, para que se vea en qué pestaña está
+ * quien la mira.
+ *
+ * @param {object} pantalla  la pantalla
+ * @param {string} activa    Inicio, Gastos, Pagos o Cuenta
+ */
+function pestanaActivaEn(pantalla, activa) {
+  const barra = instanciaDe(pantalla, 'Activa=Inicio');
+  if (!barra) return null;
+  barra.swapComponent(variante('Barra de pestañas', { Activa: activa }));
+  return barra;
 }
 
 /* ---------- las tarjetas con hueco ---------- */
@@ -481,7 +506,11 @@ function buildVentanas(page) {
 
   let xPantalla = 0;
   muestras.forEach(([ventana, nombre, textos]) => {
-    const instancia = pantalla(paginaPantallas, ventana, nombre, contenido, textos);
+    /* Las muestras se quedan como estaban: su contenido sigue centrado (las
+     * ventanas base no cambian, y con ellas las muestras). */
+    const instancia = pantalla(paginaPantallas, ventana, nombre, contenido, textos, {
+      centrado: true,
+    });
     instancia.x = xPantalla;
     instancia.y = 0;
     xPantalla += ANCHO_PANTALLA + ESPACIO_8;
@@ -502,9 +531,11 @@ function buildVentanas(page) {
  * @param {string} nombre     el nombre de la pantalla
  * @param {object} contenido  el componente «Contenido · …» que va en el hueco
  * @param {object} textos     nombre accesible → texto (p. ej. { 'Título': 'Gastos' })
+ * @param {object} opciones   { pestana, centrado }
  * @returns {object}          la instancia de la pantalla
  */
-function pantalla(page, ventana, nombre, contenido, textos) {
+function pantalla(page, ventana, nombre, contenido, textos, opciones) {
+  const op = opciones || {};
   figma.currentPage = page;
 
   const instancia = VENTANA[ventana].createInstance();
@@ -528,7 +559,25 @@ function pantalla(page, ventana, nombre, contenido, textos) {
      * estaba, para que el hueco siga ocupando lo que le toca. */
     hueco.layoutSizingHorizontal = ancho;
     hueco.layoutSizingVertical = alto;
+    /* El contenido empieza arriba, justo bajo la barra superior.
+     *
+     * Al cambiar el hueco, OpenPencil no pasa el diseño del componente nuevo
+     * al hueco: se queda con el del hueco viejo, que estaba centrado en
+     * vertical, y por eso las pantallas cortas salían a media pantalla. Los
+     * estados vacíos sí van centrados (`centrado: true`).
+     *
+     * OpenPencil solo guarda como cambio lo que de verdad cambia: por eso
+     * primero se pone el valor contrario y luego el bueno. Si no, el cambio
+     * no se guardaría y al recargar el hueco volvería a quedar centrado. */
+    if (VENTANAS_CON_CONTENIDO.includes(ventana)) {
+      const alineacion = op.centrado ? 'CENTER' : 'MIN';
+      hueco.primaryAxisAlignItems = alineacion === 'MIN' ? 'CENTER' : 'MIN';
+      hueco.primaryAxisAlignItems = alineacion;
+    }
   }
+
+  /* La pestaña que va activa: la ventana de la app trae «Inicio». */
+  if (op.pestana) pestanaActivaEn(instancia, op.pestana);
 
   /* Los textos de la ventana (el título de la barra, el de la tarjeta…). Los
    * del contenido no se tocan: esos son del contenido. */

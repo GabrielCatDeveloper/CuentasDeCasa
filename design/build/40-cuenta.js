@@ -615,14 +615,18 @@ function buildCuenta(page) {
     ['Ventana · Acceso', 'Invitación no válida', contenidoInvitacionNoValida(), {}],
     ['Ventana · Acceso', 'Recuperar con el archivo', contenidoRecuperarConElArchivo(), {}],
     ['Ventana · Acceso', 'Restablecer con el enlace', contenidoRestablecerConElEnlace(), {}],
-    ['Ventana · Detalle', 'Perfil', contenidoPerfil(), { 'Título': 'Tu cuenta' }],
+    ['Ventana · Detalle', 'Perfil', contenidoPerfil(), { 'Título': 'Tu cuenta' }, {
+      'pestana': 'Cuenta',
+    }],
     ['Ventana · Formulario', 'Cambiar la contraseña', contenidoCambiarLaContrasena(), {
       'Título': 'Cambiar la contraseña',
-    }],
-    ['Ventana · Detalle', 'Ayudar a recuperar', contenidoAyudarARecuperar(), { 'Título': 'Te han elegido' }],
+    }, { 'pestana': 'Cuenta' }],
+    ['Ventana · Detalle', 'Ayudar a recuperar', contenidoAyudarARecuperar(), {
+      'Título': 'Te han elegido',
+    }, { 'pestana': 'Cuenta' }],
     ['Ventana · Detalle', 'Contacto de confianza', contenidoContactoDeConfianza(), {
       'Título': 'Contacto de confianza',
-    }],
+    }, { 'pestana': 'Cuenta' }],
   ];
 
   let y = 400;
@@ -643,8 +647,8 @@ function buildCuenta(page) {
    * Van detrás de ellas porque la página se lee de izquierda a derecha: primero
    * las ventanas de ejemplo y luego las pantallas de la cuenta. */
   let x = 5 * (ANCHO_PANTALLA + ESPACIO_8);
-  pantallas.forEach(([ventana, nombre, contenido, textos]) => {
-    const instancia = pantalla(page, ventana, nombre, contenido, textos);
+  pantallas.forEach(([ventana, nombre, contenido, textos, opciones]) => {
+    const instancia = pantalla(page, ventana, nombre, contenido, textos, opciones);
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

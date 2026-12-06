@@ -1,7 +1,7 @@
 ---
 id: F6
 titulo: Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba, la casa se llama «Piso Gràcia», el icono ✓ se ve bien y los nombres de las filas de persona van a la izquierda
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D6
 intentos: 0

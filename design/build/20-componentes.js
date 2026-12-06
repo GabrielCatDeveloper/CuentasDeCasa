@@ -847,12 +847,17 @@ function crearFilaPersona(casilla) {
     itemSpacing: ESPACIO_1,
     fills: [],
   });
+  /* El nombre va pegado al avatar, como en la fila de lista: el cuerpo
+   * llena el ancho que queda y se queda a la izquierda (si no, queda en
+   * medio de la fila y el nombre se va de aquí). */
+  cuerpo.layoutSizingHorizontal = 'FILL';
   texto(cuerpo, {
     name: 'Texto · Título',
     characters: 'Ana',
     size: 16,
     weight: 'SemiBold',
     fills: [tok('text/primary')],
+    align: 'LEFT',
   }, 'Cuerpo/Fuerte');
   texto(cuerpo, {
     name: 'Texto · Detalle',
@@ -860,6 +865,7 @@ function crearFilaPersona(casilla) {
     size: 14,
     weight: 'Regular',
     fills: [tok('text/secondary')],
+    align: 'LEFT',
   }, 'Pequeño');
 
   /* Lo de la derecha: el estado (su texto) y, debajo, el distintivo o la
