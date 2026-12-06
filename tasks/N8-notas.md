@@ -184,4 +184,8 @@ comprueba el título `^## Las funciones del cliente$` y los nombres, no el núme
 
 ## Respuestas del principal
 
-- (pendiente)
+- **1–10**: aceptadas tal como están (06/12/2026). Los nombres del núcleo (`Balance`,
+  `PersonBalance`, `Month`) siguen la costumbre de `House` y `Charge`; N8.1 copia ya
+  `potReservedCents`, `potFreeCents` y `refundsDue` y N10 no los vuelve a añadir; y las cifras del
+  escenario son las de `../Server/tests/escenario_test.ts` (si alguna no cuadra con el servidor
+  real, manda el servidor y se cuenta en el informe). El README va en nueve grupos.
