@@ -43,6 +43,20 @@ líneas para explicarse, parte la subtarea.
 - Comprueba que no pasa ya: ejecútalo antes de cerrar el brief (debe fallar).
 - Nada que dependa del orden de los tests, de la hora o de la red de fuera.
 
+### Las comprobaciones con `openpencil eval` (prototipo)
+
+Tres criterios de D7–D8 fallaron por la comprobación, no por el trabajo de Flash. Antes de cerrar
+el brief, **ejecuta el `--code` contra el `design/ui.fig` de ahora** y mira que falla por lo que
+falta, no por un error de JavaScript:
+
+- En una instancia, `mainComponent.name` es el nombre de la **variante** (`Estado=Marcada`); el del
+  **conjunto** («Opción», «Distintivo de estado») está en `mainComponent.parent.name`.
+- Una variable del `for (const t of …)` no existe fuera del bucle («t is not defined»).
+- Los iconos son **marcos** (`iconoEn`), no instancias: búscalos por el nombre de la capa, sin
+  mirar `type === 'INSTANCE'`.
+- No pidas en el criterio nada que el brief excluye, ni un texto literal en el código que Flash
+  puede construir (`'Tamaño=' + tamaño`): compruébalo en el `.fig`.
+
 ## La verificación
 
 Cada test con su nombre literal y casos con **números calculados a mano** (`cdc-dinero`). Al
