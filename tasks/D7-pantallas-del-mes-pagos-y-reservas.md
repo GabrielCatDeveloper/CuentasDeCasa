@@ -1,7 +1,7 @@
 ---
 id: D7
 titulo: Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D6 F6
 intentos: 0
