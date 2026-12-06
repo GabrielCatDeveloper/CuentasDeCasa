@@ -46,3 +46,56 @@ export interface ResetLink {
 export type ResetCheck =
   | { valid: true; username: string; expiresAt: string }
   | { valid: false };
+
+// El rol de alguien en una casa (`roleSchema` del servidor).
+export type Role = "admin" | "editor" | "member";
+
+// Cómo se reparte una casa: a partes iguales o por ingresos (`updateSchema`
+// de las casas y `houseOutSchema`).
+export type SplitMode = "equal" | "income";
+
+// Una casa tal y como sale del servidor (`houseOut` en `houses/routes.ts`):
+// lo de la casa y lo que de ella ve quien pregunta.
+export interface House {
+  id: string;
+  name: string;
+  fixedSplit: SplitMode;
+  variableSplit: SplitMode;
+  createdAt: string;
+  /** Cuántas personas hay en la casa. */
+  memberCount: number;
+  /** El rol de quien pregunta en esta casa. */
+  myRole: Role;
+  /** Si quien pregunta es el tesorero de la casa. */
+  isTreasurer: boolean;
+}
+
+// La baja de admin que está programada, si la hay (`pendingDemotion` del
+// servidor): a qué rol baja y desde cuándo.
+export interface PendingDemotion {
+  to: "editor" | "member" | "removed";
+  effectiveAt: string;
+}
+
+// Un miembro de una casa tal y como lo ve quien pregunta (`memberOut` en
+// `houses/members.ts`).
+export interface Member {
+  userId: string;
+  name: string;
+  username: string;
+  role: Role;
+  isTreasurer: boolean;
+  /** Si participa en el reparto de la casa. */
+  participates: boolean;
+  joinedAt: string;
+  /** La baja de admin programada, si la hay. */
+  pendingDemotion: PendingDemotion | null;
+  /** Quién pidió esa baja: si la pidió la propia persona, solo ella la cancela. */
+  demotionRequestedBy: { userId: string; username: string; name: string } | null;
+  /** Qué quiere hacer con lo que le sobra: compensarlo o que se lo devuelvan. */
+  surplus: "carry" | "refund";
+  /** Si trabaja: solo lo ven los admins de la casa y la propia persona. */
+  works?: boolean;
+  /** Sus ingresos mensuales en céntimos; solo los ven los admins y ella misma. */
+  monthlyIncomeCents?: number | null;
+}

@@ -1,9 +1,13 @@
 import type { AuthApi } from "./auth.ts";
 import { authApi } from "./auth.ts";
+import type { HousesApi } from "./houses.ts";
+import { housesApi } from "./houses.ts";
 import type { ClientOptions } from "./http.ts";
 import { Http } from "./http.ts";
 import type { MeApi } from "./me.ts";
 import { meApi } from "./me.ts";
+import type { MembersApi } from "./members.ts";
+import { membersApi } from "./members.ts";
 import type { RecoveryApi } from "./recovery.ts";
 import { recoveryApi } from "./recovery.ts";
 
@@ -15,6 +19,10 @@ export interface Client {
   readonly me: MeApi;
   /** Recuperar la cuenta: el contacto de confianza y el archivo de recuperación. */
   readonly recovery: RecoveryApi;
+  /** Las casas: crearlas, verlas, cambiarlas y borrarlas. */
+  readonly houses: HousesApi;
+  /** Los miembros de una casa: roles, tesorero y bajas. */
+  readonly members: MembersApi;
   /** GET /health */
   health(): Promise<{ status: "ok"; registration: "invite" | "open" }>;
   /** ¿Hay token guardado? (no comprueba si sigue valiendo) */
@@ -31,6 +39,8 @@ export function createClient(opts: ClientOptions): Client {
     auth: authApi(http),
     me: meApi(http),
     recovery: recoveryApi(http),
+    houses: housesApi(http),
+    members: membersApi(http),
     // El estado del servidor es público: no hace falta mandar el token.
     health: () =>
       http.request<{ status: "ok"; registration: "invite" | "open" }>(

@@ -1,7 +1,7 @@
 ---
 id: W3
 titulo: Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
-estado: pendiente
+estado: hecha
 quien: flash
 depende: W2
 intentos: 0

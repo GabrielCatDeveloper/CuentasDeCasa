@@ -1,0 +1,32 @@
+import type { Http } from "./http.ts";
+import type { House, SplitMode } from "./types.ts";
+
+export interface HousesApi {
+  /** GET /houses — las casas de las que soy miembro. */
+  list(): Promise<House[]>;
+  /** POST /houses — crea la casa; quien la crea queda admin. */
+  create(name: string): Promise<House>;
+  /** GET /houses/:houseId — la casa. */
+  get(houseId: string): Promise<House>;
+  /** PATCH /houses/:houseId — cambia el nombre o el modo de reparto. */
+  update(
+    houseId: string,
+    patch: { name?: string; fixedSplit?: SplitMode; variableSplit?: SplitMode },
+  ): Promise<House>;
+  /** DELETE /houses/:houseId — borra la casa (204). */
+  remove(houseId: string): Promise<void>;
+}
+
+/** Las casas: crearlas, verlas y cambiarlas. */
+export function housesApi(http: Http): HousesApi {
+  const casa = (houseId: string) => `/houses/${encodeURIComponent(houseId)}`;
+  return {
+    list: () => http.request<House[]>("GET", "/houses"),
+    create: (name) => http.request<House>("POST", "/houses", { body: { name } }),
+    get: (houseId) => http.request<House>("GET", casa(houseId)),
+    update: (houseId, patch) => http.request<House>("PATCH", casa(houseId), { body: patch }),
+    remove: async (houseId) => {
+      await http.request<void>("DELETE", casa(houseId));
+    },
+  };
+}

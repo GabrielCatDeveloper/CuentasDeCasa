@@ -6,12 +6,8 @@ Deno.test("el contacto de confianza genera el enlace", async () => {
   const ana = await registered("ana");
   const bea = await registered("bea");
   // Ana y Bea en la misma casa: el contacto de confianza sale de la casa.
-  const casa = await ana.client.http.request<{ id: string }>("POST", "/houses", {
-    body: { name: "Casa de Ana y Bea" },
-  });
-  await ana.client.http.request("POST", `/houses/${encodeURIComponent(casa.id)}/members`, {
-    body: { userId: bea.me.id, role: "member" },
-  });
+  const casa = await ana.client.houses.create("Casa de Ana y Bea");
+  await ana.client.members.add(casa.id, bea.me.id, "member");
   // Ana elige a Bea de entre la gente de su casa.
   const companeros = await ana.client.recovery.housemates();
   assertEquals(companeros.some((persona) => persona.id === bea.me.id), true);
