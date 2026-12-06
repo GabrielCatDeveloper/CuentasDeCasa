@@ -1,7 +1,7 @@
 ---
 id: F3
 titulo: Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas»
-estado: pendiente
+estado: hecha
 quien: flash
 depende: F2
 intentos: 0

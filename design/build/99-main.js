@@ -32,6 +32,9 @@ async function main() {
   buildCuenta(pPantallas);
   buildCasas(pPantallas);
 
+  /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
+  const recorridos = ordenarPorRecorridos(pPantallas);
+
   figma.currentPage = pFundamentos;
 
   return {
@@ -40,6 +43,8 @@ async function main() {
     textStyles: TEXT_STYLES.length,
     componentes: Object.keys(COMP).length,
     ventanas: Object.keys(VENTANA).length,
+    recorridos: recorridos.secciones,
+    sinRecorrido: recorridos.sinRecorrido,
   };
 }
 

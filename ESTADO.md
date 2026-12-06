@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 1:24_
+_Actualizado: 6/12/26, 1:36_
 
-**Tareas:** 7 de 23 hechas (30 %).
-**Ahora:** F2 — Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo (en_curso, paso ejecutar).
+**Tareas:** 8 de 23 hechas (35 %).
+**Ahora:** F3 — Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,7 +16,7 @@ _Actualizado: 6/12/26, 1:24_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████░░░░░░` | 5/13 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████░░░░░` | 6/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
@@ -26,7 +26,6 @@ _Actualizado: 6/12/26, 1:24_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
-- F3 — Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas» _(depende de F2)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -39,6 +38,7 @@ _Actualizado: 6/12/26, 1:24_
 
 ### Últimos commits
 
+- `b705199` feat(F2): Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo
 - `ed5e525` Recorridos numerados, gastos rehechos (D6–D8), F2, F3 e imágenes de una vez
 - `7e740d5` feat(D5): Prototipo: pantallas de casas y miembros
 - `ab3639c` feat(F1): Prototipo: el contenido de un formulario deja sitio a la barra de acciones
@@ -46,7 +46,6 @@ _Actualizado: 6/12/26, 1:24_
 - `1797d6d` feat(D4): Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
 - `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
 - `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
-- `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
 
 <!-- estado:fin -->
 
@@ -60,6 +59,9 @@ _Actualizado: 6/12/26, 1:24_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F3 (6/12/26): «03 · Pantallas» agrupada por recorrido: 11 secciones (una por recorrido, en el orden de `design/flujos.json`), con sus pasos de izquierda a derecha y debajo el texto del paso; las pantallas repetidas son copias con `clone()` y las que aún no existen se saltan · lint con 0 errores y 0 avisos.
+- F3 (6/12/26): dudas: en «Sin recorrido» quedan las cinco pantallas de muestra de D3, porque no salen en ningún recorrido · `vistas.py` sigue contando «Miembro», «Salir de la casa» y «No puedes salir» como sueltas: mira solo los recorridos completos, y el 13 aún no lo está.
 
 - F2 (6/12/26): la «Tarjeta» de «Ventana · Acceso» llena el alto que queda (724 px, siempre en y=96) y su contenido va arriba, con lo que sobra vacío abajo: las cuatro pantallas de acceso miden igual · el diálogo y las demás ventanas sin tocar · lint con 0 errores y 0 avisos.
 - F2 (6/12/26): en «Registro con errores» el contenido (696 px) es 4 px más alto que la caja interior de la tarjeta (692 px): no se corta nada, pero el relleno de abajo de la tarjeta queda en 12 px en vez de 16 en esa pantalla.
