@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 6:35_
+_Actualizado: 6/12/26, 6:46_
 
-**Tareas:** 22 de 39 hechas (56 %).
-**Ahora:** D7.4 — Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero (en_curso, paso ejecutar).
+**Tareas:** 23 de 39 hechas (59 %).
+**Ahora:** D7.5 — Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,13 +21,12 @@ _Actualizado: 6/12/26, 6:35_
 
 ### Cola
 
-- D7.5 — Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia _(depende de D7.4)_
 - D7.6 — Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito _(depende de D7.2 D7.3 D7.4 D7.5)_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
-- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla y el interruptor de «Responsables» a la izquierda _(depende de F6)_
+- F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda y botones de diálogo con margen _(depende de F6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -40,14 +39,14 @@ _Actualizado: 6/12/26, 6:35_
 
 ### Últimos commits
 
+- `ee28c8b` F7: también los botones del diálogo con margen
+- `3f487ec` feat(D7.4): Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero
 - `d6dc1c2` feat(D7.3): Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos
 - `b4304f3` feat(D7.2): Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta
 - `cc49d90` feat(D7.1): Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña
 - `a3ecbe7` D7.1: el criterio no busca «Tamaño=Pequeño» escrito tal cual
 - `4069d52` D7.1: el criterio busca los iconos como son en el prototipo
 - `3a1bb80` D7: lo que no se paga tiene su propio distintivo
-- `4a57538` F7: aire entre avatar y nombre, «Tú» junto a la casilla e interruptor a la izquierda
-- `abaa4ab` plan(D7): Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote
 
 <!-- estado:fin -->
 
@@ -61,6 +60,9 @@ _Actualizado: 6/12/26, 6:35_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D7.5 (6/12/26): cerradas las tres pantallas («Reservas», «Apartar dinero» y «Usar en una emergencia»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos»; el «Por reponer: 50,00 €» va en `pending` dentro de la pila «Filas · Reservas», entre la fila del IBI y la del seguro, y las tres salen en el recorrido 9 de `design/FLUJO.md` · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D7.5 (6/12/26): dudas: los importes de los dos «Campo de importe» salen en gris porque `campoImporteEn` usa el estado «Vacío» (el brief no pide `estado: 'Lleno'`), como en D6.3 · la ayuda «Libre en el bote: 162,40 €» va como texto aparte porque el componente «Campo de importe» no tiene capa de ayuda.
 
 - D7.4 (6/12/26): cerradas las cuatro pantallas («¿De dónde ha salido el dinero?», «Pagado entre varios», «Ha sobrado» y «Pagar desde el bote sin ser tesorero»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos»; el «Selector» de D2 con dos opciones («Del bote» y «De alguien»), el tercero tapado y el resaltado movido a la elegida · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D7.4 (6/12/26): dudas: «Pagar desde el bote sin ser tesorero» no sale en ningún recorrido de `design/flujos.json` (los decide el principal) y las cuatro quedan en «sin recorrido» de `design/FLUJO.md` porque el recorrido 9 sigue pendiente (le faltan las pantallas de D7.5).

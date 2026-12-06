@@ -38,6 +38,7 @@ async function main() {
   buildMes(pPantallas);
   buildQueHacemosConElPago(pPantallas);
   buildDeDondeSaleElDinero(pPantallas);
+  buildReservas(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

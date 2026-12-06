@@ -11,6 +11,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
 - [8 · Añadir un gasto](#8-anadir-un-gasto)
+- [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
@@ -169,6 +170,53 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 [![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
 
 
+## 9 · El mes: pagar, aplazar, eliminar y reservar
+
+**1. Este mes** — Ana ve lo que toca este mes y lo que lleva pagado. El agua de noviembre se aplazó y sale ahora.
+
+[![Este mes](vistas/miniaturas/este-mes.png)](vistas/pantallas/este-mes.png)
+
+**2. Qué hacemos con este pago** — Pulsa la luz: ¿pagado, aplazar o eliminar?
+
+[![Qué hacemos con este pago](vistas/miniaturas/que-hacemos-con-este-pago.png)](vistas/pantallas/que-hacemos-con-este-pago.png)
+
+**3. Marcar como pagado** — Llega la factura: 82,30 €. Pulsa «Pagado».
+
+[![Marcar como pagado](vistas/miniaturas/marcar-como-pagado.png)](vistas/pantallas/marcar-como-pagado.png)
+
+**4. ¿De dónde ha salido el dinero?** — Le pregunta de dónde ha salido: del bote o de alguien.
+
+[![¿De dónde ha salido el dinero?](vistas/miniaturas/de-donde-ha-salido-el-dinero.png)](vistas/pantallas/de-donde-ha-salido-el-dinero.png)
+
+**5. Pagado entre varios** — Esta vez la pagaron Ana y Bea: pone cuánto puso cada una.
+
+[![Pagado entre varios](vistas/miniaturas/pagado-entre-varios.png)](vistas/pantallas/pagado-entre-varios.png)
+
+**6. Ha sobrado** — Se previeron 90,00 €: lo que ha sobrado queda a favor de cada uno.
+
+[![Ha sobrado](vistas/miniaturas/ha-sobrado.png)](vistas/pantallas/ha-sobrado.png)
+
+**7. Aplazar el pago** — El jabón aún no se ha comprado: lo aplazan a enero. Sigue pendiente.
+
+[![Aplazar el pago](vistas/miniaturas/aplazar-el-pago.png)](vistas/pantallas/aplazar-el-pago.png)
+
+**8. Eliminar el pago** — Netflix: este mes no se paga. Solo este mes, o este y los siguientes (se deja el gasto).
+
+[![Eliminar el pago](vistas/miniaturas/eliminar-el-pago.png)](vistas/pantallas/eliminar-el-pago.png)
+
+**9. Reservas** — El IBI se paga una vez al año: el tesorero va apartando en el bote.
+
+[![Reservas](vistas/miniaturas/reservas.png)](vistas/pantallas/reservas.png)
+
+**10. Apartar dinero** — Aparta 100,00 € para el IBI.
+
+[![Apartar dinero](vistas/miniaturas/apartar-dinero.png)](vistas/pantallas/apartar-dinero.png)
+
+**11. Usar en una emergencia** — Se rompe la nevera: usa 50,00 € de la reserva. Quedan por reponer.
+
+[![Usar en una emergencia](vistas/miniaturas/usar-en-una-emergencia.png)](vistas/pantallas/usar-en-una-emergencia.png)
+
+
 ## 10 · Cambiar un gasto
 
 **1. Gasto** — El jabón ha subido: Ana abre el gasto.
@@ -212,7 +260,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 ## Recorridos pendientes
 
-- **9 · El mes: pagar, aplazar, eliminar y reservar**: faltan Apartar dinero, Reservas, Usar en una emergencia
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
 - **11 · Lo que te toca y los saldos**: faltan Aportación por confirmar, Devolver lo que sobra, Lo que me sobre, Poner dinero, Saldo de una persona, Saldos, Tu cuota
 - **13 · Roles, tesorero y salir de una casa**: faltan No puedes salir con saldo
@@ -222,26 +269,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
-
-**Aplazar el pago**
-
-[![Aplazar el pago](vistas/miniaturas/aplazar-el-pago.png)](vistas/pantallas/aplazar-el-pago.png)
-
-**Eliminar el pago**
-
-[![Eliminar el pago](vistas/miniaturas/eliminar-el-pago.png)](vistas/pantallas/eliminar-el-pago.png)
-
-**Este mes**
-
-[![Este mes](vistas/miniaturas/este-mes.png)](vistas/pantallas/este-mes.png)
-
-**Ha sobrado**
-
-[![Ha sobrado](vistas/miniaturas/ha-sobrado.png)](vistas/pantallas/ha-sobrado.png)
-
-**Marcar como pagado**
-
-[![Marcar como pagado](vistas/miniaturas/marcar-como-pagado.png)](vistas/pantallas/marcar-como-pagado.png)
 
 **Mi rol (lo ve Bea)**
 
@@ -263,22 +290,10 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
 
-**Pagado entre varios**
-
-[![Pagado entre varios](vistas/miniaturas/pagado-entre-varios.png)](vistas/pantallas/pagado-entre-varios.png)
-
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
 
-**Qué hacemos con este pago**
-
-[![Qué hacemos con este pago](vistas/miniaturas/que-hacemos-con-este-pago.png)](vistas/pantallas/que-hacemos-con-este-pago.png)
-
 **Salir de la casa**
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
-
-**¿De dónde ha salido el dinero?**
-
-[![¿De dónde ha salido el dinero?](vistas/miniaturas/de-donde-ha-salido-el-dinero.png)](vistas/pantallas/de-donde-ha-salido-el-dinero.png)
