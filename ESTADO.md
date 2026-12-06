@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 8:56_
+_Actualizado: 6/12/26, 9:31_
 
-**Tareas:** 34 de 52 hechas (65 %).
-**Ahora:** D9.2 — Prototipo: las pantallas «Mis deudas» y «Sin deudas» (en_curso, paso ejecutar).
+**Tareas:** 35 de 52 hechas (67 %).
+**Ahora:** D9.3 — Prototipo: la pantalla «Apuntar una deuda» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 8:56_
 
 ### Cola
 
-- D9.3 — Prototipo: la pantalla «Apuntar una deuda» _(depende de D9.2)_
 - D9.4 — Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto» _(depende de D9.3)_
 - D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» _(depende de D9.4)_
 - D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» _(depende de D9.5)_
@@ -41,6 +40,7 @@ _Actualizado: 6/12/26, 8:56_
 
 ### Últimos commits
 
+- `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
 - `bacf5d9` D9: los totales de «Mis deudas» cuadran y «Apuntar una deuda» tiene dos versiones
 - `c9e2488` feat(D9.1): Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar»
 - `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
@@ -48,7 +48,6 @@ _Actualizado: 6/12/26, 8:56_
 - `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
 - `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
 - `24a216c` feat(D8.3): Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar»
-- `681e074` F7: la cuota del mes en tono neutro; la skill de partir épicas aprende de los criterios rotos
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 6/12/26, 8:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.3 (6/12/26): cerradas las dos pantallas («Pantalla · Apuntar una deuda» y «Pantalla · Apuntar una deuda (lo ve Bea)»), cada una instancia de «Ventana · Formulario» con la pestaña «Cuenta» y su «Contenido · …» en «04 · Contenidos»; el ayudante nuevo es «selectorDeDosOpcionesEn» (el «Selector» de D2 con dos segmentos y el tercero tapado) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D9.3 (6/12/26): dudas: el espaciado del contenido hay que ponerlo en el hueco de la ventana, no en el componente (el hueco conserva su propio `itemSpacing` de 12 y `contenido()` no lo cambia): con 12 px el campo de la nota quedaba tapado por la barra de acciones · la «Fila de persona» de casilla marcada enseña su casilla, así que en la pantalla de Ana «Marta» sale con la casilla marcada y «Bea» y «Carlos» con la vacía.
+- D9.3 (6/12/26): las dos pantallas salen en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: los recorridos 15 y 16 siguen incompletos (les faltan las pantallas de D9.4 a D9.6).
 
 - D9.2 (6/12/26): cerradas las dos pantallas («Pantalla · Mis deudas» y «Pantalla · Sin deudas»), cada una instancia de «Ventana · App» con la pestaña «Cuenta» y su «Contenido · …» en «04 · Contenidos»; los dos ayudantes nuevos son «filaDeDeudaEn» y «botonPequenoEn» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D9.2 (6/12/26): dudas: en la fila sin importe («Bea dice que le debes 20,00 €») hay que tapar el marco «Derecha · Fila» entero, no solo el distintivo: el distintivo tapado sigue dejando sus 116 px y el nombre se corta · las dos pantallas salen en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: los recorridos 15 y 16 siguen incompletos (les faltan las pantallas de D9.3 a D9.6).

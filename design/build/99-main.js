@@ -45,6 +45,7 @@ async function main() {
   buildDevolverYCasa(pPantallas);
   buildNoPuedesSalirConSaldo(pPantallas);
   buildCuentaPersonal(pPantallas);
+  buildApuntarUnaDeuda(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);
