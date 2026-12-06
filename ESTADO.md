@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 17:49_
+_Actualizado: 6/12/26, 17:55_
 
-**Tareas:** 83 de 86 hechas (97 %).
-**Ahora:** N10.6 — Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva (en_curso, paso ejecutar).
+**Tareas:** 84 de 86 hechas (98 %).
+**Ahora:** N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,10 +22,10 @@ _Actualizado: 6/12/26, 17:49_
 ### Cola
 
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día _(depende de N10.6)_
 
 ### Últimos commits
 
+- `ff912a8` feat(N10.6): Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva
 - `a726f0b` feat(N10.5): Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto
 - `9fd2fac` feat(N10.4): Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones
 - `f7b2da7` feat(N10.3): Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar)
@@ -33,7 +33,6 @@ _Actualizado: 6/12/26, 17:49_
 - `9c26e48` feat(N10.1): Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra
 - `27101d2` plan(N10): Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
 - `6df2596` feat(N8.5): Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día
-- `f9f899a` feat(N8.4): Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo
 
 <!-- estado:fin -->
 
@@ -47,6 +46,8 @@ _Actualizado: 6/12/26, 17:49_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N10.7 (6/12/26): cerrado el README del núcleo con las secciones «Lo previsto y lo pagado» (los catorce nombres, con lo que la casa decide de cada cargo: saltarlo, aplazarlo, corregir el nombre, la cuota, las devoluciones, los responsables y la lógica pura) y «Las reservas del bote» (las seis de `client.reserves` y el `reserveId` del pago), y con «Las funciones del cliente» ampliada a los doce grupos, cada función con su ruta del servidor; el `ESTADO.md` al día · dudas: el brief cuenta «doce» funciones nuevas en los grupos que ya había, pero son nueve (más once en los tres grupos nuevos); `deno fmt` ha realineado las tablas de «Las casas», «Los cargos» y «Cargos», sin tocar su texto.
 
 - N10.6 (6/12/26): cerrada la API de las reservas del bote (`ReservesApi` con `list`, `create`, `update`, `remove`, `deposit` y `emergency` en `core/src/reserves.ts`, más `client.reserves` y el export en `core/mod.ts`) y el `reserveId?` del `ExpensePaymentInput`, con 3 tests contra el servidor real y 146 tests en verde · dudas: ninguna; el 422 de «una reserva solo se puede usar si paga el bote» llega como `validation` con el detalle en el campo `reserveId`, y los 404 y 409 del servidor (`reserve_not_found`, `pot_insufficient`, `reserve_insufficient`, `reserve_not_empty`) salen tal cual en el `ApiError`.
 

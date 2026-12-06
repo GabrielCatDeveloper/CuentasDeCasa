@@ -8,8 +8,8 @@ sabe lo de la sesión, los errores, el dinero y los periodos.
 Se crea un cliente con `createClient({ baseUrl })` y se llama a lo que tiene: `client.auth`,
 `client.me`, `client.contacts`, `client.debts`, `client.recovery`, `client.houses`,
 `client.members`, `client.expenses`, `client.charges`, `client.contributions`, `client.payments`,
-`client.purchases` y `client.balances`. La interfaz solo usa estas funciones; el núcleo no sabe de
-pantallas.
+`client.purchases`, `client.balances`, `client.nameCorrections`, `client.refunds` y
+`client.reserves`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
 
 ## Las funciones del cliente
 
@@ -50,13 +50,14 @@ Con un contacto de confianza o con el archivo de recuperación: `client.recovery
 
 Crearlas, verlas, cambiarlas y borrarlas: `client.houses`.
 
-| Función                         | Qué hace                                   | Ruta del servidor         |
-| ------------------------------- | ------------------------------------------ | ------------------------- |
-| `houses.list()`                 | Las casas de las que soy miembro.          | `GET /houses`             |
-| `houses.create(name)`           | Crea la casa; quien la crea queda `admin`. | `POST /houses`            |
-| `houses.get(houseId)`           | La casa.                                   | `GET /houses/:houseId`    |
-| `houses.update(houseId, patch)` | Cambia el nombre o el modo de reparto.     | `PATCH /houses/:houseId`  |
-| `houses.remove(houseId)`        | Borra la casa.                             | `DELETE /houses/:houseId` |
+| Función                          | Qué hace                                      | Ruta del servidor            |
+| -------------------------------- | --------------------------------------------- | ---------------------------- |
+| `houses.list()`                  | Las casas de las que soy miembro.             | `GET /houses`                |
+| `houses.create(name)`            | Crea la casa; quien la crea queda `admin`.    | `POST /houses`               |
+| `houses.get(houseId)`            | La casa.                                      | `GET /houses/:houseId`       |
+| `houses.update(houseId, patch)`  | Cambia el nombre o el modo de reparto.        | `PATCH /houses/:houseId`     |
+| `houses.remove(houseId)`         | Borra la casa.                                | `DELETE /houses/:houseId`    |
+| `houses.quota(houseId, period?)` | Lo que le toca poner a cada persona este mes. | `GET /houses/:houseId/quota` |
 
 ### Los miembros
 
@@ -70,6 +71,7 @@ Quién está en la casa, con qué rol y quién es tesorero: `client.members`.
 | `members.remove(houseId, userId)`         | Quita a alguien de la casa (si es `admin`, la baja se programa). | `DELETE /houses/:houseId/members/:userId`                  |
 | `members.leave(houseId)`                  | Sale de la casa.                                                 | `POST /houses/:houseId/leave`                              |
 | `members.cancelDemotion(houseId, userId)` | Cancela la baja de `admin` pendiente.                            | `DELETE /houses/:houseId/members/:userId/pending-demotion` |
+| `members.setSurplus(houseId, mode)`       | Cambia el modo de excedente de quien llama: `carry` o `refund`.  | `PUT /houses/:houseId/me/surplus`                          |
 
 ### Los gastos
 
@@ -83,19 +85,25 @@ El catálogo de gastos de la casa y el reparto de los asignados: `client.expense
 | `expenses.update(houseId, expenseId, patch)`               | Cambia un gasto.                                       | `PATCH /houses/:houseId/expenses/:expenseId`           |
 | `expenses.remove(houseId, expenseId)`                      | Borra un gasto.                                        | `DELETE /houses/:houseId/expenses/:expenseId`          |
 | `expenses.setAllocations(houseId, expenseId, allocations)` | Cambia el reparto del gasto.                           | `PUT /houses/:houseId/expenses/:expenseId/allocations` |
+| `expenses.accept(houseId, expenseId)`                      | Aceptar ser responsable del gasto.                     | `POST /houses/:houseId/expenses/:expenseId/accept`     |
+| `expenses.reject(houseId, expenseId)`                      | Rechazar ser responsable del gasto.                    | `POST /houses/:houseId/expenses/:expenseId/reject`     |
 
 ### Los cargos
 
 Lo que se debe cada mes en una casa: `client.charges`.
 
-| Función                                    | Qué hace                                                          | Ruta del servidor                           |
-| ------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------- |
-| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period`, `expenseId` y `status`. | `GET /houses/:houseId/charges`              |
-| `charges.get(houseId, chargeId)`           | Un cargo.                                                         | `GET /houses/:houseId/charges/:chargeId`    |
-| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.                       | `POST /houses/:houseId/charges/generate`    |
-| `charges.create(houseId, input)`           | Crea un cargo suelto.                                             | `POST /houses/:houseId/charges`             |
-| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.                        | `PATCH /houses/:houseId/charges/:chargeId`  |
-| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                                   | `DELETE /houses/:houseId/charges/:chargeId` |
+| Función                                    | Qué hace                                                          | Ruta del servidor                                    |
+| ------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------- |
+| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period`, `expenseId` y `status`. | `GET /houses/:houseId/charges`                       |
+| `charges.get(houseId, chargeId)`           | Un cargo.                                                         | `GET /houses/:houseId/charges/:chargeId`             |
+| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.                       | `POST /houses/:houseId/charges/generate`             |
+| `charges.create(houseId, input)`           | Crea un cargo suelto.                                             | `POST /houses/:houseId/charges`                      |
+| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.                        | `PATCH /houses/:houseId/charges/:chargeId`           |
+| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                                   | `DELETE /houses/:houseId/charges/:chargeId`          |
+| `charges.skip(houseId, chargeId, scope)`   | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`.  | `POST /houses/:houseId/charges/:chargeId/skip`       |
+| `charges.unskip(houseId, chargeId)`        | Volver a prever un cargo.                                         | `POST /houses/:houseId/charges/:chargeId/unskip`     |
+| `charges.postpone(houseId, chargeId)`      | Aplazar un cargo al mes siguiente.                                | `POST /houses/:houseId/charges/:chargeId/postpone`   |
+| `charges.unpostpone(houseId, chargeId)`    | Devolver el cargo a su mes.                                       | `POST /houses/:houseId/charges/:chargeId/unpostpone` |
 
 ### El bote, los pagos y las compras
 
@@ -138,6 +146,7 @@ Lo que se debe por fuera de la casa: `client.contacts` y `client.debts`.
 | `debts.confirmRepayment(debtId, repaymentId)` | Confirma una devolución pendiente (el acreedor).                             | `POST /me/debts/:debtId/repayments/:repaymentId/confirm` |
 | `debts.rejectRepayment(debtId, repaymentId)`  | Rechaza una devolución pendiente (el acreedor).                              | `POST /me/debts/:debtId/repayments/:repaymentId/reject`  |
 | `me.account()`                                | El resumen de la cuenta personal: lo que te deben y lo que debes.            | `GET /me/account`                                        |
+| `me.responsibilities(status?)`                | Lo que esta persona tiene por aceptar.                                       | `GET /me/responsibilities`                               |
 
 ### Los saldos
 
@@ -151,26 +160,64 @@ Lo que debe cada persona de la casa, lo que hay en el bote y el estado de los ga
 | `balances.expensesStatus(houseId, period?)` | El estado de los gastos de la casa. Filtro: `period`. | `GET /houses/:houseId/expenses-status` |
 | `balances.month(houseId, period)`           | El resumen de la casa en un mes.                      | `GET /houses/:houseId/months/:period`  |
 
+### Las correcciones del nombre
+
+Lo que alguien pidió cambiar del nombre de lo pagado y que decide la casa: `client.nameCorrections`.
+
+| Función                                          | Qué hace                                                 | Ruta del servidor                                              |
+| ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `nameCorrections.list(houseId, filter?)`         | Las correcciones de nombre de la casa. Filtro: `status`. | `GET /houses/:houseId/name-corrections`                        |
+| `nameCorrections.approve(houseId, correctionId)` | Aprueba una corrección (otra persona de la casa).        | `POST /houses/:houseId/name-corrections/:correctionId/approve` |
+| `nameCorrections.reject(houseId, correctionId)`  | Rechaza una corrección.                                  | `POST /houses/:houseId/name-corrections/:correctionId/reject`  |
+
+### Las devoluciones
+
+Lo que el bote le devuelve a alguien porque ha puesto de más: `client.refunds`.
+
+| Función                          | Qué hace                            | Ruta del servidor               |
+| -------------------------------- | ----------------------------------- | ------------------------------- |
+| `refunds.create(houseId, input)` | Registra una devolución (tesorero). | `POST /houses/:houseId/refunds` |
+| `refunds.list(houseId)`          | Las devoluciones de la casa.        | `GET /houses/:houseId/refunds`  |
+
+### Las reservas del bote
+
+Lo que se aparta del bote para los gastos anuales: `client.reserves`.
+
+| Función                                         | Qué hace                                         | Ruta del servidor                                       |
+| ----------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------- |
+| `reserves.list(houseId)`                        | Las reservas del bote.                           | `GET /houses/:houseId/reserves`                         |
+| `reserves.create(houseId, input)`               | Crea una reserva.                                | `POST /houses/:houseId/reserves`                        |
+| `reserves.update(houseId, reserveId, patch)`    | Cambia el nombre o el objetivo de una reserva.   | `PATCH /houses/:houseId/reserves/:reserveId`            |
+| `reserves.remove(houseId, reserveId)`           | Borra una reserva (solo si está vacía).          | `DELETE /houses/:houseId/reserves/:reserveId`           |
+| `reserves.deposit(houseId, reserveId, input)`   | Apartar dinero del bote en una reserva.          | `POST /houses/:houseId/reserves/:reserveId/deposits`    |
+| `reserves.emergency(houseId, reserveId, input)` | Sacar dinero de una reserva para una emergencia. | `POST /houses/:houseId/reserves/:reserveId/emergencies` |
+
 ## Cargos
 
 Los cargos son lo que se debe cada mes en una casa: qué gasto los genera, cuánto es y qué parte le
 toca a cada persona.
 
-| Función                                    | Qué hace                                                |
-| ------------------------------------------ | ------------------------------------------------------- |
-| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period` y `expenseId`. |
-| `charges.get(houseId, chargeId)`           | Un cargo.                                               |
-| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.             |
-| `charges.create(houseId, input)`           | Crea un cargo suelto.                                   |
-| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.              |
-| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                         |
+| Función                                    | Qué hace                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------- |
+| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period` y `expenseId`.          |
+| `charges.get(houseId, chargeId)`           | Un cargo.                                                        |
+| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.                      |
+| `charges.create(houseId, input)`           | Crea un cargo suelto.                                            |
+| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.                       |
+| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                                  |
+| `charges.skip(houseId, chargeId, scope)`   | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`. |
+| `charges.unskip(houseId, chargeId)`        | Volver a prever un cargo.                                        |
+| `charges.postpone(houseId, chargeId)`      | Aplazar un cargo al mes siguiente.                               |
+| `charges.unpostpone(houseId, chargeId)`    | Devolver el cargo a su mes.                                      |
 
 Y la lógica pura, que no toca la red:
 
-| Función                   | Qué hace                                                    |
-| ------------------------- | ----------------------------------------------------------- |
-| `myShare(charge, userId)` | Los céntimos que le tocan a esa persona en el cargo.        |
-| `totalsByPeriod(charges)` | Lo que se debe en cada periodo, del más nuevo al más viejo. |
+| Función                              | Qué hace                                                    |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `myShare(charge, userId)`            | Los céntimos que le tocan a esa persona en el cargo.        |
+| `totalsByPeriod(charges)`            | Lo que se debe en cada periodo, del más nuevo al más viejo. |
+| `monthTotals(charges)`               | Lo previsto, lo pagado y lo saltado de un mes.              |
+| `surplusOf(plannedCents, paidCents)` | Lo que sobra de un variable (nunca negativo).               |
 
 Ver los cargos puede cualquiera de la casa; generarlos, crearlos, cambiarlos y borrarlos es de los
 `editor` y los `admin`.
@@ -354,6 +401,113 @@ Cada parte de cargo de una persona lleva su estado (`ShareStatus`): `paid`, `par
 | -------------------- | ------------------------------------------------ |
 | `balanceOf(persona)` | El saldo de una persona.                         |
 | `pendingOf(persona)` | Lo que una persona tiene pendiente de confirmar. |
+
+## Lo previsto y lo pagado
+
+Lo que la casa ha decidido sobre cada cargo: lo que se paga, lo que no se paga, lo que se aplaza y
+lo que se corrige.
+
+Cada cargo tiene un **estado**: `planned` (previsto), `paid` (pagado) o `skipped` (saltado). El
+**mes efectivo** de un cargo es el mes al que está aplazado (`postponedTo`), o el suyo.
+
+**Lo pagado no se deshace**: un cargo que ya cubre un pago no se puede cambiar ni borrar. Lo único
+que se puede cambiar es el **nombre**, y para eso hace falta que otra persona de la casa lo apruebe.
+
+### No pagar un cargo
+
+| Función                                  | Qué hace                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `charges.skip(houseId, chargeId, scope)` | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`. |
+| `charges.unskip(houseId, chargeId)`      | Volver a prever un cargo.                                        |
+
+### Aplazar un cargo
+
+| Función                                 | Qué hace                           |
+| --------------------------------------- | ---------------------------------- |
+| `charges.postpone(houseId, chargeId)`   | Aplazar un cargo al mes siguiente. |
+| `charges.unpostpone(houseId, chargeId)` | Devolver el cargo a su mes.        |
+
+### Corregir el nombre de lo pagado
+
+La corrección la pide alguien y la aprueba **otra persona de la casa**: quien pidió la corrección
+**no puede aprobarla**, sí puede rechazarla.
+
+| Función                                          | Qué hace                                                 |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| `nameCorrections.list(houseId, filter?)`         | Las correcciones de nombre de la casa. Filtro: `status`. |
+| `nameCorrections.approve(houseId, correctionId)` | Aprueba una corrección (otra persona de la casa).        |
+| `nameCorrections.reject(houseId, correctionId)`  | Rechaza una corrección.                                  |
+
+### La cuota del mes y las devoluciones
+
+La **cuota del mes** dice lo previsto, lo pagado, lo que tenía a favor y lo que le queda por poner a
+cada persona. Un cargo **saltado** no cuenta: no es deuda de nadie.
+
+El **modo de excedente** decide qué pasa con lo que sobra: con `carry` se compensa el mes siguiente
+y con `refund` se devuelve del bote. Las **devoluciones** las registra el tesorero y **nacen
+hechas**: no hay que confirmarlas.
+
+| Función                             | Qué hace                                                        |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `houses.quota(houseId, period?)`    | Lo que le toca poner a cada persona este mes.                   |
+| `members.setSurplus(houseId, mode)` | Cambia el modo de excedente de quien llama: `carry` o `refund`. |
+| `refunds.create(houseId, input)`    | Registra una devolución (tesorero).                             |
+| `refunds.list(houseId)`             | Las devoluciones de la casa.                                    |
+
+### Los responsables de un gasto
+
+Los responsables de un gasto son `all` (todos los que participan) o `chosen` (los elegidos).
+Mientras no aceptan, **ya cuentan**: están en el reparto. Quien rechaza **sale** del reparto.
+
+| Función                               | Qué hace                               |
+| ------------------------------------- | -------------------------------------- |
+| `expenses.accept(houseId, expenseId)` | Aceptar ser responsable del gasto.     |
+| `expenses.reject(houseId, expenseId)` | Rechazar ser responsable del gasto.    |
+| `me.responsibilities(status?)`        | Lo que esta persona tiene por aceptar. |
+
+### La lógica pura
+
+| Función                              | Qué hace                                       |
+| ------------------------------------ | ---------------------------------------------- |
+| `monthTotals(charges)`               | Lo previsto, lo pagado y lo saltado de un mes. |
+| `surplusOf(plannedCents, paidCents)` | Lo que sobra de un variable (nunca negativo).  |
+
+Los tipos que salen son `SurplusMode`, `NameCorrection`, `QuotaPersonLine`, `Quota`, `Refund`,
+`Responsibility` y `ResponsibilityStatus`, y están en `core/src/types.ts`.
+
+## Las reservas del bote
+
+Las reservas del bote son lo que se aparta para los gastos anuales: las hace **a mano el tesorero**,
+que va guardando dinero para lo que toca a final de año.
+
+Cada reserva tiene **tres cifras**: `reservedCents` (lo apartado), `toReplenishCents` (lo que hay
+que reponer) y `missingCents` (lo que falta para el objetivo).
+
+Los movimientos de una reserva son de **tres tipos**: `deposit` (apartar), `use` (pagar con ella) y
+`emergency` (sacar para una emergencia).
+
+**Apartar dinero no baja la caja del bote**: el dinero sigue en el bote, pero deja de estar
+**libre** (`potFreeCents`).
+
+| Función                                         | Qué hace                                         |
+| ----------------------------------------------- | ------------------------------------------------ |
+| `reserves.list(houseId)`                        | Las reservas del bote.                           |
+| `reserves.create(houseId, input)`               | Crea una reserva.                                |
+| `reserves.update(houseId, reserveId, patch)`    | Cambia el nombre o el objetivo de una reserva.   |
+| `reserves.remove(houseId, reserveId)`           | Borra una reserva (solo si está vacía).          |
+| `reserves.deposit(houseId, reserveId, input)`   | Apartar dinero del bote en una reserva.          |
+| `reserves.emergency(houseId, reserveId, input)` | Sacar dinero de una reserva para una emergencia. |
+
+Y el pago que puede usar una de esas reservas:
+
+| Función                           | Qué hace                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `payments.create(houseId, input)` | Registra un pago: lo que se pagó de verdad por unos cargos. Con `reserveId` el dinero sale de una reserva. |
+
+Un pago puede **usar una reserva** (`reserveId`), pero **solo si paga desde el bote**. Al
+confirmarse, de la reserva sale `min(reservedCents, lo que pagó el bote)`.
+
+Los tipos que salen son `Reserve` y `ReserveMovement`, y están en `core/src/types.ts`.
 
 ## Los tipos
 
