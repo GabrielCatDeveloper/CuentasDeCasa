@@ -1,7 +1,7 @@
 ---
 id: N5
 titulo: Épica · Núcleo de cargos por periodo
-estado: pendiente
+estado: hecha
 quien: m3
 depende: K3 W4
 intentos: 0
