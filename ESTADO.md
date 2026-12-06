@@ -5,46 +5,48 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 1:10_
+_Actualizado: 6/12/26, 1:24_
 
-**Tareas:** 6 de 20 hechas (30 %).
-**Ahora:** D5 — Prototipo: pantallas de casas y miembros (en_curso, paso ejecutar).
+**Tareas:** 7 de 23 hechas (30 %).
+**Ahora:** F2 — Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/5 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████░░░░░░` | 4/11 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████░░░░░░` | 5/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
-- D7 — Épica · Prototipo: cargos del mes y el bote _(depende de D6)_
-- D8 — Épica · Prototipo: pagos de gastos, compras y saldos _(depende de D7)_
+- D6 — Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto _(depende de D5 F3)_
+- D7 — Épica · Prototipo: el mes, marcar como pagado (de dónde ha salido el dinero), no pagar este mes y las reservas del bote _(depende de D6)_
+- D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
+- F3 — Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas» _(depende de F2)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
-- N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N8)_
+- N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
+- N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
 - W2 — Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta _(depende de W1)_
 - W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de W2)_
 - W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `ed5e525` Recorridos numerados, gastos rehechos (D6–D8), F2, F3 e imágenes de una vez
+- `7e740d5` feat(D5): Prototipo: pantallas de casas y miembros
 - `ab3639c` feat(F1): Prototipo: el contenido de un formulario deja sitio a la barra de acciones
 - `158a8f5` F1: el contenido de un formulario deja sitio a la barra de acciones
 - `1797d6d` feat(D4): Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
 - `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
 - `3725936` Épicas N5–N9 y D7–D10, y skills para MiniMax en la WebApp
 - `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
-- `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
-- `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
 
 <!-- estado:fin -->
 
@@ -58,6 +60,9 @@ _Actualizado: 6/12/26, 1:10_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F2 (6/12/26): la «Tarjeta» de «Ventana · Acceso» llena el alto que queda (724 px, siempre en y=96) y su contenido va arriba, con lo que sobra vacío abajo: las cuatro pantallas de acceso miden igual · el diálogo y las demás ventanas sin tocar · lint con 0 errores y 0 avisos.
+- F2 (6/12/26): en «Registro con errores» el contenido (696 px) es 4 px más alto que la caja interior de la tarjeta (692 px): no se corta nada, pero el relleno de abajo de la tarjeta queda en 12 px en vez de 16 en esa pantalla.
 
 - D5 (6/12/26): cerradas las 10 pantallas de casas y miembros (Mis casas, Sin casas, Crear una casa, Casa, Miembros, Añadir a alguien, Añadir: no existe, Miembro, Salir de la casa y No puedes salir), cada una instancia de su ventana con el hueco cambiado por su «Contenido · …» en «04 · Contenidos» · lint con 0 errores y 0 avisos.
 - D5 (6/12/26): el selector de rol va cerrado con «Editor» en la ficha de «Miembro» (el rol que lleva Bea en «Miembros») y abierto con «Miembro · Editor · Admin» en «Añadir a alguien».

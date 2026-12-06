@@ -1,7 +1,7 @@
 ---
 id: F2
 titulo: Prototipo: la tarjeta de la ventana de acceso mide siempre lo mismo
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D5
 intentos: 0

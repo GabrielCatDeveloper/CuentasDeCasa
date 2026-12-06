@@ -209,6 +209,13 @@ function crearAcceso() {
   tarjeta.name = 'Tarjeta';
   acceso.appendChild(tarjeta);
   tarjeta.layoutSizingHorizontal = 'FILL';
+  /* La tarjeta ocupa siempre el mismo sitio: llena el alto que queda bajo el
+   * logotipo. Si midiera lo que mide su contenido, al pasar de «Entrar» a
+   * «Crear una cuenta» la ventana bailaría. */
+  tarjeta.layoutSizingVertical = 'FILL';
+  /* Si algún día el contenido no cabe, se corta (y se desplaza) en vez de
+   * empujar la tarjeta: el alto de la tarjeta no depende del contenido. */
+  tarjeta.clipsContent = true;
 
   /* El título y el texto de apoyo de la tarjeta los pone el contenido de la
    * pantalla (en el acceso, el título es «Entrar» o «Crear una cuenta»). */
