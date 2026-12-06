@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 8:21_
+_Actualizado: 6/12/26, 8:42_
 
-**Tareas:** 31 de 45 hechas (69 %).
-**Ahora:** D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros (en_curso, paso ejecutar).
+**Tareas:** 33 de 52 hechas (63 %).
+**Ahora:** D9.1 — Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,12 +16,17 @@ _Actualizado: 6/12/26, 8:21_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████████░░` | 10/13 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████████░░` | 11/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
+- D9.2 — Prototipo: las pantallas «Mis deudas» y «Sin deudas» _(depende de D9.1)_
+- D9.3 — Prototipo: la pantalla «Apuntar una deuda» _(depende de D9.2)_
+- D9.4 — Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto» _(depende de D9.3)_
+- D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» _(depende de D9.4)_
+- D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» _(depende de D9.5)_
+- D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito _(depende de D9.6)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
 - F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro _(depende de F6)_
@@ -37,14 +42,14 @@ _Actualizado: 6/12/26, 8:21_
 
 ### Últimos commits
 
+- `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
+- `3756bb0` feat(D8.6): Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros
 - `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
 - `d6b32ef` feat(D8.4): Prototipo: la pantalla «Saldos» y la de «Saldo de una persona»
 - `24a216c` feat(D8.3): Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar»
 - `681e074` F7: la cuota del mes en tono neutro; la skill de partir épicas aprende de los criterios rotos
 - `0e1d852` feat(D8.2): Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre»
 - `6ba752b` D8: el IBI «lo va apartando el bote» y el recorrido 11 empieza en «Casa con saldos»
-- `60c4324` feat(D8.1): Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra
-- `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
 
 <!-- estado:fin -->
 
@@ -58,6 +63,9 @@ _Actualizado: 6/12/26, 8:21_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.1 (6/12/26): cerrado el componente «Botón pequeño» en «01 · Componentes»: conjunto nuevo con las dos variantes «Tipo=Primario» (accent) y «Tipo=Peligro» (danger), de 44 px de alto, con el texto de 14 px (estilo «Etiqueta») en la capa «Texto · Botón», relleno lateral de 12, radio de 6 y el ejemplo «Botón» · lint con 0 errores, 0 avisos y 0 problemas de estructura, y las pantallas de antes sin cambios (comparadas nodo a nodo con el .fig anterior).
+- D9.1 (6/12/26): dudas: el botón pequeño no lleva estados (Foco, Deshabilitado, Cargando) porque D9 solo necesita «Aceptar» y «Rechazar»; en las pantallas su capa se llamará «Botón · Aceptar» / «Botón · Rechazar» y su texto se cambia con `ponerTextoDeBoton`, que busca «Texto · Botón» · en la lámina el bloque nuevo va después del del «Botón» y empuja 300 px los de abajo.
 
 - D8.6 (6/12/26): cerrada la pantalla «Pantalla · No puedes salir con saldo» (instancia de «Diálogo · Confirmar», con su «Contenido · No puedes salir con saldo» en «04 · Contenidos», el texto de apoyo tapado y solo el botón «Entendido») · los recorridos 11 y 13 salen enteros: sección propia en «03 · Pantallas» con sus pantallas en el orden de los pasos, pasos con miniatura en `design/FLUJO.md` y `design/flujo.html`, y las nueve pantallas de D8 exportadas en `design/vistas/pantallas/`.
 - D8.6 (6/12/26): dudas: el «Entendido» sale en rojo (tipo «Peligro» del «Botón · Confirmar» de la ventana), como ya pasaba en «No puedes dejar de ser admin» · `vistas.py --estricto D8` sale con 0 y ni el 11 ni el 13 salen en «Recorridos pendientes» · lint con 0 errores, 0 avisos y 0 problemas de estructura.

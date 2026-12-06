@@ -327,6 +327,45 @@ function crearBoton(tipo, estado) {
   return c;
 }
 
+/* ---------- Botón pequeño ---------- */
+
+/**
+ * El botón pequeño: el de las filas, donde no cabe el botón grande.
+ *
+ * Es un conjunto aparte y no un eje de tamaño del «Botón»: añadir un eje
+ * obligaría a tocar todas las pantallas que ya usan el botón, y `variante()`
+ * devuelve la primera variante que encaja, así que el aspecto de los botones
+ * de antes podría cambiar. Aquí solo hacen falta los dos tipos de D9.
+ *
+ * Lo único que cambia respecto al «Botón» es que es más estrecho: texto de
+ * 14 px, relleno lateral de 12 px y radio de 6 px. El alto sigue siendo 44 px
+ * porque el área pulsable no baja (cdc-accesibilidad).
+ *
+ * @param {string} tipo  Primario o Peligro
+ */
+function crearBotonPequeno(tipo) {
+  const c = comp('Tipo=' + tipo, false, null, ALTO_BOTON);
+  c.itemSpacing = ESPACIO_2;
+  c.paddingLeft = ESPACIO_3;
+  c.paddingRight = ESPACIO_3;
+  c.paddingTop = 0;
+  c.paddingBottom = 0;
+  c.primaryAxisAlignItems = 'CENTER';
+  c.cornerRadius = RADIO_SM;
+  c.fills = [tok(tipo === 'Peligro' ? 'danger' : 'accent')];
+  c.strokes = [];
+
+  texto(c, {
+    name: 'Texto · Botón',
+    characters: 'Botón',
+    size: 14,
+    weight: 'Medium',
+    fills: [tok('text/on-accent')],
+  }, 'Etiqueta');
+
+  return c;
+}
+
 /* ---------- Campo ---------- */
 
 function crearCampo(estado) {
@@ -1709,6 +1748,21 @@ function buildComponents(page) {
       });
     });
     conjunto('Botón', variantes, bloque, 4);
+  }
+
+  /* ---- Botón pequeño ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Botón pequeño', 'Tipo');
+    const variantes = [];
+    ['Primario', 'Peligro'].forEach((tipo) => {
+      const v = crearBotonPequeno(tipo);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 160);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Botón pequeño', variantes, bloque, 2);
   }
 
   /* ---- Campo ---- */
