@@ -125,3 +125,10 @@ tal cual.
 
 El `period` es **opcional** en el servidor: si no viene, la compra es **del mes en curso**. N6.4 lo
 comprueba con `periodOf(new Date())`.
+
+## Respuestas del principal (06/12/2026)
+
+- **1–10**: aceptadas tal como están. El filtro `status` va en N6.1; `PaymentStatus` incluye
+  `rejected`; `splitEvenly` es solo a partes iguales; `paidBy` y `reserveId` quedan para N7 y N10;
+  la compra se reparte entre quien participa en la casa (los pagadores solo dicen quién puso el
+  dinero); y el 202 de cambiar solo el nombre de un cargo pagado es de N10.
