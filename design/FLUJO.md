@@ -333,13 +333,21 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto, Sin deudas
-- **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda, Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar, Mis deudas
+- **15 · Le presto dinero a alguien que no usa la app**: faltan Apuntar una deuda, Contactos, Deuda, No se puede borrar el contacto, Nuevo contacto
+- **16 · Una deuda con alguien de casa**: faltan Apuntar una deuda (lo ve Bea), Apuntar una devolución, Deuda por aceptar, Devolución demasiado grande, Devolución por confirmar
 - **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
 
+**Mis deudas**
+
+[![Mis deudas](vistas/miniaturas/mis-deudas.png)](vistas/pantallas/mis-deudas.png)
+
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
+**Sin deudas**
+
+[![Sin deudas](vistas/miniaturas/sin-deudas.png)](vistas/pantallas/sin-deudas.png)
