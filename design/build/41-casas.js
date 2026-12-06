@@ -221,7 +221,7 @@ function contenidoCasa() {
   return contenido('Contenido · Casa', ANCHO_FORMULARIO, (c) => {
     /* La tarjeta del mes: el importe va en rojo (tono «Debe») y el texto
      * «Este mes debes» dice lo mismo, para que no dependa del color. */
-    const debe = variante('Tarjeta de importe', { Tono: 'Debe' }).createInstance();
+    const debe = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Normal' }).createInstance();
     debe.name = 'Tarjeta · Este mes debes';
     c.appendChild(debe);
     debe.layoutSizingHorizontal = 'FILL';

@@ -72,6 +72,9 @@ const ESPACIO_6 = SPACE['space/6'];
 const ANCHO_PANTALLA = 390;
 const ANCHO_FORMULARIO = 358;
 const ANCHO_CARD = 320;
+/* La tarjeta de importe pequeña: tres en una fila caben en los 358 px del
+ * contenido (3 × 114 + 2 × 8 = 358). */
+const ANCHO_CARD_PEQUENA = 114;
 const ALTO_BOTON = 44;
 const ALTO_FILA = 64;
 const ALTO_PESTAÑA = 64;
@@ -578,6 +581,12 @@ const ESTADOS_DISTINTIVO = {
   Pagado: { color: 'paid', fondo: 'paid/soft', icono: 'check', texto: 'Pagado' },
   Parcial: { color: 'partial', fondo: 'partial/soft', icono: 'medio', texto: 'Parcial' },
   Pendiente: { color: 'pending', fondo: 'pending/soft', icono: 'clock', texto: 'Pendiente' },
+  /* Aplazado: lo del mes que viene. El color es el de Pendiente, pero la
+   * flecha y el texto dicen que no está pendiente: se ha pasado a otro mes. */
+  Aplazado: { color: 'pending', fondo: 'pending/soft', icono: 'chevronRight', texto: 'Aplazado' },
+  /* Lo que la casa decidió no pagar no está pendiente: tiene su propio
+   * estado, neutro, con la cruz (para que no se distinga solo por el color). */
+  'No se paga': { color: 'text/secondary', fondo: 'bg/inset', icono: 'close', texto: 'No se paga' },
 };
 
 function crearDistintivoEstado(estado) {
@@ -1160,11 +1169,20 @@ const TONOS_IMPORTE = {
   Debe: { etiqueta: 'Debe', color: 'danger' },
 };
 
-function crearTarjetaImporte(tono) {
+/* El tamaño: la normal, con el importe grande, y la pequeña, que cabe en una
+ * fila con otras dos. La pequeña solo cambia la medida y el estilo del
+ * importe: es la misma tarjeta. */
+const TAMANOS_IMPORTE = {
+  Normal: { ancho: ANCHO_CARD, relleno: ESPACIO_4, estilo: 'Importe/Grande', tamano: 32, peso: 'Bold' },
+  Pequeño: { ancho: ANCHO_CARD_PEQUENA, relleno: ESPACIO_2, estilo: 'Importe', tamano: 16, peso: 'SemiBold' },
+};
+
+function crearTarjetaImporte(tono, tamano) {
   const t = TONOS_IMPORTE[tono];
-  const c = comp('Tono=' + tono, true, ANCHO_CARD, null);
+  const z = TAMANOS_IMPORTE[tamano];
+  const c = comp('Tono=' + tono + ', Tamaño=' + tamano, true, z.ancho, null);
   c.itemSpacing = ESPACIO_1;
-  relleno(c, ESPACIO_4);
+  relleno(c, z.relleno);
   c.cornerRadius = RADIO_MD;
   c.fills = [tok('bg/surface')];
   c.strokes = [tok('border/subtle')];
@@ -1180,10 +1198,10 @@ function crearTarjetaImporte(tono) {
   texto(c, {
     name: 'Texto · Importe',
     characters: '1.234,56 €',
-    size: 32,
-    weight: 'Bold',
+    size: z.tamano,
+    weight: z.peso,
     fills: [tok(t.color)],
-  }, 'Importe/Grande');
+  }, z.estilo);
   texto(c, {
     name: 'Texto · Apoyo',
     characters: 'Texto de apoyo',
@@ -1855,15 +1873,17 @@ function buildComponents(page) {
 
   /* ---- Tarjeta de importe ---- */
   {
-    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta de importe', 'Tono');
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta de importe', 'Tono · Tamaño');
     const variantes = [];
     Object.keys(TONOS_IMPORTE).forEach((tono) => {
-      const v = crearTarjetaImporte(tono);
-      variantes.push(v);
-      const celda = celdaVariante(muestras, v.name, 340);
-      const instancia = v.createInstance();
-      instancia.name = v.name;
-      celda.appendChild(instancia);
+      Object.keys(TAMANOS_IMPORTE).forEach((tamano) => {
+        const v = crearTarjetaImporte(tono, tamano);
+        variantes.push(v);
+        const celda = celdaVariante(muestras, v.name, 340);
+        const instancia = v.createInstance();
+        instancia.name = v.name;
+        celda.appendChild(instancia);
+      });
     });
     conjunto('Tarjeta de importe', variantes, bloque, 2);
   }

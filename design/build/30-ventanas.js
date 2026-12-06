@@ -425,7 +425,7 @@ function crearContenidoMuestra() {
   contenido.paddingTop = ESPACIO_4;
   contenido.paddingBottom = ESPACIO_4;
 
-  const total = variante('Tarjeta de importe', { Tono: 'Neutro' }).createInstance();
+  const total = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Normal' }).createInstance();
   total.name = 'Tarjeta · Total';
   contenido.appendChild(total);
 

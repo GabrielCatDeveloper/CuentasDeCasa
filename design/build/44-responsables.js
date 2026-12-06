@@ -160,7 +160,7 @@ function contenidoTeTocaAceptar() {
     parrafo(c, 'Texto · Aviso', 'Ana te ha puesto como responsable de «Netflix».', 'Cuerpo', {
       width: ANCHO_FORMULARIO,
     });
-    const tarjeta = variante('Tarjeta de importe', { Tono: 'Neutro' }).createInstance();
+    const tarjeta = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Normal' }).createInstance();
     tarjeta.name = 'Tarjeta · Te tocaría';
     c.appendChild(tarjeta);
     tarjeta.layoutSizingHorizontal = 'FILL';

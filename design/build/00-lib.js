@@ -344,8 +344,10 @@ const ICONS = {
   },
   chevronRight(parent, c) {
     const g = canvas(parent, { name: 'icon/chevron-right', width: 24, height: 24 });
-    rect(g, { name: 'a', x: 11, y: 4, width: 3, height: 10, cornerRadius: 2, rotation: 45, fills: [c] });
-    rect(g, { name: 'b', x: 12, y: 12, width: 3, height: 9, cornerRadius: 2, rotation: -45, fills: [c] });
+    /* La flecha: dos trazos que se juntan en la punta (16, 12), como el ✓
+     * (misma razón: el giro en crudo salía torcido). */
+    trazoGirado(g, 'a', 12.5, 9, 10, 3, -45, c);
+    trazoGirado(g, 'b', 13.5, 16.5, 9, 3, 45, c);
     return g;
   },
   check(parent, c) {
@@ -364,8 +366,11 @@ const ICONS = {
   },
   close(parent, c) {
     const g = canvas(parent, { name: 'icon/close', width: 24, height: 24 });
-    rect(g, { name: 'a', x: 4, y: 10.5, width: 16, height: 3, cornerRadius: 2, rotation: 45, fills: [c] });
-    rect(g, { name: 'b', x: 4, y: 10.5, width: 16, height: 3, cornerRadius: 2, rotation: -45, fills: [c] });
+    /* La cruz: dos trazos que se cruzan en el centro (12, 12). Con el giro
+     * en crudo (como el ✓) los dos trazos salían de una esquina y la cruz
+     * parec una flecha. */
+    trazoGirado(g, 'a', 12, 12, 16, 3, -45, c);
+    trazoGirado(g, 'b', 12, 12, 16, 3, 45, c);
     return g;
   },
   flame(parent, c) {
