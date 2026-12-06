@@ -1,7 +1,7 @@
 ---
 id: N8
 titulo: Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo
-estado: pendiente
+estado: hecha
 quien: m3
 depende: E8 N7
 intentos: 0

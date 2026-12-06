@@ -1,0 +1,26 @@
+import { registered } from "../core/tests/helpers.ts";
+const ana = await registered("ana");
+const bea = await registered("bea");
+const carlos = await registered("carlos");
+const casa = await ana.client.houses.create("Casa probe");
+await ana.client.members.add(casa.id, bea.me.id, "editor");
+await ana.client.members.add(casa.id, carlos.me.id, "member");
+await ana.client.expenses.create(casa.id, { category: "variable", name: "Luz", amountCents: 9000, frequency: "monthly", startPeriod: "2026-12" });
+await ana.client.charges.generate(casa.id, "2026-12");
+const ap = await ana.client.contributions.create(casa.id, { amountCents: 1000 });
+await ana.client.contributions.confirm(casa.id, ap.id);
+const cargos = await ana.client.charges.list(casa.id);
+const cargo = cargos[0];
+await ana.client.payments.create(casa.id, { chargeIds: [cargo.id], payers: [{ userId: null, amountCents: 9000 }], paidAt: "2026-12-06" });
+const saldo = await ana.client.http.request<any>("GET", `/houses/${casa.id}/balance`);
+console.log("BALANCE pot:", saldo.potCents, "reserved:", saldo.potReservedCents, "free:", saldo.potFreeCents);
+console.log("people:", JSON.stringify(saldo.people.map((p:any)=>({u:p.username.slice(0,3),ch:p.chargedCents,co:p.contributedCents,po:p.paidOutOfPocketCents,pe:p.pendingCents,b:p.balanceCents}))));
+const det = await ana.client.http.request<any>("GET", `/houses/${casa.id}/balance/${bea.me.id}`);
+console.log("PERSON shares:", JSON.stringify(det.shares));
+// ahora Bea pone 1500 de su bolsillo en OTRO cargo
+const ap2 = await ana.client.contributions.create(casa.id, { amountCents: 700 });
+console.log("ap2 pending:", ap2.status);
+const saldo2 = await ana.client.http.request<any>("GET", `/houses/${casa.id}/balance`);
+console.log("people2 pending:", JSON.stringify(saldo2.people.map((p:any)=>({u:p.username.slice(0,3),pe:p.pendingCents,b:p.balanceCents}))));
+const det2 = await ana.client.http.request<any>("GET", `/houses/${casa.id}/balance/${bea.me.id}`);
+console.log("contribs:", JSON.stringify(det2.contributions.map((c:any)=>({a:c.amountCents,s:c.status}))));

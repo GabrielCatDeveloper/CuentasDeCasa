@@ -1,0 +1,15 @@
+import { registered } from "../core/tests/helpers.ts";
+const ana = await registered("ana");
+const casa = await ana.client.houses.create("Casa probe");
+await ana.client.expenses.create(casa.id, { category: "fixed", name: "Luz", amountCents: 9000, frequency: "monthly", startPeriod: "2026-12" });
+await ana.client.charges.generate(casa.id, "2026-12");
+const c1 = await ana.client.charges.list(casa.id);
+console.log("tras generar 2026-12:", c1.map(c=>c.period));
+await ana.client.charges.generate(casa.id, "2027-01");
+const c2 = await ana.client.charges.list(casa.id);
+console.log("tras generar 2027-01:", c2.map(c=>c.period));
+await ana.client.payments.create(casa.id, { chargeIds: [c2[0].id], payers: [{ userId: null, amountCents: 9000 }], paidAt: "2026-12-07" });
+const stT = await ana.client.http.request<any>("GET", `/houses/${casa.id}/expenses-status`);
+console.log("SIN FILTRO:", JSON.stringify(stT.map((g:any)=>({n:g.name,ch:g.charges.map((c:any)=>c.period),p:g.plannedCents,pa:g.paidCents,pe:g.pendingChargesCents}))));
+const stF = await ana.client.http.request<any>("GET", `/houses/${casa.id}/expenses-status?period=2027-01`);
+console.log("FILTRADO 2027-01:", JSON.stringify(stF.map((g:any)=>({n:g.name,ch:g.charges.map((c:any)=>c.period),p:g.plannedCents,pa:g.paidCents,pe:g.pendingChargesCents}))));
