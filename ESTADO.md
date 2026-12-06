@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 13:56_
+_Actualizado: 6/12/26, 14:02_
 
-**Tareas:** 55 de 64 hechas (86 %).
-**Ahora:** N5.1 — Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo) (en_curso, paso ejecutar).
+**Tareas:** 56 de 64 hechas (88 %).
+**Ahora:** N5.2 — Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 13:56_
 
 ### Cola
 
-- N5.2 — Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo _(depende de N5.1)_
 - N5.3 — Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo _(depende de N5.2)_
 - N5.4 — Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día _(depende de N5.3)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
@@ -32,14 +31,14 @@ _Actualizado: 6/12/26, 13:56_
 
 ### Últimos commits
 
+- `eb3dafa` tasks(N5): respuestas del principal a las notas de la épica
+- `f021ef5` feat(N5.1): Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo)
 - `e1f1216` plan(N5): Épica · Núcleo de cargos por periodo
 - `07d70b0` feat(W4): Núcleo de gastos: catálogo de la casa y reparto asignado
 - `f2ee21d` feat(W3): Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `fbe540c` feat(W2): Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
 - `809c9bb` feat(F8): Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
 - `1dfa0f3` tasks(F8): «Corrección por aprobar» en una tarjeta y los tres meses pagados
-- `9ae9f51` feat(F7): Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar
-- `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
 
 <!-- estado:fin -->
 
@@ -53,6 +52,8 @@ _Actualizado: 6/12/26, 13:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N5.2 (6/12/26): cerrado el núcleo de cargos (listar con filtro, que el servidor genera el mes al vuelo, ver uno y generar a mano un mes), con los tipos de N5.1 y 49 tests en verde contra la API real · dudas: el filtro `status` y el cargo suelto (crear, cambiar, borrar) no entran aquí (son de N6 y N5.3).
 
 - N5.1 (6/12/26): cerrados los tipos del cargo copiados de `chargeOutSchema` del servidor (`Charge`, `ChargeShare`, `ChargeInput` y `GenerateResult`) y las dos funciones puras (`myShare` y `totalsByPeriod`), con 4 tests nuevos sin servidor y 44 tests en verde · dudas: el test importa las funciones desde `../src/charges.ts` porque `core/mod.ts` no se toca en esta subtarea (su export va en N5.2).
 
