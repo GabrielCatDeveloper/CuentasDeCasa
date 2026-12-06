@@ -1,12 +1,12 @@
 ---
 id: F6
-titulo: Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba y la casa se llama «Piso Gràcia»
+titulo: Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba, la casa se llama «Piso Gràcia», el icono ✓ se ve bien y los nombres de las filas de persona van a la izquierda
 estado: pendiente
 quien: flash
 depende: D6
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && grep -q "function pestanaActivaEn" design/build/30-ventanas.js && ! grep -q "function pestanaActivaEn" design/build/42-lista-de-gastos.js && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const T = { 'Perfil':'Cuenta','Cambiar la contraseña':'Cuenta','Contacto de confianza':'Cuenta','Ayudar a recuperar':'Cuenta','Sin gastos':'Gastos','Gastos':'Gastos','Nuevo gasto':'Gastos','Nuevo gasto variable':'Gastos','Nuevo gasto puntual':'Gastos','Responsables del gasto':'Gastos','Gasto por aceptar':'Gastos','Te toca aceptar':'Gastos','Gasto':'Gastos','Editar gasto':'Gastos','Gasto pagado':'Gastos','Sin casas':'Inicio','Mis casas':'Inicio','Crear una casa':'Inicio','Casa':'Inicio','Miembros':'Inicio','Añadir a alguien':'Inicio','Añadir: no existe':'Inicio','Miembro':'Inicio','Te han añadido':'Inicio' }; const VACIOS = ['Sin casas','Sin gastos']; const CASA = ['Casa','Te han añadido','Sin gastos','Gastos']; const err = []; for (const nombre of Object.keys(T)) { const ss = p.findAll(n => n.name === 'Pantalla · ' + nombre && n.type === 'INSTANCE'); if (!ss.length) { err.push('falta ' + nombre); continue; } for (const s of ss) { const b = s.findAll(x => x.type === 'INSTANCE' && x.mainComponent && x.mainComponent.name.startsWith('Activa='))[0]; if (!b || b.mainComponent.name !== 'Activa=' + T[nombre]) err.push(nombre + ': pestaña ' + (b && b.mainComponent.name)); const h = s.findAll(x => (x.name || '').startsWith('Contenido · '))[0]; const quiere = VACIOS.includes(nombre) ? 'CENTER' : 'MIN'; if (!h || h.primaryAxisAlignItems !== quiere) err.push(nombre + ': contenido ' + (h && h.primaryAxisAlignItems)); if (CASA.includes(nombre)) { const t = s.findAll(x => x.name === 'Texto · Casa')[0]; if (!t || t.characters !== 'Piso Gràcia') err.push(nombre + ': casa ' + (t && t.characters)); } } } if (err.length) throw new Error(err.join(' | '));" >/dev/null
+criterio: make diseno && make diseno-lint && grep -q "function pestanaActivaEn" design/build/30-ventanas.js && ! grep -q "function pestanaActivaEn" design/build/42-lista-de-gastos.js && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const T = { 'Perfil':'Cuenta','Cambiar la contraseña':'Cuenta','Contacto de confianza':'Cuenta','Ayudar a recuperar':'Cuenta','Sin gastos':'Gastos','Gastos':'Gastos','Nuevo gasto':'Gastos','Nuevo gasto variable':'Gastos','Nuevo gasto puntual':'Gastos','Responsables del gasto':'Gastos','Gasto por aceptar':'Gastos','Te toca aceptar':'Gastos','Gasto':'Gastos','Editar gasto':'Gastos','Gasto pagado':'Gastos','Sin casas':'Inicio','Mis casas':'Inicio','Crear una casa':'Inicio','Casa':'Inicio','Miembros':'Inicio','Añadir a alguien':'Inicio','Añadir: no existe':'Inicio','Miembro':'Inicio','Te han añadido':'Inicio' }; const VACIOS = ['Sin casas','Sin gastos']; const CASA = ['Casa','Te han añadido','Sin gastos','Gastos']; const err = []; for (const nombre of Object.keys(T)) { const ss = p.findAll(n => n.name === 'Pantalla · ' + nombre && n.type === 'INSTANCE'); if (!ss.length) { err.push('falta ' + nombre); continue; } for (const s of ss) { const b = s.findAll(x => x.type === 'INSTANCE' && x.mainComponent && x.mainComponent.name.startsWith('Activa='))[0]; if (!b || b.mainComponent.name !== 'Activa=' + T[nombre]) err.push(nombre + ': pestaña ' + (b && b.mainComponent.name)); const h = s.findAll(x => (x.name || '').startsWith('Contenido · '))[0]; const quiere = VACIOS.includes(nombre) ? 'CENTER' : 'MIN'; if (!h || h.primaryAxisAlignItems !== quiere) err.push(nombre + ': contenido ' + (h && h.primaryAxisAlignItems)); if (CASA.includes(nombre)) { const t = s.findAll(x => x.name === 'Texto · Casa')[0]; if (!t || t.characters !== 'Piso Gràcia') err.push(nombre + ': casa ' + (t && t.characters)); } } } const g = p.findAll(n => n.name === 'Pantalla · Gasto' && n.type === 'INSTANCE')[0]; const ana = g && g.findAll(n => n.type === 'TEXT' && n.characters === 'Ana')[0]; if (!ana) err.push('Gasto: falta Ana'); else { if (ana.textAlignHorizontal !== 'LEFT') err.push('Ana: texto ' + ana.textAlignHorizontal); if (ana.absoluteBoundingBox.x - g.absoluteBoundingBox.x > 100) err.push('Ana: empieza en x=' + Math.round(ana.absoluteBoundingBox.x - g.absoluteBoundingBox.x)); } if (err.length) throw new Error(err.join(' | '));" >/dev/null
 ---
 
 # Cada pantalla con su pestaña y el contenido arriba
@@ -53,9 +53,24 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md`, `cdc-prototipo` y `cdc-accesibilid
 4. En «Casa», «Te han añadido», «Sin gastos» y «Gastos», el texto `Texto · Casa` de la barra
    superior dice **«Piso Gràcia»** (no «Mi casa»). «Mis casas» y «Sin casas» siguen con «Mis casas».
 5. Las muestras de `02 · Ventanas` no cambian.
+6. **El icono ✓ (`check` de `ICONS`, en `design/build/00-lib.js`) está mal dibujado**: sus dos
+   rectángulos giran sobre su esquina, no sobre su centro, y en el distintivo «Pagado» y en la
+   `Casilla` marcada sale un garabato en lugar de un ✓. Tiene que verse como un ✓ en el cuadro de
+   24 × 24: un trazo corto que baja de (5, 12) a (10, 17) y uno largo que sube de (10, 17) a (19, 7),
+   de grosor 3 y puntas redondeadas, **dentro** del cuadro (nada se sale ni se corta). Coloca cada
+   rectángulo teniendo en cuenta que la rotación es sobre su esquina superior izquierda (o dibújalo
+   con un vector si el runner lo admite). Tiene que seguir viéndose bien escalado a 16 (`escalaIcono`).
+   Comprueba la miniatura de «Gasto» (`design/vistas/pantallas/gasto.png`: el distintivo
+   «Pagado») y la de «Responsables del gasto» (las casillas de Ana y Bea) y di en el informe que las
+   has mirado.
+7. **En la `Fila de persona` el nombre va a la izquierda**, pegado al avatar (como en `Fila de
+   lista`), no centrado: `Cuerpo · Fila` llena el ancho que queda (`FILL`), alineado a la izquierda, y
+   `Texto · Título` y `Texto · Detalle` con `textAlignHorizontal = 'LEFT'`. Se arregla en el
+   componente (`20-componentes.js`), no pantalla a pantalla.
 
 ## Ficheros
 
+`design/build/00-lib.js` (el icono ✓), `design/build/20-componentes.js` (la `Fila de persona`),
 `design/build/30-ventanas.js`, `design/build/40-cuenta.js`, `design/build/41-casas.js`, los de D6
 (`42-lista-de-gastos.js`, `43-nuevo-gasto.js`, `44-responsables.js`, `45-cambiar-gasto.js`),
 `design/ui.fig`, las vistas (`make diseno-vistas`) y `ESTADO.md` (la nota).
