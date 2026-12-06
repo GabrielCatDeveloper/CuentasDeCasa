@@ -1,7 +1,7 @@
 ---
 id: D5
 titulo: Prototipo: pantallas de casas y miembros
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D4 F1
 intentos: 0

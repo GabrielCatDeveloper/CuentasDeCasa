@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 5/12/26, 23:24_
+_Actualizado: 6/12/26, 1:10_
 
-**Tareas:** 5 de 20 hechas (25 %).
-**Ahora:** F1 — Prototipo: el contenido de un formulario deja sitio a la barra de acciones (en_curso, paso ejecutar).
+**Tareas:** 6 de 20 hechas (30 %).
+**Ahora:** D5 — Prototipo: pantallas de casas y miembros (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 5/12/26, 23:24_
 
 ### Cola
 
-- D5 — Prototipo: pantallas de casas y miembros _(depende de D4 F1)_
 - D6 — Prototipo: pantallas del catálogo de gastos y su reparto _(depende de D5)_
 - D7 — Épica · Prototipo: cargos del mes y el bote _(depende de D6)_
 - D8 — Épica · Prototipo: pagos de gastos, compras y saldos _(depende de D7)_
@@ -38,6 +37,7 @@ _Actualizado: 5/12/26, 23:24_
 
 ### Últimos commits
 
+- `ab3639c` feat(F1): Prototipo: el contenido de un formulario deja sitio a la barra de acciones
 - `158a8f5` F1: el contenido de un formulario deja sitio a la barra de acciones
 - `1797d6d` feat(D4): Prototipo: pantallas de la cuenta (acceso, registro, recuperar, perfil)
 - `e02eba7` feat(D3): Prototipo: ventanas base con hueco de contenido, unas sobre otras
@@ -45,7 +45,6 @@ _Actualizado: 5/12/26, 23:24_
 - `1f06213` feat(D2): Prototipo: componentes compartidos con sus variantes y estados
 - `1f9c900` feat(D1): Prototipo en OpenPencil: fundamentos (variables de color claro y oscuro, espaciado, radios y textos)
 - `5ed4a0c` Prototipo en OpenPencil (D1–D6) con miniaturas y recorridos; «1.234» son euros
-- `b50730e` feat(W1): Base del núcleo: cliente HTTP, ApiError, almacén del token, dinero, periodos y helpers de tests
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 5/12/26, 23:24_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D5 (6/12/26): cerradas las 10 pantallas de casas y miembros (Mis casas, Sin casas, Crear una casa, Casa, Miembros, Añadir a alguien, Añadir: no existe, Miembro, Salir de la casa y No puedes salir), cada una instancia de su ventana con el hueco cambiado por su «Contenido · …» en «04 · Contenidos» · lint con 0 errores y 0 avisos.
+- D5 (6/12/26): el selector de rol va cerrado con «Editor» en la ficha de «Miembro» (el rol que lleva Bea en «Miembros») y abierto con «Miembro · Editor · Admin» en «Añadir a alguien».
+- D5 (6/12/26): dudas: los datos de ejemplo («Mi casa», «Casa del pueblo», «5 personas», «@ana»…) son míos · el brief pone a Bea como «Editor», pero el servidor dice que hasta que no vence la baja sigue siendo admin · `vistas.py` sigue sin exportar estas miniaturas (su `find` corta a 100 nodos) y las he exportado a mano para mirarlas.
 
 - F1 (5/12/26): el contenido de toda pantalla con `Ventana · Formulario` deja 88 px libres abajo (`MARGEN_FORMULARIO = ALTO_BARRA_ACCIONES + ESPACIO_4`), aplicado en `pantalla()` antes de cambiar el hueco · lint con 0 errores y 0 avisos.
 - F1 (5/12/26): el «Contenido · Muestra» de las pantallas de muestra de D3 es el mismo para las cinco ventanas, así que también lleva el margen: las tarjetas de «Muestra de Ventana · Acceso» y «Muestra de Diálogo · Confirmar» salen 72 px más altas y cambian sus PNG.
