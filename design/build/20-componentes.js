@@ -822,6 +822,64 @@ function crearCasilla(estado) {
   return c;
 }
 
+/* ---------- Opción ---------- */
+
+/**
+ * La opción única (el radio): el círculo y, al lado, su texto.
+ *
+ * Es una opción y no una casilla: el círculo con el punto dentro es lo que
+ * dice que está marcada, así que el estado no se dice solo con el color
+ * (cdc-accesibilidad). El texto va al lado y no debajo porque las opciones
+ * de D8 son frases largas y, apiladas, se saldrían del ancho de la pantalla.
+ *
+ * @param {string} estado  Marcada o Sin marcar
+ */
+function crearOpcion(estado) {
+  const marcada = estado === 'Marcada';
+  const c = comp('Estado=' + estado, false, null, null);
+  c.itemSpacing = ESPACIO_3;
+  /* El conjunto es solo el círculo y el texto: sin fondo ni borde, que los
+   * lleva la tarjeta donde se ponga. */
+  c.fills = [];
+
+  const marco = frame(c, {
+    name: 'Marco · Opción',
+    layoutMode: 'NONE',
+    width: ESPACIO_6,
+    height: ESPACIO_6,
+    cornerRadius: RADIO_PILDORA,
+    fills: [tok(marcada ? 'accent' : 'bg/surface')],
+    strokes: [tok(marcada ? 'accent' : 'border/strong')],
+    strokeWeight: marcada ? 2 : 1,
+  });
+
+  if (marcada) {
+    /* El punto, centrado dentro del círculo: (24 − 10) / 2 = 7. */
+    ellipse(marco, {
+      name: 'Punto · Opción',
+      x: 7,
+      y: 7,
+      width: 10,
+      height: 10,
+      fills: [tok('text/on-accent')],
+    });
+  }
+
+  /* El texto no lleva ancho fijo: se estira con el conjunto, para que quien
+   * lo use pueda poner una frase larga («Que me lo devuelvan del bote a final
+   * de mes») y estirarlo con `layoutSizingHorizontal = 'FILL'`, como hace el
+   * «Texto · Aviso». */
+  texto(c, {
+    name: 'Texto · Opción',
+    characters: 'Descontarlo del mes siguiente',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo');
+
+  return c;
+}
+
 /* ---------- Fila de persona ---------- */
 
 /**
@@ -1795,6 +1853,21 @@ function buildComponents(page) {
       celda.appendChild(instancia);
     });
     conjunto('Casilla', variantes, bloque, 2);
+  }
+
+  /* ---- Opción ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Opción', 'Estado');
+    const variantes = [];
+    ['Marcada', 'Sin marcar'].forEach((estado) => {
+      const v = crearOpcion(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 340);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Opción', variantes, bloque, 2);
   }
 
   /* ---- Fila de persona ---- */

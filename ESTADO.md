@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 7:04_
+_Actualizado: 6/12/26, 7:22_
 
-**Tareas:** 24 de 39 hechas (62 %).
-**Ahora:** D7.6 — Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
+**Tareas:** 26 de 45 hechas (58 %).
+**Ahora:** D8.1 — Prototipo: el componente «Opción» (el radio) para elegir qué hacer con lo que sobra (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -16,12 +16,16 @@ _Actualizado: 6/12/26, 7:04_
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `███░░░░░░░` | 1/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `███████░░░` | 9/13 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `████████░░` | 10/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
+- D8.2 — Prototipo: la pantalla «Tu cuota» y la de «Lo que me sobre» _(depende de D8.1)_
+- D8.3 — Prototipo: la pantalla «Poner dinero» y la de «Aportación por confirmar» _(depende de D8.2)_
+- D8.4 — Prototipo: la pantalla «Saldos» y la de «Saldo de una persona» _(depende de D8.3)_
+- D8.5 — Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos» _(depende de D8.4)_
+- D8.6 — Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros _(depende de D8.5)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
@@ -38,14 +42,14 @@ _Actualizado: 6/12/26, 7:04_
 
 ### Últimos commits
 
+- `f0bbc85` plan(D8): Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
+- `26029b9` feat(D7.6): Prototipo: el recorrido 9 entero, con sus vistas y su recorrido escrito
 - `9079472` feat(D7.5): Prototipo: las reservas del bote, apartar dinero y usarlo en una emergencia
 - `ee28c8b` F7: también los botones del diálogo con margen
 - `3f487ec` feat(D7.4): Prototipo: de dónde ha salido el dinero, el pago entre varios, lo que sobra y el bote sin ser tesorero
 - `d6dc1c2` feat(D7.3): Prototipo: qué hacer con un pago (pagado, aplazar o eliminar) y los dos diálogos
 - `b4304f3` feat(D7.2): Prototipo: la pantalla «Este mes», lo previsto, lo pagado y lo que falta
 - `cc49d90` feat(D7.1): Prototipo: los distintivos «Aplazado» y «No se paga» y la tarjeta de importe pequeña
-- `a3ecbe7` D7.1: el criterio no busca «Tamaño=Pequeño» escrito tal cual
-- `4069d52` D7.1: el criterio busca los iconos como son en el prototipo
 
 <!-- estado:fin -->
 
@@ -59,6 +63,9 @@ _Actualizado: 6/12/26, 7:04_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D8.1 (6/12/26): cerrado el componente «Opción» (el radio) en «01 · Componentes»: conjunto con las dos variantes «Estado=Marcada» y «Estado=Sin marcar», el círculo de 24 px con el punto de 10 px dentro y el texto «Descontarlo del mes siguiente» al lado · lint con 0 errores, 0 avisos y 0 problemas de estructura, y las pantallas de antes sin cambios.
+- D8.1 (6/12/26): dudas: el círculo son 24 × 24 px, como la «Casilla», así que el área pulsable de 44 × 44 px que pide cdc-accesibilidad la tendrá que dar la fila (o la etiqueta) en el frontend, no el componente · el texto del componente no lleva ancho fijo, como pide el brief: quien lo use tiene que poner `layoutSizingHorizontal = 'FILL'` en la instancia y en el texto para que quepa «Que me lo devuelvan del bote a final de mes».
 
 - D7.6 (6/12/26): el recorrido 9 sale entero: sección propia «9 · El mes: pagar, aplazar, eliminar y reservar» en «03 · Pantallas» con sus once pantallas en el orden de los pasos, sus once pasos con miniatura en `design/FLUJO.md` y en `design/flujo.html`, y las doce pantallas de D7 exportadas en `design/vistas/pantallas/` · `vistas.py --estricto D7` sale con 0 y el recorrido no sale en «Recorridos pendientes» · lint con 0 errores, 0 avisos y 0 problemas de estructura.
 - D7.6 (6/12/26): «Pagar desde el bote sin ser tesorero» se queda en la sección «Sin recorrido» de «03 · Pantallas» y en el apartado «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: no está en `design/flujos.json`, que no se toca.
