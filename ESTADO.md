@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 3:13_
+_Actualizado: 6/12/26, 3:23_
 
-**Tareas:** 14 de 32 hechas (44 %).
-**Ahora:** D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado (en_curso, paso ejecutar).
+**Tareas:** 15 de 32 hechas (47 %).
+**Ahora:** D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 3:13_
 
 ### Cola
 
-- D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito _(depende de D6.2 D6.3 D6.4 D6.5)_
 - D7 — Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote _(depende de D6 F6)_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
@@ -41,6 +40,7 @@ _Actualizado: 6/12/26, 3:13_
 
 ### Últimos commits
 
+- `9998b00` feat(D6.5): Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado
 - `8de9012` F6: cada pantalla con su pestaña, el contenido arriba y «Piso Gràcia»
 - `364fa03` feat(D6.4): Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo
 - `31694ec` feat(D6.3): Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual)
@@ -48,7 +48,6 @@ _Actualizado: 6/12/26, 3:13_
 - `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
 - `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
 - `3f6ee3f` D7, F5 y N10: pagado, aplazado o eliminado, y corregir el nombre de lo pagado
-- `e4bbc22` plan(D6): Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 6/12/26, 3:13_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D6.6 (6/12/26): los tres recorridos de D6 salen enteros: «7 · Me añaden a una casa», «8 · Añadir un gasto» y «10 · Cambiar un gasto» tienen su sección en «03 · Pantallas» (con las pantallas en el orden de los pasos) y sus pasos con miniatura en `design/FLUJO.md` y `design/flujo.html`; `vistas.py --estricto D6` sale con 0 · lint con 0 errores, 0 avisos y 0 problemas de estructura.
+- D6.6 (6/12/26): las catorce pantallas de D6 están exportadas en `design/vistas/pantallas/`; los estados («Previsto», «Pagado», «Aceptado», «Por aceptar») llevan icono y texto, y también la casilla marcada y la sin marcar.
+- D6.6 (6/12/26): dudas: en «Nuevo gasto» el desplegable de periodo va **cerrado** (con «Cada año»), no abierto con sus cinco opciones como pedía la lista del brief: es lo que decidió D6.3, porque abierto el formulario no cabía en los 390 × 844 · en «Editar gasto» la fila de «Responsables» queda pegada a la barra de acciones (sin el margen de 88 px que D6.3 sí puso) · el icono «check» de `00-lib.js` sale como un gancho y no como un ✓, y lo usan los distintivos «Pagado»/«Aceptado» y la casilla marcada.
 
 - D6.5 (6/12/26): las cuatro pantallas del recorrido 10 («Gasto», «Editar gasto», «Dejar el gasto» y «Gasto pagado»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos», y el recorrido 10 ya sale entero en `design/FLUJO.md` · lint con 0 errores y 0 avisos.
 - D6.5 (6/12/26): las filas de responsable pierden su distintivo «Pendiente» (aquí lo pendiente es el mes, no la persona); el «Texto · Apoyo» de la tarjeta del diálogo se esconde y su «Confirmar» pasa a decir «Dejarlo».
