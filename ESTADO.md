@@ -5,35 +5,40 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 16:51_
+_Actualizado: 6/12/26, 17:08_
 
-**Tareas:** 76 de 79 hechas (96 %).
-**Ahora:** N8.5 — Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día (en_curso, paso ejecutar).
+**Tareas:** 78 de 86 hechas (91 %).
+**Ahora:** N10.1 — Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `███████░░░` | 4/6 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `████████░░` | 5/6 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
+- N10.2 — Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado _(depende de N10.1)_
+- N10.3 — Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar) _(depende de N10.2)_
+- N10.4 — Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones _(depende de N10.3)_
+- N10.5 — Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto _(depende de N10.4)_
+- N10.6 — Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva _(depende de N10.5)_
+- N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día _(depende de N10.6)_
 
 ### Últimos commits
 
+- `27101d2` plan(N10): Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
+- `6df2596` feat(N8.5): Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día
 - `f9f899a` feat(N8.4): Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo
 - `0f16bc6` skills(partir-epicas): sondas fuera del repo y grep -F en los criterios
 - `a379562` feat(N8.3): Núcleo de saldos: la API del estado de los gastos y del resumen del mes
 - `4e777d3` feat(N8.2): Núcleo de saldos: la API del saldo de la casa y del detalle de una persona
 - `c3df1f2` tasks(N8-notas.md): respuestas del principal a las notas de la épica
 - `6a1580d` feat(N8.1): Núcleo de saldos: los tipos del servidor (saldo de la casa, de una persona, estado de los gastos y resumen del mes) y la lógica pura del saldo
-- `309b0b6` plan(N8): Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo
-- `641b47f` feat(N7.5): Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día
 
 <!-- estado:fin -->
 
@@ -47,6 +52,8 @@ _Actualizado: 6/12/26, 16:51_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N10.1 (6/12/26): cerrados los ocho tipos nuevos en `core/src/types.ts` (`SurplusMode`, `NameCorrection`, `QuotaPersonLine`, `Quota`, `Refund`, `ReserveMovement`, `Reserve` y `Responsibility`, este último reutilizando el `Expense` del núcleo) y las dos funciones puras de `core/src/plan.ts` (`monthTotals` y `surplusOf`), con 2 tests nuevos sin servidor y 125 tests en verde · dudas: el `export * from "./src/plan.ts";` en `core/mod.ts` y las peticiones quedan para N10.2, como manda el brief.
 
 - N8.5 (6/12/26): cerrado el README del núcleo con la sección «Saldos» (las cuatro funciones de `client.balances`, las dos puras, las seis cifras, la caja del bote, el estado de los gastos y el resumen del mes) y con «Las funciones del cliente»: los nueve grupos, cada función con su ruta del servidor; el `ESTADO.md` al día · dudas: `charges.list` también filtra por `status` («paid»/«unpaid») y la sección «Cargos» de antes no lo dice; no se toca aquí.
 

@@ -546,3 +546,105 @@ export interface Month {
   /** A quién hay que devolverle dinero al acabar el mes. */
   refundsDue: { userId: string; creditCents: number }[];
 }
+
+// Qué quiere hacer una persona con lo que le sobra: que se lo compensen el
+// mes siguiente (`carry`) o que se lo devuelvan del bote (`refund`).
+export type SurplusMode = "carry" | "refund";
+
+// Una corrección del nombre de lo pagado (`NameCorrectionOut` del servidor).
+export interface NameCorrection {
+  id: string;
+  /** "expense" si corrige un gasto, "charge" si corrige un cargo. */
+  target: "expense" | "charge";
+  /** El gasto que se corrige; null si lo que se corrige es un cargo. */
+  expenseId: string | null;
+  /** El cargo que se corrige; null si lo que se corrige es un gasto. */
+  chargeId: string | null;
+  /** El nombre que tenía antes. */
+  oldName: string;
+  /** El nombre que se quiere poner. */
+  newName: string;
+  /** A cuántos cargos pagados afecta (o a cuántos afectó). */
+  chargesCount: number;
+  status: "pending" | "approved" | "rejected";
+  /** Quién pidió la corrección. */
+  requestedBy: { userId: string; username: string; name: string };
+  /** Quién la decidió; null si sigue pendiente. */
+  decidedBy: { userId: string; username: string; name: string } | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+// La cuota de una persona en un mes (`QuotaPersonLine` del servidor).
+export interface QuotaPersonLine {
+  userId: string;
+  username: string;
+  name: string;
+  /** Sus partes de los cargos previstos del mes. */
+  plannedCents: number;
+  /** Sus partes de los cargos pagados del mes. */
+  paidCents: number;
+  /** Lo que tenía a favor al acabar el mes anterior. */
+  creditCents: number;
+  /** Lo que le queda por poner este mes. */
+  dueCents: number;
+}
+
+// La cuota de la casa en un mes (`QuotaOut` del servidor).
+export interface Quota {
+  period: string;
+  /** Una línea por persona de la casa, ordenadas por nombre de usuario. */
+  people: QuotaPersonLine[];
+}
+
+// Una devolución de la casa a un miembro (`RefundOut` del servidor).
+export interface Refund {
+  id: string;
+  /** Quién recibe la devolución. */
+  userId: string;
+  username: string;
+  name: string;
+  amountCents: number;
+  note: string | null;
+  /** Quién la registró. */
+  createdById: string;
+  createdAt: string;
+}
+
+// Un movimiento de una reserva (`ReserveMovementOut` del servidor).
+export interface ReserveMovement {
+  id: string;
+  /** "deposit" (apartar), "use" (pagar con ella) o "emergency" (sacar para otra cosa). */
+  kind: "deposit" | "use" | "emergency";
+  amountCents: number;
+  note: string | null;
+  /** Quién hizo el movimiento. */
+  createdBy: { userId: string; username: string; name: string };
+  createdAt: string;
+}
+
+// Una reserva del bote con sus tres cifras y sus movimientos (`ReserveOut` del servidor).
+export interface Reserve {
+  id: string;
+  /** El gasto del que sale la reserva; null si la reserva es libre. */
+  expenseId: string | null;
+  name: string;
+  /** El objetivo: lo que se quiere llegar a apartar. */
+  targetCents: number;
+  /** Lo que hay apartado ahora mismo. */
+  reservedCents: number;
+  /** Lo que hay que reponer (lo que se sacó para una emergencia). */
+  toReplenishCents: number;
+  /** Lo que falta para llegar al objetivo. */
+  missingCents: number;
+  /** Los movimientos, del más nuevo al más viejo. */
+  movements: ReserveMovement[];
+}
+
+// Lo que una persona tiene por aceptar en una casa (la forma de
+// `responsibilityOutSchema` del servidor): la casa y el gasto entero.
+export interface Responsibility {
+  houseId: string;
+  houseName: string;
+  expense: Expense;
+}
