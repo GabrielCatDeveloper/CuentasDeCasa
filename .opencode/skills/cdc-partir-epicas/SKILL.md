@@ -13,6 +13,9 @@ El prompt del planificador manda (formato, `cola.sh hijas`). Esto es cómo parti
   tareas K1–K3 o W4/D6: son el nivel de detalle que funciona.
 - Lee el código que se va a tocar: cada brief nombra ficheros y funciones que **existen** hoy.
 - Copia de la épica, sin cambiar una letra: esquemas, rutas, códigos, mensajes, textos.
+- Las pruebas que hagas contra el servidor o el código (sondas, scripts sueltos) van **fuera del
+  repositorio** (`/tmp/...`), nunca en una carpeta del repo: `deno fmt --check` las ve aunque git
+  no, y el criterio de la subtarea siguiente falla por ellas (N8.1, 06/12/2026).
 
 ## Cómo partir, por tipo
 
@@ -40,6 +43,9 @@ líneas para explicarse, parte la subtarea.
   (prototipo). En el servidor, si hay esquema, delante `make generate >/dev/null 2>&1 &&`.
 - Más comprobaciones que **fallen hoy**: `test -f` del fichero nuevo, `grep -q` de la firma y de
   **los nombres literales de los tests** de `## Verificación`, `ls prisma/migrations/*_<nombre>`.
+- Un `grep` de una firma o de un texto con `[`, `]`, `(`, `*`, `.`, `?` o `$` va con **`grep -qF`**
+  (texto literal): `grep -q '...Promise<X[]>'` es una expresión regular rota y el criterio falla
+  siempre, haga Flash lo que haga (N8.3, 06/12/2026).
 - Comprueba que no pasa ya: ejecútalo antes de cerrar el brief (debe fallar).
 - Nada que dependa del orden de los tests, de la hora o de la red de fuera.
 
