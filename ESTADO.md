@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 3:00_
+_Actualizado: 6/12/26, 3:13_
 
-**Tareas:** 13 de 31 hechas (42 %).
-**Ahora:** D6.4 — Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo (en_curso, paso ejecutar).
+**Tareas:** 14 de 32 hechas (44 %).
+**Ahora:** D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,14 +21,14 @@ _Actualizado: 6/12/26, 3:00_
 
 ### Cola
 
-- D6.5 — Prototipo: el detalle de un gasto, su edición, dejarlo y el mes ya pagado _(depende de D6.1)_
 - D6.6 — Prototipo: los recorridos 7, 8 y 10 enteros, con sus vistas y su recorrido escrito _(depende de D6.2 D6.3 D6.4 D6.5)_
-- D7 — Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote _(depende de D6)_
+- D7 — Épica · Prototipo: el mes, qué hacer con cada pago (pagado, aplazar o eliminar), de dónde ha salido el dinero y las reservas del bote _(depende de D6 F6)_
 - D8 — Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo _(depende de D7)_
 - D9 — Épica · Prototipo: la cuenta personal (deudas y contactos) _(depende de D8)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F4 — Prototipo: dejar de ser admin es tu decisión (nadie más la cancela) y el único admin nombra a otro antes _(depende de F3)_
-- F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de D6)_
+- F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
+- F6 — Prototipo: cada pantalla con su pestaña activa, el contenido empieza arriba y la casa se llama «Piso Gràcia» _(depende de D6)_
 - N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
@@ -41,14 +41,14 @@ _Actualizado: 6/12/26, 3:00_
 
 ### Últimos commits
 
+- `8de9012` F6: cada pantalla con su pestaña, el contenido arriba y «Piso Gràcia»
+- `364fa03` feat(D6.4): Prototipo: los responsables del gasto, el gasto que hay que aceptar y el rechazo
 - `31694ec` feat(D6.3): Prototipo: el formulario de «Nuevo gasto» en sus tres versiones (fijo, variable con margen y puntual)
 - `1eb050e` feat(D6.2): Prototipo: «Te han añadido» y la lista de gastos («Gastos» y «Sin gastos»)
 - `f41cd85` D6: el recorrido 8 empieza en «Sin gastos» y enseña «Rechazar el gasto»
 - `d602071` feat(D6.1): Prototipo: los componentes que faltan para los gastos (casilla, fila de persona, fila de gasto, fila de mes y selector con muchas opciones)
 - `3f6ee3f` D7, F5 y N10: pagado, aplazado o eliminado, y corregir el nombre de lo pagado
 - `e4bbc22` plan(D6): Épica · Prototipo: me añaden a una casa, añadir un gasto (fijo, variable con margen, puntual) con sus responsables, y cambiar un gasto
-- `fd75907` F4: dejar de ser admin es tu decisión y nadie más la cancela
-- `8d60666` feat(F3): Prototipo: las pantallas, agrupadas por recorrido y en orden en «03 · Pantallas»
 
 <!-- estado:fin -->
 
@@ -62,6 +62,10 @@ _Actualizado: 6/12/26, 3:00_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D6.5 (6/12/26): las cuatro pantallas del recorrido 10 («Gasto», «Editar gasto», «Dejar el gasto» y «Gasto pagado»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos», y el recorrido 10 ya sale entero en `design/FLUJO.md` · lint con 0 errores y 0 avisos.
+- D6.5 (6/12/26): las filas de responsable pierden su distintivo «Pendiente» (aquí lo pendiente es el mes, no la persona); el «Texto · Apoyo» de la tarjeta del diálogo se esconde y su «Confirmar» pasa a decir «Dejarlo».
+- D6.5 (6/12/26): dudas: el aviso de «Editar gasto» va arriba (como dicen el contrato y la revisión) aunque la lista de verificación del brief lo describe «abajo del todo» · los importes salen en gris porque `campoImporteEn` usa el estado «Vacío» (como en D6.3) · la pestaña activa es «Inicio» y el contenido va centrado: eso es de F6.
 
 - D6.4 (6/12/26): las cuatro pantallas del final del recorrido 8 («Responsables del gasto», «Gasto por aceptar», «Te toca aceptar» y «Rechazar el gasto»), cada una instancia de su ventana con su «Contenido · …» en «04 · Contenidos» · lint con 0 errores y 0 avisos.
 - D6.4 (6/12/26): los distintivos de «Gasto por aceptar» se cambian con `swapComponent` (de «Pendiente» a «Pagado») y luego se les cambia el texto; el «Texto · Apoyo» de la tarjeta del diálogo se esconde, para que el mensaje no salga dos veces.
