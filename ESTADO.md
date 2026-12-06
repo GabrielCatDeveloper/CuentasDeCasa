@@ -5,16 +5,16 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 13:43_
+_Actualizado: 6/12/26, 13:48_
 
-**Tareas:** 52 de 60 hechas (87 %).
-**Ahora:** W3 — Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa (en_curso, paso ejecutar).
+**Tareas:** 53 de 60 hechas (88 %).
+**Ahora:** W4 — Núcleo de gastos: catálogo de la casa y reparto asignado (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
-| Etapa 1 — Núcleo de lo que ya hay en el servidor | `█████░░░░░` | 2/4 |
+| Etapa 1 — Núcleo de lo que ya hay en el servidor | `████████░░` | 3/4 |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
@@ -27,10 +27,10 @@ _Actualizado: 6/12/26, 13:43_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
 - N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
-- W4 — Núcleo de gastos: catálogo de la casa y reparto asignado _(depende de W3)_
 
 ### Últimos commits
 
+- `f2ee21d` feat(W3): Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `fbe540c` feat(W2): Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
 - `809c9bb` feat(F8): Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
 - `1dfa0f3` tasks(F8): «Corrección por aprobar» en una tarjeta y los tres meses pagados
@@ -38,7 +38,6 @@ _Actualizado: 6/12/26, 13:43_
 - `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
 - `3acb16e` tasks(F7): «Crear código» en vez de «Guardar» al invitar con un código
 - `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
-- `f6117f4` feat(D10.6): Prototipo: la pantalla «Precio sugerido» (el «Saco de los gatos»)
 
 <!-- estado:fin -->
 
@@ -53,6 +52,7 @@ _Actualizado: 6/12/26, 13:43_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- W4 (6/12/26): cerrado el núcleo de gastos (listar con filtro, ver, crear, cambiar, borrar y repartir), con los tipos copiados de `expenseOut` y 40 tests en verde contra la API real · dudas: `ExpenseInput` no lleva `responsibles` ni el margen, porque el brief no los nombra, así que el núcleo todavía no puede crear gastos variables con margen ni elegir responsables.
 - W3 (6/12/26): cerrado el núcleo de casas y miembros (crear, listar, cambiar y borrar casas; añadir y cambiar miembros, tesorero, baja de admin a 24 h y salir de la casa), con los tipos copiados del servidor y 35 tests en verde contra la API real · dudas: `demotionRequestedBy` va en línea dentro de `Member`, para no inventar un tipo que el brief no nombra · el `leave` de quien no es admin (204 → null) lleva su propio test, que el brief no pedía.
 - W2 (6/12/26): corregido el test de `recover`: ahora usa un cliente sin sesión (como el del enlace), así que se ve que el token guardado es el nuevo y no el del registro — quitando el `tokens.set` de `recovery.ts` el test se pone en rojo · el `deno.json` se queda como está: las exclusiones de `.opencode/` y `ROADMAP.md` las anuló el principal · 25 tests en verde contra la API real y el criterio entero.
 - W2 (6/12/26): cerrado el núcleo de la cuenta: registro, entrada, perfil, contraseña, sesiones y las dos formas de recuperar la cuenta (contacto de confianza y archivo de recuperación), con los tipos copiados del servidor y 25 tests en verde contra la API real · `make check` ya estaba roto de antes (el `deno fmt` de Deno 2.9 también formatea el Markdown y las skills y el `ROADMAP.md` no lo estaban): he excluido `.opencode/` y `ROADMAP.md` del `fmt`/`lint` en `deno.json` sin tocarlos · dudas: `housemates` y `trusted-by` devuelven la misma forma del servidor (`personSummarySchema`), así que los dos usan el tipo `Housemate`.

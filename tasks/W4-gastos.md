@@ -1,7 +1,7 @@
 ---
 id: W4
 titulo: Núcleo de gastos: catálogo de la casa y reparto asignado
-estado: pendiente
+estado: hecha
 quien: flash
 depende: W3
 intentos: 0

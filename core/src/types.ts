@@ -99,3 +99,55 @@ export interface Member {
   /** Sus ingresos mensuales en céntimos; solo los ven los admins y ella misma. */
   monthlyIncomeCents?: number | null;
 }
+
+// La categoría de un gasto (`Category` del servidor): fijo, variable o asignado.
+export type Category = "fixed" | "variable" | "assigned";
+
+// Cada cuánto se repite un gasto (`Frequency` del servidor).
+export type Frequency =
+  | "monthly"
+  | "bimonthly"
+  | "quarterly"
+  | "semiannual"
+  | "yearly"
+  | "once";
+
+// Una parte del reparto de un gasto (`allocationOut` del servidor): quién es,
+// con qué peso y qué porcentaje le toca (el porcentaje es solo para mostrar).
+export interface Allocation {
+  userId: string;
+  username: string;
+  name: string;
+  weight: number;
+  percent: number;
+}
+
+// Un gasto de la casa tal y como sale del servidor (`expenseOut`): el concepto
+// que se gasta, con su reparto, sus responsables y su margen.
+export interface Expense {
+  id: string;
+  category: Category;
+  name: string;
+  amountCents: number;
+  frequency: Frequency;
+  startPeriod: string;
+  active: boolean;
+  createdAt: string;
+  /** El reparto: solo lo llevan los gastos `assigned`. */
+  allocations: Allocation[];
+  /** Quién responde de este gasto: "all" o "chosen". */
+  responsibleMode: "all" | "chosen";
+  /** Los responsables, con su estado. En modo "all" son los que participan. */
+  responsibles: {
+    userId: string;
+    username: string;
+    name: string;
+    status: "pending" | "accepted" | "rejected";
+  }[];
+  /** El margen orientativo de un variable: null si no lo tiene. */
+  estimateMinCents: number | null;
+  /** El margen orientativo de un variable: null si no lo tiene. */
+  estimateMaxCents: number | null;
+  /** La corrección de nombre pendiente de este gasto (o de este cargo). */
+  pendingNameCorrection: { id: string; newName: string } | null;
+}
