@@ -1,5 +1,11 @@
 import type { Http } from "./http.ts";
-import type { Account, Me, Responsibility, ResponsibilityStatus } from "./types.ts";
+import type {
+  Account,
+  Me,
+  Responsibility,
+  ResponsibilityStatus,
+  TelegramLinkCode,
+} from "./types.ts";
 
 export interface MeApi {
   /** GET /me — la cuenta propia. */
@@ -21,6 +27,10 @@ export interface MeApi {
   account(): Promise<Account>;
   /** GET /me/responsibilities — lo que esta persona tiene por aceptar. */
   responsibilities(status?: ResponsibilityStatus): Promise<Responsibility[]>;
+  /** POST /me/telegram/link-code — el código de 6 cifras para enlazar Telegram (201). */
+  telegramLinkCode(): Promise<TelegramLinkCode>;
+  /** DELETE /me/telegram — quita el Telegram enlazado (204). */
+  unlinkTelegram(): Promise<void>;
 }
 
 /** La cuenta propia: el perfil, la contraseña y las sesiones. */
@@ -46,5 +56,11 @@ export function meApi(http: Http): MeApi {
     // El estado que no viene no se manda: el servidor lo toma como "todos".
     responsibilities: (status) =>
       http.request<Responsibility[]>("GET", "/me/responsibilities", { query: { status } }),
+    // El código de enlace: son 6 cifras y caducan a los 10 minutos.
+    telegramLinkCode: () => http.request<TelegramLinkCode>("POST", "/me/telegram/link-code"),
+    // Desenlazar: el 204 no tiene cuerpo. El token sigue valiendo.
+    unlinkTelegram: async () => {
+      await http.request<void>("DELETE", "/me/telegram");
+    },
   };
 }
