@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 15:21_
+_Actualizado: 6/12/26, 15:30_
 
-**Tareas:** 68 de 74 hechas (92 %).
-**Ahora:** N7.3 — Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar) (en_curso, paso ejecutar).
+**Tareas:** 69 de 74 hechas (93 %).
+**Ahora:** N7.4 — Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 15:21_
 
 ### Cola
 
-- N7.4 — Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta _(depende de N7.3)_
 - N7.5 — Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día _(depende de N7.4)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
@@ -29,6 +28,7 @@ _Actualizado: 6/12/26, 15:21_
 
 ### Últimos commits
 
+- `b1d38da` feat(N7.3): Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar)
 - `91038a8` feat(N7.2): Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar)
 - `3a7cc56` tasks(N7-notas.md): respuestas del principal a las notas de la épica
 - `5b4c957` feat(N7.1): Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen)
@@ -36,7 +36,6 @@ _Actualizado: 6/12/26, 15:21_
 - `d71b3e0` feat(N6.5): Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día
 - `e6d216e` skills: dos lecciones de las revisiones (tests que no muerden y la nota de ESTADO)
 - `c504c3a` feat(N6.4): Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso)
-- `97dd933` feat(N6.3): Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar)
 
 <!-- estado:fin -->
 
@@ -50,6 +49,8 @@ _Actualizado: 6/12/26, 15:21_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N7.4 (6/12/26): cerrada la API de devoluciones (`DebtsApi` gana `repay`, `confirmRepayment` y `rejectRepayment` en `core/src/debts.ts`) y el resumen de la cuenta (`MeApi.account()`, `GET /me/account` en `core/src/me.ts`), con 7 tests contra el servidor real y 107 tests en verde · dudas: en «una devolucion mayor que lo que queda no vale» la deuda es de 2500, no de 4500, porque con 4500 de deuda una devolución de 3000 cabe de sobra y el servidor no daría el 409 `repayment_too_big` que pide el brief (con 2500, 3000 no vale y 2500 es justo); en el resumen la devolución de 500 la registra Bea (la deudora) y la confirma Ana (la acreedora), porque para que el 4000 salga tiene que estar confirmada y la que la registra es Bea, no Ana · el README del núcleo y el `ESTADO.md` al día son de N7.5.
 
 - N7.3 (6/12/26): cerrada la API de deudas (`DebtsApi` en `core/src/debts.ts` y `client.debts`): listar con filtro, ver, crear, borrar, aceptar y rechazar, con 8 tests contra el servidor real y 100 tests en verde · dudas: el helper `registered` pone de nombre el prefijo, así que Bea se registra con `{ name: "Bea" }` para que la contraparte salga con ese nombre; las devoluciones y `me.account()` siguen fuera (son de N7.4) y el servidor no da ninguna ruta para cambiar una deuda.
 

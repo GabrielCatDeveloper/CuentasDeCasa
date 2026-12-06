@@ -56,6 +56,15 @@ export interface DebtsApi {
   reject(debtId: string): Promise<Debt>;
   /** DELETE /me/debts/:debtId — borra la deuda (204). */
   remove(debtId: string): Promise<void>;
+  /** POST /me/debts/:debtId/repayments — registra una devolución (201). */
+  repay(
+    debtId: string,
+    input: { amountCents: number; paidAt: string; note?: string },
+  ): Promise<Debt>;
+  /** POST /me/debts/:debtId/repayments/:repaymentId/confirm — la confirma el acreedor (200). */
+  confirmRepayment(debtId: string, repaymentId: string): Promise<Debt>;
+  /** POST /me/debts/:debtId/repayments/:repaymentId/reject — la rechaza el acreedor (200). */
+  rejectRepayment(debtId: string, repaymentId: string): Promise<Debt>;
 }
 
 /**
@@ -70,6 +79,9 @@ export function debtsApi(http: Http): DebtsApi {
   // El id va en la URL, así que va escapado: un id con caracteres raros no
   // puede romper la ruta.
   const deuda = (debtId: string) => `${base}/${encodeURIComponent(debtId)}`;
+  // Una devolución cuelga de su deuda: los dos ids van escapados.
+  const devolucion = (debtId: string, repaymentId: string) =>
+    `${deuda(debtId)}/repayments/${encodeURIComponent(repaymentId)}`;
   return {
     // El filtro que no viene no se manda: el servidor lo toma como "todos".
     list: (filter = {}) =>
@@ -87,5 +99,15 @@ export function debtsApi(http: Http): DebtsApi {
       // El 204 no tiene cuerpo: `Http` devuelve undefined.
       await http.request<void>("DELETE", deuda(debtId));
     },
+    // El cuerpo va entero: el servidor lo valida (él sabe si la otra parte es
+    // una persona o un contacto).
+    repay: (debtId, input) =>
+      http.request<Debt>("POST", `${deuda(debtId)}/repayments`, { body: input }),
+    // Sin cuerpo: la devolución que se decide ya está en la URL. Las tres
+    // rutas de devoluciones devuelven la deuda, no la devolución.
+    confirmRepayment: (debtId, repaymentId) =>
+      http.request<Debt>("POST", `${devolucion(debtId, repaymentId)}/confirm`),
+    rejectRepayment: (debtId, repaymentId) =>
+      http.request<Debt>("POST", `${devolucion(debtId, repaymentId)}/reject`),
   };
 }
