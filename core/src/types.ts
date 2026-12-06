@@ -236,6 +236,8 @@ export interface ContributionInput {
   note?: string;
   /** De quién es la aportación; si no viene, es de quien la registra. */
   userId?: string;
+  /** Quién puso el dinero de verdad: una persona o un contacto tuyo. */
+  paidBy?: PaidBy;
 }
 
 // Quién pone qué en un pago: una persona de la casa, o el bote (`userId: null`).
@@ -243,6 +245,8 @@ export interface Payer {
   /** `null` es **el bote** (el dinero recogido de todos). */
   userId: string | null;
   amountCents: number;
+  /** Quién puso el dinero de verdad: una persona o un contacto suyo. */
+  paidBy?: PaidBy;
 }
 
 // Un pago de gastos tal y como sale del servidor (`ExpensePaymentOut` en
@@ -311,4 +315,112 @@ export interface PurchaseInput {
   note?: string;
   /** Quién pone qué. Si no viene, paga quien registra la compra, entero. */
   payers?: Payer[];
+}
+
+// El estado de una deuda: pendiente de que la acepte, abierta, saldada o
+// rechazada (`DebtStatus` del servidor, el enum de Prisma).
+export type DebtStatus = "pending_acceptance" | "open" | "settled" | "rejected";
+
+// El estado de una devolución: pendiente de que la confirme, confirmada o
+// rechazada (`RepaymentStatus` del servidor, el enum de Prisma).
+export type RepaymentStatus = "pending" | "confirmed" | "rejected";
+
+// La otra parte de una deuda: una persona o un contacto (`Party` del servidor).
+export interface Party {
+  kind: "user" | "contact";
+  id: string;
+  name: string;
+  /** El nombre de usuario de la persona; null si es un contacto. */
+  username: string | null;
+}
+
+// Un contacto de la cuenta personal: gente sin cuenta que solo existe para
+// quien lo crea (`ContactOut` del servidor).
+export interface Contact {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+// Una devolución de una deuda (`repayments` de `debtOutSchema` del servidor).
+export interface Repayment {
+  id: string;
+  amountCents: number;
+  /** El día que se devolvió: "YYYY-MM-DD". */
+  paidAt: string;
+  note: string | null;
+  status: RepaymentStatus;
+  createdById: string;
+}
+
+// Una deuda de la cuenta personal (`DebtOut` del servidor): lo que se debe,
+// con quién y lo que ya se ha devuelto.
+export interface Debt {
+  id: string;
+  /** Desde quien pregunta: si debe el dinero o si se lo deben. */
+  direction: "i_owe" | "owes_me";
+  /** La otra parte de la deuda, nunca quien pregunta. */
+  counterparty: Party;
+  amountCents: number;
+  /** Lo ya devuelto: solo cuentan las devoluciones confirmadas. */
+  repaidCents: number;
+  /** Lo que queda por pagar: amountCents − repaidCents. */
+  remainingCents: number;
+  note: string | null;
+  status: DebtStatus;
+  createdById: string;
+  createdAt: string;
+  decidedAt: string | null;
+  /** La casa de la que viene la deuda, si viene de alguna; null si es suelta. */
+  origin: { kind: "contribution" | "expense_payment"; houseId: string; houseName: string } | null;
+  /** Las devoluciones, de más antigua a más reciente. */
+  repayments: Repayment[];
+}
+
+// Los datos con los que se crea una deuda (`createSchema` del servidor).
+// Es una unión: exactamente uno de `userId` o `contactId`, nunca los dos.
+export type DebtInput =
+  | {
+    direction: "i_owe" | "owes_me";
+    /** La otra parte es una persona. */
+    userId: string;
+    contactId?: never;
+    amountCents: number;
+    note?: string;
+  }
+  | {
+    direction: "i_owe" | "owes_me";
+    /** La otra parte es un contacto. */
+    contactId: string;
+    userId?: never;
+    amountCents: number;
+    note?: string;
+  };
+
+// Quién pagó por ti: una persona o un contacto tuyo. Exactamente uno de los
+// dos (`paidBySchema` del servidor).
+export type PaidBy = { userId: string } | { contactId: string };
+
+// Una fila del desglose por contraparte del resumen de la cuenta
+// (`people` de `accountOutSchema` del servidor).
+export interface AccountParty {
+  party: Party;
+  /** Lo que te debe esa contraparte. */
+  owesMeCents: number;
+  /** Lo que le debes a esa contraparte. */
+  iOweCents: number;
+  /** owesMeCents − iOweCents. */
+  netCents: number;
+}
+
+// El resumen de la cuenta personal (`AccountOut` del servidor).
+export interface Account {
+  /** Lo que te deben en total. */
+  owedToMeCents: number;
+  /** Lo que debes en total. */
+  iOweCents: number;
+  /** owedToMeCents − iOweCents. */
+  netCents: number;
+  /** El desglose por contraparte, ordenado por nombre. */
+  people: AccountParty[];
 }

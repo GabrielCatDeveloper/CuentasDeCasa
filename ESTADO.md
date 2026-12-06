@@ -5,37 +5,40 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 14:54_
+_Actualizado: 6/12/26, 15:06_
 
-**Tareas:** 64 de 69 hechas (93 %).
-**Ahora:** N6.5 — Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día (en_curso, paso ejecutar).
+**Tareas:** 66 de 74 hechas (89 %).
+**Ahora:** N7.1 — Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen) (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `███░░░░░░░` | 2/6 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `█████░░░░░` | 3/6 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
+- N7.2 — Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar) _(depende de N7.1)_
+- N7.3 — Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar) _(depende de N7.1 N7.2)_
+- N7.4 — Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta _(depende de N7.3)_
+- N7.5 — Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día _(depende de N7.4)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
 - N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
 
 ### Últimos commits
 
+- `41e5f23` plan(N7): Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones)
+- `d71b3e0` feat(N6.5): Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día
 - `e6d216e` skills: dos lecciones de las revisiones (tests que no muerden y la nota de ESTADO)
 - `c504c3a` feat(N6.4): Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso)
 - `97dd933` feat(N6.3): Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar)
 - `4621152` feat(N6.2): Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 - `e9d41a2` tasks(N6): respuestas del principal a las notas de la épica
 - `fc3bf13` feat(N6.1): Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero
-- `3be7c4d` plan(N6): Épica · Núcleo del bote, los pagos de gastos y las compras
-- `7e4ac6e` feat(N5.4): Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día
 
 <!-- estado:fin -->
 
@@ -49,6 +52,8 @@ _Actualizado: 6/12/26, 14:54_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N7.1 (6/12/26): cerrados los tipos de la cuenta personal copiados del servidor (`DebtStatus`, `RepaymentStatus`, `Party`, `Contact`, `Repayment`, `Debt`, `DebtInput`, `PaidBy`, `AccountParty` y `Account`), el `paidBy?` añadido a `ContributionInput` y a `Payer`, y las dos funciones puras de `core/src/debts.ts` (`remaining` y `summary`), con 5 tests nuevos sin servidor y 86 tests en verde · dudas: el brief dice «una devolución rejected de 500 → 4000», pero el Requisito 10, el JSDoc, el servidor (`pagadoCents`) y la lista de revisión dicen que solo descuenta la confirmada: se hace así (rejected → 4500) y el 4000 se prueba con una devolución confirmada; `Debt` tiene 13 campos, no 12 (son los de `debtOutSchema`); la firma es `summary(debts)`, sin `myUserId`.
 
 - N6.5 (6/12/26): cerrado el README del núcleo con la sección «Bote, pagos y compras» (las siete de `client.contributions`, las seis de `client.payments`, la de `client.purchases` y las tres funciones puras) y el `ESTADO.md` al día · dudas: la sección «Los tipos» sigue con los tipos de los cargos, porque no se toca aquí (la amplían las épicas que vengan).
 
