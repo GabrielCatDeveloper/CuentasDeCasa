@@ -1,7 +1,7 @@
 ---
 id: D8
 titulo: Épica · Prototipo: lo que te toca este mes, qué hacer con lo que sobra, el bote, los saldos, devolver y no salir con saldo
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D7
 intentos: 0
