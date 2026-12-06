@@ -1,4 +1,5 @@
-import type { PersonLine } from "./types.ts";
+import type { Http } from "./http.ts";
+import type { Balance, PersonBalance, PersonLine } from "./types.ts";
 
 /**
  * El saldo de una persona: `chargedCents − contributedCents − paidOutOfPocketCents +
@@ -19,4 +20,26 @@ export function balanceOf(persona: PersonLine): number {
  */
 export function pendingOf(persona: PersonLine): number {
   return persona.pendingCents;
+}
+
+export interface BalancesApi {
+  /** GET /houses/:houseId/balance — el saldo de la casa y la caja del bote. */
+  house(houseId: string): Promise<Balance>;
+  /** GET /houses/:houseId/balance/:userId — el detalle del saldo de una persona. */
+  person(houseId: string, userId: string): Promise<PersonBalance>;
+}
+
+/**
+ * Los saldos de una casa: lo que debe cada persona, cuánto hay en el bote y
+ * el detalle de una persona.
+ *
+ * Verlos puede cualquiera de la casa (regla 15 del servidor).
+ */
+export function balancesApi(http: Http): BalancesApi {
+  const base = (houseId: string) => `/houses/${encodeURIComponent(houseId)}/balance`;
+  return {
+    house: (houseId) => http.request<Balance>("GET", base(houseId)),
+    person: (houseId, userId) =>
+      http.request<PersonBalance>("GET", `${base(houseId)}/${encodeURIComponent(userId)}`),
+  };
 }

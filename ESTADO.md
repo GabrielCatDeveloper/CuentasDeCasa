@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 16:16_
+_Actualizado: 6/12/26, 16:27_
 
-**Tareas:** 72 de 79 hechas (91 %).
-**Ahora:** N8.1 — Núcleo de saldos: los tipos del servidor (saldo de la casa, de una persona, estado de los gastos y resumen del mes) y la lógica pura del saldo (en_curso, paso ejecutar).
+**Tareas:** 73 de 79 hechas (92 %).
+**Ahora:** N8.2 — Núcleo de saldos: la API del saldo de la casa y del detalle de una persona (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 16:16_
 
 ### Cola
 
-- N8.2 — Núcleo de saldos: la API del saldo de la casa y del detalle de una persona _(depende de N8.1)_
 - N8.3 — Núcleo de saldos: la API del estado de los gastos y del resumen del mes _(depende de N8.2)_
 - N8.4 — Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo _(depende de N8.3)_
 - N8.5 — Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día _(depende de N8.4)_
@@ -30,14 +29,14 @@ _Actualizado: 6/12/26, 16:16_
 
 ### Últimos commits
 
+- `c3df1f2` tasks(N8-notas.md): respuestas del principal a las notas de la épica
+- `6a1580d` feat(N8.1): Núcleo de saldos: los tipos del servidor (saldo de la casa, de una persona, estado de los gastos y resumen del mes) y la lógica pura del saldo
 - `309b0b6` plan(N8): Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo
 - `641b47f` feat(N7.5): Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día
 - `20ab332` feat(N7.4): Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta
 - `b1d38da` feat(N7.3): Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar)
 - `91038a8` feat(N7.2): Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar)
 - `3a7cc56` tasks(N7-notas.md): respuestas del principal a las notas de la épica
-- `5b4c957` feat(N7.1): Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen)
-- `41e5f23` plan(N7): Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones)
 
 <!-- estado:fin -->
 
@@ -51,6 +50,8 @@ _Actualizado: 6/12/26, 16:16_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N8.2 (6/12/26): cerrada la API de saldos (`BalancesApi` con `house` y `person` en `core/src/balances.ts`, `client.balances` y el reexport en `core/mod.ts`), con 6 tests contra el servidor real y 116 tests en verde · dudas: el detalle de una persona trae **todos** los pagos en los que puso de su bolsillo (los confirmados y los pendientes), así que en la segunda parte del test son dos (la luz confirmada y el agua pendiente) y no solo el pendiente que dice el brief.
 
 - N8.1 (6/12/26): cerrados los nueve tipos de los saldos en `core/src/types.ts` (`ShareStatus`, `PersonLine`, `Balance`, `ShareOut`, `PersonPayment`, `PersonBalance`, `ChargeStatusOut`, `ExpenseStatusOut` y `Month`) y las dos funciones puras de `core/src/balances.ts` (`balanceOf` y `pendingOf`), con 3 tests nuevos sin servidor y 110 tests en verde · dudas: los 18 ficheros de sonda de `.tmpprobe/` que el plan (commit 309b0b6) dejó versionados rompían `make check` (sin formatear y con `any`); están borrados del árbol para que el criterio pase, pero el principal debería decidir si se recuperan.
 

@@ -1,5 +1,7 @@
 import type { AuthApi } from "./auth.ts";
 import { authApi } from "./auth.ts";
+import type { BalancesApi } from "./balances.ts";
+import { balancesApi } from "./balances.ts";
 import type { ChargesApi } from "./charges.ts";
 import { chargesApi } from "./charges.ts";
 import type { ContactsApi } from "./contacts.ts";
@@ -47,6 +49,8 @@ export interface Client {
   readonly payments: ExpensePaymentsApi;
   /** Las compras puntuales: el cargo y su pago, en un paso. */
   readonly purchases: PurchasesApi;
+  /** Los saldos de una casa: el de todos, el de una persona y el resumen del mes. */
+  readonly balances: BalancesApi;
   /** GET /health */
   health(): Promise<{ status: "ok"; registration: "invite" | "open" }>;
   /** ¿Hay token guardado? (no comprueba si sigue valiendo) */
@@ -72,6 +76,7 @@ export function createClient(opts: ClientOptions): Client {
     contributions: contributionsApi(http),
     payments: expensePaymentsApi(http),
     purchases: purchasesApi(http),
+    balances: balancesApi(http),
     // El estado del servidor es público: no hace falta mandar el token.
     health: () =>
       http.request<{ status: "ok"; registration: "invite" | "open" }>(

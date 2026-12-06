@@ -1,6 +1,7 @@
 // El núcleo de la WebApp: TypeScript puro, sin DOM ni framework. La interfaz
 // (el prototipo y el frontend definitivo) solo tiene que llamar a esto.
 export * from "./src/auth.ts";
+export * from "./src/balances.ts";
 export * from "./src/charges.ts";
 export * from "./src/contacts.ts";
 export * from "./src/client.ts";
