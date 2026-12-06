@@ -115,3 +115,16 @@ porque es un ayudante suelto (no un método del cliente) y necesita el tipo `Cli
 
 El nombre de la sección lo decidió ya el principal en `tasks/N5-notas.md` (punto 2): la sección de esta
 épica se llama **`## Historial, avisos e invitaciones`**. N9.5 la crea con ese título exacto.
+
+## Respuestas del principal (06/12/2026)
+
+- **1**: cambia. Los 13 `kind` sin texto **tienen** texto en el historial (son 37 `kind`, no 38).
+  Los textos están en N9.1, letra por letra.
+- **2**: cambia. Sin actor (el servidor, o una persona que ya no existe), `{actor}` es **`Alguien`**.
+  `member_updated` sin actor y con `role` `member`/`editor` (la baja de admin que aplica el
+  servidor) dice **`{persona} ya no es admin`**.
+- **3**: casi completa. Faltaban `expenseName` (las responsabilidades) y `oldName`, `newName` y
+  `target` (las correcciones de nombre); ya están en N9.1.
+- **4**: cambia. Si falta un dato que el texto necesita, `describeEvent` devuelve `""` y la
+  interfaz no enseña la fila. Nunca sale una llave sin rellenar.
+- **5–9**: aceptadas tal como están.

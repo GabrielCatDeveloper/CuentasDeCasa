@@ -5,34 +5,37 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 17:55_
+_Actualizado: 6/12/26, 22:28_
 
-**Tareas:** 84 de 86 hechas (98 %).
-**Ahora:** N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día (en_curso, paso ejecutar).
+**Tareas:** 86 de 91 hechas (95 %).
+**Ahora:** N9.1 — Núcleo del historial, los avisos y las invitaciones: los tipos nuevos (historial, Telegram e invitaciones) y la lógica pura de los textos de un suceso y del código de invitación (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `████████░░` | 5/6 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
+- N9.2 — Núcleo del historial, los avisos y las invitaciones: la API del historial de la casa (una página de sucesos y el ayudante que va pidiendo páginas) _(depende de N9.1)_
+- N9.3 — Núcleo del historial, los avisos y las invitaciones: la API de los avisos por Telegram (pedir el código de enlace y quitar el enlace) _(depende de N9.1)_
+- N9.4 — Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código) _(depende de N9.1 N9.2)_
+- N9.5 — Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día _(depende de N9.2 N9.3 N9.4)_
 
 ### Últimos commits
 
+- `ec985ba` plan(N9): Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código
+- `7ff07e9` feat(N10.7): Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día
 - `ff912a8` feat(N10.6): Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva
 - `a726f0b` feat(N10.5): Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto
 - `9fd2fac` feat(N10.4): Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones
 - `f7b2da7` feat(N10.3): Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar)
 - `ea32f0c` feat(N10.2): Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado
 - `9c26e48` feat(N10.1): Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra
-- `27101d2` plan(N10): Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
-- `6df2596` feat(N8.5): Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día
 
 <!-- estado:fin -->
 
@@ -46,6 +49,8 @@ _Actualizado: 6/12/26, 17:55_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N9.1 (6/12/26): cerrados los tipos del historial, Telegram e invitaciones en `core/src/types.ts` (los 37 `kind`, `HouseEvent`, `HouseEventActor`, `HistoryPage`, `HouseInvite`, `HouseInviteCreated` y `TelegramLinkCode`, más `telegramLinked` en `Me` y `suggestedAmountCents` en `Expense`) y las dos funciones puras (`describeEvent` en `core/src/events.ts` y `normalizeInviteCode` en `core/src/invites.ts`), con 2 tests nuevos sin servidor y 148 tests en verde · dudas: el requisito 2 del brief cuenta «13» campos opcionales en `data`, pero su contrato lista 18 (los 13 de la nota 3 más `expenseName`, `oldName`, `newName` y `target`): he seguido el contrato; las peticiones y los exports de `core/mod.ts` quedan para N9.2, N9.3 y N9.4.
 
 - N10.7 (6/12/26): cerrado el README del núcleo con las secciones «Lo previsto y lo pagado» (los catorce nombres, con lo que la casa decide de cada cargo: saltarlo, aplazarlo, corregir el nombre, la cuota, las devoluciones, los responsables y la lógica pura) y «Las reservas del bote» (las seis de `client.reserves` y el `reserveId` del pago), y con «Las funciones del cliente» ampliada a los doce grupos, cada función con su ruta del servidor; el `ESTADO.md` al día · dudas: el brief cuenta «doce» funciones nuevas en los grupos que ya había, pero son nueve (más once en los tres grupos nuevos); `deno fmt` ha realineado las tablas de «Las casas», «Los cargos» y «Cargos», sin tocar su texto.
 

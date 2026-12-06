@@ -17,6 +17,8 @@ export interface Me {
   hasRecoveryKit: boolean;
   /** Cuándo se descargó ese archivo, o null si no hay ninguno. */
   recoveryKitCreatedAt: string | null;
+  /** Si tiene el Telegram enlazado (para poder avisarle). */
+  telegramLinked: boolean;
 }
 
 // El contacto de confianza tal y como se ve (`trustedContactOut`): sin ingresos.
@@ -150,6 +152,12 @@ export interface Expense {
   estimateMaxCents: number | null;
   /** La corrección de nombre pendiente de este gasto (o de este cargo). */
   pendingNameCorrection: { id: string; newName: string } | null;
+  /**
+   * Lo real por cargo, según el último pago confirmado de este gasto, cuando se
+   * diferencia en más de un 5 % de lo previsto. null si no hay nada que
+   * sugerir.
+   */
+  suggestedAmountCents: number | null;
 }
 
 // La parte de un cargo: quién es, con qué peso y cuántos céntimos le tocan
@@ -657,3 +665,146 @@ export interface Responsibility {
 // El estado de la fila de responsabilidad de una persona en un gasto
 // (`ResponsibilityStatus` del servidor, el enum de Prisma).
 export type ResponsibilityStatus = "pending" | "accepted" | "rejected";
+
+// Qué puede pasar en una casa: la lista de `kind` del servidor
+// (`HouseEventKind` en `../Server/src/modules/history/events.ts`). Copia la
+// lista **entera**: los `kind` que todavía no se apuntan también van.
+export type HouseEventKind =
+  | "house_created"
+  | "house_updated"
+  | "member_added"
+  | "member_updated"
+  | "member_removed"
+  | "demotion_scheduled"
+  | "demotion_cancelled"
+  | "expense_created"
+  | "expense_updated"
+  | "expense_deleted"
+  | "allocations_updated"
+  | "charges_generated"
+  | "charge_created"
+  | "charge_updated"
+  | "charge_deleted"
+  | "contribution_created"
+  | "contribution_confirmed"
+  | "contribution_rejected"
+  | "contribution_deleted"
+  | "payment_created"
+  | "payment_confirmed"
+  | "payment_rejected"
+  | "payment_deleted"
+  | "purchase_created"
+  | "charge_skipped"
+  | "charge_unskipped"
+  | "refund_created"
+  | "responsibility_accepted"
+  | "responsibility_rejected"
+  | "reserve_created"
+  | "reserve_deposit"
+  | "reserve_emergency"
+  | "charge_postponed"
+  | "charge_unpostponed"
+  | "name_correction_requested"
+  | "name_correction_approved"
+  | "name_correction_rejected";
+
+// Quién hizo el suceso: null = el servidor (los cargos que se generan solos).
+export interface HouseEventActor {
+  userId: string;
+  username: string;
+  name: string;
+}
+
+// Un suceso del historial (`HistoryEventOut` del servidor).
+export interface HouseEvent {
+  id: string;
+  kind: HouseEventKind;
+  /** Quién lo hizo: null si lo hizo el servidor. */
+  actor: HouseEventActor | null;
+  /**
+   * Los datos del suceso: lo justo para el texto (nombres, importes, periodos).
+   *
+   * El servidor los manda sin forma fija (`data` es `unknown` en su esquema),
+   * así que aquí van **los campos que el servidor escribe de verdad**, todos
+   * opcionales: cada `kind` usa solo los suyos.
+   */
+  data: {
+    /** El nombre del gasto, del cargo o de la persona de que habla el suceso. */
+    name?: string;
+    /** El nombre de usuario de esa persona. */
+    username?: string;
+    /** Su id. */
+    userId?: string;
+    /** El importe del suceso, en céntimos. */
+    amountCents?: number;
+    /** La categoría del gasto. */
+    category?: Category;
+    /** El mes del suceso ("YYYY-MM"). */
+    period?: string;
+    /** El rol que tenía o que se le puso a la persona. */
+    role?: Role;
+    /** Si la persona entra en la casa con una invitación. */
+    via?: "invite";
+    /** Cuántos se generaron. */
+    count?: number;
+    /** Si la persona es tesorera. */
+    isTreasurer?: boolean;
+    /** Si la persona participa en el reparto. */
+    participates?: boolean;
+    /** A qué rol baja la persona (la baja de admin). */
+    demoteTo?: "editor" | "member" | "removed";
+    /** El reparto nuevo del gasto. */
+    allocations?: { userId: string; weight: number }[];
+    /** El gasto al que pertenece el pago; null si es una compra o un cargo suelto. */
+    expenseId?: string | null;
+    /** El nombre del gasto de una responsabilidad (`responsibility_*`). */
+    expenseName?: string;
+    /** El nombre de antes de una corrección de nombre (`name_correction_*`). */
+    oldName?: string;
+    /** El nombre nuevo de una corrección de nombre (`name_correction_*`). */
+    newName?: string;
+    /** Qué se corrige: un gasto o un cargo (`name_correction_*`). */
+    target?: "expense" | "charge";
+  };
+  /** Cuándo pasó (ISO). */
+  createdAt: string;
+}
+
+// La página del historial: los sucesos y el `before` de la siguiente
+// (`HistoryOut` del servidor).
+export interface HistoryPage {
+  events: HouseEvent[];
+  /** El `before` de la página siguiente; null si no hay más. */
+  next: string | null;
+}
+
+// Una invitación de una casa, como la ve el admin (`HouseInviteOut` del
+// servidor). El código en claro **no** sale aquí: solo en la que se crea.
+export interface HouseInvite {
+  id: string;
+  role: Role;
+  expiresAt: string;
+  revokedAt: string | null;
+  uses: number;
+  maxUses: number;
+  createdAt: string;
+}
+
+// La invitación recién creada (`houseInviteCreatedSchema` del servidor): aquí
+// sí sale el código, y solo aquí.
+export interface HouseInviteCreated {
+  id: string;
+  /** El código en claro: 10 caracteres. */
+  code: string;
+  role: Role;
+  expiresAt: string;
+  maxUses: number;
+}
+
+// El código para enlazar Telegram (`TelegramLinkCodeOut` del servidor).
+export interface TelegramLinkCode {
+  /** Las 6 cifras del código. */
+  code: string;
+  /** Cuándo deja de valer (ISO). */
+  expiresAt: string;
+}
