@@ -424,3 +424,125 @@ export interface Account {
   /** El desglose por contraparte, ordenado por nombre. */
   people: AccountParty[];
 }
+
+// El estado de una parte de cargo: cubierta entera, a medias o sin cubrir
+// (`ShareStatus` del servidor, en `src/domain/balance.ts`).
+export type ShareStatus = "paid" | "partial" | "pending";
+
+// Una línea de saldo de una persona de la casa (`PersonLine` del servidor):
+// las seis cifras del saldo.
+export interface PersonLine {
+  userId: string;
+  username: string;
+  name: string;
+  /** Si esa persona es miembro de la casa ahora mismo. */
+  isMember: boolean;
+  /** Lo que se le ha cargado: sus partes de los cargos **pagados**. */
+  chargedCents: number;
+  /** Sus aportaciones **confirmadas**. */
+  contributedCents: number;
+  /** Lo que ha pagado **de su bolsillo** en pagos **confirmados**. */
+  paidOutOfPocketCents: number;
+  /** Lo que la casa le ha **devuelto** del bote. */
+  refundedCents: number;
+  /** Sus aportaciones y pagos **pendientes** de confirmar. */
+  pendingCents: number;
+  /** Positivo = debe; negativo = está a favor. */
+  balanceCents: number;
+}
+
+// El saldo de toda la casa y la caja del bote (`BalanceOut` del servidor).
+export interface Balance {
+  /** Lo que hay en el bote. Puede ser negativo. */
+  potCents: number;
+  /** Lo que hay **apartado** en las reservas del bote. */
+  potReservedCents: number;
+  /** Lo que queda **libre** en el bote: `potCents − potReservedCents`. */
+  potFreeCents: number;
+  /** Una línea por persona, ordenadas por nombre de usuario. */
+  people: PersonLine[];
+}
+
+// Una parte de cargo de una persona: lo que le toca y lo que lleva cubierto
+// (`ShareOut` del servidor).
+export interface ShareOut {
+  chargeId: string;
+  period: string;
+  name: string;
+  amountCents: number;
+  /** Lo que lleva cubierto de esa parte. */
+  coveredCents: number;
+  status: ShareStatus;
+}
+
+// Un pago de la casa en el que una persona puso de su bolsillo (`PaymentOut`
+// del servidor). **No** es el `ExpensePayment` del núcleo: el del servidor aquí
+// no lleva ni `note` ni `isPurchase` ni los importes previsto y diferencia.
+export interface PersonPayment {
+  paymentId: string;
+  /** El gasto al que pertenece el pago; null si es una compra o un cargo suelto. */
+  expenseId: string | null;
+  /** El nombre del gasto que paga (si el pago cubre varios cargos, el del más antiguo). */
+  name: string;
+  /** El día que se pagó: "YYYY-MM-DD". */
+  paidAt: string;
+  /** Lo que puso **esta** persona (no el total del pago). */
+  amountCents: number;
+  status: PaymentStatus;
+}
+
+// El detalle del saldo de una persona (`PersonBalanceOut` del servidor): su
+// línea de saldo y, en el mismo nivel, sus tres listas.
+export interface PersonBalance extends PersonLine {
+  /** Sus partes de cargo, de la más nueva a la más antigua. */
+  shares: ShareOut[];
+  /** Sus aportaciones, de la más nueva a la más antigua. */
+  contributions: Contribution[];
+  /** Los pagos en los que puso de su bolsillo, del más reciente al más antiguo. */
+  payments: PersonPayment[];
+}
+
+// Un cargo en el estado de un gasto: lo previsto y el pago que lo cubre (con
+// su estado: pendiente o confirmado). Sin pago, `paymentId` y `paymentStatus`
+// son null (`ChargeStatusOut` del servidor).
+export interface ChargeStatusOut {
+  chargeId: string;
+  period: string;
+  amountCents: number;
+  paymentId: string | null;
+  paymentStatus: "pending" | "confirmed" | null;
+}
+
+// El estado de un gasto: sus cargos, lo previsto (lo que suman) y lo real (lo
+// pagado y lo que queda por comprar). El grupo de los cargos sueltos (una
+// compra puntual) no viene de ningún gasto: su `expenseId` es null
+// (`ExpenseStatusOut` del servidor).
+export interface ExpenseStatusOut {
+  /** El gasto al que pertenece el grupo; null si es el de los cargos sueltos. */
+  expenseId: string | null;
+  name: string;
+  category: Category;
+  charges: ChargeStatusOut[];
+  /** Lo previsto: lo que suman los cargos que se ven. */
+  plannedCents: number;
+  /** Lo real: los pagos confirmados de ese gasto. */
+  paidCents: number;
+  /** Lo que queda por comprar: los cargos sin cubrir. */
+  pendingChargesCents: number;
+}
+
+// El resumen de un mes (`MonthOut` del servidor): lo que se ha cargado, lo que
+// se ha aportado, lo que se ha pagado y lo que falta.
+export interface Month {
+  period: string;
+  /** Lo cargado: los cargos del mes. */
+  chargedCents: number;
+  /** Lo aportado: las aportaciones confirmadas **creadas** ese mes. */
+  contributedCents: number;
+  /** Lo pagado: los pagos confirmados de ese mes. */
+  paidCents: number;
+  /** Lo que falta: los cargos del mes sin cubrir. */
+  unpaidChargesCents: number;
+  /** A quién hay que devolverle dinero al acabar el mes. */
+  refundsDue: { userId: string; creditCents: number }[];
+}
