@@ -1,7 +1,7 @@
 ---
 id: D9
 titulo: Épica · Prototipo: la cuenta personal (deudas y contactos)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D8
 intentos: 0
