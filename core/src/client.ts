@@ -2,6 +2,8 @@ import type { AuthApi } from "./auth.ts";
 import { authApi } from "./auth.ts";
 import type { ChargesApi } from "./charges.ts";
 import { chargesApi } from "./charges.ts";
+import type { ContactsApi } from "./contacts.ts";
+import { contactsApi } from "./contacts.ts";
 import type { ExpensesApi } from "./expenses.ts";
 import { expensesApi } from "./expenses.ts";
 import type { HousesApi } from "./houses.ts";
@@ -23,6 +25,8 @@ export interface Client {
   readonly auth: AuthApi;
   /** La cuenta propia: el perfil, la contraseña y las sesiones. */
   readonly me: MeApi;
+  /** Los contactos de la cuenta personal: gente sin cuenta («Mamá»). */
+  readonly contacts: ContactsApi;
   /** Recuperar la cuenta: el contacto de confianza y el archivo de recuperación. */
   readonly recovery: RecoveryApi;
   /** Las casas: crearlas, verlas, cambiarlas y borrarlas. */
@@ -54,6 +58,7 @@ export function createClient(opts: ClientOptions): Client {
     http,
     auth: authApi(http),
     me: meApi(http),
+    contacts: contactsApi(http),
     recovery: recoveryApi(http),
     houses: housesApi(http),
     members: membersApi(http),

@@ -2,7 +2,9 @@
 // (el prototipo y el frontend definitivo) solo tiene que llamar a esto.
 export * from "./src/auth.ts";
 export * from "./src/charges.ts";
+export * from "./src/contacts.ts";
 export * from "./src/client.ts";
+export * from "./src/debts.ts";
 export * from "./src/errors.ts";
 export * from "./src/expenses.ts";
 export * from "./src/houses.ts";

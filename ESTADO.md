@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 15:06_
+_Actualizado: 6/12/26, 15:15_
 
-**Tareas:** 66 de 74 hechas (89 %).
-**Ahora:** N7.1 — Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen) (en_curso, paso ejecutar).
+**Tareas:** 67 de 74 hechas (91 %).
+**Ahora:** N7.2 — Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 15:06_
 
 ### Cola
 
-- N7.2 — Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar) _(depende de N7.1)_
 - N7.3 — Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar) _(depende de N7.1 N7.2)_
 - N7.4 — Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta _(depende de N7.3)_
 - N7.5 — Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día _(depende de N7.4)_
@@ -31,14 +30,14 @@ _Actualizado: 6/12/26, 15:06_
 
 ### Últimos commits
 
+- `3a7cc56` tasks(N7-notas.md): respuestas del principal a las notas de la épica
+- `5b4c957` feat(N7.1): Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen)
 - `41e5f23` plan(N7): Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones)
 - `d71b3e0` feat(N6.5): Núcleo del bote: el README del núcleo con la sección de bote, pagos y compras, y el ESTADO.md al día
 - `e6d216e` skills: dos lecciones de las revisiones (tests que no muerden y la nota de ESTADO)
 - `c504c3a` feat(N6.4): Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso)
 - `97dd933` feat(N6.3): Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar)
 - `4621152` feat(N6.2): Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
-- `e9d41a2` tasks(N6): respuestas del principal a las notas de la épica
-- `fc3bf13` feat(N6.1): Núcleo del bote: los tipos de aportaciones, pagos y compras, y la lógica pura del dinero
 
 <!-- estado:fin -->
 
@@ -52,6 +51,8 @@ _Actualizado: 6/12/26, 15:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N7.2 (6/12/26): cerrada la API de contactos (`ContactsApi` en `core/src/contacts.ts` y `client.contacts`): listar, crear, renombrar y borrar, más los exports de `contacts.ts` y `debts.ts` en `core/mod.ts`, con 6 tests contra el servidor real y 92 tests en verde · dudas: la deuda del test «un contacto con deudas no se puede borrar» se apunta con una llamada directa a `POST /me/debts` (el `client.debts` es de N7.3); el servidor no tiene ruta para «ver un contacto», solo listar, crear, renombrar y borrar.
 
 - N7.1 (6/12/26): cerrados los tipos de la cuenta personal copiados del servidor (`DebtStatus`, `RepaymentStatus`, `Party`, `Contact`, `Repayment`, `Debt`, `DebtInput`, `PaidBy`, `AccountParty` y `Account`), el `paidBy?` añadido a `ContributionInput` y a `Payer`, y las dos funciones puras de `core/src/debts.ts` (`remaining` y `summary`), con 5 tests nuevos sin servidor y 86 tests en verde · dudas: el brief dice «una devolución rejected de 500 → 4000», pero el Requisito 10, el JSDoc, el servidor (`pagadoCents`) y la lista de revisión dicen que solo descuenta la confirmada: se hace así (rejected → 4500) y el 4000 se prueba con una devolución confirmada; `Debt` tiene 13 campos, no 12 (son los de `debtOutSchema`); la firma es `summary(debts)`, sin `myUserId`.
 
