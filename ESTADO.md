@@ -5,23 +5,25 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 13:48_
+_Actualizado: 6/12/26, 13:56_
 
-**Tareas:** 53 de 60 hechas (88 %).
-**Ahora:** W4 — Núcleo de gastos: catálogo de la casa y reparto asignado (en_curso, paso ejecutar).
+**Tareas:** 55 de 64 hechas (86 %).
+**Ahora:** N5.1 — Núcleo de cargos: los tipos del servidor y la lógica pura (mi parte y totales por periodo) (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
-| Etapa 1 — Núcleo de lo que ya hay en el servidor | `████████░░` | 3/4 |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `░░░░░░░░░░` | 0/6 |
+| Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `██░░░░░░░░` | 1/6 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- N5 — Épica · Núcleo de cargos por periodo _(depende de K3 W4)_
+- N5.2 — Núcleo de cargos: la API para listar (generando al vuelo), generar a mano y ver un cargo _(depende de N5.1)_
+- N5.3 — Núcleo de cargos: el cargo suelto (crear), cambiar su importe o su nombre y borrarlo _(depende de N5.2)_
+- N5.4 — Núcleo de cargos: el README del núcleo con la sección de cargos y el ESTADO.md al día _(depende de N5.3)_
 - N6 — Épica · Núcleo del bote, los pagos de gastos y las compras _(depende de E6 N5)_
 - N7 — Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones) _(depende de E7 N6)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
@@ -30,14 +32,14 @@ _Actualizado: 6/12/26, 13:48_
 
 ### Últimos commits
 
+- `e1f1216` plan(N5): Épica · Núcleo de cargos por periodo
+- `07d70b0` feat(W4): Núcleo de gastos: catálogo de la casa y reparto asignado
 - `f2ee21d` feat(W3): Núcleo de casas y miembros: roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `fbe540c` feat(W2): Núcleo de la cuenta: registro, login, perfil, contraseña, sesiones y recuperar la cuenta
 - `809c9bb` feat(F8): Prototipo: «Corrección por aprobar» en una tarjeta y «Corrección pendiente» con los tres meses pagados
 - `1dfa0f3` tasks(F8): «Corrección por aprobar» en una tarjeta y los tres meses pagados
 - `9ae9f51` feat(F7): Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro, y en las deudas: los botones dentro de la tarjeta y la balanza en «Sin deudas»; «Crear código» al invitar
 - `59d2b4d` feat(F5): Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa
-- `3acb16e` tasks(F7): «Crear código» en vez de «Guardar» al invitar con un código
-- `d61010b` feat(D10.7): Prototipo: los recorridos 17 y 18 enteros, con sus vistas y su recorrido escrito
 
 <!-- estado:fin -->
 
@@ -51,6 +53,8 @@ _Actualizado: 6/12/26, 13:48_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N5.1 (6/12/26): cerrados los tipos del cargo copiados de `chargeOutSchema` del servidor (`Charge`, `ChargeShare`, `ChargeInput` y `GenerateResult`) y las dos funciones puras (`myShare` y `totalsByPeriod`), con 4 tests nuevos sin servidor y 44 tests en verde · dudas: el test importa las funciones desde `../src/charges.ts` porque `core/mod.ts` no se toca en esta subtarea (su export va en N5.2).
 
 - W4 (6/12/26): cerrado el núcleo de gastos (listar con filtro, ver, crear, cambiar, borrar y repartir), con los tipos copiados de `expenseOut` y 40 tests en verde contra la API real · dudas: `ExpenseInput` no lleva `responsibles` ni el margen, porque el brief no los nombra, así que el núcleo todavía no puede crear gastos variables con margen ni elegir responsables.
 - W3 (6/12/26): cerrado el núcleo de casas y miembros (crear, listar, cambiar y borrar casas; añadir y cambiar miembros, tesorero, baja de admin a 24 h y salir de la casa), con los tipos copiados del servidor y 35 tests en verde contra la API real · dudas: `demotionRequestedBy` va en línea dentro de `Member`, para no inventar un tipo que el brief no nombra · el `leave` de quien no es admin (204 → null) lleva su propio test, que el brief no pedía.

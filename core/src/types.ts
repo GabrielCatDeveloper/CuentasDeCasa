@@ -151,3 +151,57 @@ export interface Expense {
   /** La corrección de nombre pendiente de este gasto (o de este cargo). */
   pendingNameCorrection: { id: string; newName: string } | null;
 }
+
+// La parte de un cargo: quién es, con qué peso y cuántos céntimos le tocan
+// (`shares` de `chargeOutSchema` en el servidor).
+export interface ChargeShare {
+  userId: string;
+  username: string;
+  name: string;
+  weight: number;
+  amountCents: number;
+}
+
+// Un cargo de la casa tal y como sale del servidor (`ChargeOut` en
+// `charges/routes.ts`): lo que se debe en un mes y qué parte le toca a cada uno.
+export interface Charge {
+  id: string;
+  /** El gasto del que sale; null si es un cargo suelto. */
+  expenseId: string | null;
+  period: string;
+  name: string;
+  category: Category;
+  amountCents: number;
+  createdAt: string;
+  /** Las partes: solo las tienen las que pagan algo de este cargo. */
+  shares: ChargeShare[];
+  /** El pago que lo cubre, o null si no lo cubre ninguno. */
+  paymentId: string | null;
+  /** El estado de ese pago ("pending" o "confirmed"), o null si no lo cubre ninguno. */
+  paymentStatus: "pending" | "confirmed" | null;
+  /** El estado del cargo: previsto, pagado o saltado. */
+  status: "planned" | "paid" | "skipped";
+  /** Lo que se preveía antes de pagar, o null si el cargo está previsto. */
+  plannedAmountCents: number | null;
+  /** El mes al que está aplazado el cargo ('YYYY-MM'), o null si no lo está. */
+  postponedTo: string | null;
+  /** La corrección de nombre pendiente de este cargo. */
+  pendingNameCorrection: { id: string; newName: string } | null;
+}
+
+// Los datos con los que se crea un cargo suelto (`createSchema` del servidor).
+export interface ChargeInput {
+  name: string;
+  category: Category;
+  amountCents: number;
+  period: string;
+  /** El reparto: solo lo llevan los cargos `assigned` y lo necesitan. */
+  allocations?: { userId: string; weight: number }[];
+}
+
+// Lo que devuelve generar los cargos (`generateChargesSchema` del servidor): lo
+// creado y lo que se ha saltado.
+export interface GenerateResult {
+  created: number;
+  skipped: { expenseId: string; period: string; reason: "no_participants" | "zero_weights" }[];
+}
