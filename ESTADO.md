@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 10:00_
+_Actualizado: 6/12/26, 10:15_
 
-**Tareas:** 37 de 52 hechas (71 %).
-**Ahora:** D9.5 — Prototipo: las pantallas «Deuda» y «Deuda por aceptar» (en_curso, paso ejecutar).
+**Tareas:** 38 de 52 hechas (73 %).
+**Ahora:** D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 10:00_
 
 ### Cola
 
-- D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» _(depende de D9.5)_
 - D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito _(depende de D9.6)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
@@ -38,6 +37,7 @@ _Actualizado: 6/12/26, 10:00_
 
 ### Últimos commits
 
+- `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
 - `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 - `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
 - `c6f39d9` feat(D9.2): Prototipo: las pantallas «Mis deudas» y «Sin deudas»
@@ -45,7 +45,6 @@ _Actualizado: 6/12/26, 10:00_
 - `c9e2488` feat(D9.1): Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar»
 - `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
 - `3756bb0` feat(D8.6): Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros
-- `0032d40` feat(D8.5): Prototipo: la pantalla «Devolver lo que sobra» y la de «Casa con saldos»
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 6/12/26, 10:00_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.6 (6/12/26): cerradas las tres pantallas («Pantalla · Apuntar una devolución» y «Pantalla · Devolución demasiado grande», de «Ventana · Formulario», y «Pantalla · Devolución por confirmar», de «Ventana · Detalle»), cada una con su «Contenido · …» en «04 · Contenidos» y la pestaña «Cuenta»; la ayuda «Quedan 20,00 €» va como texto aparte (el «Campo de importe» no tiene capa de ayuda) y en la pantalla del error ese texto no sale · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
+- D9.6 (6/12/26): con `make diseno-vistas` el recorrido 16 de `design/FLUJO.md` sale entero (le faltaban estas tres pantallas): `design/flujos.json` no se ha tocado, así que a D9.7 solo le queda revisar el texto de los pasos · el criterio del prompt traía «5 de december de 2026» corrupto; el de `tasks/D9.6-devoluciones.md` dice «5 de diciembre de 2026» y es el que pasa.
+- D9.6 (6/12/26): `make check` falla por 12 ficheros sin formatear (los `SKILL.md` de `.opencode/skills/` y `ROADMAP.md`): ya estaban así y no los he tocado.
 
 - D9.5 (6/12/26): cerradas las dos pantallas («Pantalla · Deuda» y «Pantalla · Deuda por aceptar»), cada una instancia de «Ventana · Detalle» con su «Contenido · …» en «04 · Contenidos» y la pestaña «Cuenta»; en «Deuda» la fila de la devolución usa la «Fila de gasto» con el «Texto · Detalle» tapado y el distintivo cambiado a «Pagado» (icono ✓ y texto) · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D9.5 (6/12/26): dudas: el importe «25,00 €» y el apoyo «Quedan de 45,00 €» no cuadran entre sí, pero son los textos de la épica y no se tocan (`tasks/D9-notas.md`, punto 1) · «Deuda por aceptar» sale en «Pantallas que no están en ningún recorrido» de `design/FLUJO.md`: el recorrido 16 sigue incompleto (le faltan las pantallas de D9.6) y `design/flujos.json` no se toca.

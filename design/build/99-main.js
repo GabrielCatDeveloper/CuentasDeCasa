@@ -48,6 +48,7 @@ async function main() {
   buildApuntarUnaDeuda(pPantallas);
   buildContactos(pPantallas);
   buildDeudas(pPantallas);
+  buildDevoluciones(pPantallas);
 
   /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
   const recorridos = ordenarPorRecorridos(pPantallas);

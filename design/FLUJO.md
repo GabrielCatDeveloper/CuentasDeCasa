@@ -18,6 +18,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
+- [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
 
 ## 1 · Registro
 
@@ -360,26 +361,40 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![No se puede borrar el contacto](vistas/miniaturas/no-se-puede-borrar-el-contacto.png)](vistas/pantallas/no-se-puede-borrar-el-contacto.png)
 
 
+## 16 · Una deuda con alguien de casa
+
+**1. Apuntar una deuda (lo ve Bea)** — Bea compró las entradas del concierto: apunta que Ana le debe 20,00 €.
+
+[![Apuntar una deuda (lo ve Bea)](vistas/miniaturas/apuntar-una-deuda-lo-ve-bea.png)](vistas/pantallas/apuntar-una-deuda-lo-ve-bea.png)
+
+**2. Mis deudas** — A Ana le sale «por aceptar»: hasta que lo acepte, no cuenta.
+
+[![Mis deudas](vistas/miniaturas/mis-deudas.png)](vistas/pantallas/mis-deudas.png)
+
+**3. Deuda por aceptar** — Ana la acepta.
+
+[![Deuda por aceptar](vistas/miniaturas/deuda-por-aceptar.png)](vistas/pantallas/deuda-por-aceptar.png)
+
+**4. Apuntar una devolución** — Otra deuda: Ana devuelve a Carlos.
+
+[![Apuntar una devolución](vistas/miniaturas/apuntar-una-devolucion.png)](vistas/pantallas/apuntar-una-devolucion.png)
+
+**5. Devolución demasiado grande** — Si pone más de lo que queda, no le deja.
+
+[![Devolución demasiado grande](vistas/miniaturas/devolucion-demasiado-grande.png)](vistas/pantallas/devolucion-demasiado-grande.png)
+
+**6. Devolución por confirmar** — Carlos confirma que lo ha recibido.
+
+[![Devolución por confirmar](vistas/miniaturas/devolucion-por-confirmar.png)](vistas/pantallas/devolucion-por-confirmar.png)
+
+
 ## Recorridos pendientes
 
 - **10b · Corregir el nombre de algo pagado**: faltan Corrección pendiente, Corrección por aprobar, Corregir el nombre
-- **16 · Una deuda con alguien de casa**: faltan Apuntar una devolución, Devolución demasiado grande, Devolución por confirmar
 - **17 · Invitar a Carlos con un código**: faltan Código de invitación, Código no válido, Entrar con un código, Historial, Invitar con un código
 - **18 · Avisos por Telegram**: faltan Avisos por Telegram, Código de Telegram, Precio sugerido, Telegram enlazado
 
 ## Pantallas que no están en ningún recorrido
-
-**Apuntar una deuda (lo ve Bea)**
-
-[![Apuntar una deuda (lo ve Bea)](vistas/miniaturas/apuntar-una-deuda-lo-ve-bea.png)](vistas/pantallas/apuntar-una-deuda-lo-ve-bea.png)
-
-**Deuda por aceptar**
-
-[![Deuda por aceptar](vistas/miniaturas/deuda-por-aceptar.png)](vistas/pantallas/deuda-por-aceptar.png)
-
-**Mis deudas**
-
-[![Mis deudas](vistas/miniaturas/mis-deudas.png)](vistas/pantallas/mis-deudas.png)
 
 **Pagar desde el bote sin ser tesorero**
 
