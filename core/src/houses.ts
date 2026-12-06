@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { House, SplitMode } from "./types.ts";
+import type { House, Quota, SplitMode } from "./types.ts";
 
 export interface HousesApi {
   /** GET /houses — las casas de las que soy miembro. */
@@ -15,6 +15,8 @@ export interface HousesApi {
   ): Promise<House>;
   /** DELETE /houses/:houseId — borra la casa (204). */
   remove(houseId: string): Promise<void>;
+  /** GET /houses/:houseId/quota — lo que le toca poner a cada persona este mes. */
+  quota(houseId: string, period?: string): Promise<Quota>;
 }
 
 /** Las casas: crearlas, verlas y cambiarlas. */
@@ -28,5 +30,8 @@ export function housesApi(http: Http): HousesApi {
     remove: async (houseId) => {
       await http.request<void>("DELETE", casa(houseId));
     },
+    // El mes que no viene no se manda: el servidor toma el mes en curso.
+    quota: (houseId, period) =>
+      http.request<Quota>("GET", `${casa(houseId)}/quota`, { query: { period } }),
   };
 }

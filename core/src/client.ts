@@ -24,6 +24,8 @@ import type { ContributionsApi, ExpensePaymentsApi, PurchasesApi } from "./payme
 import { contributionsApi, expensePaymentsApi, purchasesApi } from "./payments.ts";
 import type { RecoveryApi } from "./recovery.ts";
 import { recoveryApi } from "./recovery.ts";
+import type { RefundsApi } from "./refunds.ts";
+import { refundsApi } from "./refunds.ts";
 
 export interface Client {
   readonly http: Http;
@@ -41,6 +43,8 @@ export interface Client {
   readonly houses: HousesApi;
   /** Los miembros de una casa: roles, tesorero y bajas. */
   readonly members: MembersApi;
+  /** Las devoluciones de la casa: lo que el bote le devuelve a alguien. */
+  readonly refunds: RefundsApi;
   /** Los gastos de una casa: el catálogo y el reparto de los asignados. */
   readonly expenses: ExpensesApi;
   /** Los cargos de una casa: lo que se debe cada mes. */
@@ -75,6 +79,7 @@ export function createClient(opts: ClientOptions): Client {
     recovery: recoveryApi(http),
     houses: housesApi(http),
     members: membersApi(http),
+    refunds: refundsApi(http),
     expenses: expensesApi(http),
     charges: chargesApi(http),
     nameCorrections: nameCorrectionsApi(http),

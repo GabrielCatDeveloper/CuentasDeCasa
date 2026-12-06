@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 17:29_
+_Actualizado: 6/12/26, 17:37_
 
-**Tareas:** 80 de 86 hechas (93 %).
-**Ahora:** N10.3 — Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar) (en_curso, paso ejecutar).
+**Tareas:** 81 de 86 hechas (94 %).
+**Ahora:** N10.4 — Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,13 +22,13 @@ _Actualizado: 6/12/26, 17:29_
 ### Cola
 
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
-- N10.4 — Núcleo de lo previsto y lo pagado: la API de la cuota del mes, el modo de excedente y las devoluciones _(depende de N10.3)_
 - N10.5 — Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto _(depende de N10.4)_
 - N10.6 — Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva _(depende de N10.5)_
 - N10.7 — Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día _(depende de N10.6)_
 
 ### Últimos commits
 
+- `f7b2da7` feat(N10.3): Núcleo de lo previsto y lo pagado: la API de las correcciones del nombre de lo pagado (listar, aprobar y rechazar)
 - `ea32f0c` feat(N10.2): Núcleo de lo previsto y lo pagado: la API de no pagar un cargo, aplazar un cargo y corregir el nombre de lo pagado
 - `9c26e48` feat(N10.1): Núcleo de lo previsto y lo pagado: los tipos nuevos (correcciones, cuota, devoluciones, reservas, responsables) y la lógica pura de lo previsto, lo pagado y lo que sobra
 - `27101d2` plan(N10): Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote
@@ -36,7 +36,6 @@ _Actualizado: 6/12/26, 17:29_
 - `f9f899a` feat(N8.4): Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo
 - `0f16bc6` skills(partir-epicas): sondas fuera del repo y grep -F en los criterios
 - `a379562` feat(N8.3): Núcleo de saldos: la API del estado de los gastos y del resumen del mes
-- `4e777d3` feat(N8.2): Núcleo de saldos: la API del saldo de la casa y del detalle de una persona
 
 <!-- estado:fin -->
 
@@ -50,6 +49,8 @@ _Actualizado: 6/12/26, 17:29_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N10.4 (6/12/26): cerrada la API de la cuota del mes, el modo de excedente y las devoluciones (`houses.quota`, `members.setSurplus` y el nuevo `RefundsApi` de `core/src/refunds.ts`, más `client.refunds` y el export en `core/mod.ts`), con 5 tests contra el servidor real y 136 tests en verde · dudas: el brief pide una devolución de 100 a Bea con 201, pero en ese montaje solo Ana tiene crédito (Bea debe 2743) y el servidor responde 409 `refund_too_big`, así que la devolución con nota se le hace a Ana; los tres usuarios se registran con `{ name: "Ana" }` (y «Bea», «Carlos») para que el `name` salga como lo pide el brief.
 
 - N10.3 (6/12/26): cerrada la API de las correcciones del nombre de lo pagado (`NameCorrectionsApi` con `list`, `approve` y `reject` en `core/src/name-corrections.ts`, más `client.nameCorrections` y el export en `core/mod.ts`), con 3 tests contra el servidor real y 131 tests en verde · dudas: el export nuevo va justo después de la línea de `money.ts`, como manda el brief, pero en ese fichero `period.ts` y `plan.ts` van antes que `payments.ts` (el brief daba el orden inverso).
 

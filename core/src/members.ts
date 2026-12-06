@@ -1,5 +1,5 @@
 import type { Http } from "./http.ts";
-import type { Member, Role } from "./types.ts";
+import type { Member, Role, SurplusMode } from "./types.ts";
 
 export interface MembersApi {
   /** GET /houses/:houseId/members — los miembros de la casa. */
@@ -18,6 +18,8 @@ export interface MembersApi {
   leave(houseId: string): Promise<Member | null>;
   /** Cancela la baja de admin pendiente: vuelve el miembro a su rol de antes. */
   cancelDemotion(houseId: string, userId: string): Promise<Member>;
+  /** PUT /houses/:houseId/me/surplus — cambia el modo de excedente de quien llama. */
+  setSurplus(houseId: string, mode: SurplusMode): Promise<Member>;
 }
 
 /**
@@ -51,5 +53,8 @@ export function membersApi(http: Http): MembersApi {
     },
     cancelDemotion: (houseId, userId) =>
       http.request<Member>("DELETE", `${miembro(houseId, userId)}/pending-demotion`),
+    // El modo va en el cuerpo; es el de quien llama, no el que diga el cuerpo.
+    setSurplus: (houseId, mode) =>
+      http.request<Member>("PUT", `${casa(houseId)}/me/surplus`, { body: { mode } }),
   };
 }

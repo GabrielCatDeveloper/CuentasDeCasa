@@ -18,4 +18,5 @@ export * from "./src/period.ts";
 export * from "./src/plan.ts";
 export * from "./src/payments.ts";
 export * from "./src/recovery.ts";
+export * from "./src/refunds.ts";
 export * from "./src/types.ts";
