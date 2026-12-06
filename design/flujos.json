@@ -65,13 +65,14 @@
       "titulo": "8 · Añadir un gasto",
       "tarea": "D6",
       "pasos": [
-        { "pantalla": "Gastos", "accion": "Ana pulsa «Nuevo gasto»." },
+        { "pantalla": "Sin gastos", "accion": "Al principio «Piso Gràcia» no tiene gastos: Ana pulsa «Nuevo gasto»." },
         { "pantalla": "Nuevo gasto", "accion": "Fijo: el IBI, 600,00 € al año." },
         { "pantalla": "Nuevo gasto variable", "accion": "Variable: la luz no se sabe; pone que suele estar entre 60 y 90 € y se prevé con margen." },
         { "pantalla": "Nuevo gasto puntual", "accion": "Puntual: la pintura del salón, una vez." },
         { "pantalla": "Responsables del gasto", "accion": "Elige quién se hace responsable: Ana y Bea." },
         { "pantalla": "Gasto por aceptar", "accion": "El gasto ya cuenta; Bea tiene que aceptarlo." },
-        { "pantalla": "Te toca aceptar", "accion": "Bea lo ve y lo acepta (si lo rechaza, sale del reparto)." },
+        { "pantalla": "Te toca aceptar", "accion": "A Bea le sale el gasto por aceptar." },
+        { "pantalla": "Rechazar el gasto", "accion": "Si lo rechaza, sale del reparto y lo pagan los demás responsables. Esta vez lo acepta." },
         { "pantalla": "Gastos", "accion": "Listo." }
       ]
     },

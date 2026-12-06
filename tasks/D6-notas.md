@@ -124,3 +124,11 @@ los añade: `Casilla`, `Fila de persona`, `Fila de gasto`, `Fila de mes` y `Sele
 **Lo que hay que confirmar**: los nombres de esos conjuntos y de sus variantes, y que la
 `Fila de persona` traiga el distintivo de estado **ya puesto** (dentro de una instancia no se puede
 añadir una capa, solo cambiarla).
+
+## Respuestas del principal (06/12/2026)
+
+- **1–7 y 9–12**: aceptadas tal como están. Al editar no se cambia el tipo del gasto; el rango de
+  un variable sí se edita; el puntual lleva «¿Cuándo?» con un mes.
+- **8**: «Sin gastos» y «Rechazar el gasto» entran en el recorrido «8 · Añadir un gasto»: empieza en
+  «Sin gastos» (en lugar de «Gastos») y, tras «Te toca aceptar», sale «Rechazar el gasto» (lo que
+  pasaría si Bea lo rechazara). `design/flujos.json` y el brief de D6.6 ya lo dicen.
