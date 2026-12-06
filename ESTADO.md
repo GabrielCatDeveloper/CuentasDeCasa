@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 15:15_
+_Actualizado: 6/12/26, 15:21_
 
-**Tareas:** 67 de 74 hechas (91 %).
-**Ahora:** N7.2 — Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar) (en_curso, paso ejecutar).
+**Tareas:** 68 de 74 hechas (92 %).
+**Ahora:** N7.3 — Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 15:15_
 
 ### Cola
 
-- N7.3 — Núcleo de la cuenta personal: la API de deudas (listar, ver, crear, borrar, aceptar y rechazar) _(depende de N7.1 N7.2)_
 - N7.4 — Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta _(depende de N7.3)_
 - N7.5 — Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día _(depende de N7.4)_
 - N8 — Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo _(depende de E8 N7)_
@@ -30,6 +29,7 @@ _Actualizado: 6/12/26, 15:15_
 
 ### Últimos commits
 
+- `91038a8` feat(N7.2): Núcleo de la cuenta personal: la API de contactos (listar, crear, renombrar y borrar)
 - `3a7cc56` tasks(N7-notas.md): respuestas del principal a las notas de la épica
 - `5b4c957` feat(N7.1): Núcleo de la cuenta personal: los tipos de contactos, deudas, devoluciones y resumen, y la lógica pura (lo que queda y el resumen)
 - `41e5f23` plan(N7): Épica · Núcleo de la cuenta personal (contactos, deudas y devoluciones)
@@ -37,7 +37,6 @@ _Actualizado: 6/12/26, 15:15_
 - `e6d216e` skills: dos lecciones de las revisiones (tests que no muerden y la nota de ESTADO)
 - `c504c3a` feat(N6.4): Núcleo del bote: la API de las compras (una compra puntual crea el cargo y su pago en un paso)
 - `97dd933` feat(N6.3): Núcleo del bote: la API de los pagos de gastos (registrar, listar, ver, borrar, confirmar y rechazar)
-- `4621152` feat(N6.2): Núcleo del bote: la API de las aportaciones (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 
 <!-- estado:fin -->
 
@@ -51,6 +50,8 @@ _Actualizado: 6/12/26, 15:15_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N7.3 (6/12/26): cerrada la API de deudas (`DebtsApi` en `core/src/debts.ts` y `client.debts`): listar con filtro, ver, crear, borrar, aceptar y rechazar, con 8 tests contra el servidor real y 100 tests en verde · dudas: el helper `registered` pone de nombre el prefijo, así que Bea se registra con `{ name: "Bea" }` para que la contraparte salga con ese nombre; las devoluciones y `me.account()` siguen fuera (son de N7.4) y el servidor no da ninguna ruta para cambiar una deuda.
 
 - N7.2 (6/12/26): cerrada la API de contactos (`ContactsApi` en `core/src/contacts.ts` y `client.contacts`): listar, crear, renombrar y borrar, más los exports de `contacts.ts` y `debts.ts` en `core/mod.ts`, con 6 tests contra el servidor real y 92 tests en verde · dudas: la deuda del test «un contacto con deudas no se puede borrar» se apunta con una llamada directa a `POST /me/debts` (el `client.debts` es de N7.3); el servidor no tiene ruta para «ver un contacto», solo listar, crear, renombrar y borrar.
 
