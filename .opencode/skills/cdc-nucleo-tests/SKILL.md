@@ -45,7 +45,9 @@ Deno.test("un member no puede generar cargos", async () => {
 1. Cada función, al menos una vez, con lo que devuelve el servidor (campos y cifras).
 2. Los errores de la tabla del brief: `status` y `code` del `ApiError` (y `details[].field` en
    un 422).
-3. Que se manda bien lo opcional: un filtro que sí filtra, uno ausente que no se manda.
+3. Que se manda bien lo opcional: un filtro que sí filtra, uno ausente que no se manda. Un
+   filtro se prueba con **al menos dos** elementos en la casa y uno que el filtro deja fuera
+   (con uno solo, el test pasa igual sin filtro). Cada filtro, con la longitud y el id.
 4. La lógica pura, con `Deno.test` sin servidor y cifras a mano (`cdc-dinero`).
 
 ## Lo que no vale

@@ -52,6 +52,13 @@ Responde en el informe una línea por corrección: qué has cambiado y dónde.
 6. Tablas nuevas sin añadir al `TRUNCATE` de `resetDb` (servidor).
 7. Ficheros tocados fuera de `## Ficheros`; `deno.json`/`deno.lock` cambiados.
 8. Falta la nota en `ESTADO.md` o se ha tocado algo más de ese fichero.
+9. Un test que pasaría igual con el código roto: un filtro probado con **un solo** elemento (que
+   cumple el filtro y también lo cumpliría sin él), un orden probado con datos **ya** ordenados, o
+   un «guarda X» comprobado cuando X ya estaba puesto. M3 lo comprueba rompiendo el código a
+   propósito: cada test tiene que **fallar** si se quita lo que prueba (en un filtro, al menos dos
+   elementos y uno que el filtro deje fuera).
+10. En un reintento, **dos** notas de la tarea en `ESTADO.md`: la nota se **sustituye** (una sola
+    por tarea, 3 líneas como mucho), no se añade otra debajo.
 
 ## 6. El informe
 
