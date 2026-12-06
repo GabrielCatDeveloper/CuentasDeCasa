@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 10:15_
+_Actualizado: 6/12/26, 10:26_
 
-**Tareas:** 38 de 52 hechas (73 %).
-**Ahora:** D9.6 — Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar» (en_curso, paso ejecutar).
+**Tareas:** 39 de 52 hechas (75 %).
+**Ahora:** D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 6/12/26, 10:15_
 
 ### Cola
 
-- D9.7 — Prototipo: los recorridos 15 y 16 enteros, con sus vistas y su recorrido escrito _(depende de D9.6)_
 - D10 — Épica · Prototipo: historial de la casa, avisos por Telegram e invitar con un código _(depende de D9)_
 - F5 — Prototipo: corregir el nombre de algo ya pagado, con la aprobación de otra persona de la casa _(depende de F6)_
 - F7 — Prototipo: aire entre el avatar y el nombre, «Tú» al lado de la casilla, el interruptor de «Responsables» a la izquierda, botones de diálogo con margen y la cuota del mes en tono neutro _(depende de F6)_
@@ -37,6 +36,7 @@ _Actualizado: 6/12/26, 10:15_
 
 ### Últimos commits
 
+- `41ce7fb` feat(D9.6): Prototipo: las pantallas «Apuntar una devolución», «Devolución demasiado grande» y «Devolución por confirmar»
 - `bd6292e` feat(D9.5): Prototipo: las pantallas «Deuda» y «Deuda por aceptar»
 - `19d6ce0` feat(D9.4): Prototipo: las pantallas «Contactos», «Nuevo contacto» y «No se puede borrar el contacto»
 - `9ffdd4e` feat(D9.3): Prototipo: la pantalla «Apuntar una deuda»
@@ -44,7 +44,6 @@ _Actualizado: 6/12/26, 10:15_
 - `bacf5d9` D9: los totales de «Mis deudas» cuadran y «Apuntar una deuda» tiene dos versiones
 - `c9e2488` feat(D9.1): Prototipo: el componente «Botón pequeño» para los botones de la sección «Por aceptar»
 - `be25f71` plan(D9): Épica · Prototipo: la cuenta personal (deudas y contactos)
-- `3756bb0` feat(D8.6): Prototipo: la pantalla «No puedes salir con saldo» y los recorridos 11 y 13 enteros
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 6/12/26, 10:15_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D9.7 (6/12/26): cerrados los recorridos 15 y 16: su sección propia en «03 · Pantallas» con las seis pantallas en el orden de los pasos, sus pasos con miniatura en `design/FLUJO.md` y en `design/flujo.html`, y `vistas.py --estricto D9` sale con 0 sin que ninguno salga en «Recorridos pendientes» · las doce pantallas de D9 exportadas y revisadas una a una: nada cortado, nada solapado, ningún hueco sin cambiar y los estados «Pagado» y «Pendiente» con icono y texto.
+- D9.7 (6/12/26): dudas: la lista de imágenes del brief describe «Apuntar una deuda» con el importe vacío, la nota «Entradas del concierto» y el aviso azul, pero esa es la versión de «lo ve Bea»; la de Ana lleva «45,00 €», «Cena del sábado» y sin aviso, que es lo que decidió el principal (nota 2 de `tasks/D9-notas.md`) y lo que exige el criterio de D9.3 · en «Mis deudas» la tarjeta dice «Te deben 25,00 €» (no 45,00 €), también por decisión del principal (nota 1).
+- D9.7 (6/12/26): en «Sin recorrido» sigue «Pagar desde el bote sin ser tesorero», que no es de D9 y no está en `design/flujos.json` · `design/ui.fig` no sale byte a byte igual entre dos `make diseno` seguidos (ya lo era antes de esta tarea).
 
 - D9.6 (6/12/26): cerradas las tres pantallas («Pantalla · Apuntar una devolución» y «Pantalla · Devolución demasiado grande», de «Ventana · Formulario», y «Pantalla · Devolución por confirmar», de «Ventana · Detalle»), cada una con su «Contenido · …» en «04 · Contenidos» y la pestaña «Cuenta»; la ayuda «Quedan 20,00 €» va como texto aparte (el «Campo de importe» no tiene capa de ayuda) y en la pantalla del error ese texto no sale · lint con 0 errores, 0 avisos y 0 problemas de estructura, y el criterio pasa entero.
 - D9.6 (6/12/26): con `make diseno-vistas` el recorrido 16 de `design/FLUJO.md` sale entero (le faltaban estas tres pantallas): `design/flujos.json` no se ha tocado, así que a D9.7 solo le queda revisar el texto de los pasos · el criterio del prompt traía «5 de december de 2026» corrupto; el de `tasks/D9.6-devoluciones.md` dice «5 de diciembre de 2026» y es el que pasa.
