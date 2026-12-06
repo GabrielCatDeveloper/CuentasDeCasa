@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 16:45_
+_Actualizado: 6/12/26, 16:51_
 
-**Tareas:** 75 de 79 hechas (95 %).
-**Ahora:** N8.4 — Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo (en_curso, paso ejecutar).
+**Tareas:** 76 de 79 hechas (96 %).
+**Ahora:** N8.5 — Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,12 +21,12 @@ _Actualizado: 6/12/26, 16:45_
 
 ### Cola
 
-- N8.5 — Núcleo de saldos: el README del núcleo con la sección de los saldos y el ESTADO.md al día _(depende de N8.4)_
 - N9 — Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código _(depende de E11 N10)_
 - N10 — Épica · Núcleo de lo previsto y lo pagado, no pagar un cargo, aplazarlo, corregir el nombre de lo pagado, cuota del mes, devoluciones, responsables, variables con margen y reservas del bote _(depende de E14 N8)_
 
 ### Últimos commits
 
+- `f9f899a` feat(N8.4): Núcleo de saldos: el escenario de aceptación de punta a punta, solo con funciones del núcleo
 - `0f16bc6` skills(partir-epicas): sondas fuera del repo y grep -F en los criterios
 - `a379562` feat(N8.3): Núcleo de saldos: la API del estado de los gastos y del resumen del mes
 - `4e777d3` feat(N8.2): Núcleo de saldos: la API del saldo de la casa y del detalle de una persona
@@ -34,7 +34,6 @@ _Actualizado: 6/12/26, 16:45_
 - `6a1580d` feat(N8.1): Núcleo de saldos: los tipos del servidor (saldo de la casa, de una persona, estado de los gastos y resumen del mes) y la lógica pura del saldo
 - `309b0b6` plan(N8): Épica · Núcleo de saldos, estado de los gastos y resumen del mes; el escenario completo
 - `641b47f` feat(N7.5): Núcleo de la cuenta personal: el README del núcleo con la sección de la cuenta personal y el ESTADO.md al día
-- `20ab332` feat(N7.4): Núcleo de la cuenta personal: la API de devoluciones (devolver, confirmar y rechazar) y el resumen de la cuenta
 
 <!-- estado:fin -->
 
@@ -48,6 +47,8 @@ _Actualizado: 6/12/26, 16:45_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N8.5 (6/12/26): cerrado el README del núcleo con la sección «Saldos» (las cuatro funciones de `client.balances`, las dos puras, las seis cifras, la caja del bote, el estado de los gastos y el resumen del mes) y con «Las funciones del cliente»: los nueve grupos, cada función con su ruta del servidor; el `ESTADO.md` al día · dudas: `charges.list` también filtra por `status` («paid»/«unpaid») y la sección «Cargos» de antes no lo dice; no se toca aquí.
 
 - N8.4 (6/12/26): cerrado el escenario de aceptación de punta a punta en un solo `Deno.test` (`core/tests/escenario_test.ts`), solo con funciones del núcleo: los diez pasos, los saldos, la caja del bote, el estado de los gastos, los dos resúmenes de mes y la deuda de la cuenta personal; 123 tests en verde y el criterio entero pasa · dudas: ninguna; todas las cifras del brief cuadran con las del test del servidor.
 
