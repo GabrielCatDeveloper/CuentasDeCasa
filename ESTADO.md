@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 12:36_
+_Actualizado: 9/12/26, 12:54_
 
-**Tareas:** 99 de 102 hechas (97 %).
-**Ahora:** D11.5 — Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día» (en_curso, paso ejecutar).
+**Tareas:** 100 de 102 hechas (98 %).
+**Ahora:** D11.6 — Prototipo: el plan de pagos de una persona de la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,7 @@ _Actualizado: 9/12/26, 12:36_
 
 ### Cola
 
-- D11.6 — Prototipo: el plan de pagos de una persona de la casa _(depende de D11.5)_
+Vacía: el bucle espera tareas nuevas.
 
 ### Paradas
 
@@ -29,6 +29,7 @@ _Actualizado: 9/12/26, 12:36_
 
 ### Últimos commits
 
+- `47d956e` feat(D11.5): Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
 - `92f660f` feat(N11): Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
 - `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
 - `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
@@ -36,7 +37,6 @@ _Actualizado: 9/12/26, 12:36_
 - `fe35f1e` feat(D11.3): Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo
 - `6da1f25` feat(D11.2): Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse
 - `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
-- `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
 
 <!-- estado:fin -->
 
@@ -50,6 +50,8 @@ _Actualizado: 9/12/26, 12:36_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.6 (9/12/26): revisadas las dos pantallas del plan de pagos («Plan de pagos» en la `Ventana · Formulario` con los dos plazos, sus importes y fechas en una fila, el botón «Añadir un plazo» y la ayuda; «Casa con plan de pagos» en la `Ventana · App` con los dos plazos debajo de la tarjeta) y la fila «Plan de pagos» de «Miembro», que está bajo «Ingresos», sin avatar y con chevron; el criterio entero pasa y el lint da 0 errores, 0 avisos y 0 problemas de estructura · dudas: el código ya estaba en el árbol (lo dibujó D11.9, que necesitaba estas pantallas para el recorrido 19) y no lo he tocado; el brief dice que cada plazo es «un grupo (una `stack` vertical)» y lo he dejado plano, con el título y la fila sueltos en el contenido, como el «¿Cuánto suele ser?» y el «Fila · Rango» de «Nuevo gasto variable», porque las capas que nombra son esas siete y el grupo no tiene nombre; y el segundo plazo de la casa («50,00 € antes del 10 de enero») sale fuera de la tarjeta, porque dentro de una instancia no se pueden meter capas.
 
 - D11.5 (9/12/26): «Casa» dice «Aún tienes que poner en el bote» (90,00 €), «Casa con saldos» tiene la fila «Aún tienes que poner en el bote» (38,94 €) y está la pantalla «Casa al día» (✓ + «Estás al día») · dudas: el ✓ va dentro del componente «Tarjeta» (variante «Icono=Pagado»), así que he tocado `20-componentes.js`, que el brief no nombra; y el trazo del ✓ se llama «Trazo · check» porque el criterio lo busca por ese nombre (el del proyecto es «Trazo · Pagado», como los otros 31).
 
