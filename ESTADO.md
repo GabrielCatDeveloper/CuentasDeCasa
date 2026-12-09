@@ -5,37 +5,43 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 21:25_
+_Actualizado: 9/12/26, 21:53_
 
-**Tareas:** 102 de 107 hechas (95 %).
-**Ahora:** F9 — Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error (en_curso, paso ejecutar).
+**Tareas:** 103 de 113 hechas (91 %).
+**Ahora:** F10 — Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños») (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `████████░░` | 7/9 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `░░░░░░░░░░` | 0/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- F10 — Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños») _(depende de D11.8)_
+- D12 — Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten) _(depende de F11)_
 - F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada _(depende de D11.7)_
-- N12 — Épica · Núcleo del plan de pagos y de los precios por temporada de los gastos variables _(depende de E15 N11)_
-- N13 — Núcleo: quitar los avisos por Telegram (el servidor ya no los tiene) _(depende de E16 N12)_
+- L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
+- L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
+- L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
+- L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
+- L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
+- L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
+- L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `2d1d667` tasks(L, D12): la app pasa a vivir en los dispositivos, con popdata-server
+- `e5863b3` feat(F9): Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error
 - `3bd107a` tasks(N13): quitar los avisos por Telegram del núcleo
 - `1e700e5` feat(D11.4): Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
 - `3286dbb` tasks(F11): los plazos dentro de la tarjeta y «Cambiar meses» al lado
 - `785eab5` tasks(D11, F9, F10, N12): respuestas a las notas, criterio de D11.4 y arreglos
 - `9bd381c` feat(D11.6): Prototipo: el plan de pagos de una persona de la casa
 - `47d956e` feat(D11.5): Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
-- `92f660f` feat(N11): Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
-- `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
 
 <!-- estado:fin -->
 
@@ -49,6 +55,8 @@ _Actualizado: 9/12/26, 21:25_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F10 (9/12/26): las cuatro notas de la deuda ya son las que se escribieron («Entradas del concierto» en la fila de Bea y en «Deuda por aceptar», «Cena de cumpleaños · De 45,00 €» en la fila de Marta, «Cena de cumpleaños» en «Deuda»); la nota de Marta no cabía en el cuerpo de la fila (226 px en 218) y se salía el «€», así que las dos filas de «Abiertas» aprietan su separación a 8 px y la nota se ve entera; `design/ui.fig` regenerado, lint con 0 errores, 0 avisos y 0 problemas de estructura, criterio entero en verde y las miniaturas de `mis-deudas`, `deuda` y `deuda-por-aceptar` de `design/vistas/pantallas/` miradas: la nota entera, con su «€`, se ve · dudas: el campo «Nota (opcional)» de «Apuntar una deuda» (la de Ana, la deuda a Marta) sigue diciendo «Cena del sábado», así que ya no es la nota que se ve en «Deuda»; `56-apuntar-una-deuda.js` no está en los ficheros del brief, así que no lo he tocado.
 
 - F9 (9/12/26): cerrados los dos fallos: el botón del ojo del «Campo de contraseña» va siempre a la derecha del marco (el marco con `primaryAxisAlignItems = 'MAX'`, así que en las diez variantes del conjunto el ojo queda a 12 px del borde, esté el campo vacío o no) y el estado `Error` del «Campo» y del «Campo de contraseña» lleva el borde `danger` de 1 px (con la cruz y el texto de error que ya tenía); en «Registro con errores» las dos contraseñas salen escritas, «•••••» y «••••••••», con `Visible=No` · dudas: el «Campo de importe» en error ya llevaba el borde `danger`, pero de 2 px, así que el de los otros dos (1 px, el que pide el brief) se ve más fino al lado; he tocado `20-componentes.js`, que el brief sí nombra, pero el `Campo` de D2 (y no solo el de contraseña) lo cambia: en las otras pantallas salen con el borde rojo los tres campos en error («Campo · Id de la persona», «Campo · Código» y «Campo · ¿Cuánto le devuelves?»).
 

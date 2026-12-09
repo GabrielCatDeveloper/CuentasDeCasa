@@ -1,10 +1,10 @@
 ---
 id: F10
 titulo: Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D11.8
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make diseno && make diseno-lint && ! grep -rqE 'Las entradas del concierto|La cena del sábado' design/build/ && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const err = []; const textos = n => { const s = p.findAll(x => x.name === 'Pantalla · ' + n && x.type === 'INSTANCE')[0]; return s ? s.findAll(x => x.type === 'TEXT').map(x => x.characters) : null; }; const md = textos('Mis deudas'); if (!md) err.push('falta Mis deudas'); else { if (!md.includes('Entradas del concierto')) err.push('Mis deudas: falta la nota «Entradas del concierto»'); if (!md.includes('Cena de cumpleaños · De 45,00 €')) err.push('Mis deudas: la fila de Marta no dice «Cena de cumpleaños · De 45,00 €»'); } const d = textos('Deuda'); if (!d) err.push('falta Deuda'); else if (!d.includes('Cena de cumpleaños')) err.push('Deuda: la nota no es «Cena de cumpleaños»'); const dpa = textos('Deuda por aceptar'); if (!dpa) err.push('falta Deuda por aceptar'); else if (!dpa.includes('Entradas del concierto')) err.push('Deuda por aceptar: la nota no es «Entradas del concierto»'); if (err.length) throw new Error(err.join(' | '));" >/dev/null
 ---

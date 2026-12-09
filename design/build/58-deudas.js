@@ -36,7 +36,7 @@ function contenidoDeuda() {
 
     /* ---------- la nota ---------- */
 
-    parrafo(c, 'Texto · Nota', 'La cena del sábado', 'Pequeño', {
+    parrafo(c, 'Texto · Nota', 'Cena de cumpleaños', 'Pequeño', {
       color: 'text/secondary',
       width: ANCHO_FORMULARIO,
     });
@@ -93,7 +93,7 @@ function contenidoDeudaPorAceptar() {
 
     /* ---------- la nota y la fecha ---------- */
 
-    parrafo(c, 'Texto · Nota', 'Las entradas del concierto', 'Pequeño', {
+    parrafo(c, 'Texto · Nota', 'Entradas del concierto', 'Pequeño', {
       color: 'text/secondary',
       width: ANCHO_FORMULARIO,
     });

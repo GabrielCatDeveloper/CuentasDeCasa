@@ -3,10 +3,7 @@
 Lo genera `make diseno-vistas` desde `design/ui.fig` y `design/flujos.json`; no lo edites a
 mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el navegador.
 
-- [1 · Registro](#1-registro)
 - [2 · Entrar](#2-entrar)
-- [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
-- [4 · Recuperar el acceso con el archivo](#4-recuperar-el-acceso-con-el-archivo)
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
@@ -15,82 +12,26 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
 - [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
-- [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
-- [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
 - [18 · El precio sugerido](#18-el-precio-sugerido)
 - [19 · Un plan de pagos](#19-un-plan-de-pagos)
 - [Avisos por Telegram](#avisos-por-telegram)
-
-## 1 · Registro
-
-En la beta solo se registra quien tiene un enlace de invitación del bot de Telegram.
-
-**1. Registro** — Carlos abre el enlace de invitación del bot y rellena sus datos.
-
-[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
-
-**2. Registro con errores** — Se ha dejado los ingresos y no ha repetido bien la contraseña: se marca cada campo que falla.
-
-[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)
-
-**3. Sin casas** — Cuenta creada. Aún no está en ninguna casa.
-
-[![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
-
+- [Restablecer la contraseña con un enlace](#restablecer-la-contrasena-con-un-enlace)
 
 ## 2 · Entrar
 
-**1. Entrar** — Ana escribe su usuario y una contraseña equivocada.
+**1. Entrar** — Ana abre la app en su móvil y escribe una contraseña equivocada.
 
 [![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
 
-**2. Entrar con error** — El servidor dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige.
+**2. Entrar con error** — La app dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige.
 
 [![Entrar con error](vistas/miniaturas/entrar-con-error.png)](vistas/pantallas/entrar-con-error.png)
 
 **3. Mis casas** — Dentro: ve sus casas. Para crear otra, el «+» de abajo a la derecha.
-
-[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
-
-
-## 3 · Cambiar la contraseña
-
-**1. Perfil** — Ana entra en «Tu cuenta» y pulsa «Contraseña».
-
-[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
-
-**2. Cambiar la contraseña** — Pone la actual y la nueva. Se cierran sus otras sesiones.
-
-[![Cambiar la contraseña](vistas/miniaturas/cambiar-la-contrasena.png)](vistas/pantallas/cambiar-la-contrasena.png)
-
-**3. Perfil** — Vuelve a su cuenta.
-
-[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
-
-
-## 4 · Recuperar el acceso con el archivo
-
-**1. Entrar** — Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña».
-
-[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
-
-**2. Recuperar con el archivo** — Pulsa «Elegir el archivo» y elige el que descargó en «Tu cuenta».
-
-[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
-
-**3. Archivo no válido** — Si elige otro archivo, la app se lo dice.
-
-[![Archivo no válido](vistas/miniaturas/archivo-no-valido.png)](vistas/pantallas/archivo-no-valido.png)
-
-**4. Archivo elegido** — La app saca del archivo su usuario y el código. Pone la contraseña nueva dos veces.
-
-[![Archivo elegido](vistas/miniaturas/archivo-elegido.png)](vistas/pantallas/archivo-elegido.png)
-
-**5. Mis casas** — Dentro.
 
 [![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
 
@@ -120,11 +61,11 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
 
-**3. Añadir a alguien** — Pega el id que le ha pasado Carlos.
+**3. Añadir a alguien** — Pega el código de persona que le ha pasado Carlos.
 
 [![Añadir a alguien](vistas/miniaturas/anadir-a-alguien.png)](vistas/pantallas/anadir-a-alguien.png)
 
-**4. Añadir: no existe** — Si el id está mal, el servidor lo dice.
+**4. Añadir: no existe** — Si el código está mal, la app lo dice.
 
 [![Añadir: no existe](vistas/miniaturas/anadir-no-existe.png)](vistas/pantallas/anadir-no-existe.png)
 
@@ -139,7 +80,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
 
-**2. Perfil** — Copia su id y se lo pasa a Ana.
+**2. Perfil** — Copia su código de persona y se lo pasa a Ana.
 
 [![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
 
@@ -317,21 +258,6 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 [![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
 
 
-## 12 · Recuperar la cuenta con un contacto de confianza
-
-**1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
-
-[![Contacto de confianza](vistas/miniaturas/contacto-de-confianza.png)](vistas/pantallas/contacto-de-confianza.png)
-
-**2. Ayudar a recuperar** — Ana olvida la contraseña: Bea crea un enlace y se lo pasa.
-
-[![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
-
-**3. Restablecer con el enlace** — Ana abre el enlace y pone una contraseña nueva.
-
-[![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
-
-
 ## 13 · Roles, tesorero y salir de una casa
 
 **1. Miembros** — Ana pulsa en Bea: desde su ficha le cambia el rol o la quita de la casa.
@@ -373,7 +299,7 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 
 ## 14 · Una invitación que ya no vale
 
-**1. Invitación no válida** — El enlace ya se usó o caducó: hay que pedir otro.
+**1. Invitación no válida** — La invitación ya se usó, caducó o la anularon: hay que pedir otra en el bot.
 
 [![Invitación no válida](vistas/miniaturas/invitacion-no-valida.png)](vistas/pantallas/invitacion-no-valida.png)
 
@@ -434,29 +360,6 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Devolución por confirmar](vistas/miniaturas/devolucion-por-confirmar.png)](vistas/pantallas/devolucion-por-confirmar.png)
 
 
-## 17 · Invitar a Carlos con un código
-
-**1. Invitar con un código** — Ana crea un código de miembro para una persona.
-
-[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
-
-**2. Código de invitación** — Se lo pasa a Carlos por WhatsApp. Solo se ve ahora.
-
-[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
-
-**3. Entrar con un código** — Carlos lo escribe en la app.
-
-[![Entrar con un código](vistas/miniaturas/entrar-con-un-codigo.png)](vistas/pantallas/entrar-con-un-codigo.png)
-
-**4. Código no válido** — Bea prueba el mismo código: ya está gastado.
-
-[![Código no válido](vistas/miniaturas/codigo-no-valido.png)](vistas/pantallas/codigo-no-valido.png)
-
-**5. Historial** — En el historial de la casa se ve quién entró y qué ha pasado.
-
-[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
-
-
 ## 18 · El precio sugerido
 
 **1. Precio sugerido** — El saco de los gatos costó más que lo previsto: la app propone cambiarlo.
@@ -500,8 +403,77 @@ Descartado de momento (08/12/2026): no se desarrolla.
 [![Telegram enlazado](vistas/miniaturas/telegram-enlazado.png)](vistas/pantallas/telegram-enlazado.png)
 
 
+### Restablecer la contraseña con un enlace
+
+Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el archivo o se recupera con un contacto de confianza.
+
+**1. Restablecer con el enlace** — Ana abría el enlace de su contacto de confianza y ponía una contraseña nueva.
+
+[![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
+
+
+## Recorridos pendientes
+
+- **1 · Registro**: faltan Guarda tu archivo
+- **3 · Cambiar la contraseña**: faltan Guarda tu archivo
+- **4 · Entrar en otro dispositivo con el archivo**: faltan Archivo con la contraseña mala, Entrar con el archivo, Trayendo tus casas
+- **12 · Recuperar la cuenta con un contacto de confianza**: faltan Recuperar con un contacto
+- **17 · Invitar a Carlos con un código**: faltan Esperando a que te acepten
+
 ## Pantallas que no están en ningún recorrido
+
+**Archivo elegido**
+
+[![Archivo elegido](vistas/miniaturas/archivo-elegido.png)](vistas/pantallas/archivo-elegido.png)
+
+**Archivo no válido**
+
+[![Archivo no válido](vistas/miniaturas/archivo-no-valido.png)](vistas/pantallas/archivo-no-valido.png)
+
+**Ayudar a recuperar**
+
+[![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
+
+**Cambiar la contraseña**
+
+[![Cambiar la contraseña](vistas/miniaturas/cambiar-la-contrasena.png)](vistas/pantallas/cambiar-la-contrasena.png)
+
+**Contacto de confianza**
+
+[![Contacto de confianza](vistas/miniaturas/contacto-de-confianza.png)](vistas/pantallas/contacto-de-confianza.png)
+
+**Código de invitación**
+
+[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
+
+**Código no válido**
+
+[![Código no válido](vistas/miniaturas/codigo-no-valido.png)](vistas/pantallas/codigo-no-valido.png)
+
+**Entrar con un código**
+
+[![Entrar con un código](vistas/miniaturas/entrar-con-un-codigo.png)](vistas/pantallas/entrar-con-un-codigo.png)
+
+**Historial**
+
+[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
+
+**Invitar con un código**
+
+[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
+**Recuperar con el archivo**
+
+[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
+
+**Registro**
+
+[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
+
+**Registro con errores**
+
+[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)

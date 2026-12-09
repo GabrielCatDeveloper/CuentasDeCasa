@@ -174,7 +174,7 @@ function contenidoMisDeudas() {
       'Fila · Bea',
       'Bea dice que le debes 20,00 €',
       null,
-      'Las entradas del concierto',
+      'Entradas del concierto',
     );
     inicialesEn(bea, 'B');
     /* La fila va dentro de la tarjeta: sin borde ni fondo propios y sin su
@@ -214,11 +214,18 @@ function contenidoMisDeudas() {
       'Fila · Marta',
       'Marta te debe',
       '25,00 €',
-      'La cena del sábado · De 45,00 €',
+      'Cena de cumpleaños · De 45,00 €',
     );
     inicialesEn(marta, 'M');
     const carlos = filaDeDeudaEn(c, 'Fila · Carlos', 'Debes a Carlos', '20,00 €', null);
     inicialesEn(carlos, 'C');
+
+    /* La nota de Marta («Cena de cumpleaños · De 45,00 €», 226 px) no cabía en
+     * el cuerpo de la fila (218 px) y se salía el «€». Las dos filas de
+     * «Abiertas» aprietan su separación a 8 px: así la nota cabe entera y las
+     * dos filas no quedan desalineadas entre sí. */
+    marta.itemSpacing = ESPACIO_2;
+    carlos.itemSpacing = ESPACIO_2;
 
     /* ---------- los dos botones de abajo ---------- */
 
