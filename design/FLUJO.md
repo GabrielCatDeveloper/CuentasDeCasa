@@ -14,6 +14,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
+- [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
@@ -21,6 +22,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
 - [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
 - [18 · El precio sugerido](#18-el-precio-sugerido)
+- [19 · Un plan de pagos](#19-un-plan-de-pagos)
 - [Avisos por Telegram](#avisos-por-telegram)
 
 ## 1 · Registro
@@ -276,6 +278,45 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 [![Corrección por aprobar](vistas/miniaturas/correccion-por-aprobar.png)](vistas/pantallas/correccion-por-aprobar.png)
 
 
+## 11 · Lo que te toca y los saldos
+
+**1. Casa con saldos** — Carlos entra en la casa: aún tiene que poner 38,94 € en el bote.
+
+[![Casa con saldos](vistas/miniaturas/casa-con-saldos.png)](vistas/pantallas/casa-con-saldos.png)
+
+**2. Tu cuota** — Pulsa «Aún tienes que poner en el bote»: lo que le toca, con lo que tenía a favor descontado.
+
+[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)
+
+**3. Lo que me sobre** — Elige qué hacer con lo que le sobre: descontarlo o que se lo devuelvan.
+
+[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
+
+**4. Poner dinero** — Pone su parte en el bote.
+
+[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
+
+**5. Aportación por confirmar** — Ana, tesorera, lo confirma.
+
+[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
+
+**6. Casa al día** — Ya lo ha puesto todo: la casa le dice que está al día.
+
+[![Casa al día](vistas/miniaturas/casa-al-dia.png)](vistas/pantallas/casa-al-dia.png)
+
+**7. Saldos** — Quién ha puesto más y quién menos.
+
+[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
+
+**8. Saldo de una persona** — El detalle de Bea.
+
+[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
+
+**9. Devolver lo que sobra** — Bea pidió que se lo devolvieran: Ana se lo devuelve del bote.
+
+[![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
+
+
 ## 12 · Recuperar la cuenta con un contacto de confianza
 
 **1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
@@ -423,7 +464,26 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Precio sugerido](vistas/miniaturas/precio-sugerido.png)](vistas/pantallas/precio-sugerido.png)
 
 
-## Avisos por Telegram
+## 19 · Un plan de pagos
+
+Un admin parte en plazos lo que alguien tiene que poner en el bote.
+
+**1. Miembro** — Bea no llega a poner los 90,00 € este mes: Ana abre su ficha y pulsa «Plan de pagos».
+
+[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
+
+**2. Plan de pagos** — Lo parte en dos plazos: 40,00 € antes del 10 de diciembre y 50,00 € antes del 10 de enero.
+
+[![Plan de pagos](vistas/miniaturas/plan-de-pagos.png)](vistas/pantallas/plan-de-pagos.png)
+
+**3. Casa con plan de pagos** — Bea ve en la casa qué tiene que poner y cuándo.
+
+[![Casa con plan de pagos](vistas/miniaturas/casa-con-plan-de-pagos.png)](vistas/pantallas/casa-con-plan-de-pagos.png)
+
+
+## Descartado de momento
+
+### Avisos por Telegram
 
 Descartado de momento (08/12/2026): no se desarrolla.
 
@@ -440,45 +500,8 @@ Descartado de momento (08/12/2026): no se desarrolla.
 [![Telegram enlazado](vistas/miniaturas/telegram-enlazado.png)](vistas/pantallas/telegram-enlazado.png)
 
 
-## Recorridos pendientes
-
-- **11 · Lo que te toca y los saldos**: faltan Casa al día
-- **19 · Un plan de pagos**: faltan Casa con plan de pagos, Plan de pagos
-
 ## Pantallas que no están en ningún recorrido
-
-**Aportación por confirmar**
-
-[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
-
-**Casa con saldos**
-
-[![Casa con saldos](vistas/miniaturas/casa-con-saldos.png)](vistas/pantallas/casa-con-saldos.png)
-
-**Devolver lo que sobra**
-
-[![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
-
-**Lo que me sobre**
-
-[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
-
-**Poner dinero**
-
-[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
-
-**Saldo de una persona**
-
-[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
-
-**Saldos**
-
-[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
-
-**Tu cuota**
-
-[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)

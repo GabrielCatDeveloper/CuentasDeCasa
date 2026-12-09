@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Miniaturas de cada pantalla y el recorrido pantalla a pantalla.
 
-Exporta cada «Pantalla · …» de la página «03 · Pantallas» de design/ui.fig:
+Exporta cada «Pantalla · …» de las páginas «03 · Pantallas» y «05 · Descartado»
+de design/ui.fig:
   design/vistas/miniaturas/<pantalla>.png   (a la mitad: 195 × 422)
   design/vistas/pantallas/<pantalla>.png    (a tamaño real: 390 × 844)
 y, con los recorridos de design/flujos.json, escribe:
@@ -11,7 +12,8 @@ y, con los recorridos de design/flujos.json, escribe:
 Un recorrido que nombra una pantalla que aún no existe se apunta como pendiente; con
 --estricto (cuando ya deberían estar todas) eso es un fallo. Un recorrido con "tarea": "D7"
 es de una épica que viene después: --estricto solo lo exige si se nombra
-(--estricto D7). Uso: make diseno-vistas
+(--estricto D7). Un recorrido con "descartado": true (lo que se ha dejado fuera de momento)
+sale al final, bajo el título «Descartado de momento» y sin número. Uso: make diseno-vistas
 """
 import json, os, re, shutil, subprocess, sys, tempfile, unicodedata
 
@@ -19,6 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FIG = os.path.join(ROOT, "design", "ui.fig")
 VISTAS = os.path.join(ROOT, "design", "vistas")
 PREFIJO = "Pantalla · "
+PAGINAS = ("03 · Pantallas", "05 · Descartado")
 
 
 def slug(nombre):
@@ -27,14 +30,28 @@ def slug(nombre):
 
 
 def pantallas():
-    out = subprocess.run(
-        # Sin --limit, find se queda en 100 resultados, y cuenta también las instancias de dentro
-        # de cada pantalla: con más de una docena de pantallas se perdían.
-        ["openpencil", "find", FIG, "--page", "03 · Pantallas", "--type", "INSTANCE", "--json",
-         "--limit", "1000000"],
-        check=True, capture_output=True, text=True).stdout
-    nodos = json.loads(out[out.index("["):]) if "[" in out else []
-    return {n["name"][len(PREFIJO):]: n["id"] for n in nodos if n["name"].startswith(PREFIJO)}
+    """Las pantallas de las dos páginas del prototipo.
+
+    Devuelve el mapa de las pantallas (nombre → id) y los nombres de las que están en
+    la página «05 · Descartado»: esas no se listan como sueltas, porque lo que se ha
+    dejado fuera de momento no va en ningún recorrido."""
+    nodos, descartadas = {}, set()
+    for pagina in PAGINAS:
+        out = subprocess.run(
+            # Sin --limit, find se queda en 100 resultados, y cuenta también las instancias de dentro
+            # de cada pantalla: con más de una docena de pantallas se perdían.
+            ["openpencil", "find", FIG, "--page", pagina, "--type", "INSTANCE", "--json",
+             "--limit", "1000000"],
+            check=True, capture_output=True, text=True).stdout
+        encontrados = json.loads(out[out.index("["):]) if "[" in out else []
+        for n in encontrados:
+            if not n["name"].startswith(PREFIJO):
+                continue
+            nombre = n["name"][len(PREFIJO):]
+            nodos[nombre] = n["id"]
+            if pagina == "05 · Descartado":
+                descartadas.add(nombre)
+    return nodos, descartadas
 
 
 def exportar(nodos):
@@ -83,8 +100,17 @@ def markdown(flujos, nodos, sueltas, pendientes):
          "mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el navegador.", ""]
     for f in flujos:
         l.append(f"- [{f['titulo']}](#{slug(f['titulo'])})")
+    descartado_abierto = False
     for f in flujos:
-        l += ["", f"## {f['titulo']}", ""]
+        # Lo que se ha dejado fuera de momento va al final, bajo su propio título y sin número.
+        if f.get("descartado"):
+            if not descartado_abierto:
+                l += ["", "## Descartado de momento"]
+                descartado_abierto = True
+            titulo = "### "
+        else:
+            titulo = "## "
+        l += ["", titulo + f["titulo"], ""]
         if f.get("descripcion"):
             l += [f["descripcion"], ""]
         for i, p in enumerate(f["pasos"], 1):
@@ -204,7 +230,7 @@ pintar();
 
 def main():
     flujos = json.load(open(os.path.join(ROOT, "design", "flujos.json")))["flujos"]
-    nodos = pantallas()
+    nodos, descartadas = pantallas()
     estricto = "--estricto" in sys.argv
     tareas = set(sys.argv[sys.argv.index("--estricto") + 1:]) if estricto else set()
     completos, pendientes = [], []
@@ -216,9 +242,14 @@ def main():
         print("✗ los recorridos nombran pantallas que no existen: "
               + "; ".join(f"{f['titulo']}: {', '.join(x)}" for f, x in exigidos))
         return 1
-    flujos = completos
+    # Lo que se ha dejado fuera de momento va al final y sin número.
+    flujos = ([f for f in completos if not f.get("descartado")]
+              + [f for f in completos if f.get("descartado")])
     usadas = {p["pantalla"] for f in flujos for p in f["pasos"]}
-    sueltas = sorted(n for n in nodos if n not in usadas and not n.startswith("Muestra de "))
+    # Las pantallas de «05 · Descartado» no se listan como sueltas: lo que se ha dejado
+    # fuera de momento no va en ningún recorrido, pero tampoco es una pantalla perdida.
+    sueltas = sorted(n for n in nodos
+                     if n not in usadas and not n.startswith("Muestra de ") and n not in descartadas)
     exportar(nodos)
     open(os.path.join(ROOT, "design", "FLUJO.md"), "w").write(markdown(flujos, nodos, sueltas, pendientes))
     open(os.path.join(ROOT, "design", "flujo.html"), "w").write(visor(flujos, nodos, sueltas))

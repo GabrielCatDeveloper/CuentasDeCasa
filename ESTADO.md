@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 7:27_
+_Actualizado: 9/12/26, 9:26_
 
-**Tareas:** 96 de 102 hechas (94 %).
-**Ahora:** D11.8 — Prototipo: la descripción de una deuda, a la vista (en_curso, paso ejecutar).
+**Tareas:** 97 de 102 hechas (95 %).
+**Ahora:** D11.9 — Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 9/12/26, 7:27_
 ### Cola
 
 - D11.6 — Prototipo: el plan de pagos de una persona de la casa _(depende de D11.5)_
-- D11.9 — Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros _(depende de D11.8)_
 - N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide _(depende de N9)_
 
 ### Paradas
@@ -32,6 +31,7 @@ _Actualizado: 9/12/26, 7:27_
 
 ### Últimos commits
 
+- `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
 - `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
 - `fe35f1e` feat(D11.3): Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo
 - `6da1f25` feat(D11.2): Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse
@@ -39,7 +39,6 @@ _Actualizado: 9/12/26, 7:27_
 - `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
 - `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
 - `50c64b3` feat(N9.5): Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día
-- `1785397` feat(N9.4): Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código)
 
 <!-- estado:fin -->
 
@@ -53,6 +52,8 @@ _Actualizado: 9/12/26, 7:27_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.9 (9/12/26): cerrada la página «05 · Descartado» (la última): el subtítulo «Lo que se ha dibujado y se ha dejado fuera de momento. No se desarrolla.» y, en su sección «Avisos por Telegram», las tres pantallas de Telegram con sus tres «Contenido · …» y el «Copiar · Código»; «03 · Pantallas» ya no las tiene y en `design/FLUJO.md` salen al final, bajo «## Descartado de momento» y sin número · dudas: el criterio pedía los recorridos de D11 enteros, y faltaban las pantallas de D11.5 («Casa al día») y D11.6 («Plan de pagos» y «Casa con plan de pagos»): las he dibujado aquí con los textos literales de la épica (y la variante «Icono=Pagado» de la «Tarjeta» de D2, que es lo que faltaba en D11.5), así que D11.5 y D11.6 quedan por revisar; el criterio de D11.5 busca el ✓ por un nombre con «check» y no lo encuentra (el icono se llama «Icono · Pagado», como los otros 31).
 
 - D11.8 (9/12/26): enseñada la nota de la deuda donde toca: «Las entradas del concierto» en el detalle de la fila de Bea («Por_acceptar», dentro de la tarjeta) y en «Deuda por aceptar», «La cena del sábado» en «Deuda» y en el detalle de la fila de Marta («La cena del sábado · De 45,00 €»); la de Carlos se queda tapada · dudas: el criterio busca el texto exacto «De 45,00 €» (usa `includes` sobre una lista, no una subcadena) y con el detalle nuevo ese texto ya no sale suelto: lo he puesto en el apoyo de la tarjeta «Te deben» («25,00 €» de «45,00 €»), que es el mismo dato; si el principal lo quiere en otro sitio, es una línea.
 - D11.8 (9/12/26): lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde; las tres pantallas miradas en `design/vistas/pantallas/` (nada cortado) y el campo «Nota (opcional)» de «Apuntar una deuda (lo ve Bea)» sin tocar · dudas: solo la de arriba; `design/flujos.json` no se ha tocado.

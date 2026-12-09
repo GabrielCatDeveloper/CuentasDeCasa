@@ -25,6 +25,10 @@ async function main() {
   pPantallas.name = '03 · Pantallas';
   const pContenidos = figma.createPage();
   pContenidos.name = '04 · Contenidos';
+  /* Lo que se ha dibujado y se ha dejado fuera de momento: no se desarrolla,
+   * pero se queda en el prototipo para verlo. */
+  const pDescartado = figma.createPage();
+  pDescartado.name = '05 · Descartado';
 
   buildFundamentos(pFundamentos);
   buildComponents(pComponentes);
@@ -50,14 +54,16 @@ async function main() {
   buildDeudas(pPantallas);
   buildDevoluciones(pPantallas);
   buildHistorial(pPantallas);
-  buildTelegram(pPantallas);
+  buildTelegram(pDescartado);
   buildInvitaciones(pPantallas);
   buildEntrarConUnCodigo(pPantallas);
   buildPrecioSugerido(pPantallas);
+  buildPlanDePagos(pPantallas);
   buildCorregirNombre(pPantallas);
 
-  /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas. */
-  const recorridos = ordenarPorRecorridos(pPantallas);
+  /* Las pantallas, agrupadas por recorrido: al final, cuando ya están todas.
+   * Los recorridos descartados van a su propia página («05 · Descartado»). */
+  const recorridos = ordenarPorRecorridos(pPantallas, pDescartado);
 
   figma.currentPage = pFundamentos;
 

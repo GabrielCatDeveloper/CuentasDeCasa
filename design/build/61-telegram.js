@@ -4,8 +4,11 @@
  * el código al bot y el aviso de que ya está enlazado.
  *
  * Las tres son instancias de «Ventana · Detalle» con el hueco cambiado por su
- * propio componente «Contenido · …» (página «04 · Contenidos»), hecho solo de
+ * propio componente «Contenido · …» (página «05 · Descartado»), hecho solo de
  * instancias de los componentes de D2 y de textos.
+ *
+ * Van en la página «05 · Descartado» porque lo que se ha dibujado y se ha
+ * dejado fuera de momento no se desarrolla: no sale en «03 · Pantallas».
  * ========================================================================== */
 
 /* ---------- los contenidos ---------- */
@@ -107,21 +110,29 @@ function contenidoCopiarElCodigo() {
 /* ---------- buildTelegram ---------- */
 
 /**
- * Crea los contenidos y las pantallas de los avisos por Telegram: pedirlos,
- * mandarle el código al bot y el aviso de que ya está enlazado.
+ * Crea el texto de la página, los contenidos y las pantallas de los avisos por
+ * Telegram: pedirlos, mandarle el código al bot y el aviso de que ya está
+ * enlazado.
  *
- * @param {object} page  la página «03 · Pantallas»
+ * Todo va en la página «05 · Descartado»: lo que se ha dibujado y se ha dejado
+ * fuera de momento no se desarrolla.
+ *
+ * @param {object} page  la página «05 · Descartado»
  */
 function buildTelegram(page) {
-  const paginaContenidos = paginaPorNombre('04 · Contenidos');
-  figma.currentPage = paginaContenidos;
+  figma.currentPage = page;
 
-  /* Los contenidos, al final de los que ya hay en la página. */
-  let y = 0;
-  paginaContenidos.children.forEach((nodo) => {
-    y = Math.max(y, nodo.y + nodo.height);
-  });
-  y += ESPACIO_8;
+  /* El texto de la página, arriba del todo, con el estilo del subtítulo de
+   * «00 · Fundamentos». */
+  const subtitulo = texto(page, {
+    name: 'Subtítulo · Descartado',
+    characters: 'Lo que se ha dibujado y se ha dejado fuera de momento. No se desarrolla.',
+    size: 16,
+    weight: 'Regular',
+    fills: [tok('text/secondary')],
+    x: 40,
+    y: 40,
+  }, 'Cuerpo');
 
   const piezas = [
     ['Avisos por Telegram', contenidoAvisosPorTelegram()],
@@ -129,8 +140,7 @@ function buildTelegram(page) {
     ['Telegram enlazado', contenidoTelegramEnlazado()],
   ];
 
-  /* Las pantallas, a la derecha de las que ya hay. */
-  figma.currentPage = page;
+  /* Las pantallas, a la derecha de lo que ya hay en la página. */
   let x = 0;
   page.children.forEach((nodo) => {
     x = Math.max(x, nodo.x + nodo.width);
@@ -153,19 +163,20 @@ function buildTelegram(page) {
     x += ANCHO_PANTALLA + ESPACIO_8;
   });
 
-  /* Los contenidos se colocan al final: al cambiar el hueco, su alto crece. */
-  figma.currentPage = paginaContenidos;
+  /* Los contenidos, en una columna debajo del texto de la página. Se colocan
+   * al final: al cambiar el hueco, su alto crece. */
+  let y = subtitulo.y + subtitulo.height + ESPACIO_8;
   piezas.forEach(([, pieza]) => {
-    pieza.x = 0;
+    pieza.x = 40;
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
   });
 
-  /* El componente del botón de copiar también se queda en la página de los
-   * contenidos: la ranura de la tarjeta solo admite instancias. */
-  const copia = paginaContenidos.children.find((nodo) => nodo.name === 'Copiar · Código');
+  /* El componente del botón de copiar también se queda en esta página: la
+   * ranura de la tarjeta solo admite instancias. */
+  const copia = page.children.find((nodo) => nodo.name === 'Copiar · Código');
   if (copia) {
-    copia.x = 0;
+    copia.x = 40;
     copia.y = y;
   }
 }

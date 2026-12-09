@@ -1,7 +1,7 @@
 /* =============================================================================
  * CuentasDeCasa — generador del prototipo en OpenPencil
  * 53-devolver-y-casa.js — la devolución de lo que sobra a Bea y la casa con las
- * filas de este mes, los saldos y las reservas.
+ * filas de lo que queda por poner, los saldos y las reservas.
  *
  * Las dos pantallas son instancias de su ventana con el hueco cambiado por su
  * propio componente «Contenido · …» (página «04 · Contenidos»), hecho solo de
@@ -43,8 +43,8 @@ function contenidoDevolverLoQueSobra() {
 /**
  * «Casa con saldos»: la casa de D5 con tres filas más.
  *
- * Las tres primeras filas son las nuevas: lo que tiene que poner Carlos este
- * mes, los saldos de cada uno y el dinero que el bote tiene apartado para los
+ * Las tres primeras filas son las nuevas: lo que queda por poner en el bote,
+ * los saldos de cada uno y el dinero que el bote tiene apartado para los
  * gastos grandes. Las de D5 (los miembros, los gastos y el reparto) se quedan
  * al final, igual que están.
  *
@@ -52,11 +52,17 @@ function contenidoDevolverLoQueSobra() {
  */
 function contenidoCasaConSaldos() {
   return contenido('Contenido · Casa con saldos', ANCHO_FORMULARIO, (c) => {
-    /* La fila de este mes dice lo que tiene que poner Carlos: no hace falta la
-     * tarjeta de importe de la pantalla «Casa», porque el texto ya lo dice y
-     * con el signo no depende del color. */
-    const esteMes = filaEn(c, 'Fila · Este mes', 'Simple', 'Este mes', 'Te toca poner 38,94 €');
-    sinAvatar(esteMes);
+    /* La fila de lo que queda por poner en el bote: el importe va con su
+     * texto, para que no dependa del color. No hace falta la tarjeta de
+     * importe de la pantalla «Casa»: aquí el texto ya lo dice. */
+    const faltaPoner = filaEn(
+      c,
+      'Fila · Aún tienes que poner',
+      'Simple',
+      'Aún tienes que poner en el bote',
+      '38,94 €',
+    );
+    sinAvatar(faltaPoner);
 
     const saldos = filaEn(c, 'Fila · Saldos', 'Simple', 'Saldos', null);
     sinAvatar(saldos);

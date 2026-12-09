@@ -309,7 +309,7 @@ function interruptorEn(padre, nombre, valor, etiqueta) {
  * @param {string} apoyo    la línea de abajo (si no, no se ve)
  */
 function tarjetaEn(padre, nombre, titulo, apoyo) {
-  const tarjeta = COMP['Tarjeta'].createInstance();
+  const tarjeta = variante('Tarjeta', { Icono: 'Ninguno' }).createInstance();
   tarjeta.name = nombre;
   padre.appendChild(tarjeta);
   tarjeta.layoutSizingHorizontal = 'FILL';

@@ -216,22 +216,47 @@ function contenidoCrearUnaCasa() {
   });
 }
 
-/** «Casa»: lo que debes este mes y las tres secciones de la casa. */
+/** «Casa»: lo que queda por poner en el bote y las tres secciones de la casa. */
 function contenidoCasa() {
   return contenido('Contenido · Casa', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta del mes: el importe va en rojo (tono «Debe») y el texto
-     * «Este mes debes» dice lo mismo, para que no dependa del color. */
+    /* La tarjeta de lo que falta: el importe va en rojo (tono «Debe») y la
+     * etiqueta «Aún tienes que poner en el bote» lo dice con palabras, para
+     * que no dependa del color. */
     const debe = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Normal' }).createInstance();
-    debe.name = 'Tarjeta · Este mes debes';
+    debe.name = 'Tarjeta · Aún tienes que poner';
     c.appendChild(debe);
     debe.layoutSizingHorizontal = 'FILL';
     const etiqueta = debe.findOne((x) => x.name === 'Texto · Etiqueta');
-    if (etiqueta) etiqueta.characters = 'Este mes debes';
+    if (etiqueta) etiqueta.characters = 'Aún tienes que poner en el bote';
     const importe = debe.findOne((x) => x.name === 'Texto · Importe');
     if (importe) importe.characters = '90,00 €';
     const apoyo = debe.findOne((x) => x.name === 'Texto · Apoyo');
     if (apoyo) apoyo.visible = false;
 
+    const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
+    sinAvatar(miembros);
+    const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
+    sinAvatar(gastos);
+    const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos a partes iguales · Variables por ingresos');
+    sinAvatar(reparto);
+  });
+}
+
+/** «Casa al día»: no queda nada por poner en el bote. */
+function contenidoCasaAlDia() {
+  return contenido('Contenido · Casa al día', ANCHO_FORMULARIO, (c) => {
+    /* La tarjeta lleva el ✓ de pagado con el título: el estado no puede
+     * distinguirse solo por el color. */
+    const tarjeta = variante('Tarjeta', { Icono: 'Pagado' }).createInstance();
+    tarjeta.name = 'Tarjeta · Estás al día';
+    c.appendChild(tarjeta);
+    tarjeta.layoutSizingHorizontal = 'FILL';
+    const titulo = tarjeta.findOne((x) => x.name === 'Texto · Título');
+    if (titulo) titulo.characters = 'Estás al día';
+    const apoyo = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
+    if (apoyo) apoyo.characters = 'No te queda nada por poner en el bote.';
+
+    /* Las tres secciones de la casa, las mismas que en la pantalla «Casa». */
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
     sinAvatar(miembros);
     const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
@@ -312,6 +337,10 @@ function contenidoMiembro() {
      * quien mira la ficha es admin. */
     const ingresos = filaEn(c, 'Fila · Ingresos', 'Simple', 'Ingresos', 'Trabaja · 1.800,00 € al mes');
     sinAvatar(ingresos);
+    /* La fila del plan de pagos: Bea no llega a ponerlo todo este mes, así que
+     * Ana le parte lo que debe en plazos. */
+    const plan = filaEn(c, 'Fila · Plan de pagos', 'Simple', 'Plan de pagos', 'Sin plan');
+    sinAvatar(plan);
     botonEn(c, 'Botón · Quitar de la casa', 'Peligro', 'Quitar de la casa')
       .layoutSizingHorizontal = 'FILL';
   });
@@ -379,6 +408,7 @@ function buildCasas(page) {
       'pestana': 'Inicio',
     }],
     ['Ventana · App', 'Casa', contenidoCasa, { Casa: 'Piso Gràcia' }, { 'pestana': 'Inicio' }],
+    ['Ventana · App', 'Casa al día', contenidoCasaAlDia, { Casa: 'Piso Gràcia' }, { 'pestana': 'Inicio' }],
     ['Ventana · Detalle', 'Miembros', contenidoMiembros, { Título: 'Miembros' }, {
       'pestana': 'Inicio',
     }],

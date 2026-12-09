@@ -1495,8 +1495,10 @@ function crearSelectorOpciones(cantidad, estado) {
 
 /* ---------- Tarjeta ---------- */
 
-function crearTarjeta() {
-  const c = comp('Tarjeta', true, ANCHO_CARD, null);
+/* La tarjeta puede llevar delante el ✓ de pagado: un estado no puede
+ * distinguirse solo por el color, así que el icono va con el título. */
+function crearTarjeta(icono) {
+  const c = comp('Icono=' + icono, true, ANCHO_CARD, null);
   c.itemSpacing = ESPACIO_2;
   relleno(c, ESPACIO_4);
   c.cornerRadius = RADIO_MD;
@@ -1504,13 +1506,35 @@ function crearTarjeta() {
   c.strokes = [tok('border/subtle')];
   c.strokeWeight = 1;
 
-  texto(c, {
-    name: 'Texto · Título',
-    characters: 'Gastos de la casa',
-    size: 16,
-    weight: 'SemiBold',
-    fills: [tok('text/primary')],
-  }, 'Cuerpo/Fuerte');
+  if (icono === 'Pagado') {
+    /* El ✓ y el título van en la misma fila: así se ven juntos y el estado
+     * no depende del color. */
+    const cabecera = row(c, {
+      name: 'Cabecera · Estado',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_2,
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    cabecera.layoutSizingHorizontal = 'FILL';
+    iconoEn(cabecera, 'check', ESPACIO_6, tok('paid'), 'Icono · Pagado');
+    texto(cabecera, {
+      name: 'Texto · Título',
+      characters: 'Estás al día',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Cuerpo/Fuerte');
+  } else {
+    texto(c, {
+      name: 'Texto · Título',
+      characters: 'Gastos de la casa',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Cuerpo/Fuerte');
+  }
+
   texto(c, {
     name: 'Texto · Apoyo',
     characters: 'Texto de apoyo',
@@ -2321,14 +2345,17 @@ function buildComponents(page) {
 
   /* ---- Tarjeta ---- */
   {
-    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta', 'Superficie de las tarjetas');
-    const v = crearTarjeta();
-    const celda = celdaVariante(muestras, 'Tarjeta', 340);
-    const instancia = v.createInstance();
-    instancia.name = v.name;
-    celda.appendChild(instancia);
-    COMP['Tarjeta'] = v;
-    bloque.appendChild(v);
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Tarjeta', 'Icono');
+    const variantes = [];
+    ['Ninguno', 'Pagado'].forEach((icono) => {
+      const v = crearTarjeta(icono);
+      const celda = celdaVariante(muestras, v.name, 340);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+      variantes.push(v);
+    });
+    conjunto('Tarjeta', variantes, bloque, 2);
   }
 
   /* ---- Tarjeta de importe ---- */
