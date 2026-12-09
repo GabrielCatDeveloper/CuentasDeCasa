@@ -1,13 +1,15 @@
 ---
 id: N13
 titulo: Núcleo: quitar los avisos por Telegram (el servidor ya no los tiene)
-estado: pendiente
+estado: descartada
 quien: flash
 depende: E16 N12
 intentos: 0
 reintentos: 3
 criterio: make check && make test && ! grep -rqiE 'telegram' core/src core/mod.ts core/tests && test ! -f core/tests/telegram_test.ts
 ---
+
+> **Descartada (09/12/2026)**: la app pasa a vivir en los dispositivos (`tasks/L-diseno.md`). Lo que quede de los avisos por Telegram lo quita **L7** con el resto del cliente HTTP.
 
 # Quitar los avisos por Telegram del núcleo
 

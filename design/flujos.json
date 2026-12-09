@@ -3,40 +3,43 @@
   "flujos": [
     {
       "titulo": "1 · Registro",
-      "descripcion": "En la beta solo se registra quien tiene un enlace de invitación del bot de Telegram.",
-      "tarea": "D11",
+      "descripcion": "En la beta solo se registra quien tiene una invitación del bot de Telegram.",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Registro", "accion": "Carlos abre el enlace de invitación del bot y rellena sus datos." },
         { "pantalla": "Registro con errores", "accion": "Se ha dejado los ingresos y no ha repetido bien la contraseña: se marca cada campo que falla." },
-        { "pantalla": "Sin casas", "accion": "Cuenta creada. Aún no está en ninguna casa." }
+        { "pantalla": "Guarda tu archivo", "accion": "Cuenta creada. Descarga su archivo de recuperación y lo guarda en su correo." },
+        { "pantalla": "Sin casas", "accion": "Aún no está en ninguna casa." }
       ]
     },
     {
       "titulo": "2 · Entrar",
-      "tarea": "D11",
+      "tarea": "D12",
       "pasos": [
-        { "pantalla": "Entrar", "accion": "Ana escribe su usuario y una contraseña equivocada." },
-        { "pantalla": "Entrar con error", "accion": "El servidor dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige." },
+        { "pantalla": "Entrar", "accion": "Ana abre la app en su móvil y escribe una contraseña equivocada." },
+        { "pantalla": "Entrar con error", "accion": "La app dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige." },
         { "pantalla": "Mis casas", "accion": "Dentro: ve sus casas. Para crear otra, el «+» de abajo a la derecha." }
       ]
     },
     {
       "titulo": "3 · Cambiar la contraseña",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Perfil", "accion": "Ana entra en «Tu cuenta» y pulsa «Contraseña»." },
-        { "pantalla": "Cambiar la contraseña", "accion": "Pone la actual y la nueva. Se cierran sus otras sesiones." },
+        { "pantalla": "Cambiar la contraseña", "accion": "Pone la actual y la nueva dos veces." },
+        { "pantalla": "Guarda tu archivo", "accion": "Descarga el archivo de recuperación nuevo y borra el viejo." },
         { "pantalla": "Perfil", "accion": "Vuelve a su cuenta." }
       ]
     },
     {
-      "titulo": "4 · Recuperar el acceso con el archivo",
-      "tarea": "D11",
+      "titulo": "4 · Entrar en otro dispositivo con el archivo",
+      "tarea": "D12",
       "pasos": [
-        { "pantalla": "Entrar", "accion": "Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña»." },
-        { "pantalla": "Recuperar con el archivo", "accion": "Pulsa «Elegir el archivo» y elige el que descargó en «Tu cuenta»." },
+        { "pantalla": "Entrar con el archivo", "accion": "Bea estrena ordenador: abre la app y elige «Entrar con el archivo»." },
         { "pantalla": "Archivo no válido", "accion": "Si elige otro archivo, la app se lo dice." },
-        { "pantalla": "Archivo elegido", "accion": "La app saca del archivo su usuario y el código. Pone la contraseña nueva dos veces." },
-        { "pantalla": "Mis casas", "accion": "Dentro." }
+        { "pantalla": "Archivo con la contraseña mala", "accion": "Elige el bueno, pero escribe una contraseña que no es la del archivo." },
+        { "pantalla": "Archivo elegido", "accion": "Con la contraseña buena, entra." },
+        { "pantalla": "Trayendo tus casas", "accion": "Sus casas llegan de su móvil y de la gente de sus casas." }
       ]
     },
     {
@@ -49,21 +52,21 @@
     },
     {
       "titulo": "6 · Añadir a alguien",
-      "tarea": "D11",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Casa", "accion": "Ana pulsa «Miembros»." },
         { "pantalla": "Miembros", "accion": "Pulsa el «+» de abajo a la derecha para añadir a alguien." },
-        { "pantalla": "Añadir a alguien", "accion": "Pega el id que le ha pasado Carlos." },
-        { "pantalla": "Añadir: no existe", "accion": "Si el id está mal, el servidor lo dice." },
+        { "pantalla": "Añadir a alguien", "accion": "Pega el código de persona que le ha pasado Carlos." },
+        { "pantalla": "Añadir: no existe", "accion": "Si el código está mal, la app lo dice." },
         { "pantalla": "Miembros", "accion": "Carlos ya está en la casa." }
       ]
     },
     {
       "titulo": "7 · Me añaden a una casa",
-      "tarea": "D6",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Sin casas", "accion": "Antes: Carlos no está en ninguna casa." },
-        { "pantalla": "Perfil", "accion": "Copia su id y se lo pasa a Ana." },
+        { "pantalla": "Perfil", "accion": "Copia su código de persona y se lo pasa a Ana." },
         { "pantalla": "Te han añadido", "accion": "Después: Ana lo ha añadido y le sale «Piso Gràcia»." }
       ]
     },
@@ -138,10 +141,13 @@
     },
     {
       "titulo": "12 · Recuperar la cuenta con un contacto de confianza",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Contacto de confianza", "accion": "Antes de nada, Ana elige a Bea como contacto de confianza." },
-        { "pantalla": "Ayudar a recuperar", "accion": "Ana olvida la contraseña: Bea crea un enlace y se lo pasa." },
-        { "pantalla": "Restablecer con el enlace", "accion": "Ana abre el enlace y pone una contraseña nueva." }
+        { "pantalla": "Sin casas", "accion": "Ana lo ha perdido todo: crea una cuenta nueva y pulsa «Ya tenía cuenta»." },
+        { "pantalla": "Recuperar con un contacto", "accion": "Copia su código y se lo pasa a Bea." },
+        { "pantalla": "Ayudar a recuperar", "accion": "Bea pulsa «Pegar su código» en la fila de Ana." },
+        { "pantalla": "Mis casas", "accion": "Ana vuelve a estar en «Piso Gràcia», con todo lo que había." }
       ]
     },
     {
@@ -161,8 +167,9 @@
     },
     {
       "titulo": "14 · Una invitación que ya no vale",
+      "tarea": "D12",
       "pasos": [
-        { "pantalla": "Invitación no válida", "accion": "El enlace ya se usó o caducó: hay que pedir otro." }
+        { "pantalla": "Invitación no válida", "accion": "La invitación ya se usó, caducó o la anularon: hay que pedir otra en el bot." }
       ]
     },
     {
@@ -192,11 +199,12 @@
     },
     {
       "titulo": "17 · Invitar a Carlos con un código",
-      "tarea": "D10",
+      "tarea": "D12",
       "pasos": [
         { "pantalla": "Invitar con un código", "accion": "Ana crea un código de miembro para una persona." },
         { "pantalla": "Código de invitación", "accion": "Se lo pasa a Carlos por WhatsApp. Solo se ve ahora." },
         { "pantalla": "Entrar con un código", "accion": "Carlos lo escribe en la app." },
+        { "pantalla": "Esperando a que te acepten", "accion": "La petición le llega a Ana; Carlos espera a que se conecte uno de sus dispositivos." },
         { "pantalla": "Código no válido", "accion": "Bea prueba el mismo código: ya está gastado." },
         { "pantalla": "Historial", "accion": "En el historial de la casa se ve quién entró y qué ha pasado." }
       ]
@@ -227,6 +235,15 @@
         { "pantalla": "Avisos por Telegram", "accion": "Ana quiere enterarse de lo que pasa sin abrir la app." },
         { "pantalla": "Código de Telegram", "accion": "Pide un código y se lo manda al bot." },
         { "pantalla": "Telegram enlazado", "accion": "Listo: le llegarán los avisos." }
+      ]
+    },
+    {
+      "titulo": "Restablecer la contraseña con un enlace",
+      "tarea": "D12",
+      "descartado": true,
+      "descripcion": "Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el archivo o se recupera con un contacto de confianza.",
+      "pasos": [
+        { "pantalla": "Restablecer con el enlace", "accion": "Ana abría el enlace de su contacto de confianza y ponía una contraseña nueva." }
       ]
     }
   ]

@@ -1,13 +1,15 @@
 ---
 id: N12
 titulo: Épica · Núcleo del plan de pagos y de los precios por temporada de los gastos variables
-estado: pendiente
+estado: descartada
 quien: m3
 depende: E15 N11
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas N12
 ---
+
+> **Descartada (09/12/2026)**: la app pasa a vivir en los dispositivos (`tasks/L-diseno.md`). El plan de pagos y las temporadas los hace **L5**, en local; este fichero queda como referencia de tipos, API y textos.
 
 # Épica N12 · Núcleo del plan de pagos y de las temporadas
 

@@ -52,9 +52,9 @@ Cada una depende de su etapa en el servidor.
 - [ ] **N10** (épica) — Lo previsto y lo pagado, cuota, devoluciones, responsables y reservas (E12–E14).
 - [ ] **N9** (épica) — Historial, avisos por Telegram, precio sugerido e invitaciones con código (Etapas 9–10).
 - [ ] **N11** — Leer el archivo de recuperación y comprobar la contraseña repetida (para D11).
-- [ ] **N12** (épica) — Plan de pagos y precios por temporada de los gastos variables (E15 del
+- ~~**N12**~~ (descartada el 09/12/2026: lo hace **L5**, en local) (épica) — Plan de pagos y precios por temporada de los gastos variables (E15 del
       servidor).
-- [ ] **N13** — Quitar los avisos por Telegram del núcleo (E16 del servidor: Telegram solo sirve
+- ~~**N13**~~ (descartada el 09/12/2026: lo hace **L7**) — Quitar los avisos por Telegram del núcleo (E16 del servidor: Telegram solo sirve
       para dar invitaciones de la beta).
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
@@ -83,6 +83,25 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
       plan de pagos, los precios por temporada, la nota de las deudas y la página «05 · Descartado»
       (los avisos por Telegram salen del prototipo: de momento no se desarrollan).
 - [ ] Escritorio (después del móvil).
+
+## Etapa 3b — La app vive en los dispositivos (09/12/2026)
+
+> Decisión de la persona responsable: los datos viven en los dispositivos y se sincronizan entre
+> ellos. El único servidor es **popdata-server** (repositorio `WebRTC-PopData-Server`): señalización
+> WebRTC y un buzón cifrado que no sabe nada de nadie. **De golpe** y **empezando de cero**; **una
+> clave por persona**. El servidor de Deno se apaga al acabar L7. Diseño: `tasks/L-diseno.md`.
+
+- [ ] **D12** (épica) — El prototipo con la cuenta en el dispositivo: sin usuario, archivo para entrar
+  en otro dispositivo, código de persona, recuperar con un contacto y esperar a que te acepten.
+- [ ] **L1** (épica) — Base: identidad, cifrado, eventos y libros, almacén y cliente de popdata-server.
+- [ ] **L2** (épica) — Sincronización y acceso: libros, claves y épocas, buzón y canal directo,
+  dispositivos, cuenta, archivo, contacto de confianza y entrar en una casa.
+- [ ] **L3** (épica) — Casas, miembros y gastos en local.
+- [ ] **L4** (épica) — El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos.
+- [ ] **L5** (épica) — Lo previsto y lo pagado, plan de pagos y temporadas en local.
+- [ ] **L6** (épica) — La cuenta personal en local (libro propio y libros de pareja).
+- [ ] **L7** (épica) — Cierre: fuera el cliente HTTP y el servidor de Deno, punta a punta con tres
+  dispositivos, copia de seguridad.
 
 ## Etapa 4 — Frontend definitivo
 
