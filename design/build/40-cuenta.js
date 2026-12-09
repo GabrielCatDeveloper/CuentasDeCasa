@@ -389,18 +389,18 @@ function contenido(nombre, ancho, pinta) {
 
 /* ---------- los contenidos ---------- */
 
-/** «Entrar»: usuario, contraseña, el botón y los dos enlaces. */
+/** «Entrar»: la contraseña sola, el botón y los dos botones de al lado. */
 function contenidoEntrar() {
   return contenido('Contenido · Entrar', ANCHO_ACCESO, (c) => {
-    parrafo(c, 'Texto · Título', 'Entrar', 'Título/Pantalla', {
+    parrafo(c, 'Texto · Título', 'Hola, Ana', 'Título/Pantalla', {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', { estado: 'Lleno', valor: 'ana' });
+    /* La cuenta no tiene usuario: se entra con la contraseña sola. */
     campoDeContrasenaEn(c, 'Contraseña', { estado: 'Lleno' });
     botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
-    botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
+    botonEn(c, 'Botón · Entrar con el archivo', 'Fantasma', 'Entrar con el archivo')
       .layoutSizingHorizontal = 'FILL';
   });
 }
@@ -408,20 +408,19 @@ function contenidoEntrar() {
 /** «Entrar con error»: lo mismo, con el aviso del servidor. */
 function contenidoEntrarConError() {
   return contenido('Contenido · Entrar con error', ANCHO_ACCESO, (c) => {
-    parrafo(c, 'Texto · Título', 'Entrar', 'Título/Pantalla', {
+    parrafo(c, 'Texto · Título', 'Hola, Ana', 'Título/Pantalla', {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', { estado: 'Lleno', valor: 'ana' });
     /* Ana ha pulsado el ojo para ver la errata: la contraseña sale en claro. */
     campoDeContrasenaEn(c, 'Contraseña', { estado: 'Lleno', visible: 'Sí', valor: 'gatos2025' });
     botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
-    botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
+    botonEn(c, 'Botón · Entrar con el archivo', 'Fantasma', 'Entrar con el archivo')
       .layoutSizingHorizontal = 'FILL';
     /* El aviso va el último: si saliera arriba, al aparecer empujaría los
      * campos hacia abajo y el formulario se movería delante de la persona. */
-    avisoEn(c, 'Aviso · Error', 'Error', 'Usuario o contraseña incorrectos');
+    avisoEn(c, 'Aviso · Error', 'Error', 'La contraseña no es correcta');
   });
 }
 
@@ -793,7 +792,12 @@ function contenidoCambiarLaContrasena() {
     campoDeContrasenaEn(c, 'Contraseña nueva', {});
     /* La nueva se repite, para no cambiarla por una errata. */
     campoDeContrasenaEn(c, 'Repite la contraseña nueva', {});
-    avisoEn(c, 'Aviso · Información', 'Información', 'Se cerrará la sesión en tus otros dispositivos.');
+    avisoEn(
+      c,
+      'Aviso · Información',
+      'Información',
+      'Después descarga el archivo de recuperación nuevo. El que ya tienes se sigue abriendo con la contraseña antigua: bórralo.',
+    );
   });
 }
 
