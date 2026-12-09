@@ -1,7 +1,7 @@
 ---
 id: D12
 titulo: Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: F11
 intentos: 0
