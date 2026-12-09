@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 22:38_
+_Actualizado: 9/12/26, 23:18_
 
-**Tareas:** 104 de 113 hechas (92 %).
-**Ahora:** F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada (en_curso, paso ejecutar).
+**Tareas:** 106 de 122 hechas (87 %).
+**Ahora:** D12.1 — Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,12 +17,19 @@ _Actualizado: 9/12/26, 22:38_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `░░░░░░░░░░` | 0/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█░░░░░░░░░` | 1/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- D12 — Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten) _(depende de F11)_
+- D12.2 — Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña _(depende de D12.1)_
+- D12.3 — Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas _(depende de D12.2)_
+- D12.4 — Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app» _(depende de D12.3)_
+- D12.5 — Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta» _(depende de D12.4)_
+- D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe _(depende de D12.5)_
+- D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código _(depende de D12.6)_
+- D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale _(depende de D12.7)_
+- D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día _(depende de D12.8)_
 - L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
@@ -33,14 +40,14 @@ _Actualizado: 9/12/26, 22:38_
 
 ### Últimos commits
 
+- `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
+- `a38d917` feat(F11): Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
 - `8d83719` tasks(L): el servidor de Deno nunca se ha desplegado; no hay nada que apagar
 - `d0d6290` feat(F10): Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
 - `2d1d667` tasks(L, D12): la app pasa a vivir en los dispositivos, con popdata-server
 - `e5863b3` feat(F9): Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error
 - `3bd107a` tasks(N13): quitar los avisos por Telegram del núcleo
 - `1e700e5` feat(D11.4): Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
-- `3286dbb` tasks(F11): los plazos dentro de la tarjeta y «Cambiar meses» al lado
-- `785eab5` tasks(D11, F9, F10, N12): respuestas a las notas, criterio de D11.4 y arreglos
 
 <!-- estado:fin -->
 
@@ -54,6 +61,8 @@ _Actualizado: 9/12/26, 22:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.1 (9/12/26): «Registro» y «Registro con errores» sin el campo «Usuario» y con el «Tu nombre» («Carlos» y su ayuda) y el aviso de la contraseña debajo de «Repite la contraseña»; pantalla nueva «Guarda tu archivo» (título, texto, «Descargar el archivo» y «Ahora no») en la `Ventana · Acceso`; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde · dudas: el campo «Tu nombre» va en estado `Lleno` (en `Vacío` el componente «Campo» no tiene capa de valor, y «Carlos» no se vería); «Registro con errores» no cabe del todo en la tarjeta del acceso (700 px de contenido en 692 de hueco), así que va con `itemSpacing = 0` y sin rellenos: el botón «Crear la cuenta» queda entero, a 8 px del borde de la tarjeta; si el principal lo prefiere, se puede apretar más el aviso bajando su relleno
 
 - F11 (9/12/26): los dos plazos («40,00 € antes del 10 de diciembre» y «50,00 € antes del 10 de enero») van dentro de la tarjeta «Aún tienes que poner en el bote», debajo del «90,00 €» y con el mismo estilo los dos, y «Cambiar meses» sale en la misma fila que «De mayo a septiembre», a su derecha; corregido lo que pidió el revisor: el título de la cabecera se estira (`FILL`) y crece hacia abajo (`HEIGHT`), así que al ampliar el texto al 200 % se parte en dos líneas dentro de la fila y el botón no lo pisa; lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio entero en verde y las miniaturas de `casa-con-plan-de-pagos` y `gasto-variable-por-temporadas` de `design/vistas/` miradas (nada cortado, nada fuera)
   · dudas: la tarjeta de la casa es la «Tarjeta · Contenido» (la que tiene ranura) y no la «Tarjeta de importe», porque dentro de una instancia no se pueden meter capas; el texto del botón «Cambiar meses» va en «Etiqueta» (14 px) porque con los 16 px del botón de D2 no cabía al lado del título (191 + 8 + 152 > 342); y los textos de esa tarjeta (etiqueta, importe y plazos) se estiran al ancho de la tarjeta y crecen hacia abajo, como el título de las demás tarjetas, para que al ampliar al 200 % se partan dentro en vez de salirse

@@ -3,7 +3,9 @@
 Lo genera `make diseno-vistas` desde `design/ui.fig` y `design/flujos.json`; no lo edites a
 mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el navegador.
 
+- [1 · Registro](#1-registro)
 - [2 · Entrar](#2-entrar)
+- [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
@@ -21,6 +23,27 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [Avisos por Telegram](#avisos-por-telegram)
 - [Restablecer la contraseña con un enlace](#restablecer-la-contrasena-con-un-enlace)
 
+## 1 · Registro
+
+En la beta solo se registra quien tiene una invitación del bot de Telegram.
+
+**1. Registro** — Carlos abre el enlace de invitación del bot y rellena sus datos.
+
+[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
+
+**2. Registro con errores** — Se ha dejado los ingresos y no ha repetido bien la contraseña: se marca cada campo que falla.
+
+[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)
+
+**3. Guarda tu archivo** — Cuenta creada. Descarga su archivo de recuperación y lo guarda en su correo.
+
+[![Guarda tu archivo](vistas/miniaturas/guarda-tu-archivo.png)](vistas/pantallas/guarda-tu-archivo.png)
+
+**4. Sin casas** — Aún no está en ninguna casa.
+
+[![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
+
+
 ## 2 · Entrar
 
 **1. Entrar** — Ana abre la app en su móvil y escribe una contraseña equivocada.
@@ -34,6 +57,25 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 **3. Mis casas** — Dentro: ve sus casas. Para crear otra, el «+» de abajo a la derecha.
 
 [![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
+
+
+## 3 · Cambiar la contraseña
+
+**1. Perfil** — Ana entra en «Tu cuenta» y pulsa «Contraseña».
+
+[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
+
+**2. Cambiar la contraseña** — Pone la actual y la nueva dos veces.
+
+[![Cambiar la contraseña](vistas/miniaturas/cambiar-la-contrasena.png)](vistas/pantallas/cambiar-la-contrasena.png)
+
+**3. Guarda tu archivo** — Descarga el archivo de recuperación nuevo y borra el viejo.
+
+[![Guarda tu archivo](vistas/miniaturas/guarda-tu-archivo.png)](vistas/pantallas/guarda-tu-archivo.png)
+
+**4. Perfil** — Vuelve a su cuenta.
+
+[![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
 
 
 ## 5 · Crear una casa
@@ -414,8 +456,6 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 
 ## Recorridos pendientes
 
-- **1 · Registro**: faltan Guarda tu archivo
-- **3 · Cambiar la contraseña**: faltan Guarda tu archivo
 - **4 · Entrar en otro dispositivo con el archivo**: faltan Archivo con la contraseña mala, Entrar con el archivo, Trayendo tus casas
 - **12 · Recuperar la cuenta con un contacto de confianza**: faltan Recuperar con un contacto
 - **17 · Invitar a Carlos con un código**: faltan Esperando a que te acepten
@@ -433,10 +473,6 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 **Ayudar a recuperar**
 
 [![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
-
-**Cambiar la contraseña**
-
-[![Cambiar la contraseña](vistas/miniaturas/cambiar-la-contrasena.png)](vistas/pantallas/cambiar-la-contrasena.png)
 
 **Contacto de confianza**
 
@@ -469,11 +505,3 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 **Recuperar con el archivo**
 
 [![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
-
-**Registro**
-
-[![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
-
-**Registro con errores**
-
-[![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)

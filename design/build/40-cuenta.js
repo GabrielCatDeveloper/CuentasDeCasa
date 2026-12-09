@@ -448,21 +448,29 @@ function contenidoRegistro() {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', {});
+    /* La cuenta no tiene usuario: se entra con la contraseña y con el
+     * archivo de recuperación. Lo que ven los demás es el nombre. */
+    campoEn(c, 'Tu nombre', { estado: 'Lleno', valor: 'Carlos', ayuda: 'Así te verán en tus casas.' });
     campoDeContrasenaEn(c, 'Contraseña', {});
     /* La contraseña se repite: si no, alguien se equivoca al escribirla. */
     campoDeContrasenaEn(c, 'Repite la contraseña', {});
-    campoEn(c, 'Nombre', {});
-    campoEn(c, 'Edad', {});
+    /* El aviso va debajo de las dos contraseñas: es lo que dice que la
+     * contraseña va sola (sin usuario) y que nadie puede recuperarla. */
+    avisoEn(
+      c,
+      'Aviso · Información',
+      'Información',
+      'Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.',
+    );
     interruptorEn(c, 'Interruptor · Trabajas', 'Sí', '¿Trabajas?');
     campoImporteEn(c, '¿Cuánto cobras al mes, más o menos?', {});
     ayudaIngresos(c);
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
-    /* Con el campo de repetir la contraseña, el contenido va apretado (8 px
-     * entre cosas, en vez de los 12 que usa `contenido()`): si no, no cabe
-     * entero en la tarjeta del acceso, que siempre mide lo mismo. */
-    c.itemSpacing = ESPACIO_2;
+    /* Con el aviso de la contraseña, el contenido va apretado (4 px entre
+     * cosas, en vez de los 12 que usa `contenido()`): si no, no cabe entero
+     * en la tarjeta del acceso, que siempre mide lo mismo. */
+    c.itemSpacing = ESPACIO_1;
   });
 }
 
@@ -473,7 +481,8 @@ function contenidoRegistroConErrores() {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', {});
+    /* El nombre no falla: lo que falla es la contraseña y los ingresos. */
+    campoEn(c, 'Tu nombre', { estado: 'Lleno', valor: 'Carlos', ayuda: 'Así te verán en tus casas.' });
     /* Las dos contraseñas salen escritas, con puntos: es lo que la persona
      * tecleó. La primera es corta (5), y por eso el error de los 8
      * caracteres; la segunda está completa (8) pero no coincide con la
@@ -488,8 +497,14 @@ function contenidoRegistroConErrores() {
       valor: '••••••••',
       error: 'Las contraseñas no coinciden',
     });
-    campoEn(c, 'Nombre', {});
-    campoEn(c, 'Edad', {});
+    /* El aviso va debajo de las dos contraseñas: es lo que dice que la
+     * contraseña va sola (sin usuario) y que nadie puede recuperarla. */
+    avisoEn(
+      c,
+      'Aviso · Información',
+      'Información',
+      'Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.',
+    );
     interruptorEn(c, 'Interruptor · Trabajas', 'Sí', '¿Trabajas?');
     campoImporteEn(c, '¿Cuánto cobras al mes, más o menos?', {
       estado: 'Error',
@@ -499,12 +514,39 @@ function contenidoRegistroConErrores() {
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
     /* Igual que en «Registro», pero más apretado: aquí, con los tres campos
-     * en error y el de repetir la contraseña, el contenido va con 4 px entre
-     * cosas y sin relleno propio. La tarjeta del acceso no crece por lo que
-     * lleva dentro: si no, el botón «Crear la cuenta» quedaba cortado. */
-    c.itemSpacing = ESPACIO_1;
+     * en error, el de repetir la contraseña y el aviso de la contraseña, el
+     * contenido va sin separación entre cosas y sin relleno propio. La
+     * tarjeta del acceso no crece por lo que lleva dentro: si no, el botón
+     * «Crear la cuenta» quedaba cortado. */
+    c.itemSpacing = 0;
     c.paddingTop = 0;
     c.paddingBottom = 0;
+  });
+}
+
+/**
+ * «Guarda tu archivo»: el archivo de recuperación, para no perder la cuenta.
+ *
+ * El archivo es lo único que deja entrar en otro dispositivo (con la
+ * contraseña), así que la pantalla ofrece descargarlo y aplazar la descarga
+ * («Ahora no»): la cuenta se puede volver a recuperar más tarde.
+ */
+function contenidoGuardaTuArchivo() {
+  return contenido('Contenido · Guarda tu archivo', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Guarda tu archivo de recuperación', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Con este archivo y tu contraseña entras en otro dispositivo, o en uno nuevo si pierdes este. Guárdalo fuera del móvil: en tu correo o en tu nube.',
+      'Cuerpo',
+      { color: 'text/secondary', width: ANCHO_ACCESO },
+    );
+    botonEn(c, 'Botón · Descargar el archivo', 'Primario', 'Descargar el archivo')
+      .layoutSizingHorizontal = 'FILL';
+    botonEn(c, 'Botón · Ahora no', 'Fantasma', 'Ahora no').layoutSizingHorizontal = 'FILL';
   });
 }
 
@@ -832,6 +874,7 @@ function buildCuenta(page) {
     ['Ventana · Acceso', 'Entrar con error', contenidoEntrarConError(), {}],
     ['Ventana · Acceso', 'Registro', contenidoRegistro(), {}],
     ['Ventana · Acceso', 'Registro con errores', contenidoRegistroConErrores(), {}],
+    ['Ventana · Acceso', 'Guarda tu archivo', contenidoGuardaTuArchivo(), {}],
     ['Ventana · Acceso', 'Invitación no válida', contenidoInvitacionNoValida(), {}],
     ['Ventana · Acceso', 'Recuperar con el archivo', contenidoRecuperarConElArchivo(), {}],
     ['Ventana · Acceso', 'Archivo elegido', contenidoArchivoElegido(), {}],
