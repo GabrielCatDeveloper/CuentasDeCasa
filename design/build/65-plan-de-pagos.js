@@ -69,27 +69,68 @@ function contenidoPlanDePagos() {
  */
 function contenidoCasaConPlanDePagos() {
   return contenido('Contenido · Casa con plan de pagos', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta de lo que falta, igual que en «Casa», con los dos plazos
-     * debajo del importe: una línea por plazo. */
-    const debe = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Normal' }).createInstance();
-    debe.name = 'Tarjeta · Aún tienes que poner';
-    c.appendChild(debe);
-    debe.layoutSizingHorizontal = 'FILL';
-    const etiqueta = debe.findOne((x) => x.name === 'Texto · Etiqueta');
-    if (etiqueta) etiqueta.characters = 'Aún tienes que poner en el bote';
-    const importe = debe.findOne((x) => x.name === 'Texto · Importe');
-    if (importe) importe.characters = '90,00 €';
-    /* El apoyo de la tarjeta, que estaba tapado, es el primer plazo. */
+    /* La tarjeta de lo que falta: el importe va en rojo (tono «Debe») y la
+     * etiqueta «Aún tienes que poner en el bote» lo dice con palabras, para
+     * que no dependa del color.
+     *
+     * Aquí los dos plazos van dentro de la tarjeta, debajo del importe, así
+     * que hace falta una tarjeta con hueco: la «Tarjeta de importe» no lo
+     * tiene y en ella no cabe ni un plazo más. */
+    const debe = tarjetaConRanuraEn(
+      c,
+      'Tarjeta · Aún tienes que poner',
+      'Aún tienes que poner en el bote',
+      '',
+    );
+    /* El apoyo de la tarjeta se tapa: aquí no dice nada (en el componente es
+     * un texto de ejemplo). */
     const apoyo = debe.findOne((x) => x.name === 'Texto · Apoyo');
-    if (apoyo) {
-      apoyo.visible = true;
-      apoyo.characters = '40,00 € antes del 10 de diciembre';
+    if (apoyo) apoyo.visible = false;
+    /* La etiqueta sale como en la «Tarjeta de importe» de la pantalla
+     * «Casa»: pequeña y en gris, para que el importe sea lo que manda. Y se
+     * estira al ancho de la tarjeta, como el título de las demás tarjetas:
+     * si no, al ampliar el texto al 200 % se sale de la tarjeta. */
+    const etiqueta = debe.findOne((x) => x.name === 'Texto · Título');
+    if (etiqueta) {
+      etiqueta.name = 'Texto · Etiqueta';
+      etiqueta.textAutoResize = 'HEIGHT';
+      etiqueta.layoutSizingHorizontal = 'FILL';
+      const estilo = TEXT_STYLES.find((s) => s.name === 'Etiqueta');
+      if (estilo) {
+        etiqueta.fontName = { family: 'Inter', style: estilo.weight };
+        etiqueta.fontSize = estilo.size;
+        etiqueta.lineHeight = { unit: 'PIXELS', value: estilo.line };
+        etiqueta.letterSpacing = { unit: 'PERCENT', value: 0 };
+        etiqueta.textStyleId = TEXT_STYLE_IDS[estilo.name];
+        etiqueta.fills = [tok('text/secondary')];
+      }
     }
-    /* El segundo plazo va debajo, con su propio texto. */
-    parrafo(c, 'Texto · Plazo 2', '50,00 € antes del 10 de enero', 'Pequeño', {
-      color: 'text/secondary',
-      width: ANCHO_FORMULARIO,
-    });
+
+    /* El importe y los dos plazos, dentro de la tarjeta: el importe arriba y
+     * los plazos debajo, uno por línea y con el mismo estilo los dos.
+     *
+     * Los tres se estiran al ancho de la tarjeta y crecen hacia abajo: al
+     * ampliar el texto al 200 % se parten en dos líneas dentro de la tarjeta
+     * (que crece con ellos) en vez de salirse de ella. */
+    const ranura = debe.findOne((x) => x.type === 'SLOT' && x.name === 'Contenido');
+    if (ranura) {
+      ranura.counterAxisAlignItems = 'MIN';
+      ranura.itemSpacing = ESPACIO_1;
+      /* El ancho de dentro de la tarjeta: la menos sus rellenos. */
+      const ancho = ANCHO_FORMULARIO - ESPACIO_4 * 2;
+      parrafo(ranura, 'Texto · Importe', '90,00 €', 'Importe/Grande', {
+        color: 'danger',
+        width: ancho,
+      }).layoutSizingHorizontal = 'FILL';
+      parrafo(ranura, 'Texto · Plazo 1', '40,00 € antes del 10 de diciembre', 'Pequeño', {
+        color: 'text/secondary',
+        width: ancho,
+      }).layoutSizingHorizontal = 'FILL';
+      parrafo(ranura, 'Texto · Plazo 2', '50,00 € antes del 10 de enero', 'Pequeño', {
+        color: 'text/secondary',
+        width: ancho,
+      }).layoutSizingHorizontal = 'FILL';
+    }
 
     /* Las tres secciones de la casa, las mismas que en la pantalla «Casa». */
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);

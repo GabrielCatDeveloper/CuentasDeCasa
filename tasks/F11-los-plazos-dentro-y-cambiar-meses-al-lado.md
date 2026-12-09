@@ -1,10 +1,10 @@
 ---
 id: F11
 titulo: Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
-estado: pendiente
+estado: hecha
 quien: flash
 depende: D11.7
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make diseno && make diseno-lint && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const err = []; const bb = n => n.absoluteBoundingBox; const dentro = (a, b) => bb(a).x >= bb(b).x - 1 && bb(a).y >= bb(b).y - 1 && bb(a).x + bb(a).width <= bb(b).x + bb(b).width + 1 && bb(a).y + bb(a).height <= bb(b).y + bb(b).height + 1; const s = p.findAll(x => x.name === 'Pantalla · Casa con plan de pagos' && x.type === 'INSTANCE')[0]; if (!s) err.push('falta Casa con plan de pagos'); else { const t1 = s.findAll(x => x.type === 'TEXT' && x.characters === '40,00 € antes del 10 de diciembre')[0]; const t2 = s.findAll(x => x.type === 'TEXT' && x.characters === '50,00 € antes del 10 de enero')[0]; const imp = s.findAll(x => x.type === 'TEXT' && x.characters === '90,00 €')[0]; if (!t1 || !t2 || !imp) err.push('Casa con plan de pagos: faltan los textos de los plazos o el importe'); else { let tj = imp.parent; while (tj && !(tj.strokes && tj.strokes.length)) tj = tj.parent; if (!tj) err.push('Casa con plan de pagos: el importe no va en una tarjeta'); else { if (!dentro(t1, tj)) err.push('el plazo 1 no va dentro de la tarjeta'); if (!dentro(t2, tj)) err.push('el plazo 2 no va dentro de la tarjeta'); if (bb(t2).y < bb(t1).y + bb(t1).height - 1) err.push('el plazo 2 no va debajo del 1'); } } } const g = p.findAll(x => x.name === 'Pantalla · Gasto variable por temporadas' && x.type === 'INSTANCE')[0]; if (!g) err.push('falta Gasto variable por temporadas'); else { const ti = g.findAll(x => x.type === 'TEXT' && x.characters === 'De mayo a septiembre')[0]; const cm = g.findAll(x => x.type === 'TEXT' && x.characters === 'Cambiar meses')[0]; if (!ti || !cm) err.push('faltan «De mayo a septiembre» o «Cambiar meses»'); else { const cy = a => bb(a).y + bb(a).height / 2; if (Math.abs(cy(ti) - cy(cm)) > 6) err.push('«Cambiar meses» no va en la fila del título'); if (bb(cm).x < bb(ti).x + bb(ti).width) err.push('«Cambiar meses» no va a la derecha del título'); } } if (err.length) throw new Error(err.join(' | '));" >/dev/null
 ---

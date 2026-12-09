@@ -117,7 +117,7 @@ let CONJUNTO_TARJETAS = null;
 /**
  * El componente de una franja de precios: la `Tarjeta · Contenido` de D3 (la
  * que tiene ranura para lo que lleva dentro) con los meses de la franja como
- * título y sus tres importes dentro.
+ * título de su cabecera y sus tres importes dentro.
  *
  * @param {string} nombre   el nombre de la variante («Meses=…»)
  * @param {string} meses    los meses de la franja (el título de la tarjeta)
@@ -133,31 +133,16 @@ function componenteDeFranja(nombre, meses, desde, hasta, prevista, conBoton) {
   franja.itemSpacing = ESPACIO_1;
 
   /* La tarjeta de verdad, la de D3: la que tiene ranura para lo que lleva
-   * dentro. Los meses van en su título y su apoyo se tapa: aquí no dice
-   * nada (en el componente es un texto de ejemplo). */
-  const tarjeta = tarjetaConRanuraEn(franja, 'Tarjeta · Contenido', meses, '');
+   * dentro. Su título y su apoyo se tapan: los meses salen en la cabecera,
+   * al lado del botón, y aquí no dice nada más (en el componente son textos
+   * de ejemplo). */
+  const tarjeta = tarjetaConRanuraEn(franja, 'Tarjeta · Contenido', '', '');
   const apoyo = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
   if (apoyo) apoyo.visible = false;
+  /* El título de la tarjeta se tapa: los meses van en la cabecera, dentro de
+   * la ranura (dentro de una instancia no se pueden meter capas). */
   const titulo = tarjeta.findOne((x) => x.name === 'Texto · Título');
-  if (titulo) {
-    /* Los meses son el título de la franja, así que la capa del título de la
-     * tarjeta se llama «Texto · Meses»: se ve de un vistazo qué título es. */
-    titulo.name = 'Texto · Meses';
-    /* Y sale como un título de sección, que es lo que es: los meses dan
-     * nombre a la franja. */
-    const estilo = TEXT_STYLES.find((s) => s.name === 'Título/Sección');
-    if (estilo) {
-      titulo.fontName = { family: 'Inter', style: estilo.weight };
-      titulo.fontSize = estilo.size;
-      titulo.lineHeight = { unit: 'PIXELS', value: estilo.line };
-      titulo.letterSpacing = { unit: 'PERCENT', value: 0 };
-      titulo.textStyleId = TEXT_STYLE_IDS[estilo.name];
-    }
-    /* El título ocupa el ancho de la tarjeta: si no, un texto largo se
-     * partiría en dos líneas. */
-    titulo.textAutoResize = 'HEIGHT';
-    titulo.layoutSizingHorizontal = 'FILL';
-  }
+  if (titulo) titulo.visible = false;
 
   /* La tarjeta de las franjas va con menos relleno que las de D3: con el
    * relleno normal, este formulario (que es el más largo de los tres) no cabe
@@ -172,11 +157,11 @@ function componenteDeFranja(nombre, meses, desde, hasta, prevista, conBoton) {
   ranura.itemSpacing = ESPACIO_1;
   ranura.counterAxisAlignItems = 'MIN';
 
-  /* La cabecera de la franja: el botón de cambiar los meses. Va en su propia
-   * fila, a la derecha, para que el botón no empuje el título de la tarjeta
-   * ni lo parta en dos líneas (con el texto al 200 % se pisarían).
+  /* La cabecera de la franja: el título (los meses) y, a su derecha, el
+   * botón de cambiar los meses. Los dos van en la misma fila, como dice la
+   * épica: el botón no sale en una línea aparte debajo del título.
    * La segunda franja no lleva botón: es lo que queda. Su cabecera se queda
-   * vacía, para que las dos franjas tengan la misma estructura. */
+   * solo con el título. */
   const cabecera = row(ranura, {
     name: 'Cabecera · ' + meses,
     layoutMode: 'HORIZONTAL',
@@ -184,17 +169,46 @@ function componenteDeFranja(nombre, meses, desde, hasta, prevista, conBoton) {
     counterAxisAlignItems: 'CENTER',
     width: ANCHO_FORMULARIO - ESPACIO_2 * 2,
     /* Sin alto de salida: la cabecera se ajusta a lo que lleva (el botón, 44
-     * px; nada, en la franja que no lo lleva). */
+     * px; el título, 24 px). */
     height: 0,
     fills: [],
   });
   cabecera.primaryAxisSizingMode = 'FIXED';
   cabecera.counterAxisSizingMode = 'AUTO';
+  /* El título a la izquierda y el botón a la derecha. */
+  cabecera.primaryAxisAlignItems = 'SPACE_BETWEEN';
+
+  /* Los meses son el título de la franja, así que la capa se llama
+   * «Texto · Meses»: se ve de un vistazo qué título es. Y sale como un título
+   * de sección, que es lo que es: los meses dan nombre a la franja. */
+  const tituloMeses = parrafo(cabecera, 'Texto · Meses', meses, 'Título/Sección', {
+    color: 'text/primary',
+    width: ANCHO_FORMULARIO - ESPACIO_2 * 2,
+  });
+  /* El título se estira: si se queda con el ancho que mide su texto, el botón
+   * lo empuja y, al ampliar el texto al 200 %, se sale de la fila y se corta.
+   * Estirado y con el alto automático (el que deja el `parrafo` con ancho), el
+   * título se parte en dos líneas dentro de la fila y el botón sigue a su
+   * derecha. */
+  tituloMeses.textAutoResize = 'HEIGHT';
+  tituloMeses.layoutSizingHorizontal = 'FILL';
+
   /* El botón, al extremo de la derecha de la cabecera. */
-  cabecera.primaryAxisAlignItems = 'MAX';
   if (conBoton) {
-    botonEn(cabecera, 'Botón · Cambiar meses', 'Fantasma', 'Cambiar meses')
-      .layoutSizingHorizontal = 'HUG';
+    const boton = botonEn(cabecera, 'Botón · Cambiar meses', 'Fantasma', 'Cambiar meses');
+    boton.layoutSizingHorizontal = 'HUG';
+    /* El botón de la franja es el pequeño: su texto va en «Etiqueta» (14
+     * px). Con el texto de 16 px del botón de D2 no cabía al lado del
+     * título de los meses. */
+    const textoBoton = boton.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Botón');
+    const estiloBoton = TEXT_STYLES.find((s) => s.name === 'Etiqueta');
+    if (textoBoton && estiloBoton) {
+      textoBoton.fontName = { family: 'Inter', style: estiloBoton.weight };
+      textoBoton.fontSize = estiloBoton.size;
+      textoBoton.lineHeight = { unit: 'PIXELS', value: estiloBoton.line };
+      textoBoton.letterSpacing = { unit: 'PERCENT', value: 0 };
+      textoBoton.textStyleId = TEXT_STYLE_IDS[estiloBoton.name];
+    }
   }
 
   /* Los tres importes en una fila: el «Se prevé» podría ir en su propia

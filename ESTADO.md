@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 21:53_
+_Actualizado: 9/12/26, 22:38_
 
-**Tareas:** 103 de 113 hechas (91 %).
-**Ahora:** F10 — Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños») (en_curso, paso ejecutar).
+**Tareas:** 104 de 113 hechas (92 %).
+**Ahora:** F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 9/12/26, 21:53_
 ### Cola
 
 - D12 — Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten) _(depende de F11)_
-- F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada _(depende de D11.7)_
 - L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
@@ -34,14 +33,14 @@ _Actualizado: 9/12/26, 21:53_
 
 ### Últimos commits
 
+- `8d83719` tasks(L): el servidor de Deno nunca se ha desplegado; no hay nada que apagar
+- `d0d6290` feat(F10): Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
 - `2d1d667` tasks(L, D12): la app pasa a vivir en los dispositivos, con popdata-server
 - `e5863b3` feat(F9): Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error
 - `3bd107a` tasks(N13): quitar los avisos por Telegram del núcleo
 - `1e700e5` feat(D11.4): Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
 - `3286dbb` tasks(F11): los plazos dentro de la tarjeta y «Cambiar meses» al lado
 - `785eab5` tasks(D11, F9, F10, N12): respuestas a las notas, criterio de D11.4 y arreglos
-- `9bd381c` feat(D11.6): Prototipo: el plan de pagos de una persona de la casa
-- `47d956e` feat(D11.5): Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
 
 <!-- estado:fin -->
 
@@ -55,6 +54,9 @@ _Actualizado: 9/12/26, 21:53_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F11 (9/12/26): los dos plazos («40,00 € antes del 10 de diciembre» y «50,00 € antes del 10 de enero») van dentro de la tarjeta «Aún tienes que poner en el bote», debajo del «90,00 €» y con el mismo estilo los dos, y «Cambiar meses» sale en la misma fila que «De mayo a septiembre», a su derecha; corregido lo que pidió el revisor: el título de la cabecera se estira (`FILL`) y crece hacia abajo (`HEIGHT`), así que al ampliar el texto al 200 % se parte en dos líneas dentro de la fila y el botón no lo pisa; lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio entero en verde y las miniaturas de `casa-con-plan-de-pagos` y `gasto-variable-por-temporadas` de `design/vistas/` miradas (nada cortado, nada fuera)
+  · dudas: la tarjeta de la casa es la «Tarjeta · Contenido» (la que tiene ranura) y no la «Tarjeta de importe», porque dentro de una instancia no se pueden meter capas; el texto del botón «Cambiar meses» va en «Etiqueta» (14 px) porque con los 16 px del botón de D2 no cabía al lado del título (191 + 8 + 152 > 342); y los textos de esa tarjeta (etiqueta, importe y plazos) se estiran al ancho de la tarjeta y crecen hacia abajo, como el título de las demás tarjetas, para que al ampliar al 200 % se partan dentro en vez de salirse
 
 - F10 (9/12/26): las cuatro notas de la deuda ya son las que se escribieron («Entradas del concierto» en la fila de Bea y en «Deuda por aceptar», «Cena de cumpleaños · De 45,00 €» en la fila de Marta, «Cena de cumpleaños» en «Deuda»); la nota de Marta no cabía en el cuerpo de la fila (226 px en 218) y se salía el «€», así que las dos filas de «Abiertas» aprietan su separación a 8 px y la nota se ve entera; `design/ui.fig` regenerado, lint con 0 errores, 0 avisos y 0 problemas de estructura, criterio entero en verde y las miniaturas de `mis-deudas`, `deuda` y `deuda-por-aceptar` de `design/vistas/pantallas/` miradas: la nota entera, con su «€`, se ve · dudas: el campo «Nota (opcional)» de «Apuntar una deuda» (la de Ana, la deuda a Marta) sigue diciendo «Cena del sábado», así que ya no es la nota que se ve en «Deuda»; `56-apuntar-una-deuda.js` no está en los ficheros del brief, así que no lo he tocado.
 
