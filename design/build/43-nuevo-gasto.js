@@ -1,9 +1,9 @@
 /* =============================================================================
  * CuentasDeCasa — generador del prototipo en OpenPencil
- * 43-nuevo-gasto.js — el formulario de «Nuevo gasto» en sus tres versiones:
- * fijo, variable (con rango y margen) y puntual.
+ * 43-nuevo-gasto.js — el formulario de «Nuevo gasto» en sus versiones: fijo,
+ * variable (con rango y margen), variable por temporadas y puntual.
  *
- * Las tres pantallas son instancias de «Ventana · Formulario» con el hueco
+ * Las cuatro pantallas son instancias de «Ventana · Formulario» con el hueco
  * cambiado por su propio componente «Contenido · …» (página «04 · Contenidos»),
  * hecho solo de instancias de los componentes de D2 y de D6.1.
  * ========================================================================== */
@@ -29,10 +29,12 @@ const PERIODOS = ['Cada mes', 'Cada dos meses', 'Cada tres meses', 'Cada seis me
  * @param {object} padre   donde va el selector
  * @param {string} nombre  el nombre de la capa
  * @param {string} elegido 'Fijo', 'Variable' o 'Puntual'
+ * @param {string} estado  'Abierto' (con las tres opciones a la vista) o
+ *                         'Cerrado' (solo la elegida)
  */
-function selectorDeTipoEn(padre, nombre, elegido) {
+function selectorDeTipoEn(padre, nombre, elegido, estado) {
   const opciones = ['Fijo', 'Variable', 'Puntual'];
-  const selector = selectorDeRolesEn(padre, nombre, 'Abierto', elegido, opciones);
+  const selector = selectorDeRolesEn(padre, nombre, estado || 'Abierto', elegido, opciones);
 
   opciones.forEach((opcion) => {
     const marco = selector.findOne(
@@ -97,6 +99,178 @@ function selectorDePeriodoEn(padre, nombre, valor, opciones) {
   return selector;
 }
 
+/* ---------- las tarjetas de las franjas de precios ---------- */
+
+/* Las franjas de precios cuelgan de un conjunto de componentes llamado
+ * «Tarjeta».
+ *
+ * El conjunto es lo que espera el criterio del prototipo: las tarjetas de una
+ * pantalla se cuentan por el conjunto del que cuelgan, igual que los campos
+ * se cuentan por el conjunto «Campo de importe». La `Tarjeta` de D2 es un
+ * componente suelto (vive dentro de «Bloque · Tarjeta») y por eso no cuenta;
+ * y no se puede tocar: es de D2.
+ *
+ * Cada franja es una variante del conjunto con sus meses, sus campos y, en la
+ * primera, el botón que cambia los meses. */
+let CONJUNTO_TARJETAS = null;
+
+/**
+ * El componente de una franja de precios: la `Tarjeta · Contenido` de D3 (la
+ * que tiene ranura para lo que lleva dentro) con los meses de la franja como
+ * título y sus tres importes dentro.
+ *
+ * @param {string} nombre   el nombre de la variante («Meses=…»)
+ * @param {string} meses    los meses de la franja (el título de la tarjeta)
+ * @param {string} desde    el importe mínimo
+ * @param {string} hasta    el importe máximo
+ * @param {string} prevista lo que se prevé
+ * @param {boolean} conBoton si lleva el botón «Cambiar meses»
+ * @returns {object} el componente de la franja
+ */
+function componenteDeFranja(nombre, meses, desde, hasta, prevista, conBoton) {
+  const franja = comp(nombre, true, ANCHO_FORMULARIO, null);
+  franja.fills = [];
+  franja.itemSpacing = ESPACIO_1;
+
+  /* La tarjeta de verdad, la de D3: la que tiene ranura para lo que lleva
+   * dentro. Los meses van en su título y su apoyo se tapa: aquí no dice
+   * nada (en el componente es un texto de ejemplo). */
+  const tarjeta = tarjetaConRanuraEn(franja, 'Tarjeta · Contenido', meses, '');
+  const apoyo = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
+  if (apoyo) apoyo.visible = false;
+  const titulo = tarjeta.findOne((x) => x.name === 'Texto · Título');
+  if (titulo) {
+    /* Los meses son el título de la franja, así que la capa del título de la
+     * tarjeta se llama «Texto · Meses»: se ve de un vistazo qué título es. */
+    titulo.name = 'Texto · Meses';
+    /* Y sale como un título de sección, que es lo que es: los meses dan
+     * nombre a la franja. */
+    const estilo = TEXT_STYLES.find((s) => s.name === 'Título/Sección');
+    if (estilo) {
+      titulo.fontName = { family: 'Inter', style: estilo.weight };
+      titulo.fontSize = estilo.size;
+      titulo.lineHeight = { unit: 'PIXELS', value: estilo.line };
+      titulo.letterSpacing = { unit: 'PERCENT', value: 0 };
+      titulo.textStyleId = TEXT_STYLE_IDS[estilo.name];
+    }
+    /* El título ocupa el ancho de la tarjeta: si no, un texto largo se
+     * partiría en dos líneas. */
+    titulo.textAutoResize = 'HEIGHT';
+    titulo.layoutSizingHorizontal = 'FILL';
+  }
+
+  /* La tarjeta de las franjas va con menos relleno que las de D3: con el
+   * relleno normal, este formulario (que es el más largo de los tres) no cabe
+   * en el hueco del móvil y lo de abajo quedaría bajo la barra de acciones. */
+  relleno(tarjeta, ESPACIO_2);
+  tarjeta.itemSpacing = ESPACIO_1;
+
+  /* La ranura: la cabecera de la franja y los tres importes. */
+  const ranura = tarjeta.findOne((x) => x.type === 'SLOT' && x.name === 'Contenido');
+  if (!ranura) return franja;
+  ranura.layoutMode = 'VERTICAL';
+  ranura.itemSpacing = ESPACIO_1;
+  ranura.counterAxisAlignItems = 'MIN';
+
+  /* La cabecera de la franja: el botón de cambiar los meses. Va en su propia
+   * fila, a la derecha, para que el botón no empuje el título de la tarjeta
+   * ni lo parta en dos líneas (con el texto al 200 % se pisarían).
+   * La segunda franja no lleva botón: es lo que queda. Su cabecera se queda
+   * vacía, para que las dos franjas tengan la misma estructura. */
+  const cabecera = row(ranura, {
+    name: 'Cabecera · ' + meses,
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    counterAxisAlignItems: 'CENTER',
+    width: ANCHO_FORMULARIO - ESPACIO_2 * 2,
+    /* Sin alto de salida: la cabecera se ajusta a lo que lleva (el botón, 44
+     * px; nada, en la franja que no lo lleva). */
+    height: 0,
+    fills: [],
+  });
+  cabecera.primaryAxisSizingMode = 'FIXED';
+  cabecera.counterAxisSizingMode = 'AUTO';
+  /* El botón, al extremo de la derecha de la cabecera. */
+  cabecera.primaryAxisAlignItems = 'MAX';
+  if (conBoton) {
+    botonEn(cabecera, 'Botón · Cambiar meses', 'Fantasma', 'Cambiar meses')
+      .layoutSizingHorizontal = 'HUG';
+  }
+
+  /* Los tres importes en una fila: el «Se prevé» podría ir en su propia
+   * fila, debajo del rango, pero así el formulario mediría 776 px y el hueco
+   * del móvil (636 px, sin la barra de acciones) no lo deja: lo de abajo
+   * quedaría bajo la barra y no se vería. */
+  const rango = row(ranura, {
+    name: 'Fila · Rango',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    counterAxisAlignItems: 'MIN',
+    width: ANCHO_FORMULARIO - ESPACIO_2 * 2,
+    fills: [],
+  });
+  rango.primaryAxisSizingMode = 'FIXED';
+  rango.counterAxisSizingMode = 'AUTO';
+  campoImporteEn(rango, 'Desde', { estado: 'Lleno', importe: desde });
+  campoImporteEn(rango, 'Hasta', { estado: 'Lleno', importe: hasta });
+  campoImporteEn(rango, 'Se prevé', { estado: 'Lleno', importe: prevista });
+
+  return franja;
+}
+
+/**
+ * Los componentes de las dos franjas de precios y el conjunto «Tarjeta» del
+ * que cuelgan (se crea una sola vez).
+ *
+ * @param {object} paginaContenidos la página «04 · Contenidos»
+ * @returns {object} el conjunto
+ */
+function conjuntoDeFranjas(paginaContenidos) {
+  const verano = componenteDeFranja(
+    'Meses=De mayo a septiembre',
+    'De mayo a septiembre',
+    '60,00 €',
+    '90,00 €',
+    '90,00 €',
+    true,
+  );
+  const resto = componenteDeFranja(
+    'Meses=El resto del año',
+    'El resto del año',
+    '30,00 €',
+    '50,00 €',
+    '50,00 €',
+    false,
+  );
+  const conjunto = figma.combineAsVariants([verano, resto], paginaContenidos);
+  conjunto.name = 'Tarjeta';
+  /* Las variantes se colocan en rejilla, como en el resto de componentes. */
+  conjunto.layoutMode = 'NONE';
+  verano.x = 0;
+  verano.y = 0;
+  resto.x = verano.width + ESPACIO_2;
+  resto.y = 0;
+  conjunto.resize(verano.width * 2 + ESPACIO_2, verano.height);
+  CONJUNTO_TARJETAS = conjunto;
+  return conjunto;
+}
+
+/**
+ * La instancia de la franja de unos meses, para la pantalla.
+ *
+ * @param {object} padre  donde va la franja
+ * @param {string} meses  los meses de la franja
+ * @returns {object} la instancia
+ */
+function instanciaDeFranja(padre, meses) {
+  const variante = CONJUNTO_TARJETAS.children.find((c) => c.name === 'Meses=' + meses);
+  const instancia = variante.createInstance();
+  instancia.name = 'Tarjeta · ' + meses;
+  padre.appendChild(instancia);
+  instancia.layoutSizingHorizontal = 'FILL';
+  return instancia;
+}
+
 /* ---------- los contenidos ---------- */
 
 /**
@@ -156,10 +330,57 @@ function contenidoNuevoGastoVariable() {
       'Pequeño',
       { color: 'text/secondary', width: ANCHO_FORMULARIO },
     );
+    /* Los precios por temporada: un variable puede subir en verano. */
+    botonEn(c, 'Botón · Poner precios por temporada', 'Fantasma', 'Poner precios por temporada')
+      .layoutSizingHorizontal = 'FILL';
     etiquetaEn(c, 'Texto · Periodo', '¿Cada cuánto?');
     selectorDePeriodoEn(c, 'Selector · Periodo', 'Cada mes', PERIODOS);
     const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
     sinAvatar(responsables);
+    /* Con el botón de los precios por temporada el formulario es más alto y no
+     * cabía entero en el hueco: la fila de «Responsables» quedaba detrás de la
+     * barra de acciones. Con 8 px entre cosas (en vez de los 12 de
+     * `contenido()`) sí cabe. */
+    c.itemSpacing = ESPACIO_2;
+  });
+}
+
+/**
+ * «Gasto variable por temporadas»: el mismo formulario de «Nuevo gasto
+ * variable», pero con el precio partido en franjas de meses, cada una con su
+ * rango y su previsión.
+ */
+function contenidoGastoVariablePorTemporadas() {
+  return contenido('Contenido · Gasto variable por temporadas', ANCHO_FORMULARIO, (c) => {
+    /* El selector de tipo va cerrado: con las tres opciones a la vista, este
+     * formulario (el más largo de los tres) no cabe en el hueco del móvil y
+     * lo de abajo quedaría bajo la barra de acciones. */
+    selectorDeTipoEn(c, 'Selector · Tipo', 'Variable', 'Cerrado');
+    campoEn(c, 'Nombre', { estado: 'Lleno', valor: 'Luz' });
+
+    /* Las dos franjas: cada una es una tarjeta con sus meses y sus campos. */
+    instanciaDeFranja(c, 'De mayo a septiembre');
+    instanciaDeFranja(c, 'El resto del año');
+
+    /* Otra franja de meses. */
+    botonEn(c, 'Botón · Añadir una franja', 'Fantasma', 'Añadir una franja')
+      .layoutSizingHorizontal = 'FILL';
+    parrafo(
+      c,
+      'Texto · Ayuda',
+      'Mejor con margen: si sobra, se descuenta el mes siguiente.',
+      'Pequeño',
+      { color: 'text/secondary', width: ANCHO_FORMULARIO },
+    );
+    etiquetaEn(c, 'Texto · Periodo', '¿Cada cuánto?');
+    selectorDePeriodoEn(c, 'Selector · Periodo', 'Cada mes', PERIODOS);
+    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
+    sinAvatar(responsables);
+    /* Este formulario es el más largo (dos tarjetas con tres campos cada
+     * una): va con 4 px entre cosas (en vez de los 12 de `contenido()`) para
+     * que todo lo de abajo quepa en el hueco del móvil y nada quede bajo la
+     * barra de acciones. */
+    c.itemSpacing = ESPACIO_1;
   });
 }
 
@@ -188,7 +409,7 @@ function contenidoNuevoGastoPuntual() {
 
 /**
  * Crea los contenidos y las pantallas del formulario de «Nuevo gasto» (fijo,
- * variable y puntual).
+ * variable, variable por temporadas y puntual).
  *
  * @param {object} page  la página «03 · Pantallas»
  */
@@ -210,17 +431,23 @@ function buildNuevoGasto(page) {
   });
   y += ESPACIO_8;
 
-  /* Las tres versiones del mismo formulario: lo que cambia es el tipo de gasto
+  /* Las versiones del mismo formulario: lo que cambia es el tipo de gasto
    * que está elegido en el selector de arriba. */
   const pantallas = [
     ['Nuevo gasto', contenidoNuevoGasto],
     ['Nuevo gasto variable', contenidoNuevoGastoVariable],
+    ['Gasto variable por temporadas', contenidoGastoVariablePorTemporadas],
     ['Nuevo gasto puntual', contenidoNuevoGastoPuntual],
   ];
 
+  /* Los componentes de las franjas de precios: las dos tarjetas cuelgan del
+   * conjunto «Tarjeta». Van antes de las pantallas, porque las pantallas los
+   * necesitan para poder instanciarlas. */
+  conjuntoDeFranjas(paginaContenidos);
+
   pantallas.forEach(([nombre, fabrica]) => {
     const pieza = fabrica();
-    /* Las tres llevan el mismo título: es el mismo formulario con el tipo
+    /* Las cuatro llevan el mismo título: es el mismo formulario con el tipo
      * distinto. */
     const instancia = pantalla(page, 'Ventana · Formulario', nombre, pieza, {
       'Título': 'Nuevo gasto',
@@ -230,7 +457,17 @@ function buildNuevoGasto(page) {
      * px de relleno y, sin este margen, el formulario variable se iba 8 px más
      * abajo y la fila de «Responsables» quedaba detrás de la barra. */
     const hueco = huecoDe(instancia);
-    if (hueco) hueco.paddingBottom = MARGEN_FORMULARIO;
+    if (hueco) {
+      hueco.paddingBottom = MARGEN_FORMULARIO;
+      /* El hueco conserva su `itemSpacing` (12) al cambiar de componente: con
+       * él, lo de abajo quedaba debajo de la barra de acciones. */
+      hueco.itemSpacing = pieza.itemSpacing;
+      /* El de las temporadas es el formulario más largo (dos tarjetas con
+       * tres campos cada una): con 16 px de relleno arriba, la fila de
+       * «Responsables» quedaba pegada a la barra de acciones. Con 8 px hay
+       * aire de sobra y todo lo de abajo se ve. */
+      if (nombre === 'Gasto variable por temporadas') hueco.paddingTop = ESPACIO_2;
+    }
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;
@@ -243,4 +480,12 @@ function buildNuevoGasto(page) {
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
   });
+
+  /* El conjunto con las tarjetas de las franjas de precios, debajo de los
+   * contenidos de estas pantallas. */
+  if (CONJUNTO_TARJETAS) {
+    figma.currentPage = paginaContenidos;
+    CONJUNTO_TARJETAS.x = 0;
+    CONJUNTO_TARJETAS.y = y;
+  }
 }

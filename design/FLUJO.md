@@ -10,6 +10,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
+- [8 · Añadir un gasto](#8-anadir-un-gasto)
 - [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
@@ -143,6 +144,49 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **3. Te han añadido** — Después: Ana lo ha añadido y le sale «Piso Gràcia».
 
 [![Te han añadido](vistas/miniaturas/te-han-anadido.png)](vistas/pantallas/te-han-anadido.png)
+
+
+## 8 · Añadir un gasto
+
+**1. Sin gastos** — Al principio «Piso Gràcia» no tiene gastos: Ana pulsa «Nuevo gasto».
+
+[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)
+
+**2. Nuevo gasto** — Fijo: el IBI, 600,00 € al año.
+
+[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
+
+**3. Nuevo gasto variable** — Variable: la luz no se sabe; pone que suele estar entre 60 y 90 € y se prevé con margen.
+
+[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
+
+**4. Gasto variable por temporadas** — En verano la luz sube: de mayo a septiembre, entre 60 y 90 €; el resto del año, entre 30 y 50 €.
+
+[![Gasto variable por temporadas](vistas/miniaturas/gasto-variable-por-temporadas.png)](vistas/pantallas/gasto-variable-por-temporadas.png)
+
+**5. Nuevo gasto puntual** — Puntual: la pintura del salón, una vez.
+
+[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
+
+**6. Responsables del gasto** — Elige quién se hace responsable: Ana y Bea.
+
+[![Responsables del gasto](vistas/miniaturas/responsables-del-gasto.png)](vistas/pantallas/responsables-del-gasto.png)
+
+**7. Gasto por aceptar** — El gasto ya cuenta; Bea tiene que aceptarlo.
+
+[![Gasto por aceptar](vistas/miniaturas/gasto-por-aceptar.png)](vistas/pantallas/gasto-por-aceptar.png)
+
+**8. Te toca aceptar** — A Bea le sale el gasto por aceptar.
+
+[![Te toca aceptar](vistas/miniaturas/te-toca-aceptar.png)](vistas/pantallas/te-toca-aceptar.png)
+
+**9. Rechazar el gasto** — Si lo rechaza, sale del reparto y lo pagan los demás responsables. Esta vez lo acepta.
+
+[![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
+
+**10. Gastos** — Listo.
+
+[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
 
 
 ## 9 · El mes: pagar, aplazar, eliminar y reservar
@@ -398,7 +442,6 @@ Descartado de momento (08/12/2026): no se desarrolla.
 
 ## Recorridos pendientes
 
-- **8 · Añadir un gasto**: faltan Gasto variable por temporadas
 - **11 · Lo que te toca y los saldos**: faltan Casa al día
 - **19 · Un plan de pagos**: faltan Casa con plan de pagos, Plan de pagos
 
@@ -416,29 +459,9 @@ Descartado de momento (08/12/2026): no se desarrolla.
 
 [![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
 
-**Gasto por aceptar**
-
-[![Gasto por aceptar](vistas/miniaturas/gasto-por-aceptar.png)](vistas/pantallas/gasto-por-aceptar.png)
-
-**Gastos**
-
-[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
-
 **Lo que me sobre**
 
 [![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
-
-**Nuevo gasto**
-
-[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
-
-**Nuevo gasto puntual**
-
-[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
-
-**Nuevo gasto variable**
-
-[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
 
 **Pagar desde el bote sin ser tesorero**
 
@@ -448,14 +471,6 @@ Descartado de momento (08/12/2026): no se desarrolla.
 
 [![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
 
-**Rechazar el gasto**
-
-[![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
-
-**Responsables del gasto**
-
-[![Responsables del gasto](vistas/miniaturas/responsables-del-gasto.png)](vistas/pantallas/responsables-del-gasto.png)
-
 **Saldo de una persona**
 
 [![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
@@ -463,14 +478,6 @@ Descartado de momento (08/12/2026): no se desarrolla.
 **Saldos**
 
 [![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
-
-**Sin gastos**
-
-[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)
-
-**Te toca aceptar**
-
-[![Te toca aceptar](vistas/miniaturas/te-toca-aceptar.png)](vistas/pantallas/te-toca-aceptar.png)
 
 **Tu cuota**
 
