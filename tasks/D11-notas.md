@@ -110,3 +110,14 @@ pestañas** (la `x` = 318, la `y` = 708).
 entre pantallas).
 
 **Lo que hay que confirmar**: que el botón flotante vaya en la pantalla y no en el «Contenido · …».
+
+## Respuestas del principal (09/12/2026)
+
+- **6**: el chevron dentro de la fila, sí, pero **sin pisar el distintivo**: la fila lleva 48 px de
+  relleno a la derecha (16 + 24 del chevron + 8) y el distintivo acaba 8 px antes del chevron
+  (D11.4 ya lo dice y su criterio lo mide).
+- **9 y 10**: cambia (el error era de la épica). La app enseña la nota **tal como se escribió**: la
+  de Bea es «Entradas del concierto» y la de Marta «Cena de cumpleaños» (la que ya sale en
+  `Deuda`). En `Mis deudas`, la fila de Marta dice «Cena de cumpleaños · De 45,00 €». `Deuda` y
+  `Deuda por aceptar` no cambian (como D11.8 ya estaba hecha con los textos de la épica, lo arregla F10).
+- **1–5, 7, 8, 11 y 12**: aceptadas tal como están.

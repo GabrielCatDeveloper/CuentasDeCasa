@@ -52,6 +52,8 @@ Cada una depende de su etapa en el servidor.
 - [ ] **N10** (épica) — Lo previsto y lo pagado, cuota, devoluciones, responsables y reservas (E12–E14).
 - [ ] **N9** (épica) — Historial, avisos por Telegram, precio sugerido e invitaciones con código (Etapas 9–10).
 - [ ] **N11** — Leer el archivo de recuperación y comprobar la contraseña repetida (para D11).
+- [ ] **N12** (épica) — Plan de pagos y precios por temporada de los gastos variables (E15 del
+      servidor).
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
 

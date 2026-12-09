@@ -199,9 +199,8 @@ Comentario: «si le han puesto descripción se tendria que ver» (`Mis deudas`).
 
 Las deudas tienen una nota (`note`). Cuando la tienen, se ve:
 
-- `Mis deudas`, «Por aceptar»: debajo de «Bea dice que le debes 20,00 €», la nota **«Las entradas
-  del concierto»** (`Pequeño`, `text/secondary`).
-- `Mis deudas`, «Abiertas»: la fila de Marta pasa a tener el detalle **«La cena del sábado · De
+- `Mis deudas`, «Por aceptar»: debajo de «Bea dice que le debes 20,00 €», la nota **«Entradas del concierto»** (`Pequeño`, `text/secondary`).
+- `Mis deudas`, «Abiertas»: la fila de Marta pasa a tener el detalle **«Cena de cumpleaños · De
   45,00 €»**. La de Carlos no tiene nota: se queda igual.
 - `Deuda por aceptar` y `Deuda` (si enseñan la deuda de Bea o la de Marta): la misma nota.
 
