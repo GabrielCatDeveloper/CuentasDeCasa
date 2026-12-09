@@ -5,37 +5,37 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 20:02_
+_Actualizado: 9/12/26, 21:25_
 
-**Tareas:** 101 de 106 hechas (95 %).
-**Ahora:** D11.4 — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable (en_curso, paso ejecutar).
+**Tareas:** 102 de 107 hechas (95 %).
+**Ahora:** F9 — Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `█████████░` | 7/8 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `████████░░` | 7/9 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- F9 — Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error _(depende de D11.3)_
 - F10 — Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños») _(depende de D11.8)_
 - F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada _(depende de D11.7)_
 - N12 — Épica · Núcleo del plan de pagos y de los precios por temporada de los gastos variables _(depende de E15 N11)_
+- N13 — Núcleo: quitar los avisos por Telegram (el servidor ya no los tiene) _(depende de E16 N12)_
 
 ### Últimos commits
 
+- `3bd107a` tasks(N13): quitar los avisos por Telegram del núcleo
+- `1e700e5` feat(D11.4): Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
 - `3286dbb` tasks(F11): los plazos dentro de la tarjeta y «Cambiar meses» al lado
 - `785eab5` tasks(D11, F9, F10, N12): respuestas a las notas, criterio de D11.4 y arreglos
 - `9bd381c` feat(D11.6): Prototipo: el plan de pagos de una persona de la casa
 - `47d956e` feat(D11.5): Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
 - `92f660f` feat(N11): Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
 - `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
-- `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
-- `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
 
 <!-- estado:fin -->
 
@@ -49,6 +49,8 @@ _Actualizado: 9/12/26, 20:02_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- F9 (9/12/26): cerrados los dos fallos: el botón del ojo del «Campo de contraseña» va siempre a la derecha del marco (el marco con `primaryAxisAlignItems = 'MAX'`, así que en las diez variantes del conjunto el ojo queda a 12 px del borde, esté el campo vacío o no) y el estado `Error` del «Campo» y del «Campo de contraseña» lleva el borde `danger` de 1 px (con la cruz y el texto de error que ya tenía); en «Registro con errores» las dos contraseñas salen escritas, «•••••» y «••••••••», con `Visible=No` · dudas: el «Campo de importe» en error ya llevaba el borde `danger`, pero de 2 px, así que el de los otros dos (1 px, el que pide el brief) se ve más fino al lado; he tocado `20-componentes.js`, que el brief sí nombra, pero el `Campo` de D2 (y no solo el de contraseña) lo cambia: en las otras pantallas salen con el borde rojo los tres campos en error («Campo · Id de la persona», «Campo · Código» y «Campo · ¿Cuánto le devuelves?»).
 
 - D11.4 (9/12/26): cerrados los tres cambios: el «+» flotante abajo a la derecha en «Mis casas» («Botón · Crear una casa») y en «Miembros» («Botón · Añadir a alguien»), a 16 px del borde derecho y a 16 px por encima de la barra de pestañas; el chevron a la derecha del distintivo en las tres filas de «Miembros» (la fila con 48 px de relleno a la derecha) y sin él en las de Carlos; y la barra de «Sin casas» con la variante nueva `Tipo=Sin casa», que dice «Mis casas» sin la flecha de cambiar casa · dudas: OpenPencil no deja meter capas dentro de una instancia («Cannot move node»), así que el «+» va en el componente del contenido de cada pantalla, en posición absoluta, y el chevron ha necesitado una variante nueva de la «Fila de lista» (`Tipo=Con distintivo y chevron`); la variante `Estado=Normal` del «Botón flotante» de D11.1 no lleva sombra (solo la «Pulsado»), que es lo que pedía la comprobación a mano del brief.
 

@@ -428,7 +428,17 @@ function crearCampo(estado) {
     padding: ESPACIO_3,
     cornerRadius: RADIO_SM,
     fills: [tok(deshabilitado ? 'bg/inset' : 'bg/surface')],
-    strokes: [tok(estado === 'Foco' ? 'accent' : deshabilitado ? 'border/strong' : 'border/subtle')],
+    strokes: [
+      tok(
+        estado === 'Foco'
+          ? 'accent'
+          : estado === 'Error'
+          ? 'danger'
+          : deshabilitado
+          ? 'border/strong'
+          : 'border/subtle',
+      ),
+    ],
     strokeWeight: estado === 'Foco' ? 2 : 1,
   });
   if (deshabilitado) marco.dashPattern = [4, 4];
@@ -514,13 +524,28 @@ function crearCampoDeContrasena(estado, visible) {
     padding: ESPACIO_3,
     cornerRadius: RADIO_SM,
     fills: [tok(deshabilitado ? 'bg/inset' : 'bg/surface')],
-    strokes: [tok(estado === 'Foco' ? 'accent' : deshabilitado ? 'border/strong' : 'border/subtle')],
+    strokes: [
+      tok(
+        estado === 'Foco'
+          ? 'accent'
+          : estado === 'Error'
+          ? 'danger'
+          : deshabilitado
+          ? 'border/strong'
+          : 'border/subtle',
+      ),
+    ],
     strokeWeight: estado === 'Foco' ? 2 : 1,
   });
   if (deshabilitado) marco.dashPattern = [4, 4];
   /* Centrado en la altura: el botón del ojo mide lo mismo que el marco y,
    * centrado, cabe justo dentro. */
   marco.counterAxisAlignItems = 'CENTER';
+  /* El botón del ojo va siempre a la derecha del marco, esté el campo vacío
+   * o no: si el marco alineara sus hijos al principio, un campo sin valor
+   * dejaría el ojo pegado a la izquierda, que es donde no se busca. Con el
+   * valor presente, el valor se estira y el ojo queda detrás, al borde. */
+  marco.primaryAxisAlignItems = 'MAX';
 
   /* Vacío: el campo está vacío de verdad (tampoco hay puntos). Lleno, foco
    * y deshabilitado llevan un valor. */

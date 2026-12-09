@@ -474,12 +474,18 @@ function contenidoRegistroConErrores() {
       width: ANCHO_ACCESO,
     });
     campoEn(c, 'Usuario', {});
+    /* Las dos contraseñas salen escritas, con puntos: es lo que la persona
+     * tecleó. La primera es corta (5), y por eso el error de los 8
+     * caracteres; la segunda está completa (8) pero no coincide con la
+     * primera. */
     campoDeContrasenaEn(c, 'Contraseña', {
       estado: 'Error',
+      valor: '•••••',
       error: 'la contraseña necesita al menos 8 caracteres',
     });
     campoDeContrasenaEn(c, 'Repite la contraseña', {
       estado: 'Error',
+      valor: '••••••••',
       error: 'Las contraseñas no coinciden',
     });
     campoEn(c, 'Nombre', {});
