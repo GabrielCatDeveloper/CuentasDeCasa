@@ -4,18 +4,20 @@
     {
       "titulo": "1 · Registro",
       "descripcion": "En la beta solo se registra quien tiene un enlace de invitación del bot de Telegram.",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Registro", "accion": "Carlos abre el enlace de invitación del bot y rellena sus datos." },
-        { "pantalla": "Registro con errores", "accion": "Se ha dejado los ingresos: el servidor dice qué campo falla." },
+        { "pantalla": "Registro con errores", "accion": "Se ha dejado los ingresos y no ha repetido bien la contraseña: se marca cada campo que falla." },
         { "pantalla": "Sin casas", "accion": "Cuenta creada. Aún no está en ninguna casa." }
       ]
     },
     {
       "titulo": "2 · Entrar",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Entrar", "accion": "Ana escribe su usuario y una contraseña equivocada." },
-        { "pantalla": "Entrar con error", "accion": "El servidor dice que no. Lo vuelve a intentar con la buena." },
-        { "pantalla": "Mis casas", "accion": "Dentro: ve sus casas." }
+        { "pantalla": "Entrar con error", "accion": "El servidor dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige." },
+        { "pantalla": "Mis casas", "accion": "Dentro: ve sus casas. Para crear otra, el «+» de abajo a la derecha." }
       ]
     },
     {
@@ -28,9 +30,12 @@
     },
     {
       "titulo": "4 · Recuperar el acceso con el archivo",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Entrar", "accion": "Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña»." },
-        { "pantalla": "Recuperar con el archivo", "accion": "Copia el código del archivo de recuperación y pone una contraseña nueva." },
+        { "pantalla": "Recuperar con el archivo", "accion": "Pulsa «Elegir el archivo» y elige el que descargó en «Tu cuenta»." },
+        { "pantalla": "Archivo no válido", "accion": "Si elige otro archivo, la app se lo dice." },
+        { "pantalla": "Archivo elegido", "accion": "La app saca del archivo su usuario y el código. Pone la contraseña nueva dos veces." },
         { "pantalla": "Mis casas", "accion": "Dentro." }
       ]
     },
@@ -44,9 +49,10 @@
     },
     {
       "titulo": "6 · Añadir a alguien",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Casa", "accion": "Ana pulsa «Miembros»." },
-        { "pantalla": "Miembros", "accion": "Pulsa «Añadir a alguien»." },
+        { "pantalla": "Miembros", "accion": "Pulsa el «+» de abajo a la derecha para añadir a alguien." },
         { "pantalla": "Añadir a alguien", "accion": "Pega el id que le ha pasado Carlos." },
         { "pantalla": "Añadir: no existe", "accion": "Si el id está mal, el servidor lo dice." },
         { "pantalla": "Miembros", "accion": "Carlos ya está en la casa." }
@@ -63,11 +69,12 @@
     },
     {
       "titulo": "8 · Añadir un gasto",
-      "tarea": "D6",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Sin gastos", "accion": "Al principio «Piso Gràcia» no tiene gastos: Ana pulsa «Nuevo gasto»." },
         { "pantalla": "Nuevo gasto", "accion": "Fijo: el IBI, 600,00 € al año." },
         { "pantalla": "Nuevo gasto variable", "accion": "Variable: la luz no se sabe; pone que suele estar entre 60 y 90 € y se prevé con margen." },
+        { "pantalla": "Gasto variable por temporadas", "accion": "En verano la luz sube: de mayo a septiembre, entre 60 y 90 €; el resto del año, entre 30 y 50 €." },
         { "pantalla": "Nuevo gasto puntual", "accion": "Puntual: la pintura del salón, una vez." },
         { "pantalla": "Responsables del gasto", "accion": "Elige quién se hace responsable: Ana y Bea." },
         { "pantalla": "Gasto por aceptar", "accion": "El gasto ya cuenta; Bea tiene que aceptarlo." },
@@ -116,13 +123,14 @@
     },
     {
       "titulo": "11 · Lo que te toca y los saldos",
-      "tarea": "D8",
+      "tarea": "D11",
       "pasos": [
-        { "pantalla": "Casa con saldos", "accion": "Carlos entra en la casa: este mes le toca poner 38,94 €." },
-        { "pantalla": "Tu cuota", "accion": "Pulsa «Este mes»: lo que le toca, con lo que tenía a favor descontado." },
+        { "pantalla": "Casa con saldos", "accion": "Carlos entra en la casa: aún tiene que poner 38,94 € en el bote." },
+        { "pantalla": "Tu cuota", "accion": "Pulsa «Aún tienes que poner en el bote»: lo que le toca, con lo que tenía a favor descontado." },
         { "pantalla": "Lo que me sobre", "accion": "Elige qué hacer con lo que le sobre: descontarlo o que se lo devuelvan." },
         { "pantalla": "Poner dinero", "accion": "Pone su parte en el bote." },
         { "pantalla": "Aportación por confirmar", "accion": "Ana, tesorera, lo confirma." },
+        { "pantalla": "Casa al día", "accion": "Ya lo ha puesto todo: la casa le dice que está al día." },
         { "pantalla": "Saldos", "accion": "Quién ha puesto más y quién menos." },
         { "pantalla": "Saldo de una persona", "accion": "El detalle de Bea." },
         { "pantalla": "Devolver lo que sobra", "accion": "Bea pidió que se lo devolvieran: Ana se lo devuelve del bote." }
@@ -138,9 +146,10 @@
     },
     {
       "titulo": "13 · Roles, tesorero y salir de una casa",
-      "tarea": "D8",
+      "tarea": "D11",
       "pasos": [
-        { "pantalla": "Miembro", "accion": "Ana nombra a Bea admin y tesorera." },
+        { "pantalla": "Miembros", "accion": "Ana pulsa en Bea: desde su ficha le cambia el rol o la quita de la casa." },
+        { "pantalla": "Miembro", "accion": "La nombra admin y tesorera." },
         { "pantalla": "Miembros", "accion": "Bea decide dejar de ser admin: tarda 24 h. Ana lo ve, pero no puede cancelarlo." },
         { "pantalla": "Miembros (lo ve Carlos)", "accion": "Carlos tampoco." },
         { "pantalla": "Mi rol (lo ve Bea)", "accion": "Solo Bea puede cancelarlo y seguir siendo admin." },
@@ -171,10 +180,10 @@
     },
     {
       "titulo": "16 · Una deuda con alguien de casa",
-      "tarea": "D9",
+      "tarea": "D11",
       "pasos": [
         { "pantalla": "Apuntar una deuda (lo ve Bea)", "accion": "Bea compró las entradas del concierto: apunta que Ana le debe 20,00 €." },
-        { "pantalla": "Mis deudas", "accion": "A Ana le sale «por aceptar»: hasta que lo acepte, no cuenta." },
+        { "pantalla": "Mis deudas", "accion": "A Ana le sale «por aceptar», con lo que escribió Bea: hasta que lo acepte, no cuenta." },
         { "pantalla": "Deuda por aceptar", "accion": "Ana la acepta." },
         { "pantalla": "Apuntar una devolución", "accion": "Otra deuda: Ana devuelve a Carlos." },
         { "pantalla": "Devolución demasiado grande", "accion": "Si pone más de lo que queda, no le deja." },
@@ -193,13 +202,31 @@
       ]
     },
     {
-      "titulo": "18 · Avisos por Telegram",
+      "titulo": "18 · El precio sugerido",
       "tarea": "D10",
+      "pasos": [
+        { "pantalla": "Precio sugerido", "accion": "El saco de los gatos costó más que lo previsto: la app propone cambiarlo." }
+      ]
+    },
+    {
+      "titulo": "19 · Un plan de pagos",
+      "tarea": "D11",
+      "descripcion": "Un admin parte en plazos lo que alguien tiene que poner en el bote.",
+      "pasos": [
+        { "pantalla": "Miembro", "accion": "Bea no llega a poner los 90,00 € este mes: Ana abre su ficha y pulsa «Plan de pagos»." },
+        { "pantalla": "Plan de pagos", "accion": "Lo parte en dos plazos: 40,00 € antes del 10 de diciembre y 50,00 € antes del 10 de enero." },
+        { "pantalla": "Casa con plan de pagos", "accion": "Bea ve en la casa qué tiene que poner y cuándo." }
+      ]
+    },
+    {
+      "titulo": "Avisos por Telegram",
+      "tarea": "D11",
+      "descartado": true,
+      "descripcion": "Descartado de momento (08/12/2026): no se desarrolla.",
       "pasos": [
         { "pantalla": "Avisos por Telegram", "accion": "Ana quiere enterarse de lo que pasa sin abrir la app." },
         { "pantalla": "Código de Telegram", "accion": "Pide un código y se lo manda al bot." },
-        { "pantalla": "Telegram enlazado", "accion": "Listo: le llegarán los avisos." },
-        { "pantalla": "Precio sugerido", "accion": "El saco de los gatos costó más que lo previsto: la app propone cambiarlo." }
+        { "pantalla": "Telegram enlazado", "accion": "Listo: le llegarán los avisos." }
       ]
     }
   ]

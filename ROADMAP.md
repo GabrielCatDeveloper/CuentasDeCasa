@@ -51,6 +51,7 @@ Cada una depende de su etapa en el servidor.
 - [ ] **N8** (épica) — Saldos: qué está pagado y qué pendiente (Etapa 7), y el escenario completo.
 - [ ] **N10** (épica) — Lo previsto y lo pagado, cuota, devoluciones, responsables y reservas (E12–E14).
 - [ ] **N9** (épica) — Historial, avisos por Telegram, precio sugerido e invitaciones con código (Etapas 9–10).
+- [ ] **N11** — Leer el archivo de recuperación y comprobar la contraseña repetida (para D11).
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
 
@@ -73,6 +74,10 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
 - [ ] **D8** (épica) — Recorridos 11 y 13: la cuota del mes, lo que sobra, saldos y devoluciones.
 - [ ] **D9** (épica) — Pantallas de la cuenta personal.
 - [ ] **D10** (épica) — Pantallas de historial, avisos por Telegram e invitaciones con código.
+- [ ] **D11** (épica) — Las ideas de la revisión del prototipo (08/12/2026): repetir y ver la
+      contraseña, el botón «+», recuperar eligiendo el archivo, lo que queda por poner en el bote, el
+      plan de pagos, los precios por temporada, la nota de las deudas y la página «05 · Descartado»
+      (los avisos por Telegram salen del prototipo: de momento no se desarrollan).
 - [ ] Escritorio (después del móvil).
 
 ## Etapa 4 — Frontend definitivo
