@@ -49,4 +49,4 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas L7
   - sincronizar **sin internet** escaneando un QR entre dos dispositivos (la oferta y la respuesta de
     WebRTC en el QR).
 
-Lo del repositorio `../Server` (apagarlo y archivarlo) **no** es de esta épica: lo hace el principal.
+Lo del repositorio `../Server` (archivarlo; nunca se llegó a desplegar) **no** es de esta épica: lo hace el principal.

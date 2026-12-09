@@ -6,7 +6,7 @@ va a las notas de la épica (`tasks/Lx-notas.md`), **no se improvisa**.
 ## La decisión
 
 - La app **vive en los dispositivos**. Los datos de cada casa están en los dispositivos de sus
-  miembros y se sincronizan entre ellos. El servidor de Deno (`../Server`) **se apaga** al acabar L7.
+  miembros y se sincronizan entre ellos. El servidor de Deno (`../Server`) **nunca se ha desplegado**: al acabar L7 deja de usarse y se archiva.
 - El único servidor es **popdata-server** (repositorio `WebRTC-PopData-Server`, al lado de
   `CuentasDeCasa`: `../../WebRTC-PopData-Server` desde `WebApp`). Su protocolo está en su
   `PROTOCOL.md` y es el **contrato**, letra por letra. Hace dos cosas:

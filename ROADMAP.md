@@ -89,7 +89,7 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
 > Decisión de la persona responsable: los datos viven en los dispositivos y se sincronizan entre
 > ellos. El único servidor es **popdata-server** (repositorio `WebRTC-PopData-Server`): señalización
 > WebRTC y un buzón cifrado que no sabe nada de nadie. **De golpe** y **empezando de cero**; **una
-> clave por persona**. El servidor de Deno se apaga al acabar L7. Diseño: `tasks/L-diseno.md`.
+> clave por persona**. El servidor de Deno nunca se ha desplegado: al acabar L7 deja de usarse. Diseño: `tasks/L-diseno.md`.
 
 - [ ] **D12** (épica) — El prototipo con la cuenta en el dispositivo: sin usuario, archivo para entrar
   en otro dispositivo, código de persona, recuperar con un contacto y esperar a que te acepten.
