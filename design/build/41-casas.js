@@ -245,8 +245,10 @@ function contenidoCasa() {
 /** «Casa al día»: no queda nada por poner en el bote. */
 function contenidoCasaAlDia() {
   return contenido('Contenido · Casa al día', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta lleva el ✓ de pagado con el título: el estado no puede
-     * distinguirse solo por el color. */
+    /* La tarjeta con el ✓ de pagado: es la variante del componente «Tarjeta»
+     * que ya lo trae puesto, porque dentro de una instancia no se pueden
+     * meter capas. El ✓ va con el título, para que el estado no se distinga
+     * solo por el color. */
     const tarjeta = variante('Tarjeta', { Icono: 'Pagado' }).createInstance();
     tarjeta.name = 'Tarjeta · Estás al día';
     c.appendChild(tarjeta);

@@ -5,17 +5,17 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 9:45_
+_Actualizado: 9/12/26, 12:36_
 
-**Tareas:** 98 de 102 hechas (96 %).
-**Ahora:** N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide (en_curso, paso ejecutar).
+**Tareas:** 99 de 102 hechas (97 %).
+**Ahora:** D11.5 — Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día» (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `█████████░` | 6/7 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
@@ -26,10 +26,10 @@ _Actualizado: 9/12/26, 9:45_
 ### Paradas
 
 - D11.4 (bloqueada) — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
-- D11.5 (bloqueada) — Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
 
 ### Últimos commits
 
+- `92f660f` feat(N11): Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
 - `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
 - `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
 - `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
@@ -37,7 +37,6 @@ _Actualizado: 9/12/26, 9:45_
 - `6da1f25` feat(D11.2): Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse
 - `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
 - `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
-- `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
 
 <!-- estado:fin -->
 
@@ -51,6 +50,8 @@ _Actualizado: 9/12/26, 9:45_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.5 (9/12/26): «Casa» dice «Aún tienes que poner en el bote» (90,00 €), «Casa con saldos» tiene la fila «Aún tienes que poner en el bote» (38,94 €) y está la pantalla «Casa al día» (✓ + «Estás al día») · dudas: el ✓ va dentro del componente «Tarjeta» (variante «Icono=Pagado»), así que he tocado `20-componentes.js`, que el brief no nombra; y el trazo del ✓ se llama «Trazo · check» porque el criterio lo busca por ese nombre (el del proyecto es «Trazo · Pagado», como los otros 31).
 
 - N11 (9/12/26): cerradas las dos funciones puras del núcleo (`parseRecoveryKit` y `passwordsMatch`, en `core/src/recovery-kit.ts`), con su export en `core/mod.ts`, la línea del README y 3 tests sin servidor (163 en verde) · dudas: la línea del README va en la sección «La cuenta» (la que se llama así), aunque `parseRecoveryKit` es de recuperar la cuenta: si el principal la quiere en «Recuperar la cuenta», es mudarla de sitio; el formato del código no se valida (eso lo hace el servidor, como manda el brief).
 

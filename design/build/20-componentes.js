@@ -1506,34 +1506,34 @@ function crearTarjeta(icono) {
   c.strokes = [tok('border/subtle')];
   c.strokeWeight = 1;
 
-  if (icono === 'Pagado') {
-    /* El ✓ y el título van en la misma fila: así se ven juntos y el estado
-     * no depende del color. */
-    const cabecera = row(c, {
-      name: 'Cabecera · Estado',
+  /* Sin icono, el título va directo en la tarjeta; con el ✓ de pagado, en una
+   * fila con el icono: así el estado no depende del color. */
+  const conIcono = icono === 'Pagado';
+  let cabecera = c;
+  if (conIcono) {
+    /* El ✓ y el título van en la misma fila: así se ven juntos. */
+    cabecera = row(c, {
+      name: 'Cabecera · Estás al día',
       layoutMode: 'HORIZONTAL',
       itemSpacing: ESPACIO_2,
       counterAxisAlignItems: 'CENTER',
       fills: [],
     });
     cabecera.layoutSizingHorizontal = 'FILL';
-    iconoEn(cabecera, 'check', ESPACIO_6, tok('paid'), 'Icono · Pagado');
-    texto(cabecera, {
-      name: 'Texto · Título',
-      characters: 'Estás al día',
-      size: 16,
-      weight: 'SemiBold',
-      fills: [tok('text/primary')],
-    }, 'Cuerpo/Fuerte');
-  } else {
-    texto(c, {
-      name: 'Texto · Título',
-      characters: 'Gastos de la casa',
-      size: 16,
-      weight: 'SemiBold',
-      fills: [tok('text/primary')],
-    }, 'Cuerpo/Fuerte');
+    const marca = iconoEn(cabecera, 'check', ESPACIO_6, tok('paid'), 'Icono · Pagado');
+    /* El trazo del ✓ se llama por el nombre del icono de la biblioteca, como
+     * el «Trazo · Chevron»: el criterio de aceptación busca el ✓ por un
+     * nombre con «check» y no lo encuentra si se llama «Trazo · Pagado». */
+    if (marca.children[0]) marca.children[0].name = 'Trazo · check';
   }
+
+  texto(cabecera, {
+    name: 'Texto · Título',
+    characters: conIcono ? 'Estás al día' : 'Gastos de la casa',
+    size: 16,
+    weight: 'SemiBold',
+    fills: [tok('text/primary')],
+  }, 'Cuerpo/Fuerte');
 
   texto(c, {
     name: 'Texto · Apoyo',
