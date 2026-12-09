@@ -6,22 +6,20 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [1 · Registro](#1-registro)
 - [2 · Entrar](#2-entrar)
 - [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
-- [4 · Recuperar el acceso con el archivo](#4-recuperar-el-acceso-con-el-archivo)
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
-- [8 · Añadir un gasto](#8-anadir-un-gasto)
 - [9 · El mes: pagar, aplazar, eliminar y reservar](#9-el-mes-pagar-aplazar-eliminar-y-reservar)
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
-- [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
 - [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
 - [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
-- [18 · Avisos por Telegram](#18-avisos-por-telegram)
+- [18 · El precio sugerido](#18-el-precio-sugerido)
+- [Avisos por Telegram](#avisos-por-telegram)
 
 ## 1 · Registro
 
@@ -31,7 +29,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Registro](vistas/miniaturas/registro.png)](vistas/pantallas/registro.png)
 
-**2. Registro con errores** — Se ha dejado los ingresos: el servidor dice qué campo falla.
+**2. Registro con errores** — Se ha dejado los ingresos y no ha repetido bien la contraseña: se marca cada campo que falla.
 
 [![Registro con errores](vistas/miniaturas/registro-con-errores.png)](vistas/pantallas/registro-con-errores.png)
 
@@ -46,11 +44,11 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
 
-**2. Entrar con error** — El servidor dice que no. Lo vuelve a intentar con la buena.
+**2. Entrar con error** — El servidor dice que no. Lo que escribió sigue ahí: pulsa el ojo, ve la errata y la corrige.
 
 [![Entrar con error](vistas/miniaturas/entrar-con-error.png)](vistas/pantallas/entrar-con-error.png)
 
-**3. Mis casas** — Dentro: ve sus casas.
+**3. Mis casas** — Dentro: ve sus casas. Para crear otra, el «+» de abajo a la derecha.
 
 [![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
 
@@ -68,21 +66,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **3. Perfil** — Vuelve a su cuenta.
 
 [![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
-
-
-## 4 · Recuperar el acceso con el archivo
-
-**1. Entrar** — Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña».
-
-[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
-
-**2. Recuperar con el archivo** — Copia el código del archivo de recuperación y pone una contraseña nueva.
-
-[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
-
-**3. Mis casas** — Dentro.
-
-[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
 
 
 ## 5 · Crear una casa
@@ -106,7 +89,7 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 
 [![Casa](vistas/miniaturas/casa.png)](vistas/pantallas/casa.png)
 
-**2. Miembros** — Pulsa «Añadir a alguien».
+**2. Miembros** — Pulsa el «+» de abajo a la derecha para añadir a alguien.
 
 [![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
 
@@ -136,45 +119,6 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **3. Te han añadido** — Después: Ana lo ha añadido y le sale «Piso Gràcia».
 
 [![Te han añadido](vistas/miniaturas/te-han-anadido.png)](vistas/pantallas/te-han-anadido.png)
-
-
-## 8 · Añadir un gasto
-
-**1. Sin gastos** — Al principio «Piso Gràcia» no tiene gastos: Ana pulsa «Nuevo gasto».
-
-[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)
-
-**2. Nuevo gasto** — Fijo: el IBI, 600,00 € al año.
-
-[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
-
-**3. Nuevo gasto variable** — Variable: la luz no se sabe; pone que suele estar entre 60 y 90 € y se prevé con margen.
-
-[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
-
-**4. Nuevo gasto puntual** — Puntual: la pintura del salón, una vez.
-
-[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
-
-**5. Responsables del gasto** — Elige quién se hace responsable: Ana y Bea.
-
-[![Responsables del gasto](vistas/miniaturas/responsables-del-gasto.png)](vistas/pantallas/responsables-del-gasto.png)
-
-**6. Gasto por aceptar** — El gasto ya cuenta; Bea tiene que aceptarlo.
-
-[![Gasto por aceptar](vistas/miniaturas/gasto-por-aceptar.png)](vistas/pantallas/gasto-por-aceptar.png)
-
-**7. Te toca aceptar** — A Bea le sale el gasto por aceptar.
-
-[![Te toca aceptar](vistas/miniaturas/te-toca-aceptar.png)](vistas/pantallas/te-toca-aceptar.png)
-
-**8. Rechazar el gasto** — Si lo rechaza, sale del reparto y lo pagan los demás responsables. Esta vez lo acepta.
-
-[![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
-
-**9. Gastos** — Listo.
-
-[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
 
 
 ## 9 · El mes: pagar, aplazar, eliminar y reservar
@@ -264,41 +208,6 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 [![Corrección por aprobar](vistas/miniaturas/correccion-por-aprobar.png)](vistas/pantallas/correccion-por-aprobar.png)
 
 
-## 11 · Lo que te toca y los saldos
-
-**1. Casa con saldos** — Carlos entra en la casa: este mes le toca poner 38,94 €.
-
-[![Casa con saldos](vistas/miniaturas/casa-con-saldos.png)](vistas/pantallas/casa-con-saldos.png)
-
-**2. Tu cuota** — Pulsa «Este mes»: lo que le toca, con lo que tenía a favor descontado.
-
-[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)
-
-**3. Lo que me sobre** — Elige qué hacer con lo que le sobre: descontarlo o que se lo devuelvan.
-
-[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
-
-**4. Poner dinero** — Pone su parte en el bote.
-
-[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
-
-**5. Aportación por confirmar** — Ana, tesorera, lo confirma.
-
-[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
-
-**6. Saldos** — Quién ha puesto más y quién menos.
-
-[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
-
-**7. Saldo de una persona** — El detalle de Bea.
-
-[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
-
-**8. Devolver lo que sobra** — Bea pidió que se lo devolvieran: Ana se lo devuelve del bote.
-
-[![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
-
-
 ## 12 · Recuperar la cuenta con un contacto de confianza
 
 **1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
@@ -316,35 +225,39 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 
 ## 13 · Roles, tesorero y salir de una casa
 
-**1. Miembro** — Ana nombra a Bea admin y tesorera.
-
-[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
-
-**2. Miembros** — Bea decide dejar de ser admin: tarda 24 h. Ana lo ve, pero no puede cancelarlo.
+**1. Miembros** — Ana pulsa en Bea: desde su ficha le cambia el rol o la quita de la casa.
 
 [![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
 
-**3. Miembros (lo ve Carlos)** — Carlos tampoco.
+**2. Miembro** — La nombra admin y tesorera.
+
+[![Miembro](vistas/miniaturas/miembro.png)](vistas/pantallas/miembro.png)
+
+**3. Miembros** — Bea decide dejar de ser admin: tarda 24 h. Ana lo ve, pero no puede cancelarlo.
+
+[![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
+
+**4. Miembros (lo ve Carlos)** — Carlos tampoco.
 
 [![Miembros (lo ve Carlos)](vistas/miniaturas/miembros-lo-ve-carlos.png)](vistas/pantallas/miembros-lo-ve-carlos.png)
 
-**4. Mi rol (lo ve Bea)** — Solo Bea puede cancelarlo y seguir siendo admin.
+**5. Mi rol (lo ve Bea)** — Solo Bea puede cancelarlo y seguir siendo admin.
 
 [![Mi rol (lo ve Bea)](vistas/miniaturas/mi-rol-lo-ve-bea.png)](vistas/pantallas/mi-rol-lo-ve-bea.png)
 
-**5. No puedes dejar de ser admin** — Si fuera la única admin, antes tendría que nombrar a otra persona.
+**6. No puedes dejar de ser admin** — Si fuera la única admin, antes tendría que nombrar a otra persona.
 
 [![No puedes dejar de ser admin](vistas/miniaturas/no-puedes-dejar-de-ser-admin.png)](vistas/pantallas/no-puedes-dejar-de-ser-admin.png)
 
-**6. Salir de la casa** — Ana quiere salir: como es admin, sale en 24 h.
+**7. Salir de la casa** — Ana quiere salir: como es admin, sale en 24 h.
 
 [![Salir de la casa](vistas/miniaturas/salir-de-la-casa.png)](vistas/pantallas/salir-de-la-casa.png)
 
-**7. No puedes salir** — Si es la única admin, no puede.
+**8. No puedes salir** — Si es la única admin, no puede.
 
 [![No puedes salir](vistas/miniaturas/no-puedes-salir.png)](vistas/pantallas/no-puedes-salir.png)
 
-**8. No puedes salir con saldo** — Y nadie sale con saldo pendiente.
+**9. No puedes salir con saldo** — Y nadie sale con saldo pendiente.
 
 [![No puedes salir con saldo](vistas/miniaturas/no-puedes-salir-con-saldo.png)](vistas/pantallas/no-puedes-salir-con-saldo.png)
 
@@ -391,7 +304,7 @@ La cuenta personal es privada: solo la ve quien la lleva.
 
 [![Apuntar una deuda (lo ve Bea)](vistas/miniaturas/apuntar-una-deuda-lo-ve-bea.png)](vistas/pantallas/apuntar-una-deuda-lo-ve-bea.png)
 
-**2. Mis deudas** — A Ana le sale «por aceptar»: hasta que lo acepte, no cuenta.
+**2. Mis deudas** — A Ana le sale «por aceptar», con lo que escribió Bea: hasta que lo acepte, no cuenta.
 
 [![Mis deudas](vistas/miniaturas/mis-deudas.png)](vistas/pantallas/mis-deudas.png)
 
@@ -435,7 +348,16 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
 
 
-## 18 · Avisos por Telegram
+## 18 · El precio sugerido
+
+**1. Precio sugerido** — El saco de los gatos costó más que lo previsto: la app propone cambiarlo.
+
+[![Precio sugerido](vistas/miniaturas/precio-sugerido.png)](vistas/pantallas/precio-sugerido.png)
+
+
+## Avisos por Telegram
+
+Descartado de momento (08/12/2026): no se desarrolla.
 
 **1. Avisos por Telegram** — Ana quiere enterarse de lo que pasa sin abrir la app.
 
@@ -449,13 +371,88 @@ La cuenta personal es privada: solo la ve quien la lleva.
 
 [![Telegram enlazado](vistas/miniaturas/telegram-enlazado.png)](vistas/pantallas/telegram-enlazado.png)
 
-**4. Precio sugerido** — El saco de los gatos costó más que lo previsto: la app propone cambiarlo.
 
-[![Precio sugerido](vistas/miniaturas/precio-sugerido.png)](vistas/pantallas/precio-sugerido.png)
+## Recorridos pendientes
 
+- **4 · Recuperar el acceso con el archivo**: faltan Archivo elegido, Archivo no válido
+- **8 · Añadir un gasto**: faltan Gasto variable por temporadas
+- **11 · Lo que te toca y los saldos**: faltan Casa al día
+- **19 · Un plan de pagos**: faltan Casa con plan de pagos, Plan de pagos
 
 ## Pantallas que no están en ningún recorrido
+
+**Aportación por confirmar**
+
+[![Aportación por confirmar](vistas/miniaturas/aportacion-por-confirmar.png)](vistas/pantallas/aportacion-por-confirmar.png)
+
+**Casa con saldos**
+
+[![Casa con saldos](vistas/miniaturas/casa-con-saldos.png)](vistas/pantallas/casa-con-saldos.png)
+
+**Devolver lo que sobra**
+
+[![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
+
+**Gasto por aceptar**
+
+[![Gasto por aceptar](vistas/miniaturas/gasto-por-aceptar.png)](vistas/pantallas/gasto-por-aceptar.png)
+
+**Gastos**
+
+[![Gastos](vistas/miniaturas/gastos.png)](vistas/pantallas/gastos.png)
+
+**Lo que me sobre**
+
+[![Lo que me sobre](vistas/miniaturas/lo-que-me-sobre.png)](vistas/pantallas/lo-que-me-sobre.png)
+
+**Nuevo gasto**
+
+[![Nuevo gasto](vistas/miniaturas/nuevo-gasto.png)](vistas/pantallas/nuevo-gasto.png)
+
+**Nuevo gasto puntual**
+
+[![Nuevo gasto puntual](vistas/miniaturas/nuevo-gasto-puntual.png)](vistas/pantallas/nuevo-gasto-puntual.png)
+
+**Nuevo gasto variable**
+
+[![Nuevo gasto variable](vistas/miniaturas/nuevo-gasto-variable.png)](vistas/pantallas/nuevo-gasto-variable.png)
 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
+**Poner dinero**
+
+[![Poner dinero](vistas/miniaturas/poner-dinero.png)](vistas/pantallas/poner-dinero.png)
+
+**Rechazar el gasto**
+
+[![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
+
+**Recuperar con el archivo**
+
+[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
+
+**Responsables del gasto**
+
+[![Responsables del gasto](vistas/miniaturas/responsables-del-gasto.png)](vistas/pantallas/responsables-del-gasto.png)
+
+**Saldo de una persona**
+
+[![Saldo de una persona](vistas/miniaturas/saldo-de-una-persona.png)](vistas/pantallas/saldo-de-una-persona.png)
+
+**Saldos**
+
+[![Saldos](vistas/miniaturas/saldos.png)](vistas/pantallas/saldos.png)
+
+**Sin gastos**
+
+[![Sin gastos](vistas/miniaturas/sin-gastos.png)](vistas/pantallas/sin-gastos.png)
+
+**Te toca aceptar**
+
+[![Te toca aceptar](vistas/miniaturas/te-toca-aceptar.png)](vistas/pantallas/te-toca-aceptar.png)
+
+**Tu cuota**
+
+[![Tu cuota](vistas/miniaturas/tu-cuota.png)](vistas/pantallas/tu-cuota.png)

@@ -76,6 +76,9 @@ const ANCHO_CARD = 320;
  * contenido (3 × 114 + 2 × 8 = 358). */
 const ANCHO_CARD_PEQUENA = 114;
 const ALTO_BOTON = 44;
+/* El botón flotante: un círculo. Es más grande que el botón normal porque
+ * está solo en la pantalla y tiene que destacar. */
+const LADO_BOTON_FLOTANTE = 56;
 const ALTO_FILA = 64;
 const ALTO_PESTAÑA = 64;
 const ALTO_BARRA = 56;
@@ -366,6 +369,40 @@ function crearBotonPequeno(tipo) {
   return c;
 }
 
+/* ---------- Botón flotante ---------- */
+
+/**
+ * El botón flotante: el «+» de la esquina.
+ *
+ * Es un botón sin texto: solo lleva el icono «+». El fondo es el del botón
+ * Primario y el icono, el del texto de ese botón. El nombre de la capa del
+ * icono («Icono · Añadir») es el nombre accesible del botón.
+ *
+ * @param {string} estado  Normal, Pulsado o Foco
+ */
+function crearBotonFlotante(estado) {
+  const c = comp('Estado=' + estado, false, LADO_BOTON_FLOTANTE, LADO_BOTON_FLOTANTE);
+  c.fills = [tok('accent')];
+  c.strokes = [];
+  /* El radio de píldora lo deja redondo: es un círculo, no un cuadrado
+   * redondeado. */
+  c.cornerRadius = RADIO_PILDORA;
+  c.primaryAxisAlignItems = 'CENTER';
+  c.counterAxisAlignItems = 'CENTER';
+
+  /* El «+» es el icono `plus` que ya hay: no se dibuja otro. */
+  iconoEn(c, 'plus', ESPACIO_6, tok('text/on-accent'), 'Icono · Añadir');
+
+  if (estado === 'Pulsado') {
+    /* Pulsado: la sombra más marcada, para que se note el gesto. La medida
+     * y el color del icono no cambian. */
+    c.effects = [shadow(0, 4, 0.16)];
+  }
+
+  if (estado === 'Foco') conFoco(c);
+  return c;
+}
+
 /* ---------- Campo ---------- */
 
 function crearCampo(estado) {
@@ -406,6 +443,120 @@ function crearCampo(estado) {
       weight: 'Regular',
       fills: [tok(deshabilitado ? 'text/secondary' : 'text/primary')],
     }, 'Cuerpo');
+  }
+
+  if (estado === 'Error') {
+    const ayuda = row(c, {
+      name: 'Ayuda · Error',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_1,
+      counterAxisAlignItems: 'CENTER',
+      fills: [],
+    });
+    cruzEn(ayuda, ESPACIO_4, tok('danger'), 'Icono · Error');
+    texto(ayuda, {
+      name: 'Texto · Error',
+      characters: 'Este campo es obligatorio',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('danger')],
+    }, 'Pequeño');
+  } else {
+    texto(c, {
+      name: 'Texto · Ayuda',
+      characters: 'Texto de ayuda',
+      size: 14,
+      weight: 'Regular',
+      fills: [tok('text/secondary')],
+    }, 'Pequeño');
+  }
+
+  return c;
+}
+
+/* ---------- Campo de contraseña ---------- */
+
+/**
+ * El campo de contraseña: el «Campo» de D2 con un botón para ver la
+ * contraseña.
+ *
+ * El botón va dentro del marco de la entrada, a la derecha: es donde está
+ * el cursor, así que se ve sin apartar la vista del campo. Mide 44 × 44
+ * (el área pulsable mínima, cdc-accesibilidad) y lleva el icono del ojo.
+ *
+ * El valor sale con puntos cuando la contraseña está oculta y en claro
+ * cuando se está viendo: por eso hay dos ejes de variante (Visible y
+ * Estado) y no solo el de los estados.
+ *
+ * @param {string} estado   Vacío, Lleno, Foco, Error o Deshabilitado
+ * @param {string} visible  No (con puntos) o Sí (en claro)
+ */
+function crearCampoDeContrasena(estado, visible) {
+  const c = comp('Visible=' + visible + ', Estado=' + estado, true, ANCHO_FORMULARIO, null);
+  c.itemSpacing = ESPACIO_1;
+  c.fills = [];
+
+  const deshabilitado = estado === 'Deshabilitado';
+  texto(c, {
+    name: 'Texto · Etiqueta',
+    characters: 'Contraseña',
+    size: 14,
+    weight: 'Medium',
+    fills: [tok(deshabilitado ? 'text/secondary' : 'text/primary')],
+  }, 'Etiqueta');
+
+  const marco = frame(c, {
+    name: 'Marco · Entrada',
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: ESPACIO_2,
+    width: ANCHO_FORMULARIO,
+    height: ALTO_BOTON,
+    padding: ESPACIO_3,
+    cornerRadius: RADIO_SM,
+    fills: [tok(deshabilitado ? 'bg/inset' : 'bg/surface')],
+    strokes: [tok(estado === 'Foco' ? 'accent' : deshabilitado ? 'border/strong' : 'border/subtle')],
+    strokeWeight: estado === 'Foco' ? 2 : 1,
+  });
+  if (deshabilitado) marco.dashPattern = [4, 4];
+  /* Centrado en la altura: el botón del ojo mide lo mismo que el marco y,
+   * centrado, cabe justo dentro. */
+  marco.counterAxisAlignItems = 'CENTER';
+
+  /* Vacío: el campo está vacío de verdad (tampoco hay puntos). Lleno, foco
+   * y deshabilitado llevan un valor. */
+  if (estado !== 'Vacío') {
+    const valor = texto(marco, {
+      name: 'Texto · Valor',
+      characters: visible === 'No' ? '••••••••' : 'gatos2025',
+      size: 16,
+      weight: 'Regular',
+      fills: [tok(deshabilitado ? 'text/secondary' : 'text/primary')],
+      width: ANCHO_FORMULARIO - ESPACIO_3 * 2 - ALTO_BOTON - ESPACIO_2,
+    }, 'Cuerpo');
+    /* El valor se estira: si no, un valor largo se saldría del marco (y
+     * chocaría con el botón del ojo). */
+    valor.layoutSizingHorizontal = 'FILL';
+    valor.textAutoResize = 'HEIGHT';
+  }
+
+  /* El botón del ojo: dentro del marco, a la derecha. */
+  const boton = frame(marco, {
+    name: visible === 'No' ? 'Botón · Ver la contraseña' : 'Botón · Ocultar la contraseña',
+    width: ALTO_BOTON,
+    height: ALTO_BOTON,
+    layoutMode: 'NONE',
+    fills: [],
+    cornerRadius: RADIO_SM,
+  });
+  const icono = iconoEn(boton, 'eye', ESPACIO_5, tok('text/secondary'), 'Icono · Ojo');
+  /* El marco del botón no lleva auto layout, así que el icono se centra a
+   * mano: es el centro de los 44 × 44. */
+  icono.x = (ALTO_BOTON - ESPACIO_5) / 2;
+  icono.y = (ALTO_BOTON - ESPACIO_5) / 2;
+  if (visible === 'Sí') {
+    /* El ojo tachado: el mismo ojo con un trazo en diagonal encima, del
+     * mismo color que el icono. */
+    trazoGirado(icono, 'Trazo · Tachado', ESPACIO_5 / 2, ESPACIO_5 / 2, ESPACIO_4, 2, -45, tok('text/secondary'));
   }
 
   if (estado === 'Error') {
@@ -1889,6 +2040,21 @@ function buildComponents(page) {
     conjunto('Botón pequeño', variantes, bloque, 2);
   }
 
+  /* ---- Botón flotante ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Botón flotante', 'Estado');
+    const variantes = [];
+    ['Normal', 'Pulsado', 'Foco'].forEach((estado) => {
+      const v = crearBotonFlotante(estado);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 120);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Botón flotante', variantes, bloque, 3);
+  }
+
   /* ---- Campo ---- */
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Campo', 'Estado');
@@ -1902,6 +2068,23 @@ function buildComponents(page) {
       celda.appendChild(instancia);
     });
     conjunto('Campo', variantes, bloque, 2);
+  }
+
+  /* ---- Campo de contraseña ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Campo de contraseña', 'Visible · Estado');
+    const variantes = [];
+    ['No', 'Sí'].forEach((visible) => {
+      ['Vacío', 'Lleno', 'Foco', 'Error', 'Deshabilitado'].forEach((estado) => {
+        const v = crearCampoDeContrasena(estado, visible);
+        variantes.push(v);
+        const celda = celdaVariante(muestras, v.name, 380);
+        const instancia = v.createInstance();
+        instancia.name = v.name;
+        celda.appendChild(instancia);
+      });
+    });
+    conjunto('Campo de contraseña', variantes, bloque, 2);
   }
 
   /* ---- Campo de importe ---- */

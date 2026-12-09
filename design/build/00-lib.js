@@ -373,6 +373,26 @@ const ICONS = {
     trazoGirado(g, 'b', 12, 12, 16, 3, 45, c);
     return g;
   },
+  eye(parent, c) {
+    const g = canvas(parent, { name: 'icon/eye', width: 24, height: 24 });
+    /* El ojo: la «lente» (un óvalo, dibujado con un rectángulo de esquinas
+     * redondeadas y solo con el trazo, como el anillo del «home») y la pupila
+     * dentro, rellena. El trazo va por `strokes` para que el ojo se lea
+     * como un hueco, no como una mancha. */
+    rect(g, {
+      name: 'lens',
+      x: 2,
+      y: 6,
+      width: 20,
+      height: 12,
+      cornerRadius: 6,
+      fills: [],
+      strokes: [c],
+      strokeWeight: 2,
+    });
+    ellipse(g, { name: 'pupil', x: 9, y: 9, width: 6, height: 6, fills: [c] });
+    return g;
+  },
   flame(parent, c) {
     const g = canvas(parent, { name: 'icon/flame', width: 24, height: 24 });
     ellipse(g, { name: 'body', x: 6, y: 8, width: 12, height: 14, fills: [c] });

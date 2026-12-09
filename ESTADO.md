@@ -5,34 +5,42 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 6/12/26, 23:00_
+_Actualizado: 9/12/26, 1:32_
 
-**Tareas:** 90 de 91 hechas (99 %).
-**Ahora:** N9.5 — Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día (en_curso, paso ejecutar).
+**Tareas:** 92 de 102 hechas (90 %).
+**Ahora:** D11.1 — Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+» (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
-| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 12/13 |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `█████████░` | 6/7 |
+| Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-Vacía: el bucle espera tareas nuevas.
+- D11.2 — Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse _(depende de D11.1)_
+- D11.3 — Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo _(depende de D11.2)_
+- D11.4 — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable _(depende de D11.1)_
+- D11.5 — Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
+- D11.6 — Prototipo: el plan de pagos de una persona de la casa _(depende de D11.5)_
+- D11.7 — Prototipo: el precio de un gasto variable por temporadas
+- D11.8 — Prototipo: la descripción de una deuda, a la vista
+- D11.9 — Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros _(depende de D11.8)_
+- N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide _(depende de N9)_
 
 ### Últimos commits
 
+- `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
+- `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
+- `50c64b3` feat(N9.5): Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día
 - `1785397` feat(N9.4): Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código)
 - `5cca31e` feat(N9.3): Núcleo del historial, los avisos y las invitaciones: la API de los avisos por Telegram (pedir el código de enlace y quitar el enlace)
 - `43e0e12` feat(N9.2): Núcleo del historial, los avisos y las invitaciones: la API del historial de la casa (una página de sucesos y el ayudante que va pidiendo páginas)
 - `293db7c` feat(N9.1): Núcleo del historial, los avisos y las invitaciones: los tipos nuevos (historial, Telegram e invitaciones) y la lógica pura de los textos de un suceso y del código de invitación
 - `ec985ba` plan(N9): Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código
-- `7ff07e9` feat(N10.7): Núcleo de lo previsto y lo pagado: el README del núcleo con lo nuevo (cargos, correcciones, cuota, devoluciones, responsables y reservas) y el ESTADO.md al día
-- `ff912a8` feat(N10.6): Núcleo de lo previsto y lo pagado: la API de las reservas del bote y pagar un gasto con una reserva
-- `a726f0b` feat(N10.5): Núcleo de lo previsto y lo pagado: la API de los responsables de un gasto, el margen de los variables y corregir el nombre de lo pagado de un gasto
 
 <!-- estado:fin -->
 
@@ -46,6 +54,9 @@ Vacía: el bucle espera tareas nuevas.
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.1 (9/12/26): cerrados los dos componentes que le faltaban a D11 en «01 · Componentes»: «Campo de contraseña» (diez variantes, `Visible=No`/`Visible=Sí` × los cinco estados, con el botón del ojo de 44 × 44 dentro del marco de la entrada) y «Botón flotante» (tres variantes de 56 × 56, con el «+» y el anillo de foco), más el icono nuevo `eye` de `00-lib.js` (el `plus` no se ha tocado) · dudas: el brief no da el texto de ejemplo de la etiqueta: he puesto «Contraseña» (la ayuda «Texto de ayuda» y el error «Este campo es obligatorio» son los del «Campo» de D2); el botón del ojo mide lo mismo que el marco de la entrada (44), así que el marco va con los hijos centrados en la altura para que quepa justo dentro.
+- D11.1 (9/12/26): lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio pasa entero y las pantallas de antes siguen iguales (comparadas una a una con el `.fig` anterior: «Casa», «Entrar» y «Gastos» salen idénticas) · `design/flujos.json` no se ha tocado, pero `make diseno-vistas` ha regenerado `design/FLUJO.md` y `design/flujo.html`, que estaban sin regenerar desde el commit de la épica D11 (y las miniaturas no han cambiado: no hay pantallas nuevas).
 
 - N9.5 (6/12/26): cerrado el README del núcleo con la sección «Historial, avisos e invitaciones» (las once funciones: el historial de la casa, los avisos por Telegram y las invitaciones con código) y con «Las funciones del cliente» ampliada al grupo nuevo «Las invitaciones con código» y a las cuatro funciones nuevas; el `ESTADO.md` al día · dudas: el brief mete `me.telegramLinkCode` y `me.unlinkTelegram` en «La cuenta personal», pero en el README ese grupo es el de `client.contacts` y `client.debts` (el de `client.me` se llama «La cuenta»): los he dejado en «La cuenta personal», que ya tiene otras de `client.me` (`me.account` y `me.responsibilities`).
 
