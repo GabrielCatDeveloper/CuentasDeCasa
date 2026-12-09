@@ -30,6 +30,10 @@ El registro, las invitaciones, la entrada y la cuenta propia: `client.auth` y `c
 | `me.changePassword(currentPassword, newPassword)` | Cambia la contraseña y deja la sesión hecha con el token nuevo. | `PATCH /me/password`       |
 | `me.logoutAll()`                                  | Cierra las sesiones de todos los dispositivos.                  | `POST /me/logout-all`      |
 
+Y la lógica pura, que no toca la red: `parseRecoveryKit(text)` lee el archivo de recuperación y
+devuelve el usuario y el código (o `null` si el archivo no es de recuperación), y
+`passwordsMatch(password, repeated)` dice si la contraseña repetida es la misma.
+
 ### Recuperar la cuenta
 
 Con un contacto de confianza o con el archivo de recuperación: `client.recovery`.

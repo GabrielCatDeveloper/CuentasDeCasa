@@ -1,7 +1,7 @@
 ---
 id: N11
 titulo: Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
-estado: pendiente
+estado: hecha
 quien: flash
 depende: N9
 intentos: 0

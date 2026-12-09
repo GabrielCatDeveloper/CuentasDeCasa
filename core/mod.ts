@@ -20,6 +20,7 @@ export * from "./src/name-corrections.ts";
 export * from "./src/period.ts";
 export * from "./src/plan.ts";
 export * from "./src/payments.ts";
+export * from "./src/recovery-kit.ts";
 export * from "./src/recovery.ts";
 export * from "./src/refunds.ts";
 export * from "./src/reserves.ts";

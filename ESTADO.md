@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 9:26_
+_Actualizado: 9/12/26, 9:45_
 
-**Tareas:** 97 de 102 hechas (95 %).
-**Ahora:** D11.9 — Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros (en_curso, paso ejecutar).
+**Tareas:** 98 de 102 hechas (96 %).
+**Ahora:** N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 9/12/26, 9:26_
 ### Cola
 
 - D11.6 — Prototipo: el plan de pagos de una persona de la casa _(depende de D11.5)_
-- N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide _(depende de N9)_
 
 ### Paradas
 
@@ -31,6 +30,7 @@ _Actualizado: 9/12/26, 9:26_
 
 ### Últimos commits
 
+- `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
 - `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
 - `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
 - `fe35f1e` feat(D11.3): Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo
@@ -38,7 +38,6 @@ _Actualizado: 9/12/26, 9:26_
 - `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
 - `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
 - `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
-- `50c64b3` feat(N9.5): Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día
 
 <!-- estado:fin -->
 
@@ -52,6 +51,8 @@ _Actualizado: 9/12/26, 9:26_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- N11 (9/12/26): cerradas las dos funciones puras del núcleo (`parseRecoveryKit` y `passwordsMatch`, en `core/src/recovery-kit.ts`), con su export en `core/mod.ts`, la línea del README y 3 tests sin servidor (163 en verde) · dudas: la línea del README va en la sección «La cuenta» (la que se llama así), aunque `parseRecoveryKit` es de recuperar la cuenta: si el principal la quiere en «Recuperar la cuenta», es mudarla de sitio; el formato del código no se valida (eso lo hace el servidor, como manda el brief).
 
 - D11.9 (9/12/26): cerrada la página «05 · Descartado» (la última): el subtítulo «Lo que se ha dibujado y se ha dejado fuera de momento. No se desarrolla.» y, en su sección «Avisos por Telegram», las tres pantallas de Telegram con sus tres «Contenido · …» y el «Copiar · Código»; «03 · Pantallas» ya no las tiene y en `design/FLUJO.md` salen al final, bajo «## Descartado de momento» y sin número · dudas: el criterio pedía los recorridos de D11 enteros, y faltaban las pantallas de D11.5 («Casa al día») y D11.6 («Plan de pagos» y «Casa con plan de pagos»): las he dibujado aquí con los textos literales de la épica (y la variante «Icono=Pagado» de la «Tarjeta» de D2, que es lo que faltaba en D11.5), así que D11.5 y D11.6 quedan por revisar; el criterio de D11.5 busca el ✓ por un nombre con «check» y no lo encuentra (el icono se llama «Icono · Pagado», como los otros 31).
 
