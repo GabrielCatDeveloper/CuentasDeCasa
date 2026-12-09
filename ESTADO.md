@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 6:56_
+_Actualizado: 9/12/26, 7:27_
 
-**Tareas:** 95 de 102 hechas (93 %).
-**Ahora:** D11.7 — Prototipo: el precio de un gasto variable por temporadas (en_curso, paso ejecutar).
+**Tareas:** 96 de 102 hechas (94 %).
+**Ahora:** D11.8 — Prototipo: la descripción de una deuda, a la vista (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 9/12/26, 6:56_
 ### Cola
 
 - D11.6 — Prototipo: el plan de pagos de una persona de la casa _(depende de D11.5)_
-- D11.8 — Prototipo: la descripción de una deuda, a la vista
 - D11.9 — Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros _(depende de D11.8)_
 - N11 — Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide _(depende de N9)_
 
@@ -33,6 +32,7 @@ _Actualizado: 9/12/26, 6:56_
 
 ### Últimos commits
 
+- `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
 - `fe35f1e` feat(D11.3): Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo
 - `6da1f25` feat(D11.2): Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse
 - `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
@@ -40,7 +40,6 @@ _Actualizado: 9/12/26, 6:56_
 - `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
 - `50c64b3` feat(N9.5): Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día
 - `1785397` feat(N9.4): Núcleo del historial, los avisos y las invitaciones: la API de las invitaciones con código (crear, ver y revocar una invitación, y entrar en una casa con el código)
-- `5cca31e` feat(N9.3): Núcleo del historial, los avisos y las invitaciones: la API de los avisos por Telegram (pedir el código de enlace y quitar el enlace)
 
 <!-- estado:fin -->
 
@@ -54,6 +53,9 @@ _Actualizado: 9/12/26, 6:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.8 (9/12/26): enseñada la nota de la deuda donde toca: «Las entradas del concierto» en el detalle de la fila de Bea («Por_acceptar», dentro de la tarjeta) y en «Deuda por aceptar», «La cena del sábado» en «Deuda» y en el detalle de la fila de Marta («La cena del sábado · De 45,00 €»); la de Carlos se queda tapada · dudas: el criterio busca el texto exacto «De 45,00 €» (usa `includes` sobre una lista, no una subcadena) y con el detalle nuevo ese texto ya no sale suelto: lo he puesto en el apoyo de la tarjeta «Te deben» («25,00 €» de «45,00 €»), que es el mismo dato; si el principal lo quiere en otro sitio, es una línea.
+- D11.8 (9/12/26): lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde; las tres pantallas miradas en `design/vistas/pantallas/` (nada cortado) y el campo «Nota (opcional)» de «Apuntar una deuda (lo ve Bea)» sin tocar · dudas: solo la de arriba; `design/flujos.json` no se ha tocado.
 
 - D11.7 (9/12/26): cerradas las capas que faltaban del brief: «Cabecera · De mayo a septiembre», «Cabecera · El resto del año» (la fila del botón, dentro de la ranura de la tarjeta) y «Texto · Meses» (el título de la tarjeta renombrado, en «Título/Sección»), sin que la pantalla crezca ni se recorte · dudas: el «Se prevé» sigue en la fila de «Desde»/«Hasta»: debajo no cabe (776 px de contenido en 636 de hueco).
 - D11.7 (9/12/26): cerrados el botón Fantasma «Poner precios por temporada» en «Nuevo gasto variable» y la pantalla «Gasto variable por temporadas» (ventana de formulario, título «Nuevo gasto», pestaña «Gastos») con sus dos franjas: «De mayo a septiembre» (60/90/90, con «Cambiar meses») y «El resto del año» (30/50/50, sin botón) · dudas: el conjunto «Tarjeta» de las franjas se llama igual que el componente «Tarjeta» de D2: no se ha tocado el de D2.

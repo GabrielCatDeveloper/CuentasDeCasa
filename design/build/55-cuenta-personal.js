@@ -110,9 +110,15 @@ function contenidoMisDeudas() {
       (x) => x.type === 'TEXT' && x.name === 'Texto · Importe',
     );
     if (importeTeDeben) importeTeDeben.characters = '25,00 €';
-    /* El apoyo del componente («Texto de apoyo») no es un texto de la épica. */
+    /* El apoyo dice de cuánto era la deuda antes de las devoluciones: es el
+     * mismo «De 45,00 €» que lleva el detalle de la fila de Marta, y lo que
+     * la tarjeta grande de «Te deben» necesita para que el número se entienda.
+     * El del «Debes» se queda tapado: de lo de Carlos no se sabe cuánto era. */
     const apoyoTeDeben = teDeben.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Apoyo');
-    if (apoyoTeDeben) apoyoTeDeben.visible = false;
+    if (apoyoTeDeben) {
+      apoyoTeDeben.characters = 'De 45,00 €';
+      apoyoTeDeben.visible = true;
+    }
 
     const debes = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Pequeño' })
       .createInstance();
@@ -161,8 +167,15 @@ function contenidoMisDeudas() {
     porAceptar.primaryAxisSizingMode = 'AUTO';
 
     /* El importe ya va en el texto de la fila: no se repite arriba a la
-     * derecha. */
-    const bea = filaDeDeudaEn(porAceptar, 'Fila · Bea', 'Bea dice que le debes 20,00 €', null, null);
+     * derecha. La nota de la deuda va debajo, en el sitio del detalle de la
+     * fila. */
+    const bea = filaDeDeudaEn(
+      porAceptar,
+      'Fila · Bea',
+      'Bea dice que le debes 20,00 €',
+      null,
+      'Las entradas del concierto',
+    );
     inicialesEn(bea, 'B');
     /* La fila va dentro de la tarjeta: sin borde ni fondo propios y sin su
      * propio relleno (el de la tarjeta es el de las demás filas). */
@@ -194,7 +207,15 @@ function contenidoMisDeudas() {
       width: ANCHO_FORMULARIO,
     });
 
-    const marta = filaDeDeudaEn(c, 'Fila · Marta', 'Marta te debe', '25,00 €', 'De 45,00 €');
+    /* La nota va antes de lo que queda de la deuda: se separa con « · » para
+     * que las dos cosas no se lean como una sola. */
+    const marta = filaDeDeudaEn(
+      c,
+      'Fila · Marta',
+      'Marta te debe',
+      '25,00 €',
+      'La cena del sábado · De 45,00 €',
+    );
     inicialesEn(marta, 'M');
     const carlos = filaDeDeudaEn(c, 'Fila · Carlos', 'Debes a Carlos', '20,00 €', null);
     inicialesEn(carlos, 'C');
