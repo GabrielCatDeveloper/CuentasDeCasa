@@ -114,6 +114,64 @@ function campoEn(padre, etiqueta, opciones) {
 }
 
 /**
+ * Un campo de contraseña: una instancia del componente «Campo de contraseña».
+ *
+ * Es igual que `campoEn`, pero con el componente que trae el botón del ojo
+ * para ver la contraseña (o para taparla, si ya se está viendo). El botón va
+ * dentro del marco de la entrada, a la derecha, y no se renombra: su nombre
+ * («Botón · Ver la contraseña» o «Botón · Ocultar la contraseña») es su nombre
+ * accesible.
+ *
+ * En «Visible=No» el valor sale con puntos y no hay que pasar ninguno: el
+ * componente ya sale así. En «Visible=Sí» el valor sale en claro y hay que
+ * pasarlo.
+ *
+ * @param {object} padre     donde va el campo
+ * @param {string} etiqueta  la etiqueta del campo
+ * @param {object} opciones  visible, estado, valor, ayuda y error
+ */
+function campoDeContrasenaEn(padre, etiqueta, opciones) {
+  const o = opciones || {};
+  const visible = o.visible || 'No';
+  const campo = variante('Campo de contraseña', {
+    Visible: visible,
+    Estado: o.estado || 'Vacío',
+  }).createInstance();
+  campo.name = 'Campo · ' + etiqueta;
+  padre.appendChild(campo);
+  campo.layoutSizingHorizontal = 'FILL';
+  const marco = campo.findOne((x) => x.name === 'Marco · Entrada');
+  if (marco) marco.layoutSizingHorizontal = 'FILL';
+
+  const etiquetaTexto = campo.findOne((x) => x.name === 'Texto · Etiqueta');
+  if (etiquetaTexto) etiquetaTexto.characters = etiqueta;
+
+  const valor = campo.findOne((x) => x.name === 'Texto · Valor');
+  if (valor) {
+    /* En «Visible=No» el componente sale con la contraseña tapada (con
+     * puntos) y no se toca: esos puntos son la contraseña. Solo se tapa el
+     * valor cuando el campo está en error: entonces no hay contraseña que
+     * enseñar. */
+    if (o.valor) valor.characters = o.valor;
+    else if (o.estado === 'Error') valor.visible = false;
+  }
+
+  const ayuda = campo.findOne((x) => x.name === 'Texto · Ayuda');
+  if (ayuda) {
+    if (o.ayuda) ayuda.characters = o.ayuda;
+    else ayuda.visible = false;
+  }
+
+  const error = campo.findOne((x) => x.name === 'Texto · Error');
+  if (error && o.error) {
+    error.characters = o.error;
+    errorQueCabe(campo);
+  }
+
+  return campo;
+}
+
+/**
  * El campo del importe: una instancia del componente «Campo de importe».
  *
  * @param {object} padre     donde va el campo
@@ -338,8 +396,8 @@ function contenidoEntrar() {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', {});
-    campoEn(c, 'Contraseña', {});
+    campoEn(c, 'Usuario', { estado: 'Lleno', valor: 'ana' });
+    campoDeContrasenaEn(c, 'Contraseña', { estado: 'Lleno' });
     botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
@@ -355,8 +413,9 @@ function contenidoEntrarConError() {
       width: ANCHO_ACCESO,
     });
     avisoEn(c, 'Aviso · Error', 'Error', 'Usuario o contraseña incorrectos');
-    campoEn(c, 'Usuario', {});
-    campoEn(c, 'Contraseña', {});
+    campoEn(c, 'Usuario', { estado: 'Lleno', valor: 'ana' });
+    /* Ana ha pulsado el ojo para ver la errata: la contraseña sale en claro. */
+    campoDeContrasenaEn(c, 'Contraseña', { estado: 'Lleno', visible: 'Sí', valor: 'gatos2025' });
     botonEn(c, 'Botón · Entrar', 'Primario', 'Entrar').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
@@ -388,7 +447,9 @@ function contenidoRegistro() {
       width: ANCHO_ACCESO,
     });
     campoEn(c, 'Usuario', {});
-    campoEn(c, 'Contraseña', {});
+    campoDeContrasenaEn(c, 'Contraseña', {});
+    /* La contraseña se repite: si no, alguien se equivoca al escribirla. */
+    campoDeContrasenaEn(c, 'Repite la contraseña', {});
     campoEn(c, 'Nombre', {});
     campoEn(c, 'Edad', {});
     interruptorEn(c, 'Interruptor · Trabajas', 'Sí', '¿Trabajas?');
@@ -396,6 +457,10 @@ function contenidoRegistro() {
     ayudaIngresos(c);
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
+    /* Con el campo de repetir la contraseña, el contenido va apretado (8 px
+     * entre cosas, en vez de los 12 que usa `contenido()`): si no, no cabe
+     * entero en la tarjeta del acceso, que siempre mide lo mismo. */
+    c.itemSpacing = ESPACIO_2;
   });
 }
 
@@ -407,9 +472,13 @@ function contenidoRegistroConErrores() {
       width: ANCHO_ACCESO,
     });
     campoEn(c, 'Usuario', {});
-    campoEn(c, 'Contraseña', {
+    campoDeContrasenaEn(c, 'Contraseña', {
       estado: 'Error',
       error: 'la contraseña necesita al menos 8 caracteres',
+    });
+    campoDeContrasenaEn(c, 'Repite la contraseña', {
+      estado: 'Error',
+      error: 'Las contraseñas no coinciden',
     });
     campoEn(c, 'Nombre', {});
     campoEn(c, 'Edad', {});
@@ -421,6 +490,13 @@ function contenidoRegistroConErrores() {
     ayudaIngresos(c);
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
+    /* Igual que en «Registro», pero más apretado: aquí, con los tres campos
+     * en error y el de repetir la contraseña, el contenido va con 4 px entre
+     * cosas y sin relleno propio. La tarjeta del acceso no crece por lo que
+     * lleva dentro: si no, el botón «Crear la cuenta» quedaba cortado. */
+    c.itemSpacing = ESPACIO_1;
+    c.paddingTop = 0;
+    c.paddingBottom = 0;
   });
 }
 
@@ -464,7 +540,9 @@ function contenidoRestablecerConElEnlace() {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Contraseña nueva', {});
+    campoDeContrasenaEn(c, 'Contraseña nueva', {});
+    /* La nueva se repite, para no ponerla por una errata. */
+    campoDeContrasenaEn(c, 'Repite la contraseña nueva', {});
     botonEn(c, 'Botón · Guardar la contraseña', 'Primario', 'Guardar la contraseña')
       .layoutSizingHorizontal = 'FILL';
   });
@@ -529,8 +607,10 @@ function contenidoPerfil() {
 /** «Cambiar la contraseña»: la actual y la nueva. */
 function contenidoCambiarLaContrasena() {
   return contenido('Contenido · Cambiar la contraseña', ANCHO_FORMULARIO, (c) => {
-    campoEn(c, 'Contraseña actual', {});
-    campoEn(c, 'Contraseña nueva', {});
+    campoDeContrasenaEn(c, 'Contraseña actual', {});
+    campoDeContrasenaEn(c, 'Contraseña nueva', {});
+    /* La nueva se repite, para no cambiarla por una errata. */
+    campoDeContrasenaEn(c, 'Repite la contraseña nueva', {});
     avisoEn(c, 'Aviso · Información', 'Información', 'Se cerrará la sesión en tus otros dispositivos.');
   });
 }

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 1:32_
+_Actualizado: 9/12/26, 1:57_
 
-**Tareas:** 92 de 102 hechas (90 %).
-**Ahora:** D11.1 — Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+» (en_curso, paso ejecutar).
+**Tareas:** 93 de 102 hechas (91 %).
+**Ahora:** D11.2 — Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -21,7 +21,6 @@ _Actualizado: 9/12/26, 1:32_
 
 ### Cola
 
-- D11.2 — Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse _(depende de D11.1)_
 - D11.3 — Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo _(depende de D11.2)_
 - D11.4 — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable _(depende de D11.1)_
 - D11.5 — Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
@@ -33,6 +32,7 @@ _Actualizado: 9/12/26, 1:32_
 
 ### Últimos commits
 
+- `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
 - `6f99fa4` plan(D11): Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
 - `b665f93` tasks(D11, N11): las ideas de la revisión del prototipo
 - `50c64b3` feat(N9.5): Núcleo del historial, los avisos y las invitaciones: el README del núcleo con lo nuevo (historial, avisos por Telegram e invitaciones con código) y el ESTADO.md al día
@@ -40,7 +40,6 @@ _Actualizado: 9/12/26, 1:32_
 - `5cca31e` feat(N9.3): Núcleo del historial, los avisos y las invitaciones: la API de los avisos por Telegram (pedir el código de enlace y quitar el enlace)
 - `43e0e12` feat(N9.2): Núcleo del historial, los avisos y las invitaciones: la API del historial de la casa (una página de sucesos y el ayudante que va pidiendo páginas)
 - `293db7c` feat(N9.1): Núcleo del historial, los avisos y las invitaciones: los tipos nuevos (historial, Telegram e invitaciones) y la lógica pura de los textos de un suceso y del código de invitación
-- `ec985ba` plan(N9): Épica · Núcleo del historial, los avisos por Telegram, el precio sugerido y las invitaciones con código
 
 <!-- estado:fin -->
 
@@ -55,6 +54,7 @@ _Actualizado: 9/12/26, 1:32_
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
 
+- D11.2 (9/12/26): los seis campos de contraseña del prototipo pasan al componente «Campo de contraseña» (con el botón del ojo dentro del marco), se añade el de repetirla en «Registro», «Registro con errores», «Cambiar la contraseña» y «Restablecer con el enlace», y «Entrar» y «Entrar con error» ya salen con el usuario «ana» y la contraseña tapada (o en claro, si Ana ha pulsado el ojo) · dudas: el ayudante del brief tapaba el valor del componente (y con él los puntos de «Entrar»), así que el valor solo se tapa en estado «Error»; «Registro» va con 8 px de separación y «Registro con errores» con 4 px y sin relleno, porque la tarjeta del acceso no crece y, si no, el botón «Crear la cuenta» quedaba cortado.
 - D11.1 (9/12/26): cerrados los dos componentes que le faltaban a D11 en «01 · Componentes»: «Campo de contraseña» (diez variantes, `Visible=No`/`Visible=Sí` × los cinco estados, con el botón del ojo de 44 × 44 dentro del marco de la entrada) y «Botón flotante» (tres variantes de 56 × 56, con el «+» y el anillo de foco), más el icono nuevo `eye` de `00-lib.js` (el `plus` no se ha tocado) · dudas: el brief no da el texto de ejemplo de la etiqueta: he puesto «Contraseña» (la ayuda «Texto de ayuda» y el error «Este campo es obligatorio» son los del «Campo» de D2); el botón del ojo mide lo mismo que el marco de la entrada (44), así que el marco va con los hijos centrados en la altura para que quepa justo dentro.
 - D11.1 (9/12/26): lint con 0 errores, 0 avisos y 0 problemas de estructura, el criterio pasa entero y las pantallas de antes siguen iguales (comparadas una a una con el `.fig` anterior: «Casa», «Entrar» y «Gastos» salen idénticas) · `design/flujos.json` no se ha tocado, pero `make diseno-vistas` ha regenerado `design/FLUJO.md` y `design/flujo.html`, que estaban sin regenerar desde el commit de la épica D11 (y las miniaturas no han cambiado: no hay pantallas nuevas).
 
