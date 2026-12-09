@@ -123,17 +123,54 @@ function selectorDeRolesEn(padre, nombre, estado, valor, opciones) {
 }
 
 /**
+ * El botón flotante: el «+» de abajo a la derecha.
+ *
+ * Va en posición absoluta: así no empuja nada y la ventana sigue midiendo lo
+ * mismo. Queda a 16 px del borde derecho de la pantalla y a 16 px por encima
+ * de la barra de pestañas (que ocupa los últimos 64 px de los 844).
+ *
+ * OpenPencil no deja meter capas dentro de una instancia (la pantalla es una
+ * instancia de su ventana), así que el botón va en el componente del
+ * contenido de la pantalla: cada pantalla tiene el suyo, así que el botón
+ * solo sale en ella. El contenido empieza bajo la barra superior (56 px), y
+ * de ahí sale la `y`.
+ *
+ * @param {object} pantalla  la instancia de la pantalla
+ * @param {string} nombre    el nombre de la capa (el nombre accesible)
+ */
+function botonFlotanteEn(pantalla, nombre) {
+  const boton = variante('Botón flotante', { Estado: 'Normal' }).createInstance();
+  boton.name = nombre;
+  const hueco = huecoDe(pantalla);
+  if (!hueco || !hueco.mainComponent) return null;
+  hueco.mainComponent.appendChild(boton);
+  boton.layoutPositioning = 'ABSOLUTE';
+  /* 16 px del borde derecho de la pantalla. */
+  boton.x = ANCHO_PANTALLA - ESPACIO_4 - LADO_BOTON_FLOTANTE;
+  /* 16 px por encima de la barra de pestañas (que ocupa los últimos 64 px de
+   * los 844), y el contenido empieza bajo la barra superior (56 px). */
+  boton.y = 844 - ALTO_PESTAÑA - LADO_BOTON_FLOTANTE - ESPACIO_4 - ALTO_BARRA;
+  return boton;
+}
+
+/**
  * La lista de miembros de la casa: las filas de Ana, Bea y Carlos.
  *
  * La lista es la misma para quien la mire: lo único que cambia es si quien
- * mira es admin (y entonces puede añadir a alguien) o no.
+ * mira es admin (y entonces las filas llevan el chevron de que se pueden
+ * pulsar) o no.
  *
- * @param {object} padre  donde va la lista
+ * @param {object} padre        donde va la lista
+ * @param {boolean} conChevron  si las filas llevan el chevron
  */
-function listaDeMiembrosEn(padre) {
+function listaDeMiembrosEn(padre, conChevron) {
+  /* Solo quien es admin puede cambiar el rol de alguien: las filas que ve Ana
+   * llevan el chevron y las de Carlos no. */
+  const tipo = conChevron ? 'Con distintivo y chevron' : 'Con distintivo';
+
   /* Ana: admin y tesorera. En la fila solo cabe un distintivo, así que el
    * segundo rol va en la línea de abajo. */
-  const ana = filaEn(padre, 'Fila · Ana', 'Con distintivo', 'Ana', '@ana');
+  const ana = filaEn(padre, 'Fila · Ana', tipo, 'Ana', '@ana');
   inicialesEn(ana, 'A');
   distintivoDeRolEn(ana, 'Admin');
   const lineaAna = lineaDeFila(padre, 'Línea · Ana');
@@ -142,7 +179,7 @@ function listaDeMiembrosEn(padre) {
   /* Bea: ha decidido dejar de ser admin. Durante las 24 h sigue siendo admin
    * (lo dice el distintivo) y su baja la ve todo el mundo, pero solo ella
    * puede cancelarla: aquí no hay ningún botón. */
-  const bea = filaEn(padre, 'Fila · Bea', 'Con distintivo', 'Bea', '@bea');
+  const bea = filaEn(padre, 'Fila · Bea', tipo, 'Bea', '@bea');
   inicialesEn(bea, 'B');
   distintivoDeRolEn(bea, 'Admin');
   const lineaBea = lineaDeFila(padre, 'Línea · Bea');
@@ -155,7 +192,7 @@ function listaDeMiembrosEn(padre) {
   );
 
   /* Carlos: miembro y nada más. */
-  const carlos = filaEn(padre, 'Fila · Carlos', 'Con distintivo', 'Carlos', '@carlos');
+  const carlos = filaEn(padre, 'Fila · Carlos', tipo, 'Carlos', '@carlos');
   inicialesEn(carlos, 'C');
   distintivoDeRolEn(carlos, 'Miembro');
 }
@@ -174,19 +211,34 @@ function etiquetaEn(padre, nombre, texto) {
   });
 }
 
+/**
+ * El marco del contenido, alto: el botón flotante va dentro, en posición
+ * absoluta, y así no se sale del marco (en la página «04 · Contenidos» el
+ * botón se dibujaría encima del contenido que va detrás).
+ *
+ * @param {object} pieza  el componente del contenido
+ */
+function pieceAlto(pieza) {
+  /* El alto del hueco de la ventana: lo que queda entre la barra superior y
+   * la barra de pestañas (844 − 56 − 64). */
+  pieza.primaryAxisSizingMode = 'FIXED';
+  pieza.resize(pieza.width, 844 - ALTO_BARRA - ALTO_PESTAÑA);
+  return pieza;
+}
+
 /* ---------- los contenidos ---------- */
 
-/** «Mis casas»: las casas de la persona y el botón de crear otra. */
+/** «Mis casas»: las casas de la persona. El «+» va en la pantalla. */
 function contenidoMisCasas() {
-  return contenido('Contenido · Mis casas', ANCHO_FORMULARIO, (c) => {
+  const pieza = contenido('Contenido · Mis casas', ANCHO_FORMULARIO, (c) => {
     const casa = filaEn(c, 'Fila · Mi casa', 'Con distintivo', 'Mi casa', '3 personas');
     inicialesEn(casa, 'M');
     distintivoDeRolEn(casa, 'Admin');
     const otra = filaEn(c, 'Fila · Casa del pueblo', 'Con distintivo', 'Casa del pueblo', '5 personas');
     inicialesEn(otra, 'C');
     distintivoDeRolEn(otra, 'Miembro');
-    botonEn(c, 'Botón · Crear una casa', 'Primario', 'Crear una casa').layoutSizingHorizontal = 'FILL';
   });
+  return pieceAlto(pieza);
 }
 
 /** «Sin casas»: la lista vacía, con el motivo y el botón de crearla. */
@@ -270,18 +322,19 @@ function contenidoCasaAlDia() {
 
 /** «Miembros»: la lista de la casa, con el rol de cada uno. Lo que ve Ana. */
 function contenidoMiembros() {
-  return contenido('Contenido · Miembros', ANCHO_FORMULARIO, (c) => {
-    listaDeMiembrosEn(c);
-    /* Solo quien es admin puede añadir a alguien a la casa. */
-    botonEn(c, 'Botón · Añadir a alguien', 'Primario', 'Añadir a alguien')
-      .layoutSizingHorizontal = 'FILL';
+  const pieza = contenido('Contenido · Miembros', ANCHO_FORMULARIO, (c) => {
+    /* Solo quien es admin puede añadir a alguien a la casa: sus filas llevan
+     * el chevron. El «+» va en la pantalla. */
+    listaDeMiembrosEn(c, true);
   });
+  return pieceAlto(pieza);
 }
 
 /** «Miembros (lo ve Carlos)»: la misma lista, sin «Añadir a alguien». */
 function contenidoMiembrosDeCarlos() {
   return contenido('Contenido · Miembros (lo ve Carlos)', ANCHO_FORMULARIO, (c) => {
-    listaDeMiembrosEn(c);
+    /* Carlos no puede cambiar nada: sus filas no llevan chevron. */
+    listaDeMiembrosEn(c, false);
   });
 }
 
@@ -457,6 +510,35 @@ function buildCasas(page) {
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;
   });
+
+  /* El botón flotante de cada pantalla: el «+» de abajo a la derecha, donde
+   * solo quien puede crear o añadir lo ve. */
+  [
+    ['Mis casas', 'Botón · Crear una casa'],
+    ['Miembros', 'Botón · Añadir a alguien'],
+  ].forEach(([nombre, capa]) => {
+    const instancia = page.children.find((nodo) => nodo.name === 'Pantalla · ' + nombre);
+    if (!instancia) return;
+    botonFlotanteEn(instancia, capa);
+    /* El hueco deja libre abajo el sitio del botón (56 px) y el aire de
+     * debajo (16 px): si no, la última fila quedaría debajo del botón. */
+    const hueco = huecoDe(instancia);
+    if (hueco) hueco.paddingBottom = 72;
+  });
+
+  /* «Sin casas»: la barra dice «Mis casas», pero sin la flecha de cambiar de
+   * casa: sin casas no hay nada que cambiar. */
+  const sinCasas = page.children.find((nodo) => nodo.name === 'Pantalla · Sin casas');
+  if (sinCasas) {
+    const barra = instanciaDe(sinCasas, 'Tipo=Principal');
+    if (barra) {
+      barra.swapComponent(variante('Barra superior', { Tipo: 'Sin casa' }));
+      /* Al cambiar el componente de la instancia se pierde lo que se le
+       * había cambiado: el nombre de la casa hay que ponerlo otra vez. */
+      const casa = barra.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Casa');
+      if (casa) casa.characters = 'Mis casas';
+    }
+  }
 
   /* Los diálogos llevan su mensaje en el hueco de la tarjeta: el texto de
    * apoyo de la tarjeta se esconde, porque si no salía dos veces. */

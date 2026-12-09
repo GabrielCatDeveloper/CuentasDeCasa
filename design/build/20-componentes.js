@@ -878,11 +878,16 @@ function crearAvatar(tamano) {
 
 /* ---------- Fila de lista ---------- */
 
-/* Las cuatro filas: lo que cambia es lo que llevan a la derecha. */
+/* Las cinco filas: lo que cambia es lo que llevan a la derecha. */
 const TIPOS_FILA = {
   Simple: { derecha: 'chevron' },
   'Con importe': { derecha: 'importe' },
   'Con distintivo': { derecha: 'distintivo' },
+  /* La fila de una persona: su distintivo de rol y el chevron de que se puede
+   * pulsar. La fila solo lleva una cosa a la derecha, así que el chevron va
+   * en posición absoluta (dentro de una instancia no se pueden añadir capas)
+   * y la fila deja más sitio a la derecha para que el distintivo no se pise. */
+  'Con distintivo y chevron': { derecha: 'distintivo y chevron' },
   'Con interruptor': { derecha: 'interruptor' },
 };
 
@@ -939,6 +944,9 @@ function crearFila(tipo) {
   }, 'Pequeño');
 
   const derecha = TIPOS_FILA[tipo].derecha;
+  /* La fila con chevron deja más sitio a la derecha: el distintivo acaba
+   * 8 px antes de la flecha (16 del borde + 24 de la flecha + 8 de aire). */
+  if (derecha === 'distintivo y chevron') c.paddingRight = ESPACIO_4 + ESPACIO_6 + ESPACIO_2;
   if (derecha === 'chevron') {
     chevronEn(c, 'derecha', ESPACIO_6, tok('text/secondary'), 'Icono · Chevron');
   } else if (derecha === 'importe') {
@@ -953,6 +961,17 @@ function crearFila(tipo) {
     const distintivo = variante('Distintivo de estado', { Estado: 'Pagado' }).createInstance();
     distintivo.name = 'Distintivo · Estado';
     c.appendChild(distintivo);
+  } else if (derecha === 'distintivo y chevron') {
+    /* El distintivo lo alinea el SPACE_BETWEEN al final de la fila y el
+     * chevron va en posición absoluta, pegado al borde derecho igual que en
+     * el tipo «Simple». */
+    const distintivo = variante('Distintivo de estado', { Estado: 'Pagado' }).createInstance();
+    distintivo.name = 'Distintivo · Estado';
+    c.appendChild(distintivo);
+    const chevron = chevronEn(c, 'derecha', ESPACIO_6, tok('text/secondary'), 'Icono · Chevron');
+    chevron.layoutPositioning = 'ABSOLUTE';
+    chevron.x = ANCHO_FORMULARIO - ESPACIO_4 - ESPACIO_6;
+    chevron.y = (ALTO_FILA - ESPACIO_6) / 2;
   } else {
     const interruptor = variante('Interruptor', { Valor: 'Sí' }).createInstance();
     interruptor.name = 'Interruptor · Fila';
@@ -1613,15 +1632,17 @@ function crearBarraSuperior(tipo) {
   c.strokeLeftWeight = 0;
   c.strokeRightWeight = 0;
 
-  if (tipo === 'Principal') {
+  if (tipo === 'Principal' || tipo === 'Sin casa') {
     texto(c, {
       name: 'Texto · Casa',
-      characters: 'Mi casa',
+      characters: tipo === 'Sin casa' ? 'Mis casas' : 'Mi casa',
       size: 16,
       weight: 'SemiBold',
       fills: [tok('text/primary')],
     }, 'Cuerpo/Fuerte');
-    /* La flecha dice que el nombre se puede cambiar. */
+    /* La zona se queda en las dos variantes (así la barra mide lo mismo),
+     * pero la flecha solo sale cuando hay casas: sin casas no hay nada que
+     * cambiar. */
     const zona = frame(c, {
       name: 'Zona · Cambiar casa',
       layoutMode: 'HORIZONTAL',
@@ -1632,7 +1653,10 @@ function crearBarraSuperior(tipo) {
       counterAxisAlignItems: 'CENTER',
       fills: [],
     });
-    chevronEn(zona, 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Cambiar casa');
+    if (tipo === 'Principal') {
+      /* La flecha dice que el nombre se puede cambiar. */
+      chevronEn(zona, 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Cambiar casa');
+    }
   } else {
     /* Volver: la flecha a la izquierda y el título de la pantalla. */
     const zona = frame(c, {
@@ -2379,7 +2403,7 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Barra superior', 'Tipo');
     const variantes = [];
-    ['Principal', 'Con volver'].forEach((tipo) => {
+    ['Principal', 'Con volver', 'Sin casa'].forEach((tipo) => {
       const v = crearBarraSuperior(tipo);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 420);

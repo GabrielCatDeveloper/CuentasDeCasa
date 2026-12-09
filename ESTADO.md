@@ -5,38 +5,37 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 12:54_
+_Actualizado: 9/12/26, 20:02_
 
-**Tareas:** 100 de 102 hechas (98 %).
-**Ahora:** D11.6 — Prototipo: el plan de pagos de una persona de la casa (en_curso, paso ejecutar).
+**Tareas:** 101 de 106 hechas (95 %).
+**Ahora:** D11.4 — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable (en_curso, paso ejecutar).
 
 ### Etapas
 
 | Etapa | Progreso | |
 |---|---|---|
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
-| Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
+| Etapa 2 — Núcleo de lo que va llegando al servidor | `█████████░` | 7/8 |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-Vacía: el bucle espera tareas nuevas.
-
-### Paradas
-
-- D11.4 (bloqueada) — Prototipo: el botón «+» abajo a la derecha, el chevron de los miembros y «Sin casas» sin desplegable
+- F9 — Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error _(depende de D11.3)_
+- F10 — Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños») _(depende de D11.8)_
+- F11 — Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada _(depende de D11.7)_
+- N12 — Épica · Núcleo del plan de pagos y de los precios por temporada de los gastos variables _(depende de E15 N11)_
 
 ### Últimos commits
 
+- `3286dbb` tasks(F11): los plazos dentro de la tarjeta y «Cambiar meses» al lado
+- `785eab5` tasks(D11, F9, F10, N12): respuestas a las notas, criterio de D11.4 y arreglos
+- `9bd381c` feat(D11.6): Prototipo: el plan de pagos de una persona de la casa
 - `47d956e` feat(D11.5): Prototipo: «Aún tienes que poner en el bote», la fila de los saldos y la pantalla «Casa al día»
 - `92f660f` feat(N11): Núcleo: leer el archivo de recuperación (usuario y código) y comprobar que la contraseña repetida coincide
 - `62496b3` feat(D11.9): Prototipo: la página «05 · Descartado» con los avisos por Telegram, y los recorridos de D11 enteros
 - `2430c98` feat(D11.8): Prototipo: la descripción de una deuda, a la vista
 - `b20aaa7` feat(D11.7): Prototipo: el precio de un gasto variable por temporadas
-- `fe35f1e` feat(D11.3): Prototipo: el aviso de error abajo del todo y las pantallas de recuperar la cuenta con el archivo
-- `6da1f25` feat(D11.2): Prototipo: todos los campos de contraseña con el botón de verla, el campo de repetirla y «Entrar» sin vaciarse
-- `eecebc5` feat(D11.1): Prototipo: los componentes «Campo de contraseña» y «Botón flotante», con los iconos «Ojo» y «+»
 
 <!-- estado:fin -->
 
@@ -50,6 +49,8 @@ Vacía: el bucle espera tareas nuevas.
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D11.4 (9/12/26): cerrados los tres cambios: el «+» flotante abajo a la derecha en «Mis casas» («Botón · Crear una casa») y en «Miembros» («Botón · Añadir a alguien»), a 16 px del borde derecho y a 16 px por encima de la barra de pestañas; el chevron a la derecha del distintivo en las tres filas de «Miembros» (la fila con 48 px de relleno a la derecha) y sin él en las de Carlos; y la barra de «Sin casas» con la variante nueva `Tipo=Sin casa», que dice «Mis casas» sin la flecha de cambiar casa · dudas: OpenPencil no deja meter capas dentro de una instancia («Cannot move node»), así que el «+» va en el componente del contenido de cada pantalla, en posición absoluta, y el chevron ha necesitado una variante nueva de la «Fila de lista» (`Tipo=Con distintivo y chevron`); la variante `Estado=Normal` del «Botón flotante» de D11.1 no lleva sombra (solo la «Pulsado»), que es lo que pedía la comprobación a mano del brief.
 
 - D11.6 (9/12/26): revisadas las dos pantallas del plan de pagos («Plan de pagos» en la `Ventana · Formulario` con los dos plazos, sus importes y fechas en una fila, el botón «Añadir un plazo» y la ayuda; «Casa con plan de pagos» en la `Ventana · App` con los dos plazos debajo de la tarjeta) y la fila «Plan de pagos» de «Miembro», que está bajo «Ingresos», sin avatar y con chevron; el criterio entero pasa y el lint da 0 errores, 0 avisos y 0 problemas de estructura · dudas: el código ya estaba en el árbol (lo dibujó D11.9, que necesitaba estas pantallas para el recorrido 19) y no lo he tocado; el brief dice que cada plazo es «un grupo (una `stack` vertical)» y lo he dejado plano, con el título y la fila sueltos en el contenido, como el «¿Cuánto suele ser?» y el «Fila · Rango» de «Nuevo gasto variable», porque las capas que nombra son esas siete y el grupo no tiene nombre; y el segundo plazo de la casa («50,00 € antes del 10 de enero») sale fuera de la tarjeta, porque dentro de una instancia no se pueden meter capas.
 
