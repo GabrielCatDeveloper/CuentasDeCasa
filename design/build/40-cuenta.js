@@ -13,6 +13,11 @@
 /* El ancho del hueco de la tarjeta de acceso: la tarjeta menos sus rellenos. */
 const ANCHO_ACCESO = ANCHO_TARJETA - ESPACIO_4 * 2;
 
+/* Las filas de «Tu cuenta» van apretadas: son siete filas y, con el código de
+ * persona, la ayuda del archivo y el botón de bloquear, no caben en el hueco de
+ * la ventana (724 px) si miden los 64 px que miden en el resto de la app. */
+const ALTO_FILA_CUENTA = ALTO_FILA - ESPACIO_2;
+
 /* El contenido del id de la cuenta: es una pieza de la tarjeta del perfil, no
  * el contenido de una pantalla, así que se guarda aparte para colocarlo. */
 let CONTENIDO_ID = null;
@@ -823,7 +828,7 @@ function contenidoRestablecerConElEnlace() {
 }
 
 /**
- * El id de la cuenta y el botón de copiarlo.
+ * El código de persona de la cuenta y el botón de copiarlo.
  *
  * Va en su propio componente porque la ranura de la tarjeta solo admite
  * instancias: no se puede meter un texto suelto dentro. No se llama
@@ -833,24 +838,43 @@ function contenidoRestablecerConElEnlace() {
 function contenidoId() {
   CONTENIDO_ID = comp('Id · Cuenta', true, ANCHO_ACCESO, null);
   CONTENIDO_ID.fills = [];
-  CONTENIDO_ID.itemSpacing = ESPACIO_2;
+  /* La pieza va apretada (4 px entre cosas): con el título, la explicación, el
+   * código y el botón, con 8 px no cabía en la tarjeta de la cuenta. */
+  CONTENIDO_ID.itemSpacing = ESPACIO_1;
+  /* El título dice qué es esto y el texto de abajo, para qué sirve: el código
+   * se comparte con quien te quiere añadir a una casa. */
   parrafo(
     CONTENIDO_ID,
-    'Texto · Id',
-    'Tu id: 3f9c2e4a-7b1d-4c6e-9a55-2d8f0b3e6c71',
+    'Texto · Título',
+    'Tu código de persona',
+    'Cuerpo/Fuerte',
+    { color: 'text/primary', width: ANCHO_ACCESO },
+  );
+  parrafo(
+    CONTENIDO_ID,
+    'Texto · Explicación',
+    'Pásalo a quien te quiera añadir a una casa.',
     'Pequeño',
     { color: 'text/secondary', width: ANCHO_ACCESO },
   );
-  botonEn(CONTENIDO_ID, 'Botón · Copiar', 'Secundario', 'Copiar');
+  /* El código va en cuerpo y en color normal: es un dato, no un título. */
+  parrafo(
+    CONTENIDO_ID,
+    'Texto · Código',
+    'cdc1-9f2c…',
+    'Cuerpo',
+    { color: 'text/primary', width: ANCHO_ACCESO },
+  );
+  botonEn(CONTENIDO_ID, 'Botón · Copiar el código', 'Secundario', 'Copiar el código');
   return CONTENIDO_ID;
 }
 
 /** «Perfil»: quién eres, tus datos y lo que se puede cambiar. */
 function contenidoPerfil() {
   return contenido('Contenido · Perfil', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta de la cuenta lleva el id dentro, con su botón de copiar: se
-     * comparte para que te añadan a una casa, así que tiene que poder copiarse
-     * de un vistazo. */
+    /* La tarjeta de la cuenta lleva el código de persona dentro, con su botón
+     * de copiar: se comparte para que te añadan a una casa, así que tiene que
+     * poder copiarse de un vistazo. */
     const tarjeta = tarjetaConRanuraEn(c, 'Tarjeta · Cuenta', 'Ana', '@ana');
     enRanura(tarjeta, contenidoId().createInstance(), 'Id · Cuenta');
 
@@ -863,18 +887,55 @@ function contenidoPerfil() {
     /* Los datos de la cuenta no llevan foto: es la misma persona en todas las
      * filas, y una foto repetida distrae. */
     c.children.filter((n) => n.name.startsWith('Fila · ')).forEach(sinAvatar);
-    /* El distintivo dice si hay archivo de recuperación. El de «Descargado el
-     * 05/12/2026» no cabe en la fila (se sale de la pantalla), así que va el
-     * otro: el archivo todavía no está descargado, con su reloj de pendiente. */
+    /* El distintivo dice si el archivo está al día. No hay un estado
+     * «Desactualizado», así que va el de pendiente (con su reloj) y se cambia
+     * lo que dice: el estado no se distingue solo por el color. */
     const distintivo = archivo.findOne((x) => x.type === 'INSTANCE' && x.name === 'Distintivo · Estado');
     if (distintivo) {
       distintivo.swapComponent(variante('Distintivo de estado', { Estado: 'Pendiente' }));
       const texto = distintivo.findOne((x) => x.name === 'Texto · Pendiente');
-      if (texto) texto.characters = 'Sin descargar';
+      if (texto) texto.characters = 'Desactualizado';
     }
+    /* La ayuda va justo debajo de la fila del archivo: dice por qué está
+     * desactualizado. */
+    parrafo(
+      c,
+      'Texto · Ayuda',
+      'Has entrado en una casa desde que lo descargaste.',
+      'Pequeño',
+      { color: 'text/secondary', width: ANCHO_FORMULARIO },
+    );
+    /* La copia de seguridad lleva a otra pantalla: por eso la fila es «Simple»,
+     * el único tipo que trae chevron. Se crea después del bucle de los
+     * avatares, así que hay que quitarle el avatar a mano. */
+    const copia = filaEn(
+      c,
+      'Fila · Copia de seguridad',
+      'Simple',
+      'Copia de seguridad',
+      'Todo lo de tus casas en un archivo',
+    );
+    sinAvatar(copia);
 
-    botonEn(c, 'Botón · Cerrar la sesión', 'Fantasma', 'Cerrar la sesión en todos los dispositivos')
+    /* Las filas van apretadas (56 px en vez de los 64 del componente): con el
+     * código de persona, la ayuda del archivo y el botón de bloquear, si no,
+     * lo último se salía de la pantalla. */
+    c.children.filter((n) => n.name.startsWith('Fila · ')).forEach((fila) => {
+      fila.resize(fila.width, ALTO_FILA_CUENTA);
+    });
+
+    /* En su lugar del botón de cerrar la sesión va el de bloquear la app: lo
+     * que se cierra aquí es la app en este dispositivo, y el botón va al
+     * final, donde estaba el otro. */
+    botonEn(c, 'Botón · Bloquear la app', 'Fantasma', 'Bloquear la app')
       .layoutSizingHorizontal = 'FILL';
+
+    /* El contenido va apretado (4 px entre cosas, en vez de los 12 que usa
+     * `contenido()`) y sin el relleno de abajo: es la pantalla más larga de
+     * la cuenta y tiene que caber entera en el hueco de la ventana. */
+    c.itemSpacing = ESPACIO_1;
+    c.paddingTop = ESPACIO_2;
+    c.paddingBottom = 0;
   });
 }
 
@@ -1015,6 +1076,18 @@ function buildCuenta(page) {
   let x = 5 * (ANCHO_PANTALLA + ESPACIO_8);
   pantallas.forEach(([ventana, nombre, contenido, textos, opciones]) => {
     const instancia = pantalla(page, ventana, nombre, contenido, textos, opciones);
+    /* «Tu cuenta» es la pantalla más larga de la cuenta: su hueco va apretado
+     * (4 px entre cosas y sin el relleno de abajo), como el de «Apuntar una
+     * deuda». El hueco de la ventana conserva su propio `itemSpacing` de 12,
+     * así que hay que cambiarlo aquí. */
+    if (nombre === 'Perfil') {
+      const hueco = huecoDe(instancia);
+      if (hueco) {
+        hueco.itemSpacing = ESPACIO_1;
+        hueco.paddingTop = ESPACIO_2;
+        hueco.paddingBottom = 0;
+      }
+    }
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 23:43_
+_Actualizado: 10/12/26, 0:06_
 
-**Tareas:** 108 de 122 hechas (89 %).
-**Ahora:** D12.3 — Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas (en_curso, paso ejecutar).
+**Tareas:** 109 de 122 hechas (89 %).
+**Ahora:** D12.4 — Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 9/12/26, 23:43_
 
 ### Cola
 
-- D12.4 — Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app» _(depende de D12.3)_
 - D12.5 — Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta» _(depende de D12.4)_
 - D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe _(depende de D12.5)_
 - D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código _(depende de D12.6)_
@@ -38,6 +37,7 @@ _Actualizado: 9/12/26, 23:43_
 
 ### Últimos commits
 
+- `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
 - `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
 - `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
 - `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
@@ -45,7 +45,6 @@ _Actualizado: 9/12/26, 23:43_
 - `8d83719` tasks(L): el servidor de Deno nunca se ha desplegado; no hay nada que apagar
 - `d0d6290` feat(F10): Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
 - `2d1d667` tasks(L, D12): la app pasa a vivir en los dispositivos, con popdata-server
-- `e5863b3` feat(F9): Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error
 
 <!-- estado:fin -->
 
@@ -59,6 +58,8 @@ _Actualizado: 9/12/26, 23:43_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.4 (10/12/26): en «Tu cuenta» el `Id · Cuenta` lleva «Tu código de persona», «Pásalo a quien te quiera añadir a una casa.», el código «cdc1-9f2c…» y el botón «Copiar el código»; la fila «Archivo de recuperación» con el distintivo «Desactualizado» y la ayuda debajo; nueva fila «Copia de seguridad» (tipo `Simple`, con chevron) y el fantasma «Bloquear la app» al final (fuera «Cerrar la sesión en todos los dispositivos»); lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde · dudas: la pantalla no cabía (848 px de contenido en 724 de hueco), así que va apretada —filas de 56 px en vez de 64, 4 px entre cosas, la pieza del código a 4 px y sin el relleno de abajo— y queda entera con 8 px de aire
 
 - D12.3 (9/12/26): «Recuperar con el archivo» pasa a llamarse «Entrar con el archivo» (con un solo campo «Contraseña del archivo» y el botón «Entrar»); en «Archivo elegido» la fila dice «Archivo de Bea · 3 de diciembre de 2026» con el «Cambiar» al lado; nuevas «Archivo con la contraseña mala» (el campo en error) y «Trayendo tus casas» (`Ventana · Detalle`, con el distintivo «Esperando»); lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde · dudas: el botón «Cambiar» mide 97 px (no los 90 que estima el brief), así que la fila del archivo, acotada a 224 px como manda el brief, se sale 7 px del hueco (que no se corta: sigue dentro de la tarjeta); la tarjeta del acceso no ha cambiado de medida (F2) y ningún contenido va apretado
 
