@@ -6,6 +6,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [1 · Registro](#1-registro)
 - [2 · Entrar](#2-entrar)
 - [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
+- [4 · Recuperar el acceso con el archivo](#4-recuperar-el-acceso-con-el-archivo)
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
@@ -66,6 +67,29 @@ En la beta solo se registra quien tiene un enlace de invitación del bot de Tele
 **3. Perfil** — Vuelve a su cuenta.
 
 [![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
+
+
+## 4 · Recuperar el acceso con el archivo
+
+**1. Entrar** — Bea ha olvidado la contraseña: pulsa «He olvidado la contraseña».
+
+[![Entrar](vistas/miniaturas/entrar.png)](vistas/pantallas/entrar.png)
+
+**2. Recuperar con el archivo** — Pulsa «Elegir el archivo» y elige el que descargó en «Tu cuenta».
+
+[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
+
+**3. Archivo no válido** — Si elige otro archivo, la app se lo dice.
+
+[![Archivo no válido](vistas/miniaturas/archivo-no-valido.png)](vistas/pantallas/archivo-no-valido.png)
+
+**4. Archivo elegido** — La app saca del archivo su usuario y el código. Pone la contraseña nueva dos veces.
+
+[![Archivo elegido](vistas/miniaturas/archivo-elegido.png)](vistas/pantallas/archivo-elegido.png)
+
+**5. Mis casas** — Dentro.
+
+[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
 
 
 ## 5 · Crear una casa
@@ -374,7 +398,6 @@ Descartado de momento (08/12/2026): no se desarrolla.
 
 ## Recorridos pendientes
 
-- **4 · Recuperar el acceso con el archivo**: faltan Archivo elegido, Archivo no válido
 - **8 · Añadir un gasto**: faltan Gasto variable por temporadas
 - **11 · Lo que te toca y los saldos**: faltan Casa al día
 - **19 · Un plan de pagos**: faltan Casa con plan de pagos, Plan de pagos
@@ -428,10 +451,6 @@ Descartado de momento (08/12/2026): no se desarrolla.
 **Rechazar el gasto**
 
 [![Rechazar el gasto](vistas/miniaturas/rechazar-el-gasto.png)](vistas/pantallas/rechazar-el-gasto.png)
-
-**Recuperar con el archivo**
-
-[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)
 
 **Responsables del gasto**
 

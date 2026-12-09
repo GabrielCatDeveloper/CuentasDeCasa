@@ -412,7 +412,6 @@ function contenidoEntrarConError() {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    avisoEn(c, 'Aviso · Error', 'Error', 'Usuario o contraseña incorrectos');
     campoEn(c, 'Usuario', { estado: 'Lleno', valor: 'ana' });
     /* Ana ha pulsado el ojo para ver la errata: la contraseña sale en claro. */
     campoDeContrasenaEn(c, 'Contraseña', { estado: 'Lleno', visible: 'Sí', valor: 'gatos2025' });
@@ -420,6 +419,9 @@ function contenidoEntrarConError() {
     botonEn(c, 'Botón · Crear una cuenta', 'Fantasma', 'Crear una cuenta').layoutSizingHorizontal = 'FILL';
     botonEn(c, 'Botón · He olvidado la contraseña', 'Fantasma', 'He olvidado la contraseña')
       .layoutSizingHorizontal = 'FILL';
+    /* El aviso va el último: si saliera arriba, al aparecer empujaría los
+     * campos hacia abajo y el formulario se movería delante de la persona. */
+    avisoEn(c, 'Aviso · Error', 'Error', 'Usuario o contraseña incorrectos');
   });
 }
 
@@ -516,20 +518,152 @@ function contenidoInvitacionNoValida() {
   });
 }
 
-/** «Recuperar con el archivo»: el código del archivo y una contraseña nueva. */
+/**
+ * «Recuperar con el archivo»: se elige el archivo y se pone una contraseña
+ * nueva.
+ *
+ * El archivo que se descarga lleva dentro el usuario y el código de
+ * recuperación, así que aquí no se pide ninguno de los dos: se elige el
+ * archivo y la app lo lee. Hasta que no haya archivo, la contraseña nueva no
+ * se puede poner: por eso los campos y el botón van deshabilitados.
+ */
 function contenidoRecuperarConElArchivo() {
   return contenido('Contenido · Recuperar con el archivo', ANCHO_ACCESO, (c) => {
     parrafo(c, 'Texto · Título', 'Recuperar la cuenta', 'Título/Pantalla', {
       align: 'CENTER',
       width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Usuario', {});
-    campoEn(c, 'Código de recuperación', {
-      ayuda: 'Está en el archivo que descargaste',
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Elige el archivo de recuperación que descargaste en «Tu cuenta».',
+      'Cuerpo',
+      { color: 'text/secondary', width: ANCHO_ACCESO },
+    );
+    botonEn(c, 'Botón · Elegir el archivo', 'Secundario', 'Elegir el archivo')
+      .layoutSizingHorizontal = 'FILL';
+    campoDeContrasenaEn(c, 'Contraseña nueva', { estado: 'Deshabilitado' });
+    campoDeContrasenaEn(c, 'Repite la contraseña nueva', { estado: 'Deshabilitado' });
+    const boton = botonEn(
+      c,
+      'Botón · Poner la contraseña nueva',
+      'Primario',
+      'Poner la contraseña nueva',
+    );
+    /* Deshabilitado: hasta que no se elija un archivo válido no hay nada que
+     * recuperar. El botón se cambia a la variante deshabilitada, que además
+     * de gris va con el borde a trazos: no se distingue solo por el color. */
+    boton.swapComponent(variante('Botón', { Tipo: 'Primario', Estado: 'Deshabilitado' }));
+    ponerTextoDeBoton(boton, 'Poner la contraseña nueva');
+    boton.layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/**
+ * «Archivo elegido»: el archivo que se ha elegido y la contraseña nueva.
+ *
+ * En lugar del botón de elegir, va la fila con el nombre del archivo y el
+ * botón «Cambiar» al lado, para cambiarlo sin empezar de cero.
+ */
+function contenidoArchivoElegido() {
+  return contenido('Contenido · Archivo elegido', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Recuperar la cuenta', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
     });
-    campoEn(c, 'Contraseña nueva', {});
+
+    /* La fila del archivo, con el botón «Cambiar» al lado. */
+    const conBoton = row(c, {
+      name: 'Fila con acción',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_3,
+      counterAxisAlignItems: 'CENTER',
+      width: ANCHO_ACCESO,
+      fills: [],
+    });
+    conBoton.primaryAxisSizingMode = 'FIXED';
+    conBoton.counterAxisSizingMode = 'AUTO';
+
+    const fila = filaEn(
+      conBoton,
+      'Fila · Archivo de recuperación',
+      'Simple',
+      'cuentasdecasa-recuperacion-bea.txt',
+      'Cuenta de @bea',
+    );
+    /* La fila no lleva a otra pantalla: lo que se hace con ella es cambiar el
+     * archivo, y eso lo hace el botón de al lado. */
+    sinChevron(fila);
+    /* Un archivo no tiene foto: si se dejara el avatar de la fila, saldrían
+     * unas iniciales de ejemplo que no dicen nada de nada. */
+    sinAvatar(fila);
+    /* El nombre del archivo es largo (33 caracteres) y va con el botón al
+     * lado: la fila se acota al ancho que queda (el del botón «Cambiar», unos
+     * 90 px) y el texto baja de línea. Si no, el texto se salía de la
+     * pantalla y el botón se iba con él. */
+    const anchoFila = ANCHO_ACCESO - ESPACIO_3 - 90;
+    fila.layoutSizingHorizontal = 'FIXED';
+    fila.resize(anchoFila, fila.height);
+    const izquierda = fila.findOne((x) => x.name === 'Izquierda · Fila');
+    if (izquierda) izquierda.layoutSizingHorizontal = 'FILL';
+    const cuerpo = fila.findOne((x) => x.name === 'Cuerpo · Fila');
+    if (cuerpo) cuerpo.layoutSizingHorizontal = 'FILL';
+    const tituloFila = fila.findOne((x) => x.name === 'Texto · Título');
+    if (tituloFila) {
+      tituloFila.textAutoResize = 'HEIGHT';
+      tituloFila.layoutSizingHorizontal = 'FILL';
+    }
+    fila.layoutSizingVertical = 'HUG';
+
+    /* El botón mide lo que su texto: es un botón de tipo «Fantasma», al lado
+     * de la fila, no un botón a todo el ancho. */
+    botonEn(conBoton, 'Botón · Cambiar', 'Fantasma', 'Cambiar').layoutSizingHorizontal = 'HUG';
+
+    /* Las contraseñas van con puntos: la app no las enseña. */
+    campoDeContrasenaEn(c, 'Contraseña nueva', { estado: 'Lleno' });
+    campoDeContrasenaEn(c, 'Repite la contraseña nueva', { estado: 'Lleno' });
     botonEn(c, 'Botón · Poner la contraseña nueva', 'Primario', 'Poner la contraseña nueva')
       .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/**
+ * «Archivo no válido»: como «Recuperar con el archivo», con el aviso del
+ * archivo que no vale.
+ */
+function contenidoArchivoNoValido() {
+  return contenido('Contenido · Archivo no válido', ANCHO_ACCESO, (c) => {
+    parrafo(c, 'Texto · Título', 'Recuperar la cuenta', 'Título/Pantalla', {
+      align: 'CENTER',
+      width: ANCHO_ACCESO,
+    });
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Elige el archivo de recuperación que descargaste en «Tu cuenta».',
+      'Cuerpo',
+      { color: 'text/secondary', width: ANCHO_ACCESO },
+    );
+    botonEn(c, 'Botón · Elegir el archivo', 'Secundario', 'Elegir el archivo')
+      .layoutSizingHorizontal = 'FILL';
+    campoDeContrasenaEn(c, 'Contraseña nueva', { estado: 'Deshabilitado' });
+    campoDeContrasenaEn(c, 'Repite la contraseña nueva', { estado: 'Deshabilitado' });
+    const boton = botonEn(
+      c,
+      'Botón · Poner la contraseña nueva',
+      'Primario',
+      'Poner la contraseña nueva',
+    );
+    boton.swapComponent(variante('Botón', { Tipo: 'Primario', Estado: 'Deshabilitado' }));
+    ponerTextoDeBoton(boton, 'Poner la contraseña nueva');
+    boton.layoutSizingHorizontal = 'FILL';
+    /* El aviso va el último: arriba empujaría los campos hacia abajo. */
+    avisoEn(
+      c,
+      'Aviso · Error',
+      'Error',
+      'Ese archivo no es un archivo de recuperación de CuentasDeCasa.',
+    );
   });
 }
 
@@ -694,6 +828,8 @@ function buildCuenta(page) {
     ['Ventana · Acceso', 'Registro con errores', contenidoRegistroConErrores(), {}],
     ['Ventana · Acceso', 'Invitación no válida', contenidoInvitacionNoValida(), {}],
     ['Ventana · Acceso', 'Recuperar con el archivo', contenidoRecuperarConElArchivo(), {}],
+    ['Ventana · Acceso', 'Archivo elegido', contenidoArchivoElegido(), {}],
+    ['Ventana · Acceso', 'Archivo no válido', contenidoArchivoNoValido(), {}],
     ['Ventana · Acceso', 'Restablecer con el enlace', contenidoRestablecerConElEnlace(), {}],
     ['Ventana · Detalle', 'Perfil', contenidoPerfil(), { 'Título': 'Tu cuenta' }, {
       'pestana': 'Cuenta',
