@@ -6,6 +6,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [1 · Registro](#1-registro)
 - [2 · Entrar](#2-entrar)
 - [3 · Cambiar la contraseña](#3-cambiar-la-contrasena)
+- [4 · Entrar en otro dispositivo con el archivo](#4-entrar-en-otro-dispositivo-con-el-archivo)
 - [5 · Crear una casa](#5-crear-una-casa)
 - [6 · Añadir a alguien](#6-anadir-a-alguien)
 - [7 · Me añaden a una casa](#7-me-anaden-a-una-casa)
@@ -76,6 +77,29 @@ En la beta solo se registra quien tiene una invitación del bot de Telegram.
 **4. Perfil** — Vuelve a su cuenta.
 
 [![Perfil](vistas/miniaturas/perfil.png)](vistas/pantallas/perfil.png)
+
+
+## 4 · Entrar en otro dispositivo con el archivo
+
+**1. Entrar con el archivo** — Bea estrena ordenador: abre la app y elige «Entrar con el archivo».
+
+[![Entrar con el archivo](vistas/miniaturas/entrar-con-el-archivo.png)](vistas/pantallas/entrar-con-el-archivo.png)
+
+**2. Archivo no válido** — Si elige otro archivo, la app se lo dice.
+
+[![Archivo no válido](vistas/miniaturas/archivo-no-valido.png)](vistas/pantallas/archivo-no-valido.png)
+
+**3. Archivo con la contraseña mala** — Elige el bueno, pero escribe una contraseña que no es la del archivo.
+
+[![Archivo con la contraseña mala](vistas/miniaturas/archivo-con-la-contrasena-mala.png)](vistas/pantallas/archivo-con-la-contrasena-mala.png)
+
+**4. Archivo elegido** — Con la contraseña buena, entra.
+
+[![Archivo elegido](vistas/miniaturas/archivo-elegido.png)](vistas/pantallas/archivo-elegido.png)
+
+**5. Trayendo tus casas** — Sus casas llegan de su móvil y de la gente de sus casas.
+
+[![Trayendo tus casas](vistas/miniaturas/trayendo-tus-casas.png)](vistas/pantallas/trayendo-tus-casas.png)
 
 
 ## 5 · Crear una casa
@@ -456,19 +480,10 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 
 ## Recorridos pendientes
 
-- **4 · Entrar en otro dispositivo con el archivo**: faltan Archivo con la contraseña mala, Entrar con el archivo, Trayendo tus casas
 - **12 · Recuperar la cuenta con un contacto de confianza**: faltan Recuperar con un contacto
 - **17 · Invitar a Carlos con un código**: faltan Esperando a que te acepten
 
 ## Pantallas que no están en ningún recorrido
-
-**Archivo elegido**
-
-[![Archivo elegido](vistas/miniaturas/archivo-elegido.png)](vistas/pantallas/archivo-elegido.png)
-
-**Archivo no válido**
-
-[![Archivo no válido](vistas/miniaturas/archivo-no-valido.png)](vistas/pantallas/archivo-no-valido.png)
 
 **Ayudar a recuperar**
 
@@ -501,7 +516,3 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
-
-**Recuperar con el archivo**
-
-[![Recuperar con el archivo](vistas/miniaturas/recuperar-con-el-archivo.png)](vistas/pantallas/recuperar-con-el-archivo.png)

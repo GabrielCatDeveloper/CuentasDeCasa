@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 9/12/26, 23:29_
+_Actualizado: 9/12/26, 23:43_
 
-**Tareas:** 107 de 122 hechas (88 %).
-**Ahora:** D12.2 — Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña (en_curso, paso ejecutar).
+**Tareas:** 108 de 122 hechas (89 %).
+**Ahora:** D12.3 — Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 9/12/26, 23:29_
 
 ### Cola
 
-- D12.3 — Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas _(depende de D12.2)_
 - D12.4 — Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app» _(depende de D12.3)_
 - D12.5 — Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta» _(depende de D12.4)_
 - D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe _(depende de D12.5)_
@@ -39,6 +38,7 @@ _Actualizado: 9/12/26, 23:29_
 
 ### Últimos commits
 
+- `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
 - `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
 - `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
 - `a38d917` feat(F11): Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
@@ -46,7 +46,6 @@ _Actualizado: 9/12/26, 23:29_
 - `d0d6290` feat(F10): Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
 - `2d1d667` tasks(L, D12): la app pasa a vivir en los dispositivos, con popdata-server
 - `e5863b3` feat(F9): Prototipo: el ojo del campo de contraseña siempre a la derecha y el borde rojo de los campos en error
-- `3bd107a` tasks(N13): quitar los avisos por Telegram del núcleo
 
 <!-- estado:fin -->
 
@@ -60,6 +59,8 @@ _Actualizado: 9/12/26, 23:29_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.3 (9/12/26): «Recuperar con el archivo» pasa a llamarse «Entrar con el archivo» (con un solo campo «Contraseña del archivo» y el botón «Entrar»); en «Archivo elegido» la fila dice «Archivo de Bea · 3 de diciembre de 2026» con el «Cambiar» al lado; nuevas «Archivo con la contraseña mala» (el campo en error) y «Trayendo tus casas» (`Ventana · Detalle`, con el distintivo «Esperando»); lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde · dudas: el botón «Cambiar» mide 97 px (no los 90 que estima el brief), así que la fila del archivo, acotada a 224 px como manda el brief, se sale 7 px del hueco (que no se corta: sigue dentro de la tarjeta); la tarjeta del acceso no ha cambiado de medida (F2) y ningún contenido va apretado
 
 - D12.2 (9/12/26): «Entrar» y «Entrar con error» con el título «Hola, Ana», solo el campo «Contraseña» (en claro, «gatos2025», en el de error), el botón «Entrar», el fantasma «Crear una cuenta» y el fantasma «Entrar con el archivo», y el aviso «La contraseña no es correcta» el último; en «Cambiar la contraseña» el aviso dice lo del archivo de recuperación nuevo; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde · dudas: el aviso nuevo sale en cuatro líneas y cabe entero (no ha hecho falta apretar nada); la tarjeta del acceso no ha cambiado de medida
 
