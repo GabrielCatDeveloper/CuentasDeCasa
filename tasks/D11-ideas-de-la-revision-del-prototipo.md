@@ -1,7 +1,7 @@
 ---
 id: D11
 titulo: Épica · Prototipo: las ideas de la revisión (contraseñas, botón «+», recuperar con el archivo, plan de pagos, franjas de precio y la página «Descartado»)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D10
 intentos: 0
