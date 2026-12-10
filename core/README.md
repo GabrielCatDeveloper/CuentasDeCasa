@@ -11,6 +11,95 @@ Se crea un cliente con `createClient({ baseUrl })` y se llama a lo que tiene: `c
 `client.purchases`, `client.balances`, `client.nameCorrections`, `client.refunds`, `client.reserves`
 y `client.invites`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
 
+## La base local
+
+La app en local: la identidad, el cifrado, los libros de eventos, el almacén y el cliente de
+popdata-server (el único servidor: señalización WebRTC y buzón cifrado). Todo en `core/src/local/`,
+sin DOM y sin red (salvo el cliente de popdata).
+
+### El cifrado
+
+`core/src/local/crypto.ts`
+
+| Función                                 | Qué hace                                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `seal(key, plaintext, aad?)`            | Cierra un texto en el **sobre v1**: `[0x01][nonce 24][cifrado + etiqueta]`, XChaCha20-Poly1305. |
+| `open(key, envelope, aad?)`             | Abre un sobre v1. Si la clave no es o el sobre está tocado, **lanza**: nunca devuelve basura.   |
+| `hkdfSha256(ikm, length, salt?, info?)` | HKDF-SHA256.                                                                                    |
+| `canonicalJson(value)`                  | El JSON canónico: claves ordenadas, sin espacios.                                               |
+| `deriveKey(password, salt?)`            | La clave de una contraseña: PBKDF2-SHA256 de WebCrypto, 600 000 iteraciones, sal de 16 bytes.   |
+| `openWithPassword(password, salt, key)` | Vuelve a sacar la clave de una contraseña. Lanza si no es la misma.                             |
+| `randomBytes(length)`                   | Bytes aleatorios (WebCrypto).                                                                   |
+
+`core/src/local/sealedbox.ts`: `sealForPerson(secret, recipientPublicKey, info)` deja una clave
+cifrada para una sola persona (X25519 efímera + HKDF + el sobre) y
+`openForPerson(box, privateKey,
+info)` la abre. La caja es de los dos lados.
+
+### La identidad
+
+`core/src/local/identity.ts`
+
+| Función                                 | Qué hace                                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `createPerson()`                        | Una persona: su `personId` (UUID v4) y sus dos claves (Ed25519 para firmar, X25519 para cifrar a esa persona). |
+| `createDeviceId()`                      | El `deviceId` de este dispositivo (un UUID v4).                                                                |
+| `sign(privateKey, message)`             | Firma con Ed25519. Devuelve la firma en base64url.                                                             |
+| `verify(publicKey, message, signature)` | Comprueba una firma. Da `false` si no vale; nunca lanza.                                                       |
+| `encodePersonCode(personId, keys)`      | El **código de persona**: el `personId` y las dos claves públicas, en base64url.                               |
+| `decodePersonCode(code)`                | Lee un código de persona. Da `null` si no vale.                                                                |
+
+### Los eventos
+
+`core/src/local/events.ts`
+
+Un evento es `{ v, id, book, author, seq, lamport, at, kind, data, sig }`. La `sig` es Ed25519 del
+autor sobre el **JSON canónico** del evento **sin** `sig`. El orden de todos es
+**`(lamport, author, id)`**.
+
+| Función                         | Qué hace                                                         |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `unsignedJson(event)`           | El JSON canónico del evento sin `sig`: lo que se firma.          |
+| `signEvent(event, privateKey)`  | Firma un evento y devuelve el evento con `sig`.                  |
+| `verifyEvent(event, publicKey)` | Comprueba la firma. Da `false` si no vale.                       |
+| `compareEvents(a, b)`           | Compara dos eventos por `(lamport, author, id)`.                 |
+| `sortEvents(events)`            | Los eventos en ese orden (copia: no cambia el array que recibe). |
+
+### Los libros
+
+`core/src/local/book.ts`
+
+Un libro es un registro de eventos: `append` añade los **propios** (con el `seq` sin huecos y el
+`lamport` uno más que el mayor visto), `merge` mete los **ajenos** (comprueba la firma, **descarta
+sin error** los repetidos y **no acepta huecos de `seq`**: los guarda aparte hasta que llega lo que
+falta), `versions()` da el último `seq` de cada autor y `missingFor(versions)` lo que le falta al
+otro. `fold(reducer, initial, ctx)` pliega en orden: un evento que el reductor rechaza (lanza
+`Rejected` con su `code`) **no cuenta** y se apunta en `book.rejected`.
+
+### El almacén
+
+`core/src/local/store.ts`
+
+La interfaz `Store` guarda la identidad propia, las claves por libro y época, los eventos por libro
+y las popdatas pendientes de confirmar. **Todos sus métodos son `async`**, para que más adelante el
+mismo interfaz sirva con IndexedDB. `MemoryStore` es la implementación en memoria (la de los tests).
+
+### El cliente de popdata
+
+`core/src/local/popdata.ts`
+
+El único servidor: `popdata-server` (señalización WebRTC y buzón cifrado). El cliente habla su
+protocolo por WebSocket: el saludo (`hello` con el `personId`, la clave de persona y el `device`; la
+`invite` **solo la primera vez**), `signal`, `put`, `fetch`, `ack`, `turn` y `ping`. Los avisos
+(`mail_available`, `signal`, `ready`, `pong`) salen por `events()`. Los errores del servidor salen
+como `PopdataError` con su `code` (`invite_required`, `offline`, `mailbox_full`, `app_full`,
+`too_many_devices`…). Si se cae la conexión, reconecta solo con **espera creciente**; el reloj y la
+espera se le pueden inyectar.
+
+Los tests contra el servidor de verdad (en Docker) están en
+`core/tests/local_popdata_servidor_test.ts`; el helper que firma las invitaciones, en
+`core/tests/popdata.ts`.
+
 ## Las funciones del cliente
 
 Todas las funciones del cliente, agrupadas como en la app, con la ruta del servidor de cada una.

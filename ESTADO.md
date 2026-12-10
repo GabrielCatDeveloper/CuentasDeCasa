@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 6:22_
+_Actualizado: 10/12/26, 6:38_
 
-**Tareas:** 124 de 132 hechas (94 %).
-**Ahora:** L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) (en_curso, paso ejecutar).
+**Tareas:** 125 de 132 hechas (95 %).
+**Ahora:** L1.10 — El README del núcleo con la parte local y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 6:22_
 
 ### Cola
 
-- L1.10 — El README del núcleo con la parte local y el ESTADO al día _(depende de L1.9)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
@@ -32,6 +31,7 @@ _Actualizado: 10/12/26, 6:22_
 
 ### Últimos commits
 
+- `133b65a` feat(L1.9): Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón)
 - `16e10b4` feat(L1.8): Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores)
 - `c3b2faf` feat(L1.7): Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - `634a9f6` feat(L1.6): Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack)
@@ -39,7 +39,6 @@ _Actualizado: 10/12/26, 6:22_
 - `7e83af0` feat(L1.4): Núcleo local: el evento, su firma y el orden (lamport, autor, id)
 - `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
-- `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 10/12/26, 6:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.10 (10/12/26): la parte local del núcleo documentada en `core/README.md` (cifrado, identidad, eventos, libros, almacén y cliente de popdata) · el `grep` del criterio (`grep -qF '^- L1.10 (' ESTADO.md`) va con `-F`, así que el `^` es literal: el `ESTADO.md` tiene que contener ese texto tal cual, y por eso la nota lo lleva escrito dentro
+  · el `grep` sin `-F` del enunciado la encuentra también, porque la línea empieza por `- L1.10 (`
+  · dudas: ninguna
 
 - L1.9 (10/12/26): cerrados los seis tests del cliente de popdata contra el servidor de verdad (`core/tests/local_popdata_servidor_test.ts`): registro con invitación, `invite_required` sin ella, la misma persona en dos dispositivos (el buzón le llega a los dos, también al que se conecta después, y el que confirma no se la quita al otro), señal, buzón que se entrega y se confirma y `not_encrypted`; cada test con sus propias personas e invitaciones
   · ninguna comprobación depende de una espera: se espera a los avisos (`events()`) o a las promesas; para que el `ack` esté aplicado antes del `fetch` siguiente se manda un `ping` (el protocolo va en orden por conexión); el helper `espera` del contrato solo se usa en la limpieza
