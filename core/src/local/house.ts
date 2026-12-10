@@ -183,6 +183,14 @@ export function foldHouse(book: Book): HouseState {
         if (inviteId === null) return estado;
         return { ...estado, pendingInviteId: inviteId };
       }
+      case "invite_revoked": {
+        // Solo un admin revoca una invitación. Revocarla **no** cambia el
+        // estado de la casa: la invitación revocada no sale en la lista, pero
+        // la casa es la misma.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        return estado;
+      }
       case "person_rekeyed": {
         // Lo firma un admin o el contacto de confianza de quien perdió sus
         // claves: cambia las claves públicas del miembro.
@@ -361,6 +369,7 @@ export function canEmit(
     case "key_rotated":
     case "invite_created":
     case "invite_used":
+    case "invite_revoked":
       return esAdmin(state, author) ? true : "not_admin";
     case "member_removed": {
       const persona = personaDe(data);

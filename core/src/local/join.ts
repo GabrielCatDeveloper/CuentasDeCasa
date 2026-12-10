@@ -6,6 +6,10 @@
 // el código en claro sale una sola vez, al crear la invitación. El hash es el
 // que dice a qué invitación pertenece un código (sin él, cualquiera podría
 // inventarse un código con la casa y el admin de otra).
+//
+// Y las invitaciones de una casa: las crea un admin, se ven las **vigentes**,
+// se revocan (no se borran: se quedan con la hora de la revocación) y el admin
+// acepta a quien entró con un código (`member_joined`).
 import { sha256 } from "@noble/hashes/sha2.js";
 import { type Book } from "./book.ts";
 import { houseBookName } from "./books.ts";
@@ -32,6 +36,12 @@ const DIAS = 7;
 
 /** Cuántas personas pueden usar una invitación si no se dicen cuántas. */
 const USOS = 1;
+
+/** Cuántos usos puede tener una invitación como mucho (los del servidor de Deno). */
+const MAX_USOS = 20;
+
+/** Cuántos días puede valer una invitación como mucho (los del servidor de Deno). */
+const MAX_DIAS = 30;
 
 /** La época de la clave de la casa al empezar (la rotación es de L2.2). */
 const EPOCA = 1;
@@ -63,6 +73,28 @@ export interface CreatedInvite extends HouseInvite {
   code: string;
 }
 
+/** Una invitación a una casa, tal y como la ve el admin. */
+export interface LocalHouseInvite {
+  /** El id de la invitación (un UUID v4). */
+  inviteId: string;
+  /** El id de la casa. */
+  houseId: string;
+  /** El papel que tiene quien entre con ella. */
+  role: InviteRole;
+  /** Cuándo caduca (milisegundos desde 1970). */
+  expiresAt: number;
+  /** Cuántas personas pueden usarla. */
+  maxUses: number;
+  /** Cuántas la han usado ya. */
+  uses: number;
+  /** Cuándo se creó (milisegundos desde 1970). */
+  createdAt: number;
+  /** Cuándo se revocó (milisegundos desde 1970), o `null` si no está revocada. */
+  revokedAt: number | null;
+  /** El **hash** del secreto (el secreto sale **una sola vez**, al crearla). */
+  hash: string;
+}
+
 /** Lo que devuelve `joinWithInvite`: la persona que queda esperando. */
 export interface WaitingJoin {
   /** El id de la casa a la que se entra. */
@@ -85,6 +117,10 @@ interface InvitacionDelLibro {
   expiresAt: number;
   /** Cuántas personas pueden usarla. */
   maxUses: number;
+  /** Cuándo se creó (el `at` del evento `invite_created`). */
+  createdAt: number;
+  /** El **hash** del secreto. */
+  hash: string;
 }
 
 /**
@@ -168,7 +204,10 @@ export function createInvite(
   }
   const role = options.role ?? "member";
   const maxUses = options.maxUses ?? USOS;
+  // Los límites son los del servidor de Deno: de 1 a 20 usos y de 1 a 30 días.
+  if (maxUses < 1 || maxUses > MAX_USOS) return rechaza("maxUses fuera de rango");
   const days = options.days ?? DIAS;
+  if (days < 1 || days > MAX_DIAS) return rechaza("days fuera de rango");
   const at = deps.now ? deps.now() : Date.now();
   const inviteId = crypto.randomUUID();
   const expiresAt = at + days * DIA;
@@ -206,6 +245,8 @@ export function createInvite(
  * `invite_used`.
  * Si la invitación **ha caducado**, lanza `Error` con el mensaje
  * `invite_expired`.
+ * Si la invitación **está revocada**, lanza `Error` con el mensaje
+ * `invite_revoked`.
  */
 export function joinWithInvite(
   code: string,
@@ -238,6 +279,10 @@ export function joinWithInvite(
   // La caducidad se mira antes que los usos: una invitación caducada no vale
   // aunque no la haya usado nadie.
   if (invitacion.expiresAt <= at) return rechaza("invite_expired");
+  // Y una invitación revocada tampoco vale (la revocación es lo que la mata).
+  if (revocacionDe(deps.book, invitacion.inviteId) !== null) {
+    return rechaza("invite_revoked");
+  }
   if (usosDe(deps.book, invitacion.inviteId) >= invitacion.maxUses) {
     return rechaza("invite_used");
   }
@@ -261,6 +306,194 @@ export function joinWithInvite(
 }
 
 /**
+ * Las invitaciones **vigentes** de una casa: las que no se han revocado, no
+ * han caducado y no se han gastado.
+ *
+ * Las ordena por `createdAt` ascendente (la más antigua primero) y, a
+ * igualdad, por `inviteId` ascendente (el orden no se deja al azar).
+ *
+ * Solo un **admin** puede verlas: si no, lanza `Error` con el mensaje
+ * `solo un admin puede ver las invitaciones`.
+ */
+export function listInvites(
+  houseId: string,
+  deps: {
+    /** El libro de la casa. */
+    book: Book;
+    /** El estado plegado de la casa. */
+    state: HouseState;
+    /** La persona de este dispositivo. */
+    person: Person;
+    /** El reloj: `() => Date.now()`. */
+    now?: () => number;
+  },
+): Promise<LocalHouseInvite[]> {
+  if (deps.state.members[deps.person.personId]?.role !== "admin") {
+    return rechaza("solo un admin puede ver las invitaciones");
+  }
+  const now = deps.now ? deps.now() : Date.now();
+  const vigentes: LocalHouseInvite[] = [];
+  for (const invitacion of invitacionesDe(deps.book)) {
+    // Las revocadas no salen: revocarlas es quitarlas de la lista.
+    if (revocacionDe(deps.book, invitacion.inviteId) !== null) continue;
+    // Las caducadas tampoco (lo que caduca, caduca: `expiresAt <= now`).
+    if (invitacion.expiresAt <= now) continue;
+    const uses = usosDe(deps.book, invitacion.inviteId);
+    // Y las gastadas: no queda ningún uso libre.
+    if (uses >= invitacion.maxUses) continue;
+    vigentes.push({
+      inviteId: invitacion.inviteId,
+      houseId,
+      role: invitacion.role,
+      expiresAt: invitacion.expiresAt,
+      maxUses: invitacion.maxUses,
+      uses,
+      createdAt: invitacion.createdAt,
+      revokedAt: null,
+      hash: invitacion.hash,
+    });
+  }
+  // La más antigua primero y, a igualdad, por id: el orden no se deja al azar.
+  vigentes.sort((a, b) =>
+    a.createdAt - b.createdAt ||
+    (a.inviteId < b.inviteId ? -1 : a.inviteId > b.inviteId ? 1 : 0)
+  );
+  return Promise.resolve(vigentes);
+}
+
+/**
+ * **Revoca** una invitación (no la borra: se queda con la hora de la
+ * revocación).
+ *
+ * Solo un **admin** puede revocarla: si no, lanza `Error` con el mensaje
+ * `solo un admin puede revocar una invitacion`.
+ *
+ * Si la invitación **no existe**, lanza `Error` con el mensaje
+ * `invite_not_found`.
+ *
+ * Una invitación **ya revocada** no da error: la hora de la revocación **no
+ * cambia** (la primera manda).
+ */
+export function revokeInvite(
+  // El `houseId` no hace falta para nada más: el libro y el estado que trae
+  // quien llama ya son los de la casa.
+  _houseId: string,
+  inviteId: string,
+  deps: {
+    /** El libro de la casa. */
+    book: Book;
+    /** El estado plegado de la casa. */
+    state: HouseState;
+    /** La persona de este dispositivo. */
+    person: Person;
+    /** El reloj: `() => Date.now()`. */
+    now?: () => number;
+  },
+): Promise<void> {
+  if (deps.state.members[deps.person.personId]?.role !== "admin") {
+    return rechaza("solo un admin puede revocar una invitacion");
+  }
+  // Una invitación que no existe no se puede revocar.
+  if (!existeInvitacion(deps.book, inviteId)) return rechaza("invite_not_found");
+  // Revocar dos veces no hace nada: la hora de la primera revocación manda.
+  if (revocacionDe(deps.book, inviteId) !== null) return Promise.resolve();
+  const at = deps.now ? deps.now() : Date.now();
+  deps.book.append("invite_revoked", { inviteId, revokedAt: at }, at);
+  return Promise.resolve();
+}
+
+/**
+ * Acepta a **quien entró con un código de invitación**: el admin (o su otro
+ * dispositivo) lo comprueba y mete al miembro (`member_joined`).
+ *
+ * `code` es el **código de persona** de quien entra (el que se mandó al admin
+ * por el buzón).
+ *
+ * Solo un **admin** puede hacerlo: si no, lanza `Error` con el mensaje
+ * `solo un admin puede admitir a alguien`.
+ *
+ * Si el código **no vale**, lanza `Error` con el mensaje
+ * `ese codigo no es un codigo de persona`.
+ *
+ * Si la persona **ya es miembro** de la casa, lanza `Error` con el mensaje
+ * `esa persona ya es miembro de la casa`.
+ *
+ * Devuelve el evento `member_joined` que ha añadido.
+ */
+export function acceptJoin(
+  // El `houseId` no hace falta para nada más: el libro y el estado que trae
+  // quien llama ya son los de la casa.
+  _houseId: string,
+  code: string,
+  deps: {
+    /** El libro de la casa. */
+    book: Book;
+    /** El estado plegado de la casa. */
+    state: HouseState;
+    /** La persona de este dispositivo (el admin). */
+    person: Person;
+    /** El reloj: `() => Date.now()`. */
+    now?: () => number;
+  },
+): Promise<Event> {
+  if (deps.state.members[deps.person.personId]?.role !== "admin") {
+    return rechaza("solo un admin puede admitir a alguien");
+  }
+  const persona = decodePersonCode(code);
+  if (persona === null) return rechaza("ese codigo no es un codigo de persona");
+  // Alguien que ya está en la casa no se mete otra vez.
+  if (Object.hasOwn(deps.state.members, persona.personId)) {
+    return rechaza("esa persona ya es miembro de la casa");
+  }
+  const at = deps.now ? deps.now() : Date.now();
+  const evento = deps.book.append(
+    "member_joined",
+    {
+      personId: persona.personId,
+      // El papel es el de la invitación que usó (si se sabe cuál fue): si no se
+      // sabe, entra como `member`.
+      role: rolDeLaInvitacion(deps.book, persona.personId),
+      // El código de persona no lleva el nombre: lo pone quien lo use.
+      name: null,
+      signingPublicKey: persona.signingPublicKey,
+      encryptionPublicKey: persona.encryptionPublicKey,
+    },
+    at,
+  );
+  return Promise.resolve(evento);
+}
+
+/**
+ * El código de invitación **en claro** de una invitación, a partir de su
+ * `hash` y del **secreto**.
+ *
+ * Es el texto `<houseId>|<personId del admin>|<secreto>`: las tres partes
+ * separadas por `|`.
+ *
+ * Si el `hash` **no** es el de esa invitación (o la invitación no existe),
+ * devuelve `null`.
+ */
+export function inviteCodeOf(
+  houseId: string,
+  hash: string,
+  secret: string,
+  deps: {
+    /** El libro de la casa. */
+    book: Book;
+    /** La persona de este dispositivo (el admin que creó la invitación). */
+    person: Person;
+  },
+): string | null {
+  for (const evento of deps.book.all()) {
+    if (evento.kind !== "invite_created") continue;
+    if (textoDe(evento.data, "hash") !== hash) continue;
+    // El código en claro: las tres partes (la casa, el admin y el secreto).
+    return `${houseId}|${deps.person.personId}|${secret}`;
+  }
+  return null;
+}
+
+/**
  * El error, como promesa rechazada.
  *
  * Las funciones de este módulo devuelven promesas, así que un error sale
@@ -279,17 +512,77 @@ function rechaza(mensaje: string): Promise<never> {
  */
 function invitacionDe(book: Book, hash: string): InvitacionDelLibro | null {
   let encontrada: InvitacionDelLibro | null = null;
+  for (const invitacion of invitacionesDe(book)) {
+    if (invitacion.hash !== hash) continue;
+    encontrada = invitacion;
+  }
+  return encontrada;
+}
+
+/** Todas las invitaciones del libro, en el orden del libro. */
+function invitacionesDe(book: Book): InvitacionDelLibro[] {
+  const invitaciones: InvitacionDelLibro[] = [];
   for (const evento of book.all()) {
     if (evento.kind !== "invite_created") continue;
-    if (textoDe(evento.data, "hash") !== hash) continue;
-    encontrada = {
-      inviteId: textoDe(evento.data, "inviteId") ?? "",
+    const inviteId = textoDe(evento.data, "inviteId");
+    if (inviteId === null) continue;
+    invitaciones.push({
+      inviteId,
       role: rolDe(evento.data),
       expiresAt: numeroDe(evento.data, "expiresAt") ?? 0,
       maxUses: numeroDe(evento.data, "maxUses") ?? 0,
-    };
+      createdAt: evento.at,
+      hash: textoDe(evento.data, "hash") ?? "",
+    });
   }
-  return encontrada;
+  return invitaciones;
+}
+
+/** Si el libro tiene alguna invitación con ese id. */
+function existeInvitacion(book: Book, inviteId: string): boolean {
+  for (const invitacion of invitacionesDe(book)) {
+    if (invitacion.inviteId === inviteId) return true;
+  }
+  return false;
+}
+
+/**
+ * La hora de la revocación de una invitación, o `null` si no está revocada.
+ *
+ * Si se revocara dos veces, manda la **primera** revocación.
+ */
+function revocacionDe(book: Book, inviteId: string): number | null {
+  let revocada: number | null = null;
+  for (const evento of book.all()) {
+    if (evento.kind !== "invite_revoked") continue;
+    if (textoDe(evento.data, "inviteId") !== inviteId) continue;
+    if (revocada !== null) continue;
+    const revocadaEn = numeroDe(evento.data, "revokedAt");
+    if (revocadaEn === null) continue;
+    revocada = revocadaEn;
+  }
+  return revocada;
+}
+
+/**
+ * El papel de la invitación que usó esta persona, o `"member"` si no se sabe.
+ *
+ * Lo dice su `invite_used`: la invitación es la que sabe con qué papel entra
+ * quien entró con su código.
+ */
+function rolDeLaInvitacion(book: Book, personId: string): InviteRole {
+  let inviteId: string | null = null;
+  for (const evento of book.all()) {
+    if (evento.kind !== "invite_used") continue;
+    if (textoDe(evento.data, "personId") !== personId) continue;
+    inviteId = textoDe(evento.data, "inviteId");
+  }
+  if (inviteId === null) return "member";
+  for (const invitacion of invitacionesDe(book)) {
+    if (invitacion.inviteId !== inviteId) continue;
+    return invitacion.role;
+  }
+  return "member";
 }
 
 /** Cuántas veces se ha usado la invitación (los eventos `invite_used` de esa invitación). */
