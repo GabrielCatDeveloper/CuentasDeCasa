@@ -3,8 +3,13 @@
 // Las reglas son las del servidor de Deno (ver `../Server/src/modules/houses/members.ts`):
 // solo un admin añade, quita, rota la clave y crea invitaciones; el único admin
 // no se puede quitar; salir lo puede hacer cualquiera que sea miembro.
+// Los roles, el tesorero y la participación también los cambia un admin, y las
+// bajas de admin **no son inmediatas**: se **programan** para dentro de 24 h
+// (`demotion_scheduled`) y se aplican al plegar (`applyDueDemotions`), con el
+// `at` del evento y el `now` de la consulta.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
+import { type SplitMode } from "../types.ts";
 import { type Book, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type SealedBox, sealForPerson } from "./sealedbox.ts";
@@ -26,6 +31,27 @@ export interface HouseMember {
   encryptionPublicKey: string | null;
   /** Cuándo entró (el `at` del evento que lo añadió), en milisegundos desde 1970. */
   joinedAt: number;
+  /** Si es la **tesorera** de la casa. */
+  isTreasurer: boolean;
+  /** Si participa en el reparto de la casa. */
+  participates: boolean;
+  /**
+   * La baja de admin **programada**, si la hay: a qué rol baja y desde cuándo.
+   *
+   * Los dos tiempos en **milisegundos desde 1970**: `effectiveAt` es el `at` del
+   * evento que la programó (más 24 h) y `requestedAt` es el `at` de ese mismo
+   * evento (cuándo se pidió).
+   */
+  pendingDemotion: {
+    /** A qué rol baja: `"editor"`, `"member"` o `"removed"`. */
+    to: "editor" | "member" | "removed";
+    /** Cuándo se aplica (milisegundos desde 1970). */
+    effectiveAt: number;
+    /** Cuándo se pidió (milisegundos desde 1970). */
+    requestedAt: number;
+    /** Quién pidió la baja: su `personId`. */
+    requestedBy: string;
+  } | null;
 }
 
 /** El estado de una casa, tal y como sale de plegar su libro. */
@@ -40,10 +66,23 @@ export interface HouseState {
   epoch: number;
   /** La **invitación** pendiente más reciente: su id, o `null`. */
   pendingInviteId: string | null;
+  /**
+   * El modo de reparto de los gastos **fijos** de la casa: `"equal"` o
+   * `"income"`.
+   */
+  fixedSplit: SplitMode;
+  /**
+   * El modo de reparto de los gastos **variables** de la casa: `"equal"` o
+   * `"income"`.
+   */
+  variableSplit: SplitMode;
 }
 
 /** Los treinta días de la rotación de la clave, en milisegundos. */
 const TREINTA_DIAS = 30 * 24 * 60 * 60 * 1000;
+
+/** Las horas que tarda en aplicarse una baja de admin (las del servidor). */
+const DEMOTION_HORAS = 24;
 
 /** El contexto de HKDF con el que se sella la clave de la casa. */
 const INFO_CLAVE_CASA = "cdc-house-key-v1";
@@ -57,7 +96,15 @@ const CLAVE = 32;
  * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
  */
 export function emptyHouseState(): HouseState {
-  return { name: null, createdBy: null, members: {}, epoch: 0, pendingInviteId: null };
+  return {
+    name: null,
+    createdBy: null,
+    members: {},
+    epoch: 0,
+    pendingInviteId: null,
+    fixedSplit: "equal",
+    variableSplit: "equal",
+  };
 }
 
 /**
@@ -84,6 +131,10 @@ export function foldHouse(book: Book): HouseState {
           signingPublicKey: null,
           encryptionPublicKey: null,
           joinedAt: evento.at,
+          // En el servidor, quien crea la casa es su tesorero.
+          isTreasurer: true,
+          participates: true,
+          pendingDemotion: null,
         };
         return {
           ...estado,
@@ -148,6 +199,131 @@ export function foldHouse(book: Book): HouseState {
         };
         return { ...estado, members: { ...estado.members, [persona]: cambiado } };
       }
+      case "member_role_changed": {
+        // Solo un admin cambia el rol de alguien.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        const rol = rolDe(evento.data);
+        // Un rol que no es de los tres no cambia nada: no hay a quién
+        // degradar por error.
+        if (rol === null) return estado;
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, role: rol } },
+        };
+      }
+      case "member_treasurer_changed": {
+        // Solo un admin cambia quién es la tesorera.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        const tesorera = booleanoDe(evento.data, "isTreasurer");
+        if (tesorera === null) return estado;
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, isTreasurer: tesorera } },
+        };
+      }
+      case "member_participation_changed": {
+        // Solo un admin cambia si alguien participa en el reparto.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        const participa = booleanoDe(evento.data, "participates");
+        if (participa === null) return estado;
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, participates: participa } },
+        };
+      }
+      case "house_renamed": {
+        // Solo un admin cambia el nombre de la casa.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const nombre = textoDe(evento.data, "name");
+        if (nombre === null) return estado;
+        return { ...estado, name: nombre };
+      }
+      case "house_split_changed": {
+        // Solo un admin cambia el modo de reparto de la casa.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        // Solo se cambian los modos que vienen: un modo que no vale no se aplica.
+        const fijo = modoDe(evento.data, "fixedSplit");
+        const variable = modoDe(evento.data, "variableSplit");
+        return {
+          ...estado,
+          fixedSplit: fijo ?? estado.fixedSplit,
+          variableSplit: variable ?? estado.variableSplit,
+        };
+      }
+      case "demotion_scheduled": {
+        // Solo un admin programa una baja (o la propia persona, si se va ella).
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        // Solo a un admin se le puede programar una baja.
+        if (miembro.role !== "admin") throw new Rejected("not_admin");
+        // La casa no puede quedarse sin admins: al único admin no se le
+        // programa una baja (la suya se cancelaría al aplicarse).
+        if (esLaUnicaAdmin(estado, persona)) throw new Rejected("last_admin");
+        const to = bajaDe(evento.data);
+        if (to === null) return estado;
+        const effectiveAt = numeroDe(evento.data, "effectiveAt");
+        if (effectiveAt === null) return estado;
+        // La persona **sigue** con su rol: la baja se aplica al vencer.
+        return {
+          ...estado,
+          members: {
+            ...estado.members,
+            [persona]: {
+              ...miembro,
+              pendingDemotion: {
+                to,
+                effectiveAt,
+                requestedAt: evento.at,
+                requestedBy: evento.author,
+              },
+            },
+          },
+        };
+      }
+      case "demotion_cancelled": {
+        // Cancelar la baja lo puede hacer un admin o la propia persona.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined || miembro.pendingDemotion === null) {
+          throw new Rejected("not_member");
+        }
+        // Si la baja la decidió la propia persona, solo ella puede cancelarla:
+        // nadie deshace una decisión que no es suya.
+        if (miembro.pendingDemotion.requestedBy === persona && evento.author !== persona) {
+          throw new Rejected("own_decision");
+        }
+        return {
+          ...estado,
+          members: {
+            ...estado.members,
+            [persona]: { ...miembro, pendingDemotion: null },
+          },
+        };
+      }
       default:
         // Un evento de un tipo que esta casa no conoce: no cuenta (qué tipos
         // de evento hay lo decide otra cosa, aquí no se decide).
@@ -198,7 +374,25 @@ export function canEmit(
       const persona = personaDe(data);
       if (persona === null) return "not_member";
       // Salir lo puede hacer cualquiera que sea miembro de la casa.
-      return Object.hasOwn(state.members, author) ? true : "not_member";
+      if (!Object.hasOwn(state.members, author)) return "not_member";
+      // La casa necesita al menos un admin: el único no se puede ir.
+      return esLaUnicaAdmin(state, persona) ? "last_admin" : true;
+    }
+    case "member_role_changed":
+    case "member_treasurer_changed":
+    case "member_participation_changed":
+    case "house_split_changed":
+    case "house_renamed":
+    case "demotion_scheduled":
+      // Los cambios de la casa (el rol, el tesorero, la participación, el
+      // reparto y el nombre) y las bajas las decide un admin.
+      return esAdmin(state, author) ? true : "not_admin";
+    case "demotion_cancelled": {
+      const persona = personaDe(data);
+      if (persona === null) return "not_member";
+      // Cancelar la baja lo puede hacer un admin o la propia persona.
+      if (esAdmin(state, author)) return true;
+      return author === persona ? true : "not_member";
     }
     case "person_rekeyed":
       if (esAdmin(state, author)) return true;
@@ -211,6 +405,72 @@ export function canEmit(
       // Un tipo de evento que esta casa no conoce: que lo valide otra cosa.
       return true;
   }
+}
+
+/**
+ * El instante en que se aplica una baja de admin: dentro de 24 h.
+ *
+ * `at` es el `at` del evento que la programa (milisegundos desde 1970).
+ */
+export function demotionDate(at: number): number {
+  return at + DEMOTION_HORAS * 60 * 60 * 1000;
+}
+
+/**
+ * Aplica las bajas de admin **vencidas** de una casa y devuelve el estado
+ * nuevo.
+ *
+ * `now` es el `now` de la consulta (milisegundos desde 1970): una baja se
+ * aplica cuando `effectiveAt <= now`.
+ *
+ * - Las bajas se aplican **de una en una**, por `effectiveAt` ascendente (a
+ *   igualdad, por `personId` ascendente).
+ * - Una baja que **dejaría la casa sin admins** se **cancela**: la persona
+ *   sigue de admin y su `pendingDemotion` pasa a `null`.
+ * - Una baja a `"removed"` **quita** a la persona de la casa.
+ * - Una baja a `"editor"` o `"member"` **cambia** el rol de la persona.
+ * - Quien pidió su propia baja (`requestedBy === personId`) **no** puede ser
+ *   cancelado por otro admin: la baja se aplica igual.
+ *
+ * Devuelve el estado **nuevo** (no muta el de antes).
+ */
+export function applyDueDemotions(state: HouseState, now: number): HouseState {
+  // Las bajas vencidas, por `effectiveAt` ascendente (a igualdad, por
+  // `personId`): el orden importa, porque una baja puede dejar a la casa sin
+  // admins y cancelar a la otra.
+  const vencidas: { personId: string; effectiveAt: number }[] = [];
+  for (const [personId, miembro] of Object.entries(state.members)) {
+    const baja = miembro.pendingDemotion;
+    if (baja === null) continue;
+    if (baja.effectiveAt > now) continue;
+    vencidas.push({ personId, effectiveAt: baja.effectiveAt });
+  }
+  vencidas.sort((a, b) =>
+    a.effectiveAt - b.effectiveAt ||
+    (a.personId < b.personId ? -1 : a.personId > b.personId ? 1 : 0)
+  );
+
+  const miembros = { ...state.members };
+  for (const { personId } of vencidas) {
+    const miembro: HouseMember | undefined = miembros[personId];
+    if (miembro === undefined) continue;
+    const baja = miembro.pendingDemotion;
+    if (baja === null) continue;
+    // Si la baja dejaría la casa sin admins, se cancela: la persona sigue de
+    // admin (la casa nunca puede quedarse sin admin).
+    if (!hayOtroAdmin(miembros, personId)) {
+      miembros[personId] = { ...miembro, pendingDemotion: null };
+      continue;
+    }
+    if (baja.to === "removed") {
+      // La persona se va de la casa.
+      delete miembros[personId];
+      continue;
+    }
+    // La baja a un rol: la persona lo cambia y ya no tiene nada pendiente.
+    miembros[personId] = { ...miembro, role: baja.to, pendingDemotion: null };
+  }
+  return { ...state, members: miembros };
 }
 
 /**
@@ -254,11 +514,17 @@ function conMiembro(estado: HouseState, evento: Event): HouseState {
   if (Object.hasOwn(estado.members, persona)) throw new Rejected("not_member");
   const miembro: HouseMember = {
     personId: persona,
-    role: rolDe(evento.data),
+    // En el servidor, el rol que se da al añadir es el que viene y, si no
+    // viene ninguno, `member`.
+    role: rolDe(evento.data) ?? "member",
     name: textoDe(evento.data, "name"),
     signingPublicKey: textoDe(evento.data, "signingPublicKey"),
     encryptionPublicKey: textoDe(evento.data, "encryptionPublicKey"),
     joinedAt: evento.at,
+    // Quien entra no es la tesorera, pero sí participa en el reparto.
+    isTreasurer: false,
+    participates: true,
+    pendingDemotion: null,
   };
   return { ...estado, members: { ...estado.members, [persona]: miembro } };
 }
@@ -280,23 +546,59 @@ function esLaUnicaAdmin(estado: HouseState, personId: string): boolean {
   return admins === 1;
 }
 
+/** Si en la casa hay algún admin **distinto** del que se dice. */
+function hayOtroAdmin(members: Record<string, HouseMember>, personId: string): boolean {
+  for (const persona of Object.keys(members)) {
+    if (persona === personId) continue;
+    if (members[persona].role === "admin") return true;
+  }
+  return false;
+}
+
 /** El `personId` de los datos de un evento, o `null` si no es una cadena. */
 function personaDe(data: Record<string, unknown>): string | null {
   const valor: unknown = Reflect.get(data, "personId");
   return typeof valor === "string" ? valor : null;
 }
 
-/** El rol de los datos de un evento; si no es uno de los tres, `member`. */
-function rolDe(data: Record<string, unknown>): HouseRole {
+/** El rol de los datos de un evento, o `null` si no es uno de los tres. */
+function rolDe(data: Record<string, unknown>): HouseRole | null {
   const valor: unknown = Reflect.get(data, "role");
   if (valor === "admin" || valor === "editor" || valor === "member") return valor;
-  return "member";
+  return null;
 }
 
 /** Un texto de los datos de un evento, o `null` si no es una cadena. */
 function textoDe(data: Record<string, unknown>, campo: string): string | null {
   const valor: unknown = Reflect.get(data, campo);
   return typeof valor === "string" ? valor : null;
+}
+
+/** Un booleano de los datos de un evento, o `null` si no lo es. */
+function booleanoDe(data: Record<string, unknown>, campo: string): boolean | null {
+  const valor: unknown = Reflect.get(data, campo);
+  return typeof valor === "boolean" ? valor : null;
+}
+
+/** Un número de los datos de un evento, o `null` si no lo es. */
+function numeroDe(data: Record<string, unknown>, campo: string): number | null {
+  const valor: unknown = Reflect.get(data, campo);
+  if (typeof valor !== "number" || !Number.isFinite(valor)) return null;
+  return valor;
+}
+
+/** El modo de reparto de los datos de un evento, o `null` si no vale. */
+function modoDe(data: Record<string, unknown>, campo: string): SplitMode | null {
+  const valor: unknown = Reflect.get(data, campo);
+  if (valor === "equal" || valor === "income") return valor;
+  return null;
+}
+
+/** A qué rol baja la persona en los datos de un evento, o `null` si no vale. */
+function bajaDe(data: Record<string, unknown>): "editor" | "member" | "removed" | null {
+  const valor: unknown = Reflect.get(data, "to");
+  if (valor === "editor" || valor === "member" || valor === "removed") return valor;
+  return null;
 }
 
 /**

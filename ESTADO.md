@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 12:00_
+_Actualizado: 10/12/26, 12:10_
 
-**Tareas:** 137 de 149 hechas (92 %).
-**Ahora:** L3.1 — Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor (en_curso, paso ejecutar).
+**Tareas:** 138 de 149 hechas (93 %).
+**Ahora:** L3.2 — Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 12:00_
 
 ### Cola
 
-- L3.2 — Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de L3.1)_
 - L3.3 — Núcleo local: el catálogo de gastos de la casa y el reparto asignado _(depende de L3.1 L3.2)_
 - L3.4 — Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código) _(depende de L3.2)_
 - L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos _(depende de L3.2 L3.3 L3.4)_
@@ -36,6 +35,7 @@ _Actualizado: 10/12/26, 12:00_
 
 ### Últimos commits
 
+- `4304045` feat(L3.1): Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor
 - `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
 - `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
 - `ede3ab4` feat(L2.8): Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio)
@@ -43,7 +43,6 @@ _Actualizado: 10/12/26, 12:00_
 - `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 - `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
 - `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
-- `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 10/12/26, 12:00_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.2 (10/12/26): cerrado `core/src/local/house.ts` (el estado de la casa gana tesorero, participación, `pendingDemotion` y los dos modos de reparto; `demotionDate` y `applyDueDemotions`) con diecisiete tests sin servidor en `core/tests/local_house_miembros_test.ts`
+  · `make check` y `make test` en verde (280 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo (nada de `core/src/local/house.ts`); por mutación (las 24 h, el `last_admin`, el `own_decision`, el orden de las bajas y cada `kind` nuevo) la suite se pone en rojo
+  · dudas: el brief manda `requestedBy` = quien firma el evento, así que un admin que vuelve a programar la baja de alguien **toma** su decisión (el servidor conserva la decisión propia: `quienPideLaBaja`); el gancho de «no se puede salir con saldo pendiente» (`member_has_balance`) queda para L4 y no lo he apuntado en `tasks/L3-notas.md` porque el prompt no deja tocar `tasks/`
 
 - L3.1 (10/12/26): cerrados `core/src/local/domain/split.ts` (el reparto por el resto mayor, con la aritmética en `BigInt` del servidor) y `core/src/local/domain/charge-weights.ts` (los pesos de un cargo: por ingresos o a partes iguales, los elegidos y los que han rechazado), con sus dos exports en `core/mod.ts` y tres tests sin servidor en `core/tests/local_split_test.ts`
   · `make check` y `make test` en verde (263 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`
