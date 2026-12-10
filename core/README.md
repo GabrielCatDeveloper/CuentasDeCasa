@@ -231,6 +231,136 @@ primer dispositivo del admin lo acepta.
 
 Los tests contra el servidor de verdad (en Docker) están en `core/tests/local_escenario_test.ts`.
 
+## Las casas, los miembros y los gastos en local
+
+Las casas, los miembros y el catálogo de gastos, sobre el **libro de la casa**: cada acción es un
+evento, cada regla del servidor de Deno es una validación del reductor (con el mismo código de
+error) y las consultas pliegan el libro.
+
+El libro de la casa se llama `house:<houseId>` y tiene su clave (32 bytes) con **épocas**: se rota
+al **salir o echar** a alguien y **cada 30 días**. Los eventos se ordenan por
+`(lamport, author, id)`, así que todos los dispositivos pliegan el mismo estado; un evento que no
+vale **se queda en el libro, pero no cuenta**.
+
+### El reparto por pesos
+
+`core/src/local/domain/split.ts` y `core/src/local/domain/charge-weights.ts`
+
+La lógica pura del reparto, portada del servidor de Deno: el método del resto mayor y los pesos con
+que se reparte un cargo (según el modo de la casa, los que participan y los que han rechazado).
+
+| Función                                                              | Qué hace                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------- |
+| `split(amountCents, weights)`                                        | Reparte un importe entre unos pesos (resto mayor). |
+| `chargeWeights(category, mode, members, allocations, responsibles?)` | Los pesos con que se reparte un cargo.             |
+
+### La casa y sus miembros
+
+`core/src/local/house.ts`
+
+El estado plegado de una casa (sus miembros, su época de clave, sus modos de reparto) y las reglas
+de quién puede emitir cada evento: solo un **admin** añade, quita, degrada, rota la clave y crea
+invitaciones; el único admin no se puede quitar (`last_admin`); `member_left` lo puede hacer un
+miembro; `person_rekeyed` lo puede firmar un admin o el contacto de confianza.
+
+Los **roles** de la casa son `admin`, `editor` y `member`, y el rol dice quién puede tocar cada
+cosa.
+
+Degradar a un admin, echarlo o salir de la casa siendo admin **no es inmediato**: la baja se
+**programa** para dentro de **24 h** (`demotionDate`) y se **aplica** al plegar
+(`applyDueDemotions`), midiendo con el `at` del evento y el `now` de la consulta. Si la baja dejaría
+la casa sin admins, se **cancela**. Y solo **quien decidió su propia baja** puede cancelarla: otro
+admin recibe `own_decision`.
+
+| Función                                               | Qué hace                                                    |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| `emptyHouseState()`                                   | El estado de una casa antes de plegar nada.                 |
+| `foldHouse(book)`                                     | Plega el libro de la casa y devuelve su estado.             |
+| `canEmit(state, kind, author, data, trustedContact?)` | Si quien firma puede emitir ese evento: `true` o su `code`. |
+| `needsRotation(lastRotationAt, now)`                  | Si la clave hay que rotarla (cada 30 días).                 |
+| `sealHouseKeyFor(key, member)`                        | La clave de casa, sellada para un miembro.                  |
+| `demotionDate(at)`                                    | El instante en que se aplica una baja de admin (24 h).      |
+| `applyDueDemotions(state, now)`                       | Aplica las bajas vencidas y devuelve el estado nuevo.       |
+
+### El catálogo de gastos
+
+`core/src/local/expenses.ts`
+
+Los conceptos que se gastan y, en los `assigned`, quién paga qué parte. Consultarlos puede
+cualquiera de la casa; crearlos, cambiarlos, borrarlos y repartirlos es de los **editor** y los
+**admin**.
+
+Solo los `assigned` llevan reparto (`allocations`: quién y con qué peso), y en el reparto solo puede
+haber **gente de la casa** y cada persona **una sola vez**. Los **responsables** solo van con los
+`fixed` y los `variable`: mientras no aceptan **ya cuentan**, y quien rechaza **sale del reparto**
+(con peso `0`).
+
+| Función                                          | Qué hace                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| `emptyExpenseState()`                            | El estado del catálogo antes de plegar nada.                |
+| `foldExpenses(book, houseState)`                 | Plega el catálogo y devuelve su estado.                     |
+| `expenseOut(expense, houseState)`                | Un gasto tal y como lo ve quien pregunta.                   |
+| `canEmitExpense(houseState, kind, author, data)` | Si quien firma puede tocar el catálogo: `true` o su `code`. |
+
+### Las invitaciones a una casa
+
+`core/src/local/join.ts`
+
+Con el **código de persona** (`member_added`, solo un admin) o con un **código de invitación**
+(`invite_created`, `invite_used`, `member_joined`): el admin acepta a quien entró y le manda la
+clave de casa y el libro. Las invitaciones se **listan** (las vigentes), se **revocan** (no se
+borran) y su código sale **una sola vez**.
+
+Solo un **admin** las crea y las ve, y una invitación **caducada**, **revocada** o **gastada** no
+vale.
+
+| Función                                     | Qué hace                                             |
+| ------------------------------------------- | ---------------------------------------------------- |
+| `normalizeInviteCode(code)`                 | Normaliza el código de invitación.                   |
+| `addByPersonCode(houseId, code, deps)`      | Añade a alguien con su código de persona.            |
+| `createInvite(houseId, options?, deps)`     | Crea una invitación (el código sale una sola vez).   |
+| `joinWithInvite(code, deps)`                | Entra con un código de invitación (queda esperando). |
+| `listInvites(houseId, deps)`                | Las invitaciones vigentes de la casa.                |
+| `revokeInvite(houseId, inviteId, deps)`     | Revoca una invitación.                               |
+| `acceptJoin(houseId, code, deps)`           | El admin admite a quien entró con un código.         |
+| `inviteCodeOf(houseId, hash, secret, deps)` | El código en claro de una invitación.                |
+
+### El historial de la casa
+
+`core/src/local/history.ts`
+
+El historial es el **libro**: sus **eventos válidos**, del más nuevo al más antiguo. Los textos son
+los mismos que da `describeEvent`, más los de la maquinaria local (`member_joined`,
+`person_rekeyed`).
+
+Lo ve cualquiera de la casa.
+
+| Función                     | Qué hace                                                     |
+| --------------------------- | ------------------------------------------------------------ |
+| `history(houseId, deps)`    | Los sucesos válidos del libro, del más nuevo al más antiguo. |
+| `describeHouseEvent(event)` | El texto corto de un suceso del historial.                   |
+
+### El cliente local
+
+`core/src/local/client.ts`
+
+La API de las casas, los miembros, los gastos y las invitaciones **sobre el libro**, con los mismos
+nombres y tipos que la del servidor. Se crea con
+`createLocalClient({ store, popdata, now, random })`.
+
+| Función                      | Qué hace          |
+| ---------------------------- | ----------------- |
+| `createLocalClient(options)` | El cliente local. |
+
+En local **no tienen sentido** cuatro funciones del cliente HTTP: `members.add(houseId, userId)`
+(quien entra, entra con su **código de persona**: `members.addByPersonCode(houseId, code)`, la de
+L2.7), `houses.quota(houseId, period?)` (la cuota del mes es de L5),
+`members.setSurplus(houseId, mode)` (el modo de excedente es de L5) y `houses.remove(houseId)` (en
+local la casa es un libro de sus miembros, y se queda en los dispositivos de los que están en ella).
+
+El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones **ya no lo
+usan**: en local no hay servidor de Deno, todo pasa por el libro de la casa.
+
 ## Las funciones del cliente
 
 Todas las funciones del cliente, agrupadas como en la app, con la ruta del servidor de cada una.

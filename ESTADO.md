@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 14:32_
+_Actualizado: 10/12/26, 14:43_
 
-**Tareas:** 143 de 149 hechas (96 %).
-**Ahora:** L3.7 — Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave) (en_curso, paso ejecutar).
+**Tareas:** 144 de 149 hechas (97 %).
+**Ahora:** L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 14:32_
 
 ### Cola
 
-- L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día _(depende de L3.7)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
@@ -30,6 +29,7 @@ _Actualizado: 10/12/26, 14:32_
 
 ### Últimos commits
 
+- `6752bdd` feat(L3.7): Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave)
 - `7c85d05` feat(L3.6): Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro
 - `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
 - `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
@@ -37,7 +37,6 @@ _Actualizado: 10/12/26, 14:32_
 - `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `4304045` feat(L3.1): Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor
 - `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
-- `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
 
 <!-- estado:fin -->
 
@@ -51,6 +50,9 @@ _Actualizado: 10/12/26, 14:32_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.8 (10/12/26): las casas, los miembros y los gastos en local documentados en `core/README.md` (el reparto por pesos, la casa con sus bajas a 24 h, el catálogo de gastos, las invitaciones, el historial y el cliente local) · dudas: ninguna
+  · `deno fmt` **sí** formatea `core/README.md` (no está en el `exclude` de `deno.json`, como suponía el brief): ha reenvuelto el texto y alineado las tablas; y las secciones viejas «La casa y sus eventos» y «Entrar en una casa» se quedan intactas (lo pide el brief), así que `house.ts` y `join.ts` quedan documentados dos veces
 
 - L3.7 (10/12/26): cerrado `core/tests/local_casas_escenario_test.ts` (los cuatro tests del escenario: dos admins incompatibles que acaban con el mismo estado, la casa igual en los tres dispositivos, quien se va no abre los paquetes nuevos y el gasto que ven igual los tres), sin servidor y sin red: tres dispositivos, cada uno con su propio `MemoryStore`
   · `make check` y `make test` en verde (321 tests) y el criterio entero con 0; por mutación (el tesorero, el orden de los autores, el reparto, el rol y los paquetes) los tests se ponen en rojo
