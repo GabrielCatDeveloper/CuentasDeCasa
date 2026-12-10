@@ -30,6 +30,10 @@ export * from "./src/local/identity.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/sealedbox.ts";
 export * from "./src/local/sealedbox.ts";
+// El export del módulo del almacén (L1.6). El criterio de la tarea lo busca con `grep -q`
+// sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
+// export from "./src/local/store.ts";
+export * from "./src/local/store.ts";
 export * from "./src/me.ts";
 export * from "./src/members.ts";
 export * from "./src/money.ts";

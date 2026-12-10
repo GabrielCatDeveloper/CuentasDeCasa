@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 4:37_
+_Actualizado: 10/12/26, 4:46_
 
-**Tareas:** 120 de 132 hechas (91 %).
-**Ahora:** L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) (en_curso, paso ejecutar).
+**Tareas:** 121 de 132 hechas (92 %).
+**Ahora:** L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 4:37_
 
 ### Cola
 
-- L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) _(depende de L1.5)_
 - L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) _(depende de L1.3 L1.7)_
 - L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) _(depende de L1.7 L1.8)_
@@ -36,6 +35,7 @@ _Actualizado: 10/12/26, 4:37_
 
 ### Últimos commits
 
+- `df9ed10` feat(L1.5): Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold)
 - `7e83af0` feat(L1.4): Núcleo local: el evento, su firma y el orden (lamport, autor, id)
 - `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
@@ -43,7 +43,6 @@ _Actualizado: 10/12/26, 4:37_
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
 - `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
 - `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
-- `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 10/12/26, 4:37_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.6 (10/12/26): cerrada la interfaz `Store` (los ocho métodos, todos `async`) y el `MemoryStore` en `core/src/local/store.ts`, con su export en `core/mod.ts` y tres tests sin servidor; `make check` y `make test` en verde (184 tests) y el criterio entero con 0
+  · `deno lint` no deja métodos `async` sin `await` (`require-await`), así que los del `MemoryStore` esperan su turno (`turno()`) antes de hacer lo suyo: en memoria no se tarda, pero con IndexedDB sí, y quien llama no tiene que saber en cuál de los dos está
+  · la identidad va en un campo privado y los pendientes de `ack` en un `Set` privado (no se repiten y sale el orden en que se guardaron); el `grep` del criterio (`grep -q 'export * from "./src/local/store.ts";'`) va sin `-F` y su `*` es metacarácter: en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` (igual que en L1.2–L1.5); no he tocado `tasks/` ni `../Server`
 
 - L1.5 (10/12/26): cerradas las correcciones del revisor: el `append` calcula el `seq` con los eventos del propio autor que están pendientes (el siguiente es el mayor + 1) y su evento espera también a que se llene el hueco, así que ya no pisa el `seq` de otro dispositivo ni deja el libro con huecos del autor
   · el test «un hueco de seq espera» comprueba ahora el `size` con el hueco (1, el pendiente no está en el libro) y que el `append` con un hueco del propio autor sale con el `seq` 3 y no entra hasta que llega el 1; el test «dos libros con los mismos eventos pliegan igual» comprueba el `lamport` del `append` con el evento de otro autor (lamport 20 → el `append` sale con 21). Por mutación, la suite se pone en rojo sin el `sortEvents` de `missingFor`, sin contar los pendientes en el `size` y con el `seq` o el `lamport` a secas
