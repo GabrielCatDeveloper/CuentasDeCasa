@@ -152,6 +152,64 @@ Un **evento**:
   de persona; **el primer dispositivo del admin que lo lee** (le llega a todos) lo comprueba, añade al miembro
   (`member_joined`) y le manda la clave y el libro. Mientras, quien entra ve que está esperando.
 
+## Coherencia: por qué no se rompe con muchas personas a la vez
+
+Lo decide el principal (10/12/2026), por la pregunta de la persona responsable: «si hay 7 personas
+haciendo cambios, cuando se mezclen quizás haya problemas».
+
+- **No se sincronizan bases de datos, se sincronizan eventos.** Nadie manda «así está la tabla»: cada
+  dispositivo manda **lo que ha hecho** (eventos firmados, que no se cambian nunca). La base de datos
+  de cada dispositivo (el `Store`, y más adelante IndexedDB o SQLite) guarda **el libro**, y el estado
+  (miembros, gastos, saldos…) **sale de plegarlo**. El estado es una caché: si algo se estropea o se
+  duda, se tira y se vuelve a plegar.
+- **Mismo libro → mismo estado.** El orden de los eventos es `(lamport, author, id)`, el mismo en todos
+  los dispositivos, y no depende de cuándo ni por dónde llegó cada uno. Con los mismos eventos, el
+  plegado da exactamente lo mismo en todos.
+- **Lo incompatible se decide igual en todos.** Si dos personas hacen a la vez algo que choca (las dos
+  tesoreras confirman y rechazan la misma aportación; una paga un cargo que otra acaba de borrar), cuenta
+  el que va **primero en el orden**, y el otro queda **rechazado** con su `code`: en todos los
+  dispositivos el mismo. No hay «fusiones» a mano ni último-que-escribe-gana por reloj.
+- **A quien le rechazan un cambio, se le dice.** Un cambio puede valer en su dispositivo al hacerlo y
+  quedar rechazado al llegar lo de los demás. El núcleo da **los cambios propios que no han contado**,
+  con su motivo, para que la interfaz lo avise (L7).
+- **Lo repetido no cuenta dos veces y lo que falta se pide.** Cada evento es único (autor y `seq`): da
+  igual que llegue por el buzón, por el canal directo o por un resumen, y cuántas veces. Los resúmenes
+  hacen que, al final, todos tengan todo.
+- **Guardar es todo o nada.** Lo que llega se guarda en una sola transacción (los eventos y lo pendiente
+  de `ack`), y el `ack` va **después**. Si la app se cierra a medias, como mucho se recibe otra vez.
+- **Se prueba**: L4.10 (y L7 con todo) prueba siete personas y diez dispositivos con cambios al azar,
+  desconexiones y entregas desordenadas y repetidas, con semillas fijas.
+- **Lo que no arregla esto**: si dos personas hacen dos cosas **compatibles** que no querían a la vez
+  (las dos apuntan la misma compra), quedan las dos. Eso no es un fallo de sincronización: se ve en el
+  historial y se borra una, como ahora.
+- **El reloj**: las reglas que dependen del tiempo (las bajas de admin a 24 h) usan el `at` del
+  dispositivo del autor. Un reloj muy desajustado puede adelantar o retrasar eso, pero **todos los
+  dispositivos deciden igual**, porque usan el mismo `at`.
+
+## Hasta dónde ha llegado cada cambio
+
+Lo pide la persona responsable (10/12/2026). Si en el PC no ves un cambio que hiciste en el móvil,
+crees que ha fallado y lo repites. Para que no pase:
+
+- **Dos columnas por separado** en cada cambio propio:
+  - **tus dispositivos**: si ya lo tienen todos los tuyos;
+  - **la casa**: si ya lo tiene el resto de integrantes; una persona lo tiene si lo tiene al menos uno de
+    sus dispositivos.
+- Se sabe por **los resúmenes**, que ahora dicen de qué dispositivo vienen (`deviceId`, nombre, `at`) y
+  se mandan también después de recibir o crear eventos, como mucho uno cada 30 s por libro.
+- Cuentan los dispositivos **activos**: de alguien que es miembro y con señales en los últimos 60 días.
+- **Tus otros dispositivos**: cada uno sabe cuándo supo por última vez de los otros y si tienen cambios
+  que aquí aún no han llegado (`ahead`). La interfaz lo enseña arriba, con «Sincronizar ahora».
+- **Definitivo**: cuando el resumen de todos los dispositivos activos lo cubre y este tiene todo lo que
+  esos resúmenes dicen. Ya no puede llegar nada anterior de un dispositivo conocido, así que no cambia si
+  cuenta o si está rechazado.
+  - **Límite**: un dispositivo que nunca ha mandado un resumen no se conoce, así que no cuenta.
+- **Repetir un cambio de estado no hace nada**: lo que ya estaba así se pliega como `noop`, no como
+  rechazo.
+- **Lo que suma** (gastos, aportaciones, pagos, compras): antes de guardar se avisa si hay uno parecido,
+  y si dos parecidos acaban contando se marcan como **posible duplicado**. Nunca se borra nada solo.
+- Lo hace L4.11. La interfaz va en L7.
+
 ## Las épicas
 
 | épica | qué |
