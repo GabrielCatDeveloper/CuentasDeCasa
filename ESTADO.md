@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 2:18_
+_Actualizado: 10/12/26, 2:42_
 
-**Tareas:** 113 de 122 hechas (93 %).
-**Ahora:** D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale (en_curso, paso ejecutar).
+**Tareas:** 114 de 122 hechas (93 %).
+**Ahora:** D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 2:18_
 
 ### Cola
 
-- D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día _(depende de D12.8)_
 - L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
@@ -33,6 +32,7 @@ _Actualizado: 10/12/26, 2:18_
 
 ### Últimos commits
 
+- `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
 - `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
@@ -40,7 +40,6 @@ _Actualizado: 10/12/26, 2:18_
 - `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
 - `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
 - `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
-- `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
 
 <!-- estado:fin -->
 
@@ -54,6 +53,9 @@ _Actualizado: 10/12/26, 2:18_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.9 (10/12/26): comprobado que los nueve recorridos de D12 salen enteros: `vistas.py --estricto D12` sale con 0 y no dice que falte ninguna pantalla; en `design/FLUJO.md` están numerados (1, 2, 3, 4, 6, 7, 12, 14 y 17) y el descartado («Restablecer la contraseña con un enlace») sale al final, sin número, bajo «## Descartado de momento»; lint con 0 errores, 0 avisos y 0 problemas de estructura
+  · dudas: ninguna; el prototipo no se ha tocado (solo se ha regenerado `design/ui.fig`, que sale byte a byte distinto cada vez aunque el contenido sea el mismo) y `design/flujos.json` tampoco; las 26 pantallas de los recorridos de D12 miradas una a una en `design/vistas/pantallas/`: ninguna tiene texto cortado ni nada fuera del marco
 
 - D12.8 (10/12/26): «Restablecer con el enlace» fuera de «03 · Pantallas» y en «05 · Descartado», en su sección «Restablecer la contraseña con un enlace» (debajo de «Avisos por Telegram»), con su «Contenido · Restablecer con el enlace» también en esa página; «Invitación no válida» con el texto nuevo («…Pide otra en el bot de Telegram.») y el título y el «Volver» sin tocar; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
   · dudas: ninguna; el texto nuevo sale entero en cuatro líneas (no ha hecho falta apretar nada) y la pantalla «Restablecer con el enlace» sale idéntica a antes (PNG byte a byte); `buildCuentaRestablecer(pDescartado)` va justo después de `buildTelegram(pDescartado)` —después de `buildCuenta(pPantallas)` y antes de `ordenarPorRecorridos`, como manda el brief— porque antes los contenidos y las pantallas de Telegram se colocarían encima de los suyos
