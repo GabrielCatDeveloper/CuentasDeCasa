@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 3:32_
+_Actualizado: 10/12/26, 3:47_
 
-**Tareas:** 116 de 132 hechas (88 %).
-**Ahora:** L1.1 — Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2 (en_curso, paso ejecutar).
+**Tareas:** 117 de 132 hechas (89 %).
+**Ahora:** L1.2 — Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 3:32_
 
 ### Cola
 
-- L1.2 — Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre) _(depende de L1.1)_
 - L1.3 — Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona) _(depende de L1.1)_
 - L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) _(depende de L1.3)_
 - L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) _(depende de L1.4)_
@@ -40,6 +39,7 @@ _Actualizado: 10/12/26, 3:32_
 
 ### Últimos commits
 
+- `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
 - `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
 - `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
@@ -47,7 +47,6 @@ _Actualizado: 10/12/26, 3:32_
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 - `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
-- `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 10/12/26, 3:32_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.2 (10/12/26): cerrada la caja sellada para una persona (`core/src/local/sealedbox.ts`: X25519 efímera + HKDF con el `info` + el sobre v1 de `crypto.ts`), con `sealForPerson` y `openForPerson` y el export en `core/mod.ts`; tres tests sin servidor y `make check` y `make test` en verde (168 tests) y el criterio entero con 0
+  · el `grep` del criterio (`grep -q 'export * from "./src/local/sealedbox.ts";'`) va sin `-F` y su `*` es metacarácter: no encuentra la línea del requisito 6; en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra
+  · no he tocado `tasks/`; queda que el principal ponga el `-F` en el criterio (como el de L1.1) y borre el comentario de `core/mod.ts` cuando lo haga
 
 - L1.1 (10/12/26): cerradas las dos correcciones del revisor: `deriveKey` y `openWithPassword` vuelven a ser síncronas (PBKDF2-SHA256 de `@noble/hashes`, 600 000 iteraciones, sal de 16 bytes) y `canonicalJson` lanza `el valor no se puede canonizar` con un `Map` o un `Set`; `make check` y `make test` en verde (165 tests)
   · el requisito 8 pedía WebCrypto (`crypto.subtle.deriveBits`), que es asíncrono y no cabe en las firmas síncronas del contrato: he seguido la segunda opción del revisor (PBKDF2 síncrono de `@noble/hashes`, mismo resultado); cambiar ese requisito es decisión del principal
