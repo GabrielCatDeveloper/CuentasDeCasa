@@ -29,6 +29,10 @@ export * from "./src/local/channel.ts";
 // El export del módulo de los libros con clave (L2.1).
 export * from "./src/local/books.ts";
 export * from "./src/local/crypto.ts";
+// El export del módulo de los pesos con que se reparte un cargo (L3.1).
+export * from "./src/local/domain/charge-weights.ts";
+// El export del módulo del reparto por pesos (L3.1).
+export * from "./src/local/domain/split.ts";
 // El export del módulo de eventos (L1.4). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/events.ts";

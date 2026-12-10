@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 11:41_
+_Actualizado: 10/12/26, 12:00_
 
-**Tareas:** 135 de 141 hechas (96 %).
-**Ahora:** L2.9 — El README del núcleo con la sincronización y el acceso, y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 137 de 149 hechas (92 %).
+**Ahora:** L3.1 — Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,12 +17,18 @@ _Actualizado: 10/12/26, 11:41_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `████░░░░░░` | 3/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█████░░░░░` | 4/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
+- L3.2 — Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa _(depende de L3.1)_
+- L3.3 — Núcleo local: el catálogo de gastos de la casa y el reparto asignado _(depende de L3.1 L3.2)_
+- L3.4 — Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código) _(depende de L3.2)_
+- L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos _(depende de L3.2 L3.3 L3.4)_
+- L3.6 — Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro _(depende de L3.2 L3.3 L3.4 L3.5)_
+- L3.7 — Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave) _(depende de L3.6)_
+- L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día _(depende de L3.7)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
@@ -30,14 +36,14 @@ _Actualizado: 10/12/26, 11:41_
 
 ### Últimos commits
 
+- `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
+- `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
 - `ede3ab4` feat(L2.8): Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio)
 - `e59bfe1` feat(L2.7): Núcleo local: entrar en una casa con el código de persona y con el código de invitación
 - `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 - `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
 - `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
 - `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
-- `40ee0b9` feat(L2.2): Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave
-- `c8737c3` feat(L2.1): Núcleo local: los tres libros con clave (house con épocas, me derivado y pair con X25519) y el paquete cifrado
 
 <!-- estado:fin -->
 
@@ -51,6 +57,10 @@ _Actualizado: 10/12/26, 11:41_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.1 (10/12/26): cerrados `core/src/local/domain/split.ts` (el reparto por el resto mayor, con la aritmética en `BigInt` del servidor) y `core/src/local/domain/charge-weights.ts` (los pesos de un cargo: por ingresos o a partes iguales, los elegidos y los que han rechazado), con sus dos exports en `core/mod.ts` y tres tests sin servidor en `core/tests/local_split_test.ts`
+  · `make check` y `make test` en verde (263 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`
+  · dudas: el campo del contrato se llama `responsibles` (en el servidor es `responsables`); en modo `"chosen"` sin nadie elegido no hay pesos (el servidor tampoco da ninguno), mientras que en modo `"all"` reparten todos los que participan
 
 - L2.9 (10/12/26): la sincronización y el acceso documentados en `core/README.md` (los libros con clave, los eventos de la casa, el canal directo, el buzón y los resúmenes, la cuenta, el contacto de confianza y entrar en una casa) · el `grep` del criterio (`grep -qF '^- L2.9 (' ESTADO.md`) va con `-F`, así que el `^` es literal: el `ESTADO.md` tiene que contener ese texto tal cual, y por eso la nota lo lleva escrito dentro
   · el `grep` sin `-F` del enunciado la encuentra también, porque la línea empieza por `- L2.9 (`
