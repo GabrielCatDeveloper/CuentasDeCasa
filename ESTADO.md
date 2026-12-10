@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 4:46_
+_Actualizado: 10/12/26, 4:56_
 
-**Tareas:** 121 de 132 hechas (92 %).
-**Ahora:** L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) (en_curso, paso ejecutar).
+**Tareas:** 122 de 132 hechas (92 %).
+**Ahora:** L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 4:46_
 
 ### Cola
 
-- L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) _(depende de L1.3 L1.7)_
 - L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) _(depende de L1.7 L1.8)_
 - L1.10 — El README del núcleo con la parte local y el ESTADO al día _(depende de L1.9)_
@@ -35,6 +34,7 @@ _Actualizado: 10/12/26, 4:46_
 
 ### Últimos commits
 
+- `634a9f6` feat(L1.6): Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack)
 - `df9ed10` feat(L1.5): Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold)
 - `7e83af0` feat(L1.4): Núcleo local: el evento, su firma y el orden (lamport, autor, id)
 - `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
@@ -42,7 +42,6 @@ _Actualizado: 10/12/26, 4:46_
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
 - `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
-- `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 10/12/26, 4:46_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.7 (10/12/26): cerrado el servicio `popdata` del compose (se construye desde `../../WebRTC-PopData-Server`, escucha en `127.0.0.1:8190`, sin healthcheck ni depends_on) con la clave pública de desarrollo y el cupo de 0,05 GB; `make test` lo levanta y `up` no; en `core/tests/`, las claves de pruebas (`popdata_admin.ts`) y el helper (`popdata.ts`: `popdataUrl()` y `signInvite()`, firma Ed25519 sobre `"popdata-invite-v1" || payload`)
+  · el servidor manda el `challenge` **antes** de mirar la invitación (`src/ws.rs`): lo que prueba que la invitación vale es el `ready` que sale después de firmar el reto; sin invitación el servidor responde `invite_required` (control negativo hecho a mano)
+  · `deno eval` a mano (fuera del repo): firma una invitación con el helper, se conecta al servidor de verdad y sale `ready` con `app: "cuentasdecasa"`; `docker compose build popdata` sale con 0 y `curl /health` → `ok`; `make check` y `make test` en verde (184 tests) y el criterio entero con 0
 
 - L1.6 (10/12/26): cerrada la interfaz `Store` (los ocho métodos, todos `async`) y el `MemoryStore` en `core/src/local/store.ts`, con su export en `core/mod.ts` y tres tests sin servidor; `make check` y `make test` en verde (184 tests) y el criterio entero con 0
   · `deno lint` no deja métodos `async` sin `await` (`require-await`), así que los del `MemoryStore` esperan su turno (`turno()`) antes de hacer lo suyo: en memoria no se tarda, pero con IndexedDB sí, y quien llama no tiene que saber en cuál de los dos está

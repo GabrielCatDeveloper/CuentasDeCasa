@@ -23,6 +23,7 @@ logs: ## Sigue los logs del servidor
 	$(DC) logs -f api
 
 test: up ## Servidor limpio y los tests del núcleo contra él
+	$(DC) up -d --force-recreate --wait popdata
 	$(DC) run --rm -T dev deno task test
 
 sh: ## Shell de Deno con acceso a la API

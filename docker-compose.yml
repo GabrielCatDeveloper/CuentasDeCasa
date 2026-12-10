@@ -45,6 +45,26 @@ services:
       interval: 2s
       retries: 60
 
+  popdata:
+    # El servidor de popdata-server de verdad, para los tests del cliente de popdata.
+    # Se construye desde el repositorio hermano; el código se copia tal cual.
+    build: ../../WebRTC-PopData-Server
+    image: popdata-server:webapp
+    environment:
+      # La clave PÚBLICA de desarrollo que firma las invitaciones. La privada está en
+      # core/tests/popdata_admin.ts (CLAVE DE PRUEBAS: no sirve para nada más).
+      POPDATA_ADMIN_PK: "KptmY7kBWLq8L7JrNaGXZ53FQyRwRpZrrFvxSafN-Q4"
+      # Un cupo de disco pequeño: los tests no necesitan 2 GB.
+      POPDATA_APP_MAX_GB: "0.05"
+      POPDATA_TTL_DAYS: "7"
+      POPDATA_MAX_DEVICES: "10"
+      # Sin TURN ni bot de Telegram: los tests no los usan.
+      POPDATA_TURN_SECRET: ""
+      POPDATA_TELEGRAM_TOKEN: ""
+      RUST_LOG: "warn"
+    ports:
+      - "127.0.0.1:8190:8080"
+
   dev:
     image: denoland/deno:debian-2.9.8
     profiles: ["dev"]
@@ -57,3 +77,5 @@ services:
       DENO_DIR: /app/.deno
       HOME: /tmp
       API_URL: http://api:8080
+      # El servidor de popdata para los tests del cliente de popdata.
+      POPDATA_URL: ws://popdata:8080/ws
