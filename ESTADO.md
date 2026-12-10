@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 1:56_
+_Actualizado: 10/12/26, 2:06_
 
-**Tareas:** 111 de 122 hechas (91 %).
-**Ahora:** D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe (en_curso, paso ejecutar).
+**Tareas:** 112 de 122 hechas (92 %).
+**Ahora:** D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 1:56_
 
 ### Cola
 
-- D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código _(depende de D12.6)_
 - D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale _(depende de D12.7)_
 - D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día _(depende de D12.8)_
 - L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
@@ -35,6 +34,7 @@ _Actualizado: 10/12/26, 1:56_
 
 ### Últimos commits
 
+- `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 - `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
 - `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
@@ -42,7 +42,6 @@ _Actualizado: 10/12/26, 1:56_
 - `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
 - `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
 - `a38d917` feat(F11): Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
-- `8d83719` tasks(L): el servidor de Deno nunca se ha desplegado; no hay nada que apagar
 
 <!-- estado:fin -->
 
@@ -56,6 +55,9 @@ _Actualizado: 10/12/26, 1:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.7 (10/12/26): cerrada la pantalla nueva «Esperando a que te acepten» (`Ventana · Detalle`, barra y contenido con el mismo título, pestaña «Inicio»): solo el título y el texto de la explicación, sin campo, botón ni aviso; «Entrar con un código» y «Código no válido» sin tocar; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
+  · dudas: ninguna; el recorrido 17 («Invitar a Carlos con un código») ya sale entero en `design/FLUJO.md` con la pantalla nueva y `design/flujos.json` no se ha tocado
 
 - D12.6 (10/12/26): en «Añadir a alguien» y «Añadir: no existe» el campo se llama «Código de persona», con la ayuda «Pídeselo: lo tiene en «Tu cuenta», en «Tu código de persona».» y el error «Ese código no es un código de persona.»; el rol y su selector igual; «Te han añadido» sin tocar (sus PNG salen idénticos); lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
   · dudas: la ayuda nueva mide 411 px y no cabía en el campo de 358 (se salía de la pantalla y se cortaba), así que en `41-casas.js` se le da el ancho del campo y crece hacia abajo (`textAutoResize = 'HEIGHT'` y `layoutSizingHorizontal = 'FILL'`), como ya se hacía con el texto de error; ahora sale en dos líneas y entero

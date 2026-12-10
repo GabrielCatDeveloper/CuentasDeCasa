@@ -1,10 +1,10 @@
 /* =============================================================================
  * CuentasDeCasa — generador del prototipo en OpenPencil
  * 63-entrar-con-un-codigo.js — las pantallas de entrar en una casa con un
- * código: el formulario para escribirlo y el mismo formulario con el código
- * que no vale.
+ * código: el formulario para escribirlo, el mismo formulario con el código
+ * que no vale y la espera a que la casa acepte la petición.
  *
- * Las dos son instancias de su ventana con el hueco cambiado por su propio
+ * Las tres son instancias de su ventana con el hueco cambiado por su propio
  * componente «Contenido · …» (página «04 · Contenidos»), hecho solo de
  * instancias de los componentes de D2 y de textos.
  * ========================================================================== */
@@ -41,11 +41,37 @@ function contenidoCodigoNoValido() {
   });
 }
 
+/**
+ * «Esperando a que te acepten»: la petición ya ha llegado a la casa y se
+ * espera a que uno de sus dispositivos se conecte.
+ *
+ * No hay campo ni botón: quien mira no está rellenando nada, solo está
+ * esperando. Por eso su título va en la barra de la ventana y no en un
+ * formulario.
+ *
+ * @returns {object} el componente «Contenido · Esperando a que te acepten»
+ */
+function contenidoEsperandoAQueTeAcepten() {
+  return contenido('Contenido · Esperando a que te acepten', ANCHO_FORMULARIO, (c) => {
+    parrafo(c, 'Texto · Título', 'Esperando a que te acepten', 'Título/Pantalla', {
+      width: ANCHO_FORMULARIO,
+    });
+    parrafo(
+      c,
+      'Texto · Explicación',
+      'Tu petición ha llegado a Ana. Entrarás en «Piso Gràcia» en cuanto uno de sus dispositivos se conecte.',
+      'Cuerpo',
+      { width: ANCHO_FORMULARIO },
+    );
+  });
+}
+
 /* ---------- buildEntrarConUnCodigo ---------- */
 
 /**
  * Crea los contenidos y las pantallas de entrar en una casa con un código: el
- * formulario y el mismo formulario con el código que no vale.
+ * formulario, el mismo formulario con el código que no vale y la espera a que
+ * la casa acepte la petición.
  *
  * @param {object} page  la página «03 · Pantallas»
  */
@@ -60,8 +86,10 @@ function buildEntrarConUnCodigo(page) {
   });
   y += ESPACIO_8;
 
-  /* Las dos barras dicen «Entrar en una casa»: la segunda es la primera con
-   * el campo en error, no una pantalla distinta. */
+  /* Las dos primeras barras dicen «Entrar en una casa»: la segunda es la
+   * primera con el campo en error, no una pantalla distinta. La tercera, «Esperando
+   * a que te acepten», sí lleva su propio título en la barra: no es un
+   * formulario, es una espera. */
   const piezas = [
     [
       'Ventana · Formulario',
@@ -77,6 +105,13 @@ function buildEntrarConUnCodigo(page) {
       { 'Título': 'Entrar en una casa' },
       { 'pestana': 'Inicio' },
     ],
+    [
+      'Ventana · Detalle',
+      'Esperando a que te acepten',
+      contenidoEsperandoAQueTeAcepten(),
+      { 'Título': 'Esperando a que te acepten' },
+      { 'pestana': 'Inicio' },
+    ],
   ];
 
   /* Las pantallas, a la derecha de las que ya hay. */
@@ -87,7 +122,7 @@ function buildEntrarConUnCodigo(page) {
   });
   x += ESPACIO_8;
 
-  /* Entrar en una casa con un código es una invitación de la casa: las dos
+  /* Entrar en una casa con un código es una invitación de la casa: las tres
    * pantallas van en la pestaña «Inicio». */
   piezas.forEach(([ventana, nombre, pieza, textos, opciones]) => {
     const instancia = pantalla(page, ventana, nombre, pieza, textos, opciones);

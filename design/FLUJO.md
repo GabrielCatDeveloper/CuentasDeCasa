@@ -20,6 +20,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
 - [16 · Una deuda con alguien de casa](#16-una-deuda-con-alguien-de-casa)
+- [17 · Invitar a Carlos con un código](#17-invitar-a-carlos-con-un-codigo)
 - [18 · El precio sugerido](#18-el-precio-sugerido)
 - [19 · Un plan de pagos](#19-un-plan-de-pagos)
 - [Avisos por Telegram](#avisos-por-telegram)
@@ -450,6 +451,33 @@ La cuenta personal es privada: solo la ve quien la lleva.
 [![Devolución por confirmar](vistas/miniaturas/devolucion-por-confirmar.png)](vistas/pantallas/devolucion-por-confirmar.png)
 
 
+## 17 · Invitar a Carlos con un código
+
+**1. Invitar con un código** — Ana crea un código de miembro para una persona.
+
+[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
+
+**2. Código de invitación** — Se lo pasa a Carlos por WhatsApp. Solo se ve ahora.
+
+[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
+
+**3. Entrar con un código** — Carlos lo escribe en la app.
+
+[![Entrar con un código](vistas/miniaturas/entrar-con-un-codigo.png)](vistas/pantallas/entrar-con-un-codigo.png)
+
+**4. Esperando a que te acepten** — La petición le llega a Ana; Carlos espera a que se conecte uno de sus dispositivos.
+
+[![Esperando a que te acepten](vistas/miniaturas/esperando-a-que-te-acepten.png)](vistas/pantallas/esperando-a-que-te-acepten.png)
+
+**5. Código no válido** — Bea prueba el mismo código: ya está gastado.
+
+[![Código no válido](vistas/miniaturas/codigo-no-valido.png)](vistas/pantallas/codigo-no-valido.png)
+
+**6. Historial** — En el historial de la casa se ve quién entró y qué ha pasado.
+
+[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
+
+
 ## 18 · El precio sugerido
 
 **1. Precio sugerido** — El saco de los gatos costó más que lo previsto: la app propone cambiarlo.
@@ -502,31 +530,7 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 [![Restablecer con el enlace](vistas/miniaturas/restablecer-con-el-enlace.png)](vistas/pantallas/restablecer-con-el-enlace.png)
 
 
-## Recorridos pendientes
-
-- **17 · Invitar a Carlos con un código**: faltan Esperando a que te acepten
-
 ## Pantallas que no están en ningún recorrido
-
-**Código de invitación**
-
-[![Código de invitación](vistas/miniaturas/codigo-de-invitacion.png)](vistas/pantallas/codigo-de-invitacion.png)
-
-**Código no válido**
-
-[![Código no válido](vistas/miniaturas/codigo-no-valido.png)](vistas/pantallas/codigo-no-valido.png)
-
-**Entrar con un código**
-
-[![Entrar con un código](vistas/miniaturas/entrar-con-un-codigo.png)](vistas/pantallas/entrar-con-un-codigo.png)
-
-**Historial**
-
-[![Historial](vistas/miniaturas/historial.png)](vistas/pantallas/historial.png)
-
-**Invitar con un código**
-
-[![Invitar con un código](vistas/miniaturas/invitar-con-un-codigo.png)](vistas/pantallas/invitar-con-un-codigo.png)
 
 **Pagar desde el bote sin ser tesorero**
 
