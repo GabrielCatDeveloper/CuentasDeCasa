@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 15:24_
+_Actualizado: 10/12/26, 15:38_
 
-**Tareas:** 146 de 158 hechas (92 %).
-**Ahora:** L4.1 — Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor (en_curso, paso ejecutar).
+**Tareas:** 147 de 158 hechas (93 %).
+**Ahora:** L4.2 — Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 15:24_
 
 ### Cola
 
-- L4.2 — Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen _(depende de L4.1)_
 - L4.3 — Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) _(depende de L4.1)_
 - L4.4 — Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren _(depende de L4.2 L4.3)_
 - L4.5 — Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro _(depende de L4.2 L4.3 L4.4)_
@@ -36,6 +35,7 @@ _Actualizado: 10/12/26, 15:24_
 
 ### Últimos commits
 
+- `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 - `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
 - `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
 - `6752bdd` feat(L3.7): Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave)
@@ -43,7 +43,6 @@ _Actualizado: 10/12/26, 15:24_
 - `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
 - `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
 - `4d611f5` feat(L3.3): Núcleo local: el catálogo de gastos de la casa y el reparto asignado
-- `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 10/12/26, 15:24_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.2 (10/12/26): cerrados `core/src/local/charges.ts` (los cargos se calculan al plegar, con el id `<expenseId>:<YYYY-MM>`, y lo que los pagos les hacen) y `core/tests/local_cargos_test.ts` (once tests sin servidor), con el export en `core/mod.ts`
+  · `make check` y `make test` en verde (336 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el módulo nuevo (nada de `core/mod.ts`); por mutación (el `isDue`, el gasto desactivado, el id, el importe real, el reparto congelado, el previsto guardado, el rechazo y el orden de las partes) la suite se pone en rojo
+  · dudas: el brief dice que el cargo suelto trae sus partes en el evento, pero el `charge_created` de L4.5 trae el reparto (`allocations`): el módulo usa las partes si vienen y si no las reparte con los pesos de la casa (como el servidor); los pagos se aplican al final del plegado, así el resultado no depende del orden de los eventos
 
 - L4.1 (10/12/26): cerrados `core/src/local/domain/balance.ts` (el saldo de una persona, la caja del bote y el reparto de sus partes) y `core/src/local/domain/period.ts` (los periodos, `isDue` y `addMonthsToPeriod`), con sus exports en `core/mod.ts` y cuatro tests sin servidor en `core/tests/local_balance_logica_test.ts`
   · `make check` y `make test` en verde (325 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo; por mutación (el orden del reparto, el filtro de lo pagado, el inicio de la frecuencia y el límite del año) la suite se pone en rojo

@@ -1,0 +1,709 @@
+// Los cargos de la casa: lo que se debe en cada mes.
+// Los cargos **no se crean: se calculan al plegar**. Del catálogo de gastos
+// sale un cargo por cada mes en que el gasto toca, desde su mes de inicio
+// hasta el mes de `now`, con el id `<expenseId>:<YYYY-MM>`: un id
+// determinista, para que todos los dispositivos hablen del mismo cargo.
+// Lo que el servidor guardaba de un cargo (si está pagado y con qué importe
+// real) sale de **los pagos del mismo libro**: aquí los eventos de los pagos
+// solo se **leen** (los valida el reductor de los pagos, de L4.4).
+// Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
+// apunta en `book.rejected` con su `code` (para depurar).
+import { periodOf } from "../period.ts";
+import { type Charge } from "../types.ts";
+import { type Book, Rejected } from "./book.ts";
+import { chargeWeights, type MemberForSplit } from "./domain/charge-weights.ts";
+import {
+  addMonthsToPeriod,
+  formatPeriod,
+  isDue,
+  monthsSince,
+  parsePeriod,
+} from "./domain/period.ts";
+import { type Share, split, SplitError, type Weighted } from "./domain/split.ts";
+import { type Event } from "./events.ts";
+import { type ExpenseState, type HouseExpense } from "./expenses.ts";
+import { type HouseState } from "./house.ts";
+
+/** La categoría de un cargo: fijo, variable o asignado (la del gasto). */
+export type ChargeCategory = "fixed" | "variable" | "assigned";
+
+/** El estado de un cargo: previsto, pagado o saltado. */
+export type ChargeStatus = "planned" | "paid" | "skipped";
+
+/** Una parte de cargo: quién es, con qué peso y cuántos céntimos le tocan. */
+export interface HouseChargeShare {
+  /** El `personId` de la persona. */
+  personId: string;
+  /** Su peso en el reparto (el congelado al crearse el cargo). */
+  weight: number;
+  /** Lo que le toca de este cargo. */
+  amountCents: number;
+}
+
+/** Un cargo de la casa, tal y como lo ve el estado plegado. */
+export interface HouseCharge {
+  /** El id del cargo: `<expenseId>:<YYYY-MM>`. */
+  chargeId: string;
+  /** El gasto del que sale; `null` si es un cargo suelto. */
+  expenseId: string | null;
+  /** El mes al que pertenece el cargo ("YYYY-MM"). */
+  period: string;
+  /** Su nombre. */
+  name: string;
+  /** Su categoría. */
+  category: ChargeCategory;
+  /** Su importe, en céntimos. */
+  amountCents: number;
+  /** Lo que se preveía antes de pagar, o `null` si el cargo está previsto. */
+  plannedAmountCents: number | null;
+  /** El mes al que está aplazado el cargo ("YYYY-MM"), o `null` si no lo está. */
+  postponedTo: string | null;
+  /** Su estado. */
+  status: ChargeStatus;
+  /** Sus partes. */
+  shares: HouseChargeShare[];
+  /** El id del pago que lo cubre, o `null` si no lo cubre ninguno. */
+  paymentId: string | null;
+  /** El estado de ese pago ("pending" o "confirmed"), o `null` si no lo cubre ninguno. */
+  paymentStatus: "pending" | "confirmed" | null;
+  /** Cuándo se creó el cargo (el `at` del evento que lo crea), en milisegundos. */
+  createdAt: number;
+}
+
+/** El estado de los cargos de una casa. */
+export interface ChargeState {
+  /** Los cargos, por id. */
+  charges: Record<string, HouseCharge>;
+}
+
+/**
+ * Un pago leído del libro: lo justo para saber qué cargo cubre y con qué
+ * importe.
+ *
+ * Aquí **no** se validan los pagos (eso lo hace el reductor de los pagos, de
+ * L4.4): solo se leen.
+ */
+interface PagoLeido {
+  /** El id del pago. */
+  paymentId: string;
+  /** Los cargos que cubre. */
+  chargeIds: string[];
+  /** Lo que se puso de verdad: la suma de los pagadores. */
+  amountCents: number;
+  /** Su estado: pendiente, confirmado o rechazado. */
+  status: "pending" | "confirmed" | "rejected";
+  /** Cuándo se registró (el `at` del evento), en milisegundos desde 1970. */
+  createdAt: number;
+}
+
+/**
+ * El estado inicial de los cargos (antes de plegar nada).
+ *
+ * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
+ */
+export function emptyChargeState(): ChargeState {
+  return { charges: {} };
+}
+
+/**
+ * Pliega los cargos de una casa y devuelve su estado.
+ *
+ * `houseState` es el estado **de la casa** (el que da `foldHouse`) y `expenseState`
+ * el del **catálogo de gastos** (el que da `foldExpenses`): los cargos se
+ * calculan a partir de los gastos.
+ *
+ * `now` es el `now` de la consulta (milisegundos desde 1970): los cargos se
+ * calculan **hasta el mes de `now`**.
+ *
+ * El plegado **lee también los eventos de los pagos** del mismo libro (para
+ * saber qué cargo cubre qué pago): un evento de pago **no** es un error para
+ * este reductor (lo valida el reductor de los pagos, de L4.4).
+ *
+ * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
+ * `book.rejected` con su `code` (lo hace `Book.fold`).
+ */
+export function foldCharges(
+  book: Book,
+  houseState: HouseState,
+  expenseState: ExpenseState,
+  now: number,
+): ChargeState {
+  // Los pagos que se leen del libro: los eventos de los pagos los valida otro
+  // reductor (L4.4), aquí solo se leen.
+  const pagos = new Map<string, PagoLeido>();
+  const reductor = (estado: ChargeState, evento: Event): ChargeState => {
+    switch (evento.kind) {
+      case "charge_created": {
+        // El cargo suelto (el de una compra): lo escribe L4.5. Aquí se acepta
+        // y se mete en el estado.
+        const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const cargo = cargoSueltoDe(evento, houseState);
+        return { ...estado, charges: { ...estado.charges, [cargo.chargeId]: cargo } };
+      }
+      case "payment_created": {
+        const pago = pagoDe(evento);
+        if (pago !== null) pagos.set(pago.paymentId, pago);
+        return estado;
+      }
+      case "payment_confirmed": {
+        cambiaPago(pagos, evento, "confirmed");
+        return estado;
+      }
+      case "payment_rejected": {
+        cambiaPago(pagos, evento, "rejected");
+        return estado;
+      }
+      case "payment_deleted": {
+        const paymentId = textoDe(evento.data, "paymentId");
+        if (paymentId !== null) pagos.delete(paymentId);
+        return estado;
+      }
+      default:
+        // Un evento de un tipo que los cargos no conocen: no cuenta (qué tipos
+        // de evento hay lo decide otra cosa, aquí no se decide).
+        throw new Rejected("unknown_kind");
+    }
+  };
+  // Los cargos calculados son la base: el reductor solo añade encima los
+  // cargos sueltos que alguien escribió.
+  const plegado = book.fold(reductor, {
+    charges: cargosCalculados(houseState, expenseState, now),
+  });
+  // Los pagos se aplican **al final**, cuando ya se sabe todos los que hay:
+  // así el resultado no depende del orden en que lleguen los eventos (aún
+  // más, los ids de los cargos son deterministas).
+  return { charges: aplicaPagos(plegado.charges, pagos) };
+}
+
+/**
+ * Un cargo tal y como lo ve quien pregunta (el `Charge` de `core/src/types.ts`).
+ *
+ * `houseState` es el estado de la casa (para los nombres de los miembros).
+ */
+export function chargeOut(charge: HouseCharge, houseState: HouseState): Charge {
+  const shares: Charge["shares"] = [...charge.shares].sort(porPersonId).map((parte) => ({
+    userId: parte.personId,
+    // En local no hay nombre de usuario: la persona es su id.
+    username: "",
+    name: nombreDe(houseState, parte.personId),
+    weight: parte.weight,
+    amountCents: parte.amountCents,
+  }));
+  return {
+    id: charge.chargeId,
+    expenseId: charge.expenseId,
+    period: charge.period,
+    name: charge.name,
+    category: charge.category,
+    amountCents: charge.amountCents,
+    createdAt: new Date(charge.createdAt).toISOString(),
+    shares,
+    paymentId: charge.paymentId,
+    paymentStatus: charge.paymentStatus,
+    status: charge.status,
+    plannedAmountCents: charge.plannedAmountCents,
+    postponedTo: charge.postponedTo,
+    // La corrección del nombre de lo pagado es de L5: aquí no hay ninguna.
+    pendingNameCorrection: null,
+  };
+}
+
+/**
+ * El id de un cargo: `<expenseId>:<YYYY-MM>`.
+ *
+ * Es **determinista**: todos los dispositivos calculan el mismo id para el
+ * mismo cargo, sin necesidad de que nadie lo escriba en el libro.
+ */
+export function chargeIdOf(expenseId: string, period: string): string {
+  return `${expenseId}:${period}`;
+}
+
+/**
+ * El mes efectivo de un cargo: el mes al que está aplazado, o el suyo.
+ */
+export function effectivePeriod(charge: { period: string; postponedTo: string | null }): string {
+  return charge.postponedTo ?? charge.period;
+}
+
+/**
+ * El id del cargo **suelto** (el de una compra): `"suelto:<YYYY-MM>"`.
+ */
+export function looseChargeIdOf(period: string): string {
+  return `suelto:${period}`;
+}
+
+/**
+ * Dice si quien firma puede emitir ese evento sobre los cargos.
+ *
+ * Devuelve `true` o el **`code`** del error: `"not_member"`, `"not_editor"` o
+ * `"charge_not_found"`.
+ */
+export function canEmitCharge(
+  houseState: HouseState,
+  kind: string,
+  author: string,
+  data: Record<string, unknown>,
+): true | string {
+  switch (kind) {
+    case "charge_created": {
+      // Los cargos sueltos los crean los `editor` y los `admin` (como en el
+      // servidor, donde estas rutas piden rol `editor`).
+      const miembro = houseState.members[author];
+      if (miembro === undefined) return "not_member";
+      if (miembro.role === "member") return "not_editor";
+      // El cargo suelto tiene su id: `suelto:<YYYY-MM>`.
+      const period = textoDe(data, "period");
+      const chargeId = textoDe(data, "chargeId");
+      if (period === null || chargeId === null) return "charge_not_found";
+      if (chargeId !== looseChargeIdOf(period)) return "charge_not_found";
+      return true;
+    }
+    default:
+      // Los eventos de los pagos aquí solo se leen (los valida el reductor de
+      // los pagos) y los de otros módulos, que los valide otra cosa.
+      return true;
+  }
+}
+
+/**
+ * Los cargos **calculados**: uno por cada mes en que el gasto toca, desde su
+ * mes de inicio hasta el mes de `now` (ambos incluidos).
+ *
+ * Un gasto que no está activo, o que empieza después del mes de `now`, no da
+ * ningún cargo.
+ */
+function cargosCalculados(
+  houseState: HouseState,
+  expenseState: ExpenseState,
+  now: number,
+): Record<string, HouseCharge> {
+  const cargos: Record<string, HouseCharge> = {};
+  // El mes hasta el que se calculan es el mes de `now`. El reloj va inyectado
+  // (el módulo no mira la hora del equipo).
+  const hasta = parsePeriod(periodOf(new Date(now)));
+  if (hasta === null) return cargos;
+  for (const gasto of Object.values(expenseState.expenses)) {
+    // Un gasto desactivado no da cargos (aunque toque).
+    if (!gasto.active) continue;
+    const inicio = parsePeriod(gasto.startPeriod);
+    // Un gasto con un periodo que no vale no da cargos (el API no deja
+    // guardar uno, pero el libro puede traerlo).
+    if (inicio === null) continue;
+    // Un gasto que empieza después del mes de `now` todavía no ha tocado.
+    const meses = monthsSince(hasta, inicio);
+    if (meses < 0) continue;
+    for (let i = 0; i <= meses; i++) {
+      const periodo = addMonthsToPeriod(inicio, i);
+      // Solo los meses en que el gasto toca.
+      if (!isDue(gasto.frequency, inicio, periodo)) continue;
+      const pesos = pesosDe(gasto, houseState);
+      // Sin nadie entre quien repartir, ese mes no genera cargo (el servidor lo
+      // salta).
+      if (pesos.length === 0) continue;
+      const partes = partesDe(gasto.amountCents, pesos);
+      // Con pesos que no suman nada, tampoco hay cargo (el servidor lo salta).
+      if (partes === null) continue;
+      const periodoTexto = formatPeriod(periodo);
+      const chargeId = chargeIdOf(gasto.expenseId, periodoTexto);
+      cargos[chargeId] = {
+        chargeId,
+        expenseId: gasto.expenseId,
+        period: periodoTexto,
+        name: gasto.name,
+        category: gasto.category,
+        amountCents: gasto.amountCents,
+        plannedAmountCents: null,
+        postponedTo: null,
+        status: "planned",
+        shares: partes,
+        paymentId: null,
+        paymentStatus: null,
+        // El cargo nace cuando se creó el gasto (el gasto sabe cuándo fue).
+        createdAt: gasto.createdAt,
+      };
+    }
+  }
+  return cargos;
+}
+
+/**
+ * Los pesos con que se reparte el cargo de un gasto: los de la casa para los
+ * `fixed` y los `variable` y los del propio gasto para los `assigned`.
+ */
+function pesosDe(gasto: HouseExpense, houseState: HouseState): Weighted<string>[] {
+  return chargeWeights(
+    gasto.category,
+    modoDe(houseState, gasto.category),
+    miembrosDe(houseState),
+    gasto.allocations.map((parte) => ({ userId: parte.personId, weight: parte.weight })),
+    {
+      mode: gasto.responsibleMode,
+      responsibles: gasto.responsibles.map((responsable) => ({
+        userId: responsable.personId,
+        status: responsable.status,
+      })),
+    },
+  );
+}
+
+/**
+ * El modo de reparto de la casa para una categoría: los fijos y los variables
+ * usan el de su categoría; los asignados llevan sus propios pesos.
+ */
+function modoDe(houseState: HouseState, categoria: ChargeCategory): "equal" | "income" {
+  if (categoria === "fixed") return houseState.fixedSplit;
+  if (categoria === "variable") return houseState.variableSplit;
+  return "equal";
+}
+
+/**
+ * Los miembros de la casa para el reparto.
+ *
+ * En local **no hay ingresos** de los miembros (en el servidor el reparto por
+ * ingresos usa los del usuario): con `works: false` y sin ingresos, el modo
+ * `"income"` cae a partes iguales (el `chargeWeights` ya lo hace).
+ */
+function miembrosDe(houseState: HouseState): MemberForSplit[] {
+  return Object.values(houseState.members).map((miembro) => ({
+    userId: miembro.personId,
+    participates: miembro.participates,
+    works: false,
+    monthlyIncomeCents: null,
+  }));
+}
+
+/**
+ * Las partes de un cargo: una por peso, con su peso y su parte. Las partes
+ * suman exactamente el importe.
+ *
+ * `null` si los pesos no se pueden repartir (todos valen cero): ese mes no
+ * genera cargo.
+ */
+function partesDe(amountCents: number, pesos: Weighted<string>[]): HouseChargeShare[] | null {
+  try {
+    return split(amountCents, pesos).map((parte) => ({
+      personId: parte.key,
+      weight: pesoDe(pesos, parte.key),
+      amountCents: parte.amountCents,
+    }));
+  } catch (error) {
+    if (
+      error instanceof SplitError &&
+      (error.reason === "zero_weights" || error.reason === "no_participants")
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * El cargo suelto de un `charge_created` (el de una compra): el que escribe
+ * L4.5. Entra en el estado con su importe y sus partes.
+ */
+function cargoSueltoDe(evento: Event, houseState: HouseState): HouseCharge {
+  const chargeId = textoDe(evento.data, "chargeId");
+  const period = textoDe(evento.data, "period");
+  const name = textoDe(evento.data, "name");
+  const category = categoriaDe(evento.data);
+  const amountCents = numeroDe(evento.data, "amountCents");
+  if (
+    chargeId === null || period === null || name === null || category === null ||
+    amountCents === null || !Number.isInteger(amountCents) || amountCents < 0
+  ) {
+    throw new Rejected("charge_not_found");
+  }
+  // El periodo del cargo tiene que valer: si no, el cargo no es de ningún mes.
+  if (parsePeriod(period) === null) throw new Rejected("charge_not_found");
+  return {
+    chargeId,
+    // Un cargo suelto no sale de ningún gasto del catálogo.
+    expenseId: null,
+    period,
+    name,
+    category,
+    amountCents,
+    plannedAmountCents: null,
+    postponedTo: null,
+    status: "planned",
+    shares: sharesDelCargoSuelto(evento, houseState, category, amountCents),
+    paymentId: null,
+    paymentStatus: null,
+    createdAt: evento.at,
+  };
+}
+
+/**
+ * Las partes del cargo suelto: si el evento las trae, son las congeladas; si
+ * no, se reparten con el reparto del evento (como hace el servidor).
+ */
+function sharesDelCargoSuelto(
+  evento: Event,
+  houseState: HouseState,
+  category: ChargeCategory,
+  amountCents: number,
+): HouseChargeShare[] {
+  const traidas = listaDe(evento.data, "shares");
+  if (traidas !== null) {
+    const partes: HouseChargeShare[] = [];
+    for (const entrada of traidas) {
+      const personId = textoDe(entrada, "personId");
+      const weight = numeroDe(entrada, "weight");
+      const importe = numeroDe(entrada, "amountCents");
+      if (personId === null || weight === null || importe === null) {
+        throw new Rejected("charge_not_found");
+      }
+      partes.push({ personId, weight, amountCents: importe });
+    }
+    return partes;
+  }
+  const reparto = repartoUnido(listaDe(evento.data, "allocations") ?? []);
+  // En el reparto solo puede haber gente de la casa.
+  for (const parte of reparto) {
+    if (!Object.hasOwn(houseState.members, parte.userId)) {
+      throw new Rejected("allocation_not_member");
+    }
+  }
+  const pesos = chargeWeights(
+    category,
+    modoDe(houseState, category),
+    miembrosDe(houseState),
+    reparto,
+  );
+  // En la casa no hay nadie con quien repartir el cargo.
+  if (pesos.length === 0) throw new Rejected("no_participants");
+  const partes = partesDe(amountCents, pesos);
+  if (partes === null) throw new Rejected("no_participants");
+  return partes;
+}
+
+/**
+ * El reparto de un evento de cargo suelto: los pesos de la misma persona se
+ * suman (como el `repartoUnido` del servidor).
+ */
+function repartoUnido(lista: unknown[]): { userId: string; weight: number }[] {
+  const porPersona = new Map<string, number>();
+  for (const entrada of lista) {
+    const personId = textoDe(entrada, "personId");
+    const weight = numeroDe(entrada, "weight");
+    if (personId === null || weight === null) throw new Rejected("allocation_not_member");
+    porPersona.set(personId, (porPersona.get(personId) ?? 0) + weight);
+  }
+  return [...porPersona.entries()].map(([userId, weight]) => ({ userId, weight }));
+}
+
+/**
+ * El pago de un `payment_created`: lo que cubre y lo que se puso de verdad.
+ *
+ * Nace `pending` si algún pagador es una persona y `confirmed` si todos son
+ * el bote (el tesorero que lo registra lo da por bueno), como en el servidor.
+ */
+function pagoDe(evento: Event): PagoLeido | null {
+  const paymentId = textoDe(evento.data, "paymentId");
+  if (paymentId === null) return null;
+  const chargeIds: string[] = [];
+  for (const cargoId of listaDe(evento.data, "chargeIds") ?? []) {
+    if (typeof cargoId === "string") chargeIds.push(cargoId);
+  }
+  const pagadores = listaDe(evento.data, "payers") ?? [];
+  let amountCents = 0;
+  let todosDelBote = pagadores.length > 0;
+  for (const pagador of pagadores) {
+    const importe = numeroDe(pagador, "amountCents");
+    if (importe === null) continue;
+    amountCents += importe;
+    if (!esDelBote(pagador)) todosDelBote = false;
+  }
+  return {
+    paymentId,
+    chargeIds,
+    amountCents,
+    status: todosDelBote ? "confirmed" : "pending",
+    createdAt: evento.at,
+  };
+}
+
+/** Si el pagador es el bote (el `userId` a `null`). */
+function esDelBote(pagador: unknown): boolean {
+  if (typeof pagador !== "object" || pagador === null) return false;
+  return Reflect.get(pagador, "userId") === null;
+}
+
+/** Cambia el estado de un pago (el `payment_confirmed` y el `payment_rejected`). */
+function cambiaPago(
+  pagos: Map<string, PagoLeido>,
+  evento: Event,
+  status: "confirmed" | "rejected",
+): void {
+  const paymentId = textoDe(evento.data, "paymentId");
+  if (paymentId === null) return;
+  const pago = pagos.get(paymentId);
+  // Un pago que no existe (o que ya no está) no cambia nada.
+  if (pago === undefined) return;
+  pagos.set(paymentId, { ...pago, status });
+}
+
+/**
+ * Lo que los pagos les hacen a los cargos: el que cubre un cargo (el que no
+ * está rechazado) lo deja `paid` con el **importe real** y el reparto
+ * **congelado**.
+ *
+ * Un pago pendiente también cubre: lo comprado está comprado, aunque el
+ * tesorero no lo haya confirmado.
+ */
+function aplicaPagos(
+  cargos: Record<string, HouseCharge>,
+  pagos: Map<string, PagoLeido>,
+): Record<string, HouseCharge> {
+  const queCubren = [...pagos.values()].filter(
+    (pago): pago is PagoLeido & { status: "pending" | "confirmed" } => pago.status !== "rejected",
+  );
+  if (queCubren.length === 0) return cargos;
+  // Para cada cargo, el pago que lo cubre y lo que le toca de ese pago.
+  const ganador = new Map<
+    string,
+    { pago: PagoLeido & { status: "pending" | "confirmed" }; importe: number }
+  >();
+  for (const pago of queCubren) {
+    const cubiertos = pago.chargeIds
+      .map((chargeId) => cargos[chargeId])
+      .filter((cargo): cargo is HouseCharge => cargo !== undefined)
+      // El reparto entre los cargos es siempre el mismo: van por id.
+      .sort(porChargeId);
+    if (cubiertos.length === 0) continue;
+    // Si el pago cubre un solo cargo, ese cargo se lleva todo el importe.
+    const partes = cubiertos.length === 1
+      ? [{ key: cubiertos[0].chargeId, amountCents: pago.amountCents }]
+      : reparteEntreCargos(pago.amountCents, cubiertos);
+    for (const parte of partes) {
+      const actual = ganador.get(parte.key);
+      // Si el cargo lo cubren dos pagos, gana el más reciente.
+      if (actual === undefined || esMasReciente(pago, actual.pago)) {
+        ganador.set(parte.key, { pago, importe: parte.amountCents });
+      }
+    }
+  }
+  if (ganador.size === 0) return cargos;
+  const nuevos: Record<string, HouseCharge> = { ...cargos };
+  for (const [chargeId, { pago, importe }] of ganador) {
+    const cargo = cargos[chargeId];
+    // El reparto se reparte otra vez con el importe real y los **pesos
+    // congelados** que tenía el cargo.
+    const partes = partesReales(importe, cargo.shares);
+    nuevos[chargeId] = {
+      ...cargo,
+      amountCents: importe,
+      // Lo previsto no se pierde: se ve «se previeron 90,00 € y han sido
+      // 82,30 €».
+      plannedAmountCents: cargo.amountCents,
+      status: "paid",
+      // Un cargo sin partes se queda como está.
+      shares: partes ?? cargo.shares,
+      paymentId: pago.paymentId,
+      paymentStatus: pago.status,
+    };
+  }
+  return nuevos;
+}
+
+/**
+ * Reparte el importe real de un pago entre los varios cargos que cubre, con
+ * los importes previstos de cada cargo como pesos: el cargo previsto más
+ * grande se lleva la parte mayor del importe pagado.
+ *
+ * Si todos los cargos previstos valen 0, el importe se reparte a partes
+ * iguales entre ellos.
+ */
+function reparteEntreCargos(importePago: number, cargos: HouseCharge[]): Share<string>[] {
+  const pesos = cargos.map((cargo) => ({ key: cargo.chargeId, weight: cargo.amountCents }));
+  try {
+    return split(importePago, pesos);
+  } catch (error) {
+    if (error instanceof SplitError && error.reason === "zero_weights") {
+      return split(importePago, cargos.map((cargo) => ({ key: cargo.chargeId, weight: 1 })));
+    }
+    throw error;
+  }
+}
+
+/**
+ * Las partes de un cargo pagado: el importe real repartido con los pesos
+ * congelados (ordenados por persona, como en el servidor).
+ *
+ * `null` si el cargo no tiene partes o si sus pesos no se pueden repartir: en
+ * ese caso el cargo se queda como estaba.
+ */
+function partesReales(importe: number, shares: HouseChargeShare[]): HouseChargeShare[] | null {
+  if (shares.length === 0) return null;
+  const pesos = [...shares].sort(porPersonId).map((parte) => ({
+    key: parte.personId,
+    weight: parte.weight,
+  }));
+  try {
+    return split(importe, pesos).map((parte) => ({
+      personId: parte.key,
+      weight: pesoDe(pesos, parte.key),
+      amountCents: parte.amountCents,
+    }));
+  } catch (error) {
+    if (error instanceof SplitError && error.reason === "zero_weights") return null;
+    throw error;
+  }
+}
+
+/** Si un pago es más reciente que otro (a igualdad, el id mayor). */
+function esMasReciente(pago: PagoLeido, otro: PagoLeido): boolean {
+  if (pago.createdAt !== otro.createdAt) return pago.createdAt > otro.createdAt;
+  return pago.paymentId > otro.paymentId;
+}
+
+/** El peso de una persona en una lista de pesos. */
+function pesoDe(pesos: Weighted<string>[], clave: string): number {
+  return pesos.find((peso) => peso.key === clave)?.weight ?? 0;
+}
+
+/** Ordena por `personId`: el mismo orden en todos los dispositivos. */
+function porPersonId(a: { personId: string }, b: { personId: string }): number {
+  return a.personId < b.personId ? -1 : a.personId > b.personId ? 1 : 0;
+}
+
+/** Ordena por `chargeId`: el mismo orden en todos los dispositivos. */
+function porChargeId(a: { chargeId: string }, b: { chargeId: string }): number {
+  return a.chargeId < b.chargeId ? -1 : a.chargeId > b.chargeId ? 1 : 0;
+}
+
+/** El nombre del miembro de la casa, o `""` si no se sabe. */
+function nombreDe(houseState: HouseState, personId: string): string {
+  const miembro = houseState.members[personId];
+  if (miembro === undefined) return "";
+  return miembro.name ?? "";
+}
+
+/** Un texto de los datos de un evento, o `null` si no es una cadena. */
+function textoDe(datos: unknown, campo: string): string | null {
+  if (typeof datos !== "object" || datos === null) return null;
+  const valor: unknown = Reflect.get(datos, campo);
+  return typeof valor === "string" ? valor : null;
+}
+
+/** Un número de los datos de un evento, o `null` si no es un número. */
+function numeroDe(datos: unknown, campo: string): number | null {
+  if (typeof datos !== "object" || datos === null) return null;
+  const valor: unknown = Reflect.get(datos, campo);
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
+}
+
+/** La lista de los datos de un evento, o `null` si no hay lista. */
+function listaDe(datos: unknown, campo: string): unknown[] | null {
+  if (typeof datos !== "object" || datos === null) return null;
+  const valor: unknown = Reflect.get(datos, campo);
+  return Array.isArray(valor) ? valor : null;
+}
+
+/** La categoría de los datos de un evento, o `null` si no es de las tres. */
+function categoriaDe(datos: unknown): ChargeCategory | null {
+  const valor = textoDe(datos, "category");
+  if (valor === "fixed" || valor === "variable" || valor === "assigned") return valor;
+  return null;
+}
