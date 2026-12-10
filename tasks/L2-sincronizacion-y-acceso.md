@@ -1,7 +1,7 @@
 ---
 id: L2
 titulo: Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L1
 intentos: 0
