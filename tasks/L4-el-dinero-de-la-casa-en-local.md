@@ -1,7 +1,7 @@
 ---
 id: L4
 titulo: Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L3
 intentos: 0
