@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 2:06_
+_Actualizado: 10/12/26, 2:18_
 
-**Tareas:** 112 de 122 hechas (92 %).
-**Ahora:** D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código (en_curso, paso ejecutar).
+**Tareas:** 113 de 122 hechas (93 %).
+**Ahora:** D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 2:06_
 
 ### Cola
 
-- D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale _(depende de D12.7)_
 - D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día _(depende de D12.8)_
 - L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
@@ -34,6 +33,7 @@ _Actualizado: 10/12/26, 2:06_
 
 ### Últimos commits
 
+- `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 - `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
@@ -41,7 +41,6 @@ _Actualizado: 10/12/26, 2:06_
 - `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
 - `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
 - `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
-- `a38d917` feat(F11): Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
 
 <!-- estado:fin -->
 
@@ -55,6 +54,9 @@ _Actualizado: 10/12/26, 2:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.8 (10/12/26): «Restablecer con el enlace» fuera de «03 · Pantallas» y en «05 · Descartado», en su sección «Restablecer la contraseña con un enlace» (debajo de «Avisos por Telegram»), con su «Contenido · Restablecer con el enlace» también en esa página; «Invitación no válida» con el texto nuevo («…Pide otra en el bot de Telegram.») y el título y el «Volver» sin tocar; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
+  · dudas: ninguna; el texto nuevo sale entero en cuatro líneas (no ha hecho falta apretar nada) y la pantalla «Restablecer con el enlace» sale idéntica a antes (PNG byte a byte); `buildCuentaRestablecer(pDescartado)` va justo después de `buildTelegram(pDescartado)` —después de `buildCuenta(pPantallas)` y antes de `ordenarPorRecorridos`, como manda el brief— porque antes los contenidos y las pantallas de Telegram se colocarían encima de los suyos
 
 - D12.7 (10/12/26): cerrada la pantalla nueva «Esperando a que te acepten» (`Ventana · Detalle`, barra y contenido con el mismo título, pestaña «Inicio»): solo el título y el texto de la explicación, sin campo, botón ni aviso; «Entrar con un código» y «Código no válido» sin tocar; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
   · dudas: ninguna; el recorrido 17 («Invitar a Carlos con un código») ya sale entero en `design/FLUJO.md` con la pantalla nueva y `design/flujos.json` no se ha tocado

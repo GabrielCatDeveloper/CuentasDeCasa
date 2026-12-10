@@ -55,6 +55,9 @@ async function main() {
   buildDevoluciones(pPantallas);
   buildHistorial(pPantallas);
   buildTelegram(pDescartado);
+  /* «Restablecer con el enlace» ya no se desarrolla: va a «05 · Descartado»,
+   * con su contenido en esa página, y no en «03 · Pantallas». */
+  buildCuentaRestablecer(pDescartado);
   buildInvitaciones(pPantallas);
   buildEntrarConUnCodigo(pPantallas);
   buildPrecioSugerido(pPantallas);

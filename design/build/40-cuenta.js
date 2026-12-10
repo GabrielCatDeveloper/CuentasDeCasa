@@ -564,7 +564,7 @@ function contenidoInvitacionNoValida() {
     const titulo = vacio.findOne((x) => x.name === 'Texto · Título');
     if (titulo) titulo.characters = 'Esta invitación no vale';
     const texto = vacio.findOne((x) => x.name === 'Texto · Texto');
-    if (texto) texto.characters = 'Puede que ya se haya usado o que haya caducado. Pide otra a quien te invitó.';
+    if (texto) texto.characters = 'Puede que ya se haya usado, que haya caducado o que la hayan anulado. Pide otra en el bot de Telegram.';
     const boton = vacio.findOne((x) => x.name === 'Botón · Estado vacío');
     if (boton) ponerTextoDeBoton(boton, 'Volver');
   });
@@ -1079,7 +1079,6 @@ function buildCuenta(page) {
     ['Ventana · Detalle', 'Trayendo tus casas', contenidoTrayendoTusCasas(), {
       'Título': 'Trayendo tus casas',
     }, { 'pestana': 'Inicio' }],
-    ['Ventana · Acceso', 'Restablecer con el enlace', contenidoRestablecerConElEnlace(), {}],
     ['Ventana · Detalle', 'Perfil', contenidoPerfil(), { 'Título': 'Tu cuenta' }, {
       'pestana': 'Cuenta',
     }],
@@ -1133,4 +1132,56 @@ function buildCuenta(page) {
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;
   });
+}
+
+/* ---------- buildCuentaRestablecer ---------- */
+
+/**
+ * Crea el contenido y la pantalla de «Restablecer con el enlace».
+ *
+ * Va en la página «05 · Descartado»: ya no hay contraseñas en un servidor, así
+ * que restablecer la contraseña con un enlace se ha dejado fuera de momento.
+ * El contenido se crea con esta página como activa para que no acabe en
+ * «04 · Contenidos», y la pantalla se crea aquí para que no salga en
+ * «03 · Pantallas».
+ *
+ * @param {object} page  la página «05 · Descartado»
+ */
+function buildCuentaRestablecer(page) {
+  figma.currentPage = page;
+
+  /* El contenido, en esta página: se crea con la página activa puesta aquí. */
+  const pieza = contenidoRestablecerConElEnlace();
+
+  /* Los huecos de la página: la pantalla, a la derecha de las que ya hay, y el
+   * contenido, debajo de lo que ya hay. Las pantallas no cuentan para el
+   * alto: luego se colocan dentro de su sección. */
+  let x = 0;
+  let y = 0;
+  page.children.forEach((nodo) => {
+    if (nodo === pieza) return;
+    if (nodo.type === 'INSTANCE' && nodo.name.startsWith('Pantalla · ')) {
+      x = Math.max(x, nodo.x + nodo.width);
+      return;
+    }
+    y = Math.max(y, nodo.y + nodo.height);
+  });
+
+  /* La pantalla, en la fila de las de la página. No lleva textos ni
+   * opciones: la «Ventana · Acceso» no tiene barra de pestañas y el título lo
+   * pone el contenido. */
+  const instancia = pantalla(
+    page,
+    'Ventana · Acceso',
+    'Restablecer con el enlace',
+    pieza,
+    {},
+    {},
+  );
+  instancia.x = x + ESPACIO_8;
+  instancia.y = 0;
+
+  /* El contenido, en la columna de los contenidos de la página. */
+  pieza.x = 40;
+  pieza.y = y + ESPACIO_8;
 }
