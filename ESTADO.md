@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 2:42_
+_Actualizado: 10/12/26, 3:32_
 
-**Tareas:** 114 de 122 hechas (93 %).
-**Ahora:** D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día (en_curso, paso ejecutar).
+**Tareas:** 116 de 132 hechas (88 %).
+**Ahora:** L1.1 — Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2 (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,12 +17,20 @@ _Actualizado: 10/12/26, 2:42_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█░░░░░░░░░` | 1/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `███░░░░░░░` | 2/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- L1 — Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server _(depende de F11)_
+- L1.2 — Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre) _(depende de L1.1)_
+- L1.3 — Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona) _(depende de L1.1)_
+- L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) _(depende de L1.3)_
+- L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) _(depende de L1.4)_
+- L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) _(depende de L1.5)_
+- L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
+- L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) _(depende de L1.3 L1.7)_
+- L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) _(depende de L1.7 L1.8)_
+- L1.10 — El README del núcleo con la parte local y el ESTADO al día _(depende de L1.9)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
@@ -32,14 +40,14 @@ _Actualizado: 10/12/26, 2:42_
 
 ### Últimos commits
 
+- `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
+- `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
 - `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
 - `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 - `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
 - `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
-- `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
-- `84f6913` feat(D12.1): Prototipo: crear la cuenta sin usuario, con el nombre y el aviso de la contraseña, y la pantalla «Guarda tu archivo»
 
 <!-- estado:fin -->
 
@@ -53,6 +61,10 @@ _Actualizado: 10/12/26, 2:42_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.1 (10/12/26): cerradas las dos correcciones del revisor: `deriveKey` y `openWithPassword` vuelven a ser síncronas (PBKDF2-SHA256 de `@noble/hashes`, 600 000 iteraciones, sal de 16 bytes) y `canonicalJson` lanza `el valor no se puede canonizar` con un `Map` o un `Set`; `make check` y `make test` en verde (165 tests)
+  · el requisito 8 pedía WebCrypto (`crypto.subtle.deriveBits`), que es asíncrono y no cabe en las firmas síncronas del contrato: he seguido la segunda opción del revisor (PBKDF2 síncrono de `@noble/hashes`, mismo resultado); cambiar ese requisito es decisión del principal
+  · sigue pendiente: `core/tests/telegram_test.ts` está borrado (el servidor quitó esas rutas y el test ya no podía pasar); el resto de lo de Telegram (la API de `me.ts` y el tipo) lo quita L7
 
 - D12.9 (10/12/26): comprobado que los nueve recorridos de D12 salen enteros: `vistas.py --estricto D12` sale con 0 y no dice que falte ninguna pantalla; en `design/FLUJO.md` están numerados (1, 2, 3, 4, 6, 7, 12, 14 y 17) y el descartado («Restablecer la contraseña con un enlace») sale al final, sin número, bajo «## Descartado de momento»; lint con 0 errores, 0 avisos y 0 problemas de estructura
   · dudas: ninguna; el prototipo no se ha tocado (solo se ha regenerado `design/ui.fig`, que sale byte a byte distinto cada vez aunque el contenido sea el mismo) y `design/flujos.json` tampoco; las 26 pantallas de los recorridos de D12 miradas una a una en `design/vistas/pantallas/`: ninguna tiene texto cortado ni nada fuera del marco
