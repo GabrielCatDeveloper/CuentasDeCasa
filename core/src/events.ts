@@ -45,6 +45,18 @@ const TEXTOS: Record<HouseEventKind, string> = {
   name_correction_requested: "{actor} pidió cambiar «{viejo}» por «{nuevo}»",
   name_correction_approved: "{actor} aprobó cambiar «{viejo}» por «{nuevo}»",
   name_correction_rejected: "{actor} rechazó cambiar «{viejo}» por «{nuevo}»",
+  // Los `kind` **locales** (los de la maquinaria, que no están en el
+  // servidor): los que no tienen texto salen vacíos (la épica no los da).
+  member_joined: "{persona} entró con un código",
+  person_rekeyed: "{actor} recuperó la cuenta de {persona}",
+  key_rotated: "",
+  member_role_changed: "",
+  member_treasurer_changed: "",
+  member_participation_changed: "",
+  house_split_changed: "",
+  house_renamed: "",
+  invite_revoked: "",
+  responsibility_changed: "",
 };
 
 /** Sin actor (lo hizo el servidor, o la persona ya no existe). */

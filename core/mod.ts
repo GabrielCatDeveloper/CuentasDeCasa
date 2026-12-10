@@ -44,6 +44,8 @@ export * from "./src/local/expenses.ts";
 // también aquí, por si se busca sin `-F`:
 // export from "./src/local/house.ts";
 export * from "./src/local/house.ts";
+// El export del módulo del historial de la casa (L3.5).
+export * from "./src/local/history.ts";
 // El export del módulo de identidad (L1.3). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/identity.ts";

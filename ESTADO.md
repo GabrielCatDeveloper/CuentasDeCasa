@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 13:14_
+_Actualizado: 10/12/26, 13:47_
 
-**Tareas:** 140 de 149 hechas (94 %).
-**Ahora:** L3.4 — Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código) (en_curso, paso ejecutar).
+**Tareas:** 141 de 149 hechas (95 %).
+**Ahora:** L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 13:14_
 
 ### Cola
 
-- L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos _(depende de L3.2 L3.3 L3.4)_
 - L3.6 — Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro _(depende de L3.2 L3.3 L3.4 L3.5)_
 - L3.7 — Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave) _(depende de L3.6)_
 - L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día _(depende de L3.7)_
@@ -33,6 +32,7 @@ _Actualizado: 10/12/26, 13:14_
 
 ### Últimos commits
 
+- `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
 - `4d611f5` feat(L3.3): Núcleo local: el catálogo de gastos de la casa y el reparto asignado
 - `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `4304045` feat(L3.1): Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor
@@ -40,7 +40,6 @@ _Actualizado: 10/12/26, 13:14_
 - `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
 - `ede3ab4` feat(L2.8): Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio)
 - `e59bfe1` feat(L2.7): Núcleo local: entrar en una casa con el código de persona y con el código de invitación
-- `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 10/12/26, 13:14_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.5 (10/12/26): cerrado `core/src/local/history.ts` (`history` y `describeHouseEvent`, que reutiliza `describeEvent`) y `core/tests/local_history_test.ts` (tres tests sin servidor), con los diez `kind` locales en `HouseEventKind` y su entrada en `TEXTOS`
+  · revisado: los `data` del suceso salen **solo** del evento (el catálogo ya no inventa el `name`) y el test cubre que un autor que no es miembro deja el `actor` en `null` y que un evento sin `name` sale sin `name`; `make check` y `make test` en verde (307 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`
+  · dudas: el `expenseState` del contrato se acepta pero no se usa (los eventos ya traen su `name`); un evento cuenta si **algún** reductor lo cuenta (los dos rechazan con `unknown_kind` los `kind` que no conocen); el brief pone `at: 1_000`/`2_000` pero sus ISO son los de 1 y 2 ms (he usado `at: 1`/`2`)
 
 - L3.4 (10/12/26): cerrado `core/src/local/join.ts` (`listInvites`, `revokeInvite`, `acceptJoin`, `inviteCodeOf`, el `LocalHouseInvite` y los límites de `createInvite`) y `core/src/local/house.ts` (el `kind` `invite_revoked`), con tres tests sin servidor en `core/tests/local_invites_test.ts`
   · `make check` y `make test` en verde (304 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo; por mutación (los tres filtros de la lista, el orden, la idempotencia de la revocación, el `not_admin` y los dos límites) la suite se pone en rojo

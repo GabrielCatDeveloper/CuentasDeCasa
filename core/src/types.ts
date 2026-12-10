@@ -706,7 +706,19 @@ export type HouseEventKind =
   | "charge_unpostponed"
   | "name_correction_requested"
   | "name_correction_approved"
-  | "name_correction_rejected";
+  | "name_correction_rejected"
+  // Los `kind` **locales** (los de la maquinaria, que no están en el
+  // servidor): los que no tienen texto salen con el texto vacío.
+  | "member_joined"
+  | "key_rotated"
+  | "person_rekeyed"
+  | "member_role_changed"
+  | "member_treasurer_changed"
+  | "member_participation_changed"
+  | "house_split_changed"
+  | "house_renamed"
+  | "invite_revoked"
+  | "responsibility_changed";
 
 // Quién hizo el suceso: null = el servidor (los cargos que se generan solos).
 export interface HouseEventActor {
