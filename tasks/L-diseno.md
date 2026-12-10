@@ -50,11 +50,15 @@ eventos en orden. Hay tres tipos de libro, con la misma maquinaria:
 Un **evento**:
 
 ```
-{ v: 1, id: <uuid>, book: "house:…", author: <personId>, seq: <n>, lamport: <n>,
+{ v: 1, id: <uuid>, book: "house:…", author: <personId>, device: <deviceId>, seq: <n>, lamport: <n>,
   at: <ms desde 1970, reloj del autor>, kind: "...", data: {...}, sig: <base64> }
 ```
 
-- `seq`: 1, 2, 3… por autor y libro (sin huecos). `lamport`: uno más que el mayor que ha visto el
+- `device`: el `deviceId` que lo crea (firmado). `seq`: 1, 2, 3… **por autor, dispositivo y libro** (sin
+  huecos): así dos dispositivos de la misma persona sin conexión no chocan nunca (lo encontró la prueba
+  de L4.10). Un evento es el mismo si coinciden `(author, device, seq)`; las versiones van por
+  `"<author>/<device>"` y dan el último `seq` sin huecos; quien no sale en unas versiones cuenta como 0.
+  `lamport`: uno más que el mayor que ha visto el
   autor en ese libro.
 - `sig`: Ed25519 de la persona sobre el **JSON canónico** (claves ordenadas, sin espacios) del evento
   sin `sig`.
@@ -98,7 +102,7 @@ Un **evento**:
   popdata: si hace falta, varios). Al conectarse, cada dispositivo hace `fetch`, abre lo suyo, lo
   guarda y **después** hace `ack`.
 - Un miembro nuevo recibe **el libro entero** (en varios paquetes si no cabe).
-- **Mandar otra vez no hace daño**: un evento que ya se tiene (mismo autor y `seq`) se descarta sin
+- **Mandar otra vez no hace daño**: un evento que ya se tiene (mismo autor, dispositivo y `seq`) se descarta sin
   más, venga por donde venga. Así **todo se puede reenviar** cuando haga falta, y la sincronización
   no depende de que el buzón no pierda nada.
 - **Resúmenes** (para que no falle nunca, aunque un dispositivo pase más de 7 días apagado o caduque
@@ -172,7 +176,7 @@ haciendo cambios, cuando se mezclen quizás haya problemas».
 - **A quien le rechazan un cambio, se le dice.** Un cambio puede valer en su dispositivo al hacerlo y
   quedar rechazado al llegar lo de los demás. El núcleo da **los cambios propios que no han contado**,
   con su motivo, para que la interfaz lo avise (L7).
-- **Lo repetido no cuenta dos veces y lo que falta se pide.** Cada evento es único (autor y `seq`): da
+- **Lo repetido no cuenta dos veces y lo que falta se pide.** Cada evento es único (autor, dispositivo y `seq`): da
   igual que llegue por el buzón, por el canal directo o por un resumen, y cuántas veces. Los resúmenes
   hacen que, al final, todos tengan todo.
 - **Guardar es todo o nada.** Lo que llega se guarda en una sola transacción (los eventos y lo pendiente
