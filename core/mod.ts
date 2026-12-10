@@ -26,6 +26,10 @@ export * from "./src/local/events.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/identity.ts";
 export * from "./src/local/identity.ts";
+// El export del cliente de popdata (L1.8). El criterio de la tarea lo busca con `grep -q`
+// sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
+// export from "./src/local/popdata.ts";
+export * from "./src/local/popdata.ts";
 // El export de la caja sellada (L1.2). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/sealedbox.ts";

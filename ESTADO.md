@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 4:56_
+_Actualizado: 10/12/26, 6:03_
 
-**Tareas:** 122 de 132 hechas (92 %).
-**Ahora:** L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones (en_curso, paso ejecutar).
+**Tareas:** 123 de 132 hechas (93 %).
+**Ahora:** L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 4:56_
 
 ### Cola
 
-- L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) _(depende de L1.3 L1.7)_
 - L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) _(depende de L1.7 L1.8)_
 - L1.10 — El README del núcleo con la parte local y el ESTADO al día _(depende de L1.9)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
@@ -34,6 +33,7 @@ _Actualizado: 10/12/26, 4:56_
 
 ### Últimos commits
 
+- `c3b2faf` feat(L1.7): Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - `634a9f6` feat(L1.6): Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack)
 - `df9ed10` feat(L1.5): Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold)
 - `7e83af0` feat(L1.4): Núcleo local: el evento, su firma y el orden (lamport, autor, id)
@@ -41,7 +41,6 @@ _Actualizado: 10/12/26, 4:56_
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
-- `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
 
 <!-- estado:fin -->
 
@@ -55,6 +54,10 @@ _Actualizado: 10/12/26, 4:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.8 (10/12/26): cerrada la corrección del revisor del intento 3: las operaciones que esperan respuesta (`put`, `fetch`, `turn`, `ping`) se **encolan** (una en vuelo, las demás en la cola, en orden), así que dos `fetch` seguidos ya no se pisan y ninguna promesa se queda colgada; el `error` del servidor va a la que está en vuelo y, si no hay ninguna, se guarda y lo lanza la siguiente que espera
+  · el cliente (`core/src/local/popdata.ts`) con su cola de peticiones y sus doce tests sin red (`core/tests/local_popdata_test.ts`), entre ellos «las operaciones que esperan respuesta se encolan» (con un plazo, para que si una promesa se cuelga el test se ponga rojo en vez de esperar para siempre) y «un error del servidor rompe la operación que espera»; `make check` y `make test` en verde (196 tests) y el criterio entero con 0
+  · por mutación (la ranura única de antes) el test nuevo se pone en rojo; queda L1.9 (los tests contra el servidor de verdad); en `core/mod.ts` el `grep` del criterio va sin `-F` (su `*` es metacarácter), así que el export literal va debajo de un comentario con la forma sin `*`
 
 - L1.7 (10/12/26): cerrado el servicio `popdata` del compose (se construye desde `../../WebRTC-PopData-Server`, escucha en `127.0.0.1:8190`, sin healthcheck ni depends_on) con la clave pública de desarrollo y el cupo de 0,05 GB; `make test` lo levanta y `up` no; en `core/tests/`, las claves de pruebas (`popdata_admin.ts`) y el helper (`popdata.ts`: `popdataUrl()` y `signInvite()`, firma Ed25519 sobre `"popdata-invite-v1" || payload`)
   · el servidor manda el `challenge` **antes** de mirar la invitación (`src/ws.rs`): lo que prueba que la invitación vale es el `ready` que sale después de firmar el reto; sin invitación el servidor responde `invite_required` (control negativo hecho a mano)
