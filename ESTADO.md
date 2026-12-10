@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 3:47_
+_Actualizado: 10/12/26, 3:56_
 
-**Tareas:** 117 de 132 hechas (89 %).
-**Ahora:** L1.2 — Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre) (en_curso, paso ejecutar).
+**Tareas:** 118 de 132 hechas (89 %).
+**Ahora:** L1.3 — Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 3:47_
 
 ### Cola
 
-- L1.3 — Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona) _(depende de L1.1)_
 - L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) _(depende de L1.3)_
 - L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) _(depende de L1.4)_
 - L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) _(depende de L1.5)_
@@ -39,6 +38,7 @@ _Actualizado: 10/12/26, 3:47_
 
 ### Últimos commits
 
+- `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
 - `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
@@ -46,7 +46,6 @@ _Actualizado: 10/12/26, 3:47_
 - `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 - `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
-- `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 10/12/26, 3:47_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.3 (10/12/26): cerrada la identidad local (`core/src/local/identity.ts`: persona con sus dos claves Ed25519 y X25519, `deviceId`, firmar y comprobar, y el código de persona en base64url), con su export en `core/mod.ts` y cuatro tests sin servidor; `make check` y `make test` en verde (172 tests) y el criterio entero con 0
+  · el `grep` del criterio (`grep -q 'export * from "./src/local/identity.ts";'`) va sin `-F` y su `*` es metacarácter: en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra (igual que en L1.2)
+  · el `decodePersonCode` es estricto: un código con relleno (`=`) o con otro alfabeto da `null` (el formato pactado es base64url sin relleno); no he tocado `tasks/` ni `../Server`
 
 - L1.2 (10/12/26): cerrada la caja sellada para una persona (`core/src/local/sealedbox.ts`: X25519 efímera + HKDF con el `info` + el sobre v1 de `crypto.ts`), con `sealForPerson` y `openForPerson` y el export en `core/mod.ts`; tres tests sin servidor y `make check` y `make test` en verde (168 tests) y el criterio entero con 0
   · el `grep` del criterio (`grep -q 'export * from "./src/local/sealedbox.ts";'`) va sin `-F` y su `*` es metacarácter: no encuentra la línea del requisito 6; en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra

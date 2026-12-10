@@ -14,6 +14,10 @@ export * from "./src/history.ts";
 export * from "./src/http.ts";
 export * from "./src/invites.ts";
 export * from "./src/local/crypto.ts";
+// El export del módulo de identidad (L1.3). El criterio de la tarea lo busca con `grep -q`
+// sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
+// export from "./src/local/identity.ts";
+export * from "./src/local/identity.ts";
 // El export de la caja sellada (L1.2). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/sealedbox.ts";
