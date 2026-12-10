@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 12:10_
+_Actualizado: 10/12/26, 12:58_
 
-**Tareas:** 138 de 149 hechas (93 %).
-**Ahora:** L3.2 — Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa (en_curso, paso ejecutar).
+**Tareas:** 139 de 149 hechas (93 %).
+**Ahora:** L3.3 — Núcleo local: el catálogo de gastos de la casa y el reparto asignado (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 12:10_
 
 ### Cola
 
-- L3.3 — Núcleo local: el catálogo de gastos de la casa y el reparto asignado _(depende de L3.1 L3.2)_
 - L3.4 — Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código) _(depende de L3.2)_
 - L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos _(depende de L3.2 L3.3 L3.4)_
 - L3.6 — Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro _(depende de L3.2 L3.3 L3.4 L3.5)_
@@ -35,6 +34,7 @@ _Actualizado: 10/12/26, 12:10_
 
 ### Últimos commits
 
+- `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
 - `4304045` feat(L3.1): Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor
 - `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
 - `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
@@ -42,7 +42,6 @@ _Actualizado: 10/12/26, 12:10_
 - `e59bfe1` feat(L2.7): Núcleo local: entrar en una casa con el código de persona y con el código de invitación
 - `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 - `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
-- `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 10/12/26, 12:10_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.3 (10/12/26): cerrado el intento 3 con las tres correcciones del revisor: el `username` vacío en las dos listas de `expenseOut` (el reparto y los responsables), `emptyExpenseState()` da un estado **nuevo** cada vez (con `assertNotStrictEquals` y metiendo un gasto en uno para ver que el otro no se toca) y el reductor devuelve el estado **sin mutar el de antes** (con un libro que guarda el estado con el que empieza el plegado)
+  · `make check` y `make test` en verde (301 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`; por mutación (el `username`, el estado vacío compartido, el reductor que muta el de antes y el porcentaje redondeado) la suite se pone en rojo
+  · dudas: las del intento 2 (los responsables de un `assigned` y el `kind` desconocido rechazado con `unknown_kind`)
 
 - L3.2 (10/12/26): cerrado `core/src/local/house.ts` (el estado de la casa gana tesorero, participación, `pendingDemotion` y los dos modos de reparto; `demotionDate` y `applyDueDemotions`) con diecisiete tests sin servidor en `core/tests/local_house_miembros_test.ts`
   · `make check` y `make test` en verde (280 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo (nada de `core/src/local/house.ts`); por mutación (las 24 h, el `last_admin`, el `own_decision`, el orden de las bajas y cada `kind` nuevo) la suite se pone en rojo

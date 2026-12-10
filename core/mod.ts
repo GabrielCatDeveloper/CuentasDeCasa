@@ -37,6 +37,8 @@ export * from "./src/local/domain/split.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/events.ts";
 export * from "./src/local/events.ts";
+// El export del módulo del catálogo de gastos (L3.3).
+export * from "./src/local/expenses.ts";
 // El export del módulo de la casa (L2.2). El criterio de la tarea lo busca con `grep -qF`
 // (con `-F` el `*` no es un metacarácter y vale la línea de abajo); la forma literal va
 // también aquí, por si se busca sin `-F`:
