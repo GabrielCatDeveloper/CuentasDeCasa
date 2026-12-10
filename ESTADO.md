@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 4:07_
+_Actualizado: 10/12/26, 4:37_
 
-**Tareas:** 119 de 132 hechas (90 %).
-**Ahora:** L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) (en_curso, paso ejecutar).
+**Tareas:** 120 de 132 hechas (91 %).
+**Ahora:** L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 4:07_
 
 ### Cola
 
-- L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) _(depende de L1.4)_
 - L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) _(depende de L1.5)_
 - L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) _(depende de L1.3 L1.7)_
@@ -37,6 +36,7 @@ _Actualizado: 10/12/26, 4:07_
 
 ### Últimos commits
 
+- `7e83af0` feat(L1.4): Núcleo local: el evento, su firma y el orden (lamport, autor, id)
 - `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
@@ -44,7 +44,6 @@ _Actualizado: 10/12/26, 4:07_
 - `afcace4` feat(D12.9): Prototipo: los recorridos de D12 enteros y las miniaturas al día
 - `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
 - `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
-- `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 10/12/26, 4:07_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.5 (10/12/26): cerradas las correcciones del revisor: el `append` calcula el `seq` con los eventos del propio autor que están pendientes (el siguiente es el mayor + 1) y su evento espera también a que se llene el hueco, así que ya no pisa el `seq` de otro dispositivo ni deja el libro con huecos del autor
+  · el test «un hueco de seq espera» comprueba ahora el `size` con el hueco (1, el pendiente no está en el libro) y que el `append` con un hueco del propio autor sale con el `seq` 3 y no entra hasta que llega el 1; el test «dos libros con los mismos eventos pliegan igual» comprueba el `lamport` del `append` con el evento de otro autor (lamport 20 → el `append` sale con 21). Por mutación, la suite se pone en rojo sin el `sortEvents` de `missingFor`, sin contar los pendientes en el `size` y con el `seq` o el `lamport` a secas
+  · lo demás igual que en el intento anterior (`core/src/local/book.ts` con `Book`, `Rejected`, `FoldContext`, `Reducer` y `RejectedEvent`, su export en `core/mod.ts` y seis tests sin servidor); `make check` y `make test` en verde (181 tests) y el criterio entero con 0; sigue sin decidirse en el brief cómo se registra la clave pública de otro autor (quinto parámetro opcional `publicKeys` del constructor) y el `grep` del criterio va sin `-F` (su `*` es metacarácter), así que en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*`; `deno fmt` no ha tenido que tocar `core/mod.ts`; no he tocado `tasks/` ni `../Server`
 
 - L1.4 (10/12/26): cerrado el módulo del evento (`core/src/local/events.ts`: `Event` con sus diez campos, `unsignedJson`, `signEvent`, `verifyEvent`, `compareEvents` y `sortEvents`), con su export en `core/mod.ts` y tres tests sin servidor; `make check` y `make test` en verde (175 tests) y el criterio entero con 0
   · el `grep` del criterio (`grep -q 'export * from "./src/local/events.ts";'`) va sin `-F` y su `*` es metacarácter: en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra (igual que en L1.2 y L1.3)
