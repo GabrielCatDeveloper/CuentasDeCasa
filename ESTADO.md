@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 13:47_
+_Actualizado: 10/12/26, 14:14_
 
-**Tareas:** 141 de 149 hechas (95 %).
-**Ahora:** L3.5 — Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos (en_curso, paso ejecutar).
+**Tareas:** 142 de 149 hechas (95 %).
+**Ahora:** L3.6 — Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 13:47_
 
 ### Cola
 
-- L3.6 — Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro _(depende de L3.2 L3.3 L3.4 L3.5)_
 - L3.7 — Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave) _(depende de L3.6)_
 - L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día _(depende de L3.7)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
@@ -32,6 +31,7 @@ _Actualizado: 10/12/26, 13:47_
 
 ### Últimos commits
 
+- `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
 - `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
 - `4d611f5` feat(L3.3): Núcleo local: el catálogo de gastos de la casa y el reparto asignado
 - `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
@@ -39,7 +39,6 @@ _Actualizado: 10/12/26, 13:47_
 - `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
 - `2f05723` feat(L2.9): El README del núcleo con la sincronización y el acceso, y el ESTADO al día
 - `ede3ab4` feat(L2.8): Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio)
-- `e59bfe1` feat(L2.7): Núcleo local: entrar en una casa con el código de persona y con el código de invitación
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 10/12/26, 13:47_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L3.6 (10/12/26): cerrado `core/src/local/client.ts` (el `LocalClient` con sus cuatro APIs sobre el libro de la casa: casas, miembros, gastos e invitaciones) y `core/tests/local_client_test.ts` (diez tests sin servidor), con el export en `core/mod.ts`
+  · `make check` y `make test` en verde (317 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`; por mutación (el `last_admin`, la baja programada, el `own_decision`, el orden y el filtro de los gastos) la suite se pone en rojo
+  · dudas: el `house_created` lleva también las claves públicas de quien crea la casa (sin ellas los demás dispositivos no pueden comprobar su firma y no verían la casa); el índice de casas vive en el cliente (el `Store` no sabe listar libros); la rotación de la clave al echar o salir alguien y el viaje de la clave de casa son de L3.7
 
 - L3.5 (10/12/26): cerrado `core/src/local/history.ts` (`history` y `describeHouseEvent`, que reutiliza `describeEvent`) y `core/tests/local_history_test.ts` (tres tests sin servidor), con los diez `kind` locales en `HouseEventKind` y su entrada en `TEXTOS`
   · revisado: los `data` del suceso salen **solo** del evento (el catálogo ya no inventa el `name`) y el test cubre que un autor que no es miembro deja el `actor` en `null` y que un evento sin `name` sale sin `name`; `make check` y `make test` en verde (307 tests) y el criterio entero con 0; `deno fmt` no ha tocado `core/mod.ts`

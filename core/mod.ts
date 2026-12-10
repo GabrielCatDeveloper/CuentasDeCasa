@@ -28,6 +28,8 @@ export * from "./src/local/book.ts";
 export * from "./src/local/channel.ts";
 // El export del módulo de los libros con clave (L2.1).
 export * from "./src/local/books.ts";
+// El export del cliente local (L3.6): la API sobre el libro de la casa.
+export * from "./src/local/client.ts";
 export * from "./src/local/crypto.ts";
 // El export del módulo de los pesos con que se reparte un cargo (L3.1).
 export * from "./src/local/domain/charge-weights.ts";
