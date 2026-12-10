@@ -42,6 +42,12 @@ export * from "./src/local/house.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/identity.ts";
 export * from "./src/local/identity.ts";
+// El export del módulo de entrar en una casa (L2.7).
+export * from "./src/local/join.ts";
+// El `HouseInvite` de una invitación local (con su hash y su código) y el
+// `HouseInvite` del resumen del servidor (sin el código) se llaman igual: el
+// export explícito manda sobre el `export *`, así que desde aquí sale el local.
+export { type HouseInvite } from "./src/local/join.ts";
 // El export del módulo del buzón (L2.4).
 export * from "./src/local/mailbox.ts";
 // El export del cliente de popdata (L1.8). El criterio de la tarea lo busca con `grep -q`

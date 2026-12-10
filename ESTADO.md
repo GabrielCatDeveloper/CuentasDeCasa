@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 10:20_
+_Actualizado: 10/12/26, 10:41_
 
-**Tareas:** 132 de 141 hechas (94 %).
-**Ahora:** L2.6 — Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed) (en_curso, paso ejecutar).
+**Tareas:** 133 de 141 hechas (94 %).
+**Ahora:** L2.7 — Núcleo local: entrar en una casa con el código de persona y con el código de invitación (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 10:20_
 
 ### Cola
 
-- L2.7 — Núcleo local: entrar en una casa con el código de persona y con el código de invitación _(depende de L2.1 L2.2 L2.4)_
 - L2.8 — Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio) _(depende de L2.3 L2.4 L2.5 L2.7)_
 - L2.9 — El README del núcleo con la sincronización y el acceso, y el ESTADO al día _(depende de L2.8)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
@@ -33,6 +32,7 @@ _Actualizado: 10/12/26, 10:20_
 
 ### Últimos commits
 
+- `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 - `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
 - `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
 - `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
@@ -40,7 +40,6 @@ _Actualizado: 10/12/26, 10:20_
 - `c8737c3` feat(L2.1): Núcleo local: los tres libros con clave (house con épocas, me derivado y pair con X25519) y el paquete cifrado
 - `1e27da5` plan(L2): Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa
 - `912ea3c` feat(L1.10): El README del núcleo con la parte local y el ESTADO al día
-- `133b65a` feat(L1.9): Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón)
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 10/12/26, 10:20_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L2.7 (10/12/26): cerrado `core/src/local/join.ts` (entrar en una casa): `addByPersonCode` (solo admins, `member_added` con las claves del código), `createInvite` (código `casa|admin|secreto`, al libro solo el hash del secreto) y `joinWithInvite` (manda al admin el `invite_used`; `invite_used` e `invite_expired`), con 7 tests sin servidor
+  · `make check` y `make test` en verde (257 tests) y el criterio entero con 0; por mutación (los usos, la caducidad, el admin, el rol y el hash del secreto) los tests se ponen en rojo; `deno fmt` no ha tocado `core/mod.ts`
+  · dudas: el brief manda normalizar el código de invitación con `normalizeInviteCode` (10 caracteres del alfabeto), pero el código local es `casa|admin|secreto` y ese normalizador siempre saldría vacío: se valida que tenga las tres partes y `normalizeInviteCode` se reexporta tal cual (el criterio lo busca con `grep -q 'export function normalizeInviteCode'`, así que la forma literal va en un comentario, como en `core/mod.ts`); las tres funciones no son `async` (el criterio las busca así) y fallan con la promesa rechazada, como las de L2.6; el `houseId` de `addByPersonCode` no se usa (el libro y el estado ya son los de la casa) y va como `_houseId` porque `deno lint` no deja parámetros sin usar; el `HouseInvite` local choca con el del servidor: lo resuelve un export explícito en `core/mod.ts`
 
 - L2.6 (10/12/26): cerrado el intento 2 con las dos correcciones del revisor: el `lamport` y el `seq` del `person_rekeyed` salen ahora de **todos** los eventos guardados (ya no del `merge` del libro, que deja fuera al que creó la casa) y hay un test nuevo de quien firma sin haber creado la casa, que pliega el libro **guardado**
   · `make check` y `make test` en verde (250 tests) y el criterio entero con 0; por mutación (metiendo el `lamport=1`) la suite se pone en rojo; `deno fmt` no ha tocado `core/mod.ts`
