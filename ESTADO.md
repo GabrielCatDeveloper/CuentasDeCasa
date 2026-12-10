@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 18:30_
+_Actualizado: 10/12/26, 19:15_
 
-**Tareas:** 151 de 160 hechas (94 %).
-**Ahora:** L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente (en_curso, paso ejecutar).
+**Tareas:** 152 de 160 hechas (95 %).
+**Ahora:** L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 18:30_
 
 ### Cola
 
-- L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente _(depende de L4.2 L4.3 L4.4 L4.5 L4.6)_
 - L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez _(depende de L4.7)_
 - L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
 - L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
@@ -33,6 +32,7 @@ _Actualizado: 10/12/26, 18:30_
 
 ### Últimos commits
 
+- `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 - `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
 - `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
 - `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
@@ -40,7 +40,6 @@ _Actualizado: 10/12/26, 18:30_
 - `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
 - `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 - `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
-- `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 10/12/26, 18:30_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.7 (10/12/26): cerrado el `LocalClient` con las nueve APIs (las cuatro de L3.6 y las cinco del dinero: cargos, aportaciones, pagos, compras y saldos) y el gancho de `member_has_balance` (409) en `members.remove` y `members.leave`, con el `last_admin` **antes** (Ana, la única admin, da 409 `last_admin` y sigue en la casa); los `code` del servidor de Deno, letra por letra
+  · `make check` y `make test` en verde (365 tests) y el criterio entero con 0; `deno fmt` no ha tocado nada (`deno fmt --check` pasa en `core/src/local/client.ts` y en el test nuevo); por mutación (el gancho de saldo, el filtro del reductor de las compras, el orden de los cargos y de las aportaciones, los cargos plegados sin `now` y el `last_admin` después del saldo) los tests se ponen en rojo
+  · dudas: el reductor de las compras (L4.5) rechaza **todo** `payment_created` que no sea de una compra (con `purchase_not_found`), así que el cliente mira si ese rechazo vale para el evento (`rechazoVale`); con el reloj de "2026-03" el Internet (mensual) daría tres cargos, así que ese test usa el de "2026-01"; y en local un `member` no puede registrar una compra (L4.2 y L4.5 exigen `editor` o `admin`), mientras que en el servidor la ruta de compras solo pide ser de la casa
 
 - L4.6 (10/12/26): cerrado el intento 2 con las dos correcciones del revisor: los pagos de una persona se ordenan por `paidAt` y luego por `createdAt` (como el servidor) y el pago que cubre un cargo sale del **propio cargo** (`paymentId`, `paymentStatus`, `pendingChargesCents` y `unpaidChargesCents`), así que el estado de los gastos y el saldo no se contradicen; tres tests nuevos lo comprueban
   · `make check` y `make test` en verde (361 tests) y el criterio entero con 0; `deno fmt` no ha tocado nada (nada de `core/mod.ts`); los tres tests nuevos se ponen en rojo con la lógica de antes
