@@ -328,8 +328,8 @@ function contenidoCasaAlDia() {
 /** «Miembros»: la lista de la casa, con el rol de cada uno. Lo que ve Ana. */
 function contenidoMiembros() {
   const pieza = contenido('Contenido · Miembros', ANCHO_FORMULARIO, (c) => {
-    /* Solo quien es admin puede añadir a alguien a la casa: sus filas llevan
-     * el chevron. El «+» va en la pantalla. */
+    /* Solo quien es admin puede cambiar a alguien de la casa: sus filas
+     * llevan el chevron. El lápiz para editar la casa va en la barra. */
     listaDeMiembrosEn(c, true);
   });
   return pieceAlto(pieza);
@@ -358,6 +358,33 @@ function contenidoMiRolDeBea() {
     );
     botonEn(c, 'Botón · Seguir siendo admin', 'Secundario', 'Seguir siendo admin')
       .layoutSizingHorizontal = 'FILL';
+  });
+}
+
+/**
+ * «Editar la casa»: el nombre, el reparto y añadir a alguien. Se llega con el
+ * lápiz de «Miembros»; es algo que se hace poco, así que añadir a alguien
+ * puede costar un toque más. Cambiar el rol de alguien o quitarlo de la casa
+ * sigue en su ficha (pulsando su fila en «Miembros»).
+ */
+function contenidoEditarLaCasa() {
+  return contenido('Contenido · Editar la casa', ANCHO_FORMULARIO, (c) => {
+    campoEn(c, 'Nombre de la casa', { estado: 'Lleno', valor: 'Piso Gràcia' });
+    etiquetaEn(c, 'Texto · Reparto', 'Reparto');
+    const fijos = filaEn(c, 'Fila · Gastos fijos', 'Simple', 'Gastos fijos', 'A partes iguales');
+    sinAvatar(fijos);
+    const variables = filaEn(c, 'Fila · Gastos variables', 'Simple', 'Gastos variables', 'Por ingresos');
+    sinAvatar(variables);
+    etiquetaEn(c, 'Texto · Miembros', 'Miembros');
+    botonEn(c, 'Botón · Añadir a alguien', 'Secundario', 'Añadir a alguien')
+      .layoutSizingHorizontal = 'FILL';
+    parrafo(
+      c,
+      'Texto · Nota',
+      'Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».',
+      'Pequeño',
+      { color: 'text/secondary', width: ANCHO_FORMULARIO },
+    );
   });
 }
 
@@ -484,6 +511,9 @@ function buildCasas(page) {
     }],
     ['Ventana · Detalle', 'Miembros (lo ve Carlos)', contenidoMiembrosDeCarlos, { Título: 'Miembros' }],
     ['Ventana · Detalle', 'Mi rol (lo ve Bea)', contenidoMiRolDeBea, { Título: 'Bea' }],
+    ['Ventana · Formulario', 'Editar la casa', contenidoEditarLaCasa, { Título: 'Editar la casa' }, {
+      'pestana': 'Inicio',
+    }],
     ['Ventana · Formulario', 'Añadir a alguien', contenidoAnadirAlguien, { Título: 'Añadir a alguien' }, {
       'pestana': 'Inicio',
     }],
@@ -527,10 +557,10 @@ function buildCasas(page) {
   });
 
   /* El botón flotante de cada pantalla: el «+» de abajo a la derecha, donde
-   * solo quien puede crear o añadir lo ve. */
+   * solo quien puede crear lo ve. En «Miembros» no va: añadir a alguien está
+   * en «Editar la casa», con el lápiz de la barra. */
   [
     ['Mis casas', 'Botón · Crear una casa'],
-    ['Miembros', 'Botón · Añadir a alguien'],
   ].forEach(([nombre, capa]) => {
     const instancia = page.children.find((nodo) => nodo.name === 'Pantalla · ' + nombre);
     if (!instancia) return;
@@ -540,6 +570,19 @@ function buildCasas(page) {
     const hueco = huecoDe(instancia);
     if (hueco) hueco.paddingBottom = 72;
   });
+
+  /* «Miembros» (lo ve Ana, que es admin): la barra lleva el lápiz de editar
+   * la casa. Carlos no lo ve: su pantalla se queda con la barra de volver. */
+  const miembros = page.children.find((nodo) => nodo.name === 'Pantalla · Miembros');
+  if (miembros) {
+    const barra = instanciaDe(miembros, 'Tipo=Con volver');
+    if (barra) {
+      barra.swapComponent(variante('Barra superior', { Tipo: 'Con volver y editar' }));
+      /* Al cambiar el componente se pierde el título: se pone otra vez. */
+      const titulo = barra.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Título');
+      if (titulo) titulo.characters = 'Miembros';
+    }
+  }
 
   /* «Sin casas»: la barra dice «Mis casas», pero sin la flecha de cambiar de
    * casa: sin casas no hay nada que cambiar. */

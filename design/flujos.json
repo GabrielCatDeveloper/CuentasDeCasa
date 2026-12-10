@@ -55,7 +55,8 @@
       "tarea": "D12",
       "pasos": [
         { "pantalla": "Casa", "accion": "Ana pulsa «Miembros»." },
-        { "pantalla": "Miembros", "accion": "Pulsa el «+» de abajo a la derecha para añadir a alguien." },
+        { "pantalla": "Miembros", "accion": "Pulsa el lápiz de arriba a la derecha para editar la casa." },
+        { "pantalla": "Editar la casa", "accion": "Ahí puede cambiar el nombre y el reparto, o pulsar «Añadir a alguien»." },
         { "pantalla": "Añadir a alguien", "accion": "Pega el código de persona que le ha pasado Carlos." },
         { "pantalla": "Añadir: no existe", "accion": "Si el código está mal, la app lo dice." },
         { "pantalla": "Miembros", "accion": "Carlos ya está en la casa." }

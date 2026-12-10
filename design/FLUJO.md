@@ -125,19 +125,23 @@ En la beta solo se registra quien tiene una invitación del bot de Telegram.
 
 [![Casa](vistas/miniaturas/casa.png)](vistas/pantallas/casa.png)
 
-**2. Miembros** — Pulsa el «+» de abajo a la derecha para añadir a alguien.
+**2. Miembros** — Pulsa el lápiz de arriba a la derecha para editar la casa.
 
 [![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
 
-**3. Añadir a alguien** — Pega el código de persona que le ha pasado Carlos.
+**3. Editar la casa** — Ahí puede cambiar el nombre y el reparto, o pulsar «Añadir a alguien».
+
+[![Editar la casa](vistas/miniaturas/editar-la-casa.png)](vistas/pantallas/editar-la-casa.png)
+
+**4. Añadir a alguien** — Pega el código de persona que le ha pasado Carlos.
 
 [![Añadir a alguien](vistas/miniaturas/anadir-a-alguien.png)](vistas/pantallas/anadir-a-alguien.png)
 
-**4. Añadir: no existe** — Si el código está mal, la app lo dice.
+**5. Añadir: no existe** — Si el código está mal, la app lo dice.
 
 [![Añadir: no existe](vistas/miniaturas/anadir-no-existe.png)](vistas/pantallas/anadir-no-existe.png)
 
-**5. Miembros** — Carlos ya está en la casa.
+**6. Miembros** — Carlos ya está en la casa.
 
 [![Miembros](vistas/miniaturas/miembros.png)](vistas/pantallas/miembros.png)
 

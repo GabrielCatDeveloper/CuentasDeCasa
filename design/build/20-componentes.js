@@ -248,6 +248,27 @@ function chevronEn(padre, direccion, tamano, color, nombreCapa) {
   return marco;
 }
 
+/**
+ * El lápiz de editar: el cuerpo, un trazo grueso en diagonal, y la punta, uno
+ * fino separado de él. Los dos van hacia arriba a la derecha (+45 en
+ * OpenPencil, el revés que en Figma).
+ */
+function lapizEn(padre, tamano, color, nombreCapa) {
+  const marco = frame(padre, {
+    name: nombreCapa,
+    width: tamano,
+    height: tamano,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  const k = tamano / 24;
+  const largoCuerpo = Math.sqrt(2) * 11 * k;
+  trazoGirado(marco, 'Trazo · Cuerpo', 13 * k, 11 * k, largoCuerpo, 4 * k, 45, color);
+  const largoPunta = Math.sqrt(2) * 2.5 * k;
+  trazoGirado(marco, 'Trazo · Punta', 5.25 * k, 18.75 * k, largoPunta, 2.5 * k, 45, color);
+  return marco;
+}
+
 /** El anillo de foco, pero fuera del flujo: el foco no empuja el botón. */
 function conFoco(c) {
   const anillo = focusRing(c);
@@ -1695,13 +1716,29 @@ function crearBarraSuperior(tipo) {
       fills: [],
     });
     chevronEn(zona, 'izquierda', ESPACIO_6, tok('text/primary'), 'Icono · Volver');
-    texto(c, {
+    const titulo = texto(c, {
       name: 'Texto · Título',
       characters: 'Título',
       size: 16,
       weight: 'SemiBold',
       fills: [tok('text/primary')],
     }, 'Cuerpo/Fuerte');
+    if (tipo === 'Con volver y editar') {
+      /* El título ocupa lo que sobra, así el lápiz queda pegado a la
+       * derecha. Solo lo ve quien puede cambiar lo que hay en la pantalla. */
+      titulo.layoutGrow = 1;
+      const editar = frame(c, {
+        name: 'Zona · Editar',
+        layoutMode: 'HORIZONTAL',
+        itemSpacing: 0,
+        width: ALTO_BOTON,
+        height: ALTO_BOTON,
+        primaryAxisAlignItems: 'CENTER',
+        counterAxisAlignItems: 'CENTER',
+        fills: [],
+      });
+      lapizEn(editar, ESPACIO_6, tok('text/primary'), 'Icono · Editar');
+    }
   }
 
   return c;
@@ -2428,7 +2465,7 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Barra superior', 'Tipo');
     const variantes = [];
-    ['Principal', 'Con volver', 'Sin casa'].forEach((tipo) => {
+    ['Principal', 'Con volver', 'Con volver y editar', 'Sin casa'].forEach((tipo) => {
       const v = crearBarraSuperior(tipo);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 420);
