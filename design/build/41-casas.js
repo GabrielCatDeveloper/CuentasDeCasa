@@ -361,23 +361,33 @@ function contenidoMiRolDeBea() {
   });
 }
 
-/** «Añadir a alguien»: el id de la persona y el rol que se le da. */
+/** «Añadir a alguien»: el código de persona y el rol que se le da. */
 function contenidoAnadirAlguien() {
   return contenido('Contenido · Añadir a alguien', ANCHO_FORMULARIO, (c) => {
-    campoEn(c, 'Id de la persona', {
-      ayuda: 'Lo encuentra en su perfil, en “Tu id”',
+    /* La persona se añade con su código de persona, no con su id: la ayuda
+     * dice dónde lo tiene, para que no haya que preguntar. */
+    const campo = campoEn(c, 'Código de persona', {
+      ayuda: 'Pídeselo: lo tiene en «Tu cuenta», en «Tu código de persona».',
     });
+    /* La ayuda es más larga que el campo: si no se le da su ancho, se sale de
+     * la pantalla y se corta. Con ese ancho se parte en dos líneas. */
+    const ayuda = campo.findOne((x) => x.name === 'Texto · Ayuda');
+    if (ayuda) {
+      ayuda.textAutoResize = 'HEIGHT';
+      ayuda.layoutSizingHorizontal = 'FILL';
+    }
     etiquetaEn(c, 'Texto · Rol', 'Rol');
     selectorDeRolesEn(c, 'Selector · Rol', 'Abierto', 'Miembro', ['Miembro', 'Editor', 'Admin']);
   });
 }
 
-/** «Añadir: no existe»: lo mismo, con el id que no es de ninguna cuenta. */
+/** «Añadir: no existe»: lo mismo, con un código que no es de ninguna cuenta. */
 function contenidoAnadirNoExiste() {
   return contenido('Contenido · Añadir: no existe', ANCHO_FORMULARIO, (c) => {
-    campoEn(c, 'Id de la persona', {
+    /* En estado de error el campo enseña el error en vez de la ayuda. */
+    campoEn(c, 'Código de persona', {
       estado: 'Error',
-      error: 'No hay ninguna cuenta con ese id',
+      error: 'Ese código no es un código de persona.',
     });
     etiquetaEn(c, 'Texto · Rol', 'Rol');
     selectorDeRolesEn(c, 'Selector · Rol', 'Abierto', 'Miembro', ['Miembro', 'Editor', 'Admin']);

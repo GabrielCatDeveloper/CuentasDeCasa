@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 1:32_
+_Actualizado: 10/12/26, 1:56_
 
-**Tareas:** 110 de 122 hechas (90 %).
-**Ahora:** D12.5 — Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta» (en_curso, paso ejecutar).
+**Tareas:** 111 de 122 hechas (91 %).
+**Ahora:** D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 1:32_
 
 ### Cola
 
-- D12.6 — Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe _(depende de D12.5)_
 - D12.7 — Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código _(depende de D12.6)_
 - D12.8 — Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale _(depende de D12.7)_
 - D12.9 — Prototipo: los recorridos de D12 enteros y las miniaturas al día _(depende de D12.8)_
@@ -36,6 +35,7 @@ _Actualizado: 10/12/26, 1:32_
 
 ### Últimos commits
 
+- `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 - `52ea5ce` feat(D12.4): Prototipo: «Tu cuenta» con el código de persona, la copia de seguridad y el botón «Bloquear la app»
 - `286046e` feat(D12.3): Prototipo: entrar en otro dispositivo con el archivo de recuperación, con la contraseña mala y trayendo las casas
 - `8c011c3` feat(D12.2): Prototipo: entrar con la contraseña sola, el error «La contraseña no es correcta» y el aviso de cambiar la contraseña
@@ -43,7 +43,6 @@ _Actualizado: 10/12/26, 1:32_
 - `9c926e5` plan(D12): Épica · Prototipo: la cuenta vive en el dispositivo (sin usuario, archivo para entrar en otro dispositivo, código de persona, recuperar con un contacto, esperar a que te acepten)
 - `a38d917` feat(F11): Prototipo: los plazos dentro de la tarjeta de la casa y «Cambiar meses» al lado del título de la temporada
 - `8d83719` tasks(L): el servidor de Deno nunca se ha desplegado; no hay nada que apagar
-- `d0d6290` feat(F10): Prototipo: la nota de una deuda, tal como se escribió («Entradas del concierto», «Cena de cumpleaños»)
 
 <!-- estado:fin -->
 
@@ -57,6 +56,9 @@ _Actualizado: 10/12/26, 1:32_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D12.6 (10/12/26): en «Añadir a alguien» y «Añadir: no existe» el campo se llama «Código de persona», con la ayuda «Pídeselo: lo tiene en «Tu cuenta», en «Tu código de persona».» y el error «Ese código no es un código de persona.»; el rol y su selector igual; «Te han añadido» sin tocar (sus PNG salen idénticos); lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
+  · dudas: la ayuda nueva mide 411 px y no cabía en el campo de 358 (se salía de la pantalla y se cortaba), así que en `41-casas.js` se le da el ancho del campo y crece hacia abajo (`textAutoResize = 'HEIGHT'` y `layoutSizingHorizontal = 'FILL'`), como ya se hacía con el texto de error; ahora sale en dos líneas y entero
 
 - D12.5 (10/12/26): en «Ayudar a recuperar» el texto de la épica y el botón secundario «Pegar su código» al lado de Ana (fuera la tarjeta del enlace, el «Caduca en 60 minutos» y el «Copiar el enlace»); pantalla nueva «Recuperar con un contacto» (`Ventana · Detalle`, barra «¿Ya tenías cuenta?», pestaña «Cuenta») con la fila «cdc1-9f2c…» y el «Copiar el código» al lado; en «Sin casas» el fantasma «Ya tenía cuenta» debajo del estado vacío; lint con 0 errores, 0 avisos y 0 problemas de estructura y el criterio entero en verde
   · dudas: el criterio busca «Botón · Pegar su código» entre los hijos **directos** del contenido y el Contrato lo ponía dentro de la row «Fila con acción» (un nodo solo tiene un padre): manda el criterio, así que el botón es hijo directo del contenido y se coloca al lado de Ana con posición absoluta, tomando su sitio de la geometría de la fila (no a mano); si el principal prefiere la letra del Contrato, hay que cambiar esa comprobación del criterio, como la de la otra pantalla, que mira «Fila con acción»; el texto de «Ayudar a recuperar» sale entero en cuatro líneas, sin apretar nada
