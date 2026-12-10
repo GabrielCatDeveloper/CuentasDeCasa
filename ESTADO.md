@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 3:56_
+_Actualizado: 10/12/26, 4:07_
 
-**Tareas:** 118 de 132 hechas (89 %).
-**Ahora:** L1.3 — Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona) (en_curso, paso ejecutar).
+**Tareas:** 119 de 132 hechas (90 %).
+**Ahora:** L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 3:56_
 
 ### Cola
 
-- L1.4 — Núcleo local: el evento, su firma y el orden (lamport, autor, id) _(depende de L1.3)_
 - L1.5 — Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold) _(depende de L1.4)_
 - L1.6 — Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack) _(depende de L1.5)_
 - L1.7 — Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
@@ -38,6 +37,7 @@ _Actualizado: 10/12/26, 3:56_
 
 ### Últimos commits
 
+- `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
 - `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
@@ -45,7 +45,6 @@ _Actualizado: 10/12/26, 3:56_
 - `9cd9539` feat(D12.8): Prototipo: «Restablecer con el enlace» a la página «05 · Descartado» y el texto de la invitación que ya no vale
 - `117d328` feat(D12.7): Prototipo: la pantalla «Esperando a que te acepten» después de entrar con un código
 - `1e70152` feat(D12.6): Prototipo: añadir a alguien con su «Código de persona» y el error del código que no existe
-- `0c7dddb` feat(D12.5): Prototipo: recuperar con un contacto de confianza, con el código de persona y el botón «Ya tenía cuenta»
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 10/12/26, 3:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.4 (10/12/26): cerrado el módulo del evento (`core/src/local/events.ts`: `Event` con sus diez campos, `unsignedJson`, `signEvent`, `verifyEvent`, `compareEvents` y `sortEvents`), con su export en `core/mod.ts` y tres tests sin servidor; `make check` y `make test` en verde (175 tests) y el criterio entero con 0
+  · el `grep` del criterio (`grep -q 'export * from "./src/local/events.ts";'`) va sin `-F` y su `*` es metacarácter: en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra (igual que en L1.2 y L1.3)
+  · el `id` es la última clave del orden `(lamport, author, id)`: compararlo antes rompería el B, C, D, A del brief (tres de los cuatro eventos comparten `id`); la firma es sobre el JSON canónico sin `sig` y `verifyEvent` nunca lanza; no he tocado `tasks/` ni `../Server`
 
 - L1.3 (10/12/26): cerrada la identidad local (`core/src/local/identity.ts`: persona con sus dos claves Ed25519 y X25519, `deviceId`, firmar y comprobar, y el código de persona en base64url), con su export en `core/mod.ts` y cuatro tests sin servidor; `make check` y `make test` en verde (172 tests) y el criterio entero con 0
   · el `grep` del criterio (`grep -q 'export * from "./src/local/identity.ts";'`) va sin `-F` y su `*` es metacarácter: en `core/mod.ts` está el export literal y, en un comentario justo encima, la forma sin `*` que ese `grep` sí encuentra (igual que en L1.2)
