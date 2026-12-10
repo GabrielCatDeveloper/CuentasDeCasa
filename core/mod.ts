@@ -79,6 +79,9 @@ export * from "./src/local/join.ts";
 export { type HouseInvite } from "./src/local/join.ts";
 // El export del módulo del buzón (L2.4).
 export * from "./src/local/mailbox.ts";
+// El export del módulo de los pagos de gastos (L4.4): los pagos se pliegan del
+// libro de la casa.
+export * from "./src/local/payments.ts";
 // El export del cliente de popdata (L1.8). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/popdata.ts";

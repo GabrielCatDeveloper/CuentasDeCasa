@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 16:47_
+_Actualizado: 10/12/26, 17:06_
 
-**Tareas:** 148 de 158 hechas (94 %).
-**Ahora:** L4.3 — Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) (en_curso, paso ejecutar).
+**Tareas:** 149 de 160 hechas (93 %).
+**Ahora:** L4.4 — Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,26 +22,27 @@ _Actualizado: 10/12/26, 16:47_
 
 ### Cola
 
-- L4.4 — Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren _(depende de L4.2 L4.3)_
 - L4.5 — Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro _(depende de L4.2 L4.3 L4.4)_
 - L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente _(depende de L4.1 L4.2 L4.3 L4.4)_
 - L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente _(depende de L4.2 L4.3 L4.4 L4.5 L4.6)_
 - L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez _(depende de L4.7)_
 - L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
+- L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
+- L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
+- `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 - `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
 - `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 - `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
 - `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
 - `6752bdd` feat(L3.7): Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave)
 - `7c85d05` feat(L3.6): Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro
-- `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
-- `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
 
 <!-- estado:fin -->
 
@@ -55,6 +56,10 @@ _Actualizado: 10/12/26, 16:47_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.4 (10/12/26): cerrados `core/src/local/payments.ts` (los pagos de gastos: registrar, ver, borrar, confirmar y rechazar, con los `code` del servidor) y `core/tests/local_pagos_test.ts` (ocho tests sin servidor), con el export en `core/mod.ts`
+  · `make check` y `make test` en verde (349 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el módulo nuevo (nada de `core/mod.ts`); por mutación (el previsto, la regla 13, el cargo ya cubierto, el pagador repetido y de fuera, el bote del tesorero, el `not_pending` y el `not_treasurer`) la suite se pone en rojo
+  · dudas: las reglas que son del pago (quién lo registró, si sigue pendiente, la regla 13 y el cargo ya cubierto) necesitan el estado de los pagos: el sexto argumento de `canEmitPayment` es **opcional** (como el `trustedContact` de `canEmit`) y el plegado lo pasa; el brief dice que los cargos de un pago pendiente siguen `planned`, pero L4.2 (ya en el árbol) hace que un pago pendiente también cubra: el cargo sale `paid` con `paymentStatus` "pending"
 
 - L4.3 (10/12/26): cerrados `core/src/local/contributions.ts` (las aportaciones al bote: registrar, ver, cambiar, borrar, confirmar y rechazar, con los `code` del servidor) y `core/tests/local_aportaciones_test.ts` (cinco tests sin servidor), con el export en `core/mod.ts`
   · los cinco casos que pedía el revisor, dentro de los cuatro tests de antes (y el estado vacío, en un test propio): el `contribution_not_found` al decidir una aportación que no existe, el importe que no vale al crear, la rama de `contribution_rejected` (`"rejected"`, con quién la rechazó y cuándo), el `userId` de `contributionOut` (quien aporta, no quien la registra) y el `emptyContributionState` (un estado nuevo cada vez); `make check` y `make test` en verde (341 tests) y el criterio entero con 0, `deno fmt` no ha tocado nada (no ha hecho falta: `deno fmt --check` pasó a la primera)
