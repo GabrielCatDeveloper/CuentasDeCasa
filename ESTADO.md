@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 9:01_
+_Actualizado: 10/12/26, 9:50_
 
-**Tareas:** 130 de 141 hechas (92 %).
-**Ahora:** L2.4 — Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes (en_curso, paso ejecutar).
+**Tareas:** 131 de 141 hechas (93 %).
+**Ahora:** L2.5 — Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 9:01_
 
 ### Cola
 
-- L2.5 — Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación) _(depende de L2.1 L2.4)_
 - L2.6 — Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed) _(depende de L2.2 L2.5)_
 - L2.7 — Núcleo local: entrar en una casa con el código de persona y con el código de invitación _(depende de L2.1 L2.2 L2.4)_
 - L2.8 — Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio) _(depende de L2.3 L2.4 L2.5 L2.7)_
@@ -35,6 +34,7 @@ _Actualizado: 10/12/26, 9:01_
 
 ### Últimos commits
 
+- `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
 - `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
 - `40ee0b9` feat(L2.2): Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave
 - `c8737c3` feat(L2.1): Núcleo local: los tres libros con clave (house con épocas, me derivado y pair con X25519) y el paquete cifrado
@@ -42,7 +42,6 @@ _Actualizado: 10/12/26, 9:01_
 - `912ea3c` feat(L1.10): El README del núcleo con la parte local y el ESTADO al día
 - `133b65a` feat(L1.9): Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón)
 - `16e10b4` feat(L1.8): Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores)
-- `c3b2faf` feat(L1.7): Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 10/12/26, 9:01_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L2.5 (10/12/26): cerrado el intento 2 con la corrección del revisor: el test «la contrasena vieja no abre el archivo nuevo» comprueba ahora la identidad que `enterWithFile` **guarda** en el almacén del dispositivo nuevo (que no es `null`, con el `personId` de siempre y un `deviceId` distinto) y que el dispositivo que no ha podido entrar **no** guarda nada
+  · `make check` y `make test` en verde (246 tests) y el criterio entero con 0; por mutación (quitando el `saveIdentity` de `enterWithFile`) la suite se pone en rojo; `deno fmt` no ha tocado `core/mod.ts`
+  · dudas: las de antes (el `Account` de la cuenta del dispositivo choca con el `Account` del resumen de la cuenta personal del servidor: lo resuelve un export explícito en `core/mod.ts`; el sobre del dispositivo lleva la clave de persona y los datos de la cuenta, y el archivo deriva su sal del nombre y de la fecha)
 
 - L2.4 (10/12/26): cerrado el intento 2 con la corrección del revisor: `requestSummaries` devuelve **1** si ha mandado algo (y 0 si no), no el número de trozos de destinatarios (con 120 miembros sigue mandando los tres `put`, pero el resumen es uno); el test «los destinatarios se trocean» lo comprueba
   · `make check` y `make test` en verde (241 tests) y el criterio entero con 0; por mutación (devolver los trozos en vez de 1) el test se pone en rojo; `deno fmt` no ha tocado `core/mod.ts`

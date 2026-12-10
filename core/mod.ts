@@ -13,6 +13,13 @@ export * from "./src/houses.ts";
 export * from "./src/history.ts";
 export * from "./src/http.ts";
 export * from "./src/invites.ts";
+// El export del módulo de la cuenta (L2.5). Es el primero de los módulos
+// locales por orden alfabético.
+export * from "./src/local/account.ts";
+// El `Account` de la cuenta del dispositivo y el `Account` del resumen de la
+// cuenta personal (el del servidor) se llaman igual: el export explícito
+// manda sobre el `export *`, así que desde aquí sale el de la cuenta.
+export { type Account } from "./src/local/account.ts";
 // El export del módulo del libro (L1.5). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/book.ts";
