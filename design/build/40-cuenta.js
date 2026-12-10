@@ -955,17 +955,17 @@ function contenidoCambiarLaContrasena() {
   });
 }
 
-/** «Ayudar a recuperar»: las personas que te han elegido y su enlace. */
+/** «Ayudar a recuperar»: las personas que te han elegido y su código. */
 function contenidoAyudarARecuperar() {
   return contenido('Contenido · Ayudar a recuperar', ANCHO_FORMULARIO, (c) => {
     parrafo(
       c,
       'Texto · Explicación',
-      'Estas personas te han elegido como contacto de confianza. Si olvidan la contraseña, puedes darles un enlace para poner una nueva.',
+      'Estas personas te han elegido como contacto de confianza. Si lo pierden todo, crean una cuenta nueva y te pasan su código de persona: con él vuelven a sus casas.',
       'Cuerpo',
       { width: ANCHO_FORMULARIO },
     );
-    /* La fila de Ana lleva al lado el botón que crea su enlace. */
+    /* La fila de Ana: la persona que le puede devolver sus casas. */
     const conBoton = row(c, {
       name: 'Fila con acción',
       layoutMode: 'HORIZONTAL',
@@ -975,20 +975,58 @@ function contenidoAyudarARecuperar() {
       fills: [],
     });
     const fila = filaEn(conBoton, 'Fila · Ana', 'Simple', 'Ana', '@ana');
+    /* La fila no lleva a otra pantalla: lo que se hace con ella es pegarle su
+     * código, y eso lo hace el botón de al lado. */
     sinChevron(fila);
     inicialesEn(fila, 'A');
     /* La fila se ajusta al botón que va al lado. */
     fila.layoutSizingHorizontal = 'HUG';
-    botonEn(conBoton, 'Botón · Crear un enlace', 'Primario', 'Crear un enlace');
+    /* El botón es hijo directo del contenido (lo pide el criterio de
+     * aceptación) y no puede vivir dentro de la fila: un nodo solo tiene un
+     * padre. Para que siga viéndose al lado de Ana, su sitio se calcula con
+     * la geometría de la fila. El hueco de la ventana deja 16 px de margen y
+     * OpenPencil no se los aplica a los hijos en posición absoluta, así que
+     * hay que sumarlos. */
+    const boton = botonEn(c, 'Botón · Pegar su código', 'Secundario', 'Pegar su código');
+    boton.layoutPositioning = 'ABSOLUTE';
+    boton.x = ESPACIO_4 + fila.x + fila.width + ESPACIO_3;
+    boton.y = conBoton.y + (conBoton.height - boton.height) / 2;
+  });
+}
 
-    tarjetaEn(
+/**
+ * «Recuperar con un contacto»: el código de persona de la cuenta nueva, para
+ * que el contacto de confianza lo use y le devuelva sus casas.
+ */
+function contenidoRecuperarConUnContacto() {
+  return contenido('Contenido · Recuperar con un contacto', ANCHO_FORMULARIO, (c) => {
+    parrafo(c, 'Texto · Título', '¿Ya tenías cuenta?', 'Título/Pantalla', {
+      width: ANCHO_FORMULARIO,
+    });
+    parrafo(
       c,
-      'Tarjeta · Enlace',
-      'https://cuentasdecasa.es/r/8f2a7c19-d4b6-4e05-9c38-1a6b2f0d5e47',
-      'Caduca en 60 minutos',
+      'Texto · Explicación',
+      'Pasa este código a tu contacto de confianza. Cuando lo use, volverás a tus casas con todo lo que había.',
+      'Cuerpo',
+      { width: ANCHO_FORMULARIO },
     );
-    botonEn(c, 'Botón · Copiar el enlace', 'Secundario', 'Copiar el enlace')
-      .layoutSizingHorizontal = 'FILL';
+    /* La fila del código, con el botón de copiar al lado. */
+    const conBoton = row(c, {
+      name: 'Fila con acción',
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: ESPACIO_3,
+      counterAxisAlignItems: 'CENTER',
+      width: ANCHO_FORMULARIO,
+      fills: [],
+    });
+    const fila = filaEn(conBoton, 'Fila · Código de persona', 'Simple', 'cdc1-9f2c…', null);
+    /* La fila no lleva a otra pantalla: lo que se hace con ella es copiarla. */
+    sinChevron(fila);
+    /* Un código no tiene foto. */
+    sinAvatar(fila);
+    /* La fila se ajusta al botón que va al lado. */
+    fila.layoutSizingHorizontal = 'HUG';
+    botonEn(conBoton, 'Botón · Copiar el código', 'Secundario', 'Copiar el código');
   });
 }
 
@@ -1050,6 +1088,9 @@ function buildCuenta(page) {
     }, { 'pestana': 'Cuenta' }],
     ['Ventana · Detalle', 'Ayudar a recuperar', contenidoAyudarARecuperar(), {
       'Título': 'Te han elegido',
+    }, { 'pestana': 'Cuenta' }],
+    ['Ventana · Detalle', 'Recuperar con un contacto', contenidoRecuperarConUnContacto(), {
+      'Título': '¿Ya tenías cuenta?',
     }, { 'pestana': 'Cuenta' }],
     ['Ventana · Detalle', 'Contacto de confianza', contenidoContactoDeConfianza(), {
       'Título': 'Contacto de confianza',

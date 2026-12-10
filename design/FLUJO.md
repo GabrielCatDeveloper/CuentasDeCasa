@@ -15,6 +15,7 @@ mano. Para recorrerlo con las flechas, abre [`flujo.html`](flujo.html) en el nav
 - [10 · Cambiar un gasto](#10-cambiar-un-gasto)
 - [10b · Corregir el nombre de algo pagado](#10b-corregir-el-nombre-de-algo-pagado)
 - [11 · Lo que te toca y los saldos](#11-lo-que-te-toca-y-los-saldos)
+- [12 · Recuperar la cuenta con un contacto de confianza](#12-recuperar-la-cuenta-con-un-contacto-de-confianza)
 - [13 · Roles, tesorero y salir de una casa](#13-roles-tesorero-y-salir-de-una-casa)
 - [14 · Una invitación que ya no vale](#14-una-invitacion-que-ya-no-vale)
 - [15 · Le presto dinero a alguien que no usa la app](#15-le-presto-dinero-a-alguien-que-no-usa-la-app)
@@ -324,6 +325,29 @@ Lo pagado no cambia; solo se puede corregir el nombre, y lo aprueba otra persona
 [![Devolver lo que sobra](vistas/miniaturas/devolver-lo-que-sobra.png)](vistas/pantallas/devolver-lo-que-sobra.png)
 
 
+## 12 · Recuperar la cuenta con un contacto de confianza
+
+**1. Contacto de confianza** — Antes de nada, Ana elige a Bea como contacto de confianza.
+
+[![Contacto de confianza](vistas/miniaturas/contacto-de-confianza.png)](vistas/pantallas/contacto-de-confianza.png)
+
+**2. Sin casas** — Ana lo ha perdido todo: crea una cuenta nueva y pulsa «Ya tenía cuenta».
+
+[![Sin casas](vistas/miniaturas/sin-casas.png)](vistas/pantallas/sin-casas.png)
+
+**3. Recuperar con un contacto** — Copia su código y se lo pasa a Bea.
+
+[![Recuperar con un contacto](vistas/miniaturas/recuperar-con-un-contacto.png)](vistas/pantallas/recuperar-con-un-contacto.png)
+
+**4. Ayudar a recuperar** — Bea pulsa «Pegar su código» en la fila de Ana.
+
+[![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
+
+**5. Mis casas** — Ana vuelve a estar en «Piso Gràcia», con todo lo que había.
+
+[![Mis casas](vistas/miniaturas/mis-casas.png)](vistas/pantallas/mis-casas.png)
+
+
 ## 13 · Roles, tesorero y salir de una casa
 
 **1. Miembros** — Ana pulsa en Bea: desde su ficha le cambia el rol o la quita de la casa.
@@ -480,18 +504,9 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 
 ## Recorridos pendientes
 
-- **12 · Recuperar la cuenta con un contacto de confianza**: faltan Recuperar con un contacto
 - **17 · Invitar a Carlos con un código**: faltan Esperando a que te acepten
 
 ## Pantallas que no están en ningún recorrido
-
-**Ayudar a recuperar**
-
-[![Ayudar a recuperar](vistas/miniaturas/ayudar-a-recuperar.png)](vistas/pantallas/ayudar-a-recuperar.png)
-
-**Contacto de confianza**
-
-[![Contacto de confianza](vistas/miniaturas/contacto-de-confianza.png)](vistas/pantallas/contacto-de-confianza.png)
 
 **Código de invitación**
 

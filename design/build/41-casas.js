@@ -254,6 +254,11 @@ function contenidoSinCasas() {
     if (texto) texto.characters = 'Crea una o pásale tu id a quien ya tenga una para que te añada.';
     const boton = vacio.findOne((x) => x.name === 'Botón · Estado vacío');
     if (boton) ponerTextoDeBoton(boton, 'Crear una casa');
+    /* Quien ya tenía cuenta no viene a crear una casa: viene a recuperarla con
+     * un contacto de confianza. El botón va debajo del estado vacío, que es
+     * lo que se ve primero. */
+    botonEn(c, 'Botón · Ya tenía cuenta', 'Fantasma', 'Ya tenía cuenta')
+      .layoutSizingHorizontal = 'FILL';
   });
 }
 
