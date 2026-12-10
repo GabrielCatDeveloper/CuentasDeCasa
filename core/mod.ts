@@ -56,6 +56,13 @@ export * from "./src/local/sealedbox.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/store.ts";
 export * from "./src/local/store.ts";
+// El export del módulo del contacto de confianza (L2.6).
+export * from "./src/local/trusted.ts";
+// El `TrustedContact` del contacto de confianza local (el `personId` o `null`)
+// y el `TrustedContact` del resumen de la cuenta personal (el del servidor, con
+// id, nombre de usuario y nombre) se llaman igual: el export explícito manda
+// sobre el `export *`, así que desde aquí sale el del contacto local.
+export { type TrustedContact } from "./src/local/trusted.ts";
 // El export del módulo de la sincronización directa (L2.3).
 export * from "./src/local/sync.ts";
 export * from "./src/me.ts";

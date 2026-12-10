@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 9:50_
+_Actualizado: 10/12/26, 10:20_
 
-**Tareas:** 131 de 141 hechas (93 %).
-**Ahora:** L2.5 — Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación) (en_curso, paso ejecutar).
+**Tareas:** 132 de 141 hechas (94 %).
+**Ahora:** L2.6 — Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 9:50_
 
 ### Cola
 
-- L2.6 — Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed) _(depende de L2.2 L2.5)_
 - L2.7 — Núcleo local: entrar en una casa con el código de persona y con el código de invitación _(depende de L2.1 L2.2 L2.4)_
 - L2.8 — Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio) _(depende de L2.3 L2.4 L2.5 L2.7)_
 - L2.9 — El README del núcleo con la sincronización y el acceso, y el ESTADO al día _(depende de L2.8)_
@@ -34,6 +33,7 @@ _Actualizado: 10/12/26, 9:50_
 
 ### Últimos commits
 
+- `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
 - `80aa640` feat(L2.4): Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes
 - `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
 - `40ee0b9` feat(L2.2): Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave
@@ -41,7 +41,6 @@ _Actualizado: 10/12/26, 9:50_
 - `1e27da5` plan(L2): Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa
 - `912ea3c` feat(L1.10): El README del núcleo con la parte local y el ESTADO al día
 - `133b65a` feat(L1.9): Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón)
-- `16e10b4` feat(L1.8): Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores)
 
 <!-- estado:fin -->
 
@@ -55,6 +54,10 @@ _Actualizado: 10/12/26, 9:50_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L2.6 (10/12/26): cerrado el intento 2 con las dos correcciones del revisor: el `lamport` y el `seq` del `person_rekeyed` salen ahora de **todos** los eventos guardados (ya no del `merge` del libro, que deja fuera al que creó la casa) y hay un test nuevo de quien firma sin haber creado la casa, que pliega el libro **guardado**
+  · `make check` y `make test` en verde (250 tests) y el criterio entero con 0; por mutación (metiendo el `lamport=1`) la suite se pone en rojo; `deno fmt` no ha tocado `core/mod.ts`
+  · dudas: el `TrustedContact` local choca con el del servidor (`core/src/types.ts`): lo resuelve un export explícito en `core/mod.ts` (como el `Account` de L2.5); `foldHouse` (L2.2) solo acepta el `person_rekeyed` de un admin (no sabe el contacto de confianza), así que el de un contacto que no es admin lo rechaza al plegar
 
 - L2.5 (10/12/26): cerrado el intento 2 con la corrección del revisor: el test «la contrasena vieja no abre el archivo nuevo» comprueba ahora la identidad que `enterWithFile` **guarda** en el almacén del dispositivo nuevo (que no es `null`, con el `personId` de siempre y un `deviceId` distinto) y que el dispositivo que no ha podido entrar **no** guarda nada
   · `make check` y `make test` en verde (246 tests) y el criterio entero con 0; por mutación (quitando el `saveIdentity` de `enterWithFile`) la suite se pone en rojo; `deno fmt` no ha tocado `core/mod.ts`
