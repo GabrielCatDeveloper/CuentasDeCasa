@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 7:28_
+_Actualizado: 10/12/26, 8:09_
 
-**Tareas:** 128 de 141 hechas (91 %).
-**Ahora:** L2.2 — Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave (en_curso, paso ejecutar).
+**Tareas:** 129 de 141 hechas (91 %).
+**Ahora:** L2.3 — Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 7:28_
 
 ### Cola
 
-- L2.3 — Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización _(depende de L2.1 L2.2)_
 - L2.4 — Núcleo local: el buzón (paquetes a los miembros, troceado, ack) y los resúmenes _(depende de L2.1 L2.3)_
 - L2.5 — Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación) _(depende de L2.1 L2.4)_
 - L2.6 — Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed) _(depende de L2.2 L2.5)_
@@ -37,6 +36,7 @@ _Actualizado: 10/12/26, 7:28_
 
 ### Últimos commits
 
+- `40ee0b9` feat(L2.2): Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave
 - `c8737c3` feat(L2.1): Núcleo local: los tres libros con clave (house con épocas, me derivado y pair con X25519) y el paquete cifrado
 - `1e27da5` plan(L2): Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa
 - `912ea3c` feat(L1.10): El README del núcleo con la parte local y el ESTADO al día
@@ -44,7 +44,6 @@ _Actualizado: 10/12/26, 7:28_
 - `16e10b4` feat(L1.8): Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores)
 - `c3b2faf` feat(L1.7): Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - `634a9f6` feat(L1.6): Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack)
-- `df9ed10` feat(L1.5): Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold)
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 10/12/26, 7:28_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L2.3 (10/12/26): cerrado el intento 3 con los dos tests que faltaban del revisor: el orden `(lamport, author, id)` con los relojes lógicos intercalados de dos autores, y un mensaje `{"t":"events"}` por libro con dos libros
+  · por mutación (sin el `sortEvents` de lo que falta, sin el de los que entran y metiendo todos los libros en un solo mensaje) la suite se pone en rojo; `make check` y `make test` en verde (231 tests) y el criterio entero con 0
+  · dudas: sigue la del intento 1 (en «cada lado manda lo que le falta» los lados están invertidos respecto al brief: los que tienen los eventos son los que los mandan); `deno fmt` no ha tocado `core/mod.ts`
 
 - L2.2 (10/12/26): cerrado `core/src/local/house.ts` (el estado de la casa, `foldHouse`, `canEmit`, `needsRotation` y `sealHouseKeyFor`) con su export en `core/mod.ts` y doce tests sin servidor; `make check` y `make test` en verde (218 tests) y el criterio entero con 0
   · cerrado el intento 1 con ocho tests nuevos: `member_joined`, `invite_created`, `invite_used`, `person_rekeyed`, el `kind` desconocido (`unknown_kind`), un segundo `house_created` (`not_creator`) y la rama del contacto de confianza de `canEmit`; por mutación (las siete ramas que el revisor encontró) la suite se pone en rojo

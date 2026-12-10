@@ -17,6 +17,8 @@ export * from "./src/invites.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/book.ts";
 export * from "./src/local/book.ts";
+// El export del módulo del canal directo (L2.3).
+export * from "./src/local/channel.ts";
 // El export del módulo de los libros con clave (L2.1).
 export * from "./src/local/books.ts";
 export * from "./src/local/crypto.ts";
@@ -45,6 +47,8 @@ export * from "./src/local/sealedbox.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/store.ts";
 export * from "./src/local/store.ts";
+// El export del módulo de la sincronización directa (L2.3).
+export * from "./src/local/sync.ts";
 export * from "./src/me.ts";
 export * from "./src/members.ts";
 export * from "./src/money.ts";
