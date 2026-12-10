@@ -1,7 +1,7 @@
 ---
 id: L1
 titulo: Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
-estado: pendiente
+estado: hecha
 quien: m3
 depende: F11
 intentos: 0
