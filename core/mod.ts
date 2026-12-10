@@ -20,6 +20,9 @@ export * from "./src/local/account.ts";
 // cuenta personal (el del servidor) se llaman igual: el export explícito
 // manda sobre el `export *`, así que desde aquí sale el de la cuenta.
 export { type Account } from "./src/local/account.ts";
+// El export del módulo de los saldos de la casa (L4.6): el saldo de cada uno,
+// la caja del bote, el estado de los gastos y el resumen del mes.
+export * from "./src/local/balances.ts";
 // El export del módulo del libro (L1.5). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/book.ts";

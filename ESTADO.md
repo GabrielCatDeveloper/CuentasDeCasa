@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 17:51_
+_Actualizado: 10/12/26, 18:30_
 
-**Tareas:** 150 de 160 hechas (94 %).
-**Ahora:** L4.5 — Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro (en_curso, paso ejecutar).
+**Tareas:** 151 de 160 hechas (94 %).
+**Ahora:** L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 17:51_
 
 ### Cola
 
-- L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente _(depende de L4.1 L4.2 L4.3 L4.4)_
 - L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente _(depende de L4.2 L4.3 L4.4 L4.5 L4.6)_
 - L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez _(depende de L4.7)_
 - L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
@@ -34,6 +33,7 @@ _Actualizado: 10/12/26, 17:51_
 
 ### Últimos commits
 
+- `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
 - `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
 - `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
 - `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
@@ -41,7 +41,6 @@ _Actualizado: 10/12/26, 17:51_
 - `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 - `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
 - `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
-- `6752bdd` feat(L3.7): Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave)
 
 <!-- estado:fin -->
 
@@ -55,6 +54,10 @@ _Actualizado: 10/12/26, 17:51_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.6 (10/12/26): cerrado el intento 2 con las dos correcciones del revisor: los pagos de una persona se ordenan por `paidAt` y luego por `createdAt` (como el servidor) y el pago que cubre un cargo sale del **propio cargo** (`paymentId`, `paymentStatus`, `pendingChargesCents` y `unpaidChargesCents`), así que el estado de los gastos y el saldo no se contradicen; tres tests nuevos lo comprueban
+  · `make check` y `make test` en verde (361 tests) y el criterio entero con 0; `deno fmt` no ha tocado nada (nada de `core/mod.ts`); los tres tests nuevos se ponen en rojo con la lógica de antes
+  · dudas: el `BalanceState` del brief no lleva lo que el detalle necesita (el id, la nota y las fechas de las aportaciones; el id, el día y el `createdAt` de los pagos), así que he añadido `contributionsDetail`, `paymentsDetail` y `paymentCreatedAt`; el reductor de los cargos (L4.2) **lee** los eventos de los pagos sin validarlos, así que un pago que L4.4 rechaza (p. ej. de alguien que no es miembro) deja el cargo pagado y a la persona cargada: aquí el estado de los gastos y el saldo dicen lo mismo (lo que manda es el cargo), pero el cargo no lo valida L4.6
 
 - L4.5 (10/12/26): cerrado el intento 2 con las tres correcciones del revisor: los tests comprueban ahora que el `chargeId` del cargo suelto sea `suelto:<YYYY-MM>` y que en el reparto solo haya gente de la casa, y el módulo ya no construye el pago (el de la compra es el del estado de los pagos, L4.4)
   · `make check` y `make test` en verde (353 tests) y el criterio entero con 0; `deno fmt` no ha tocado nada (nada de `core/mod.ts`); por mutación (el `chargeId`, la casa en los pesos y en el permiso, el bote del tesorero, la suma de los pagadores, el reparto solo de los `assigned`, el pagador repetido y el de fuera, y el cargo que cubre el pago) los tests se ponen en rojo
