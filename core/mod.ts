@@ -33,6 +33,9 @@ export * from "./src/local/books.ts";
 export * from "./src/local/charges.ts";
 // El export del cliente local (L3.6): la API sobre el libro de la casa.
 export * from "./src/local/client.ts";
+// El export del módulo de las aportaciones al bote (L4.3): las aportaciones se
+// pliegan del libro de la casa.
+export * from "./src/local/contributions.ts";
 export * from "./src/local/crypto.ts";
 // El export del módulo del saldo, la caja del bote y el reparto de las partes (L4.1).
 export * from "./src/local/domain/balance.ts";

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 15:38_
+_Actualizado: 10/12/26, 16:47_
 
-**Tareas:** 147 de 158 hechas (93 %).
-**Ahora:** L4.2 — Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen (en_curso, paso ejecutar).
+**Tareas:** 148 de 158 hechas (94 %).
+**Ahora:** L4.3 — Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 15:38_
 
 ### Cola
 
-- L4.3 — Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) _(depende de L4.1)_
 - L4.4 — Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren _(depende de L4.2 L4.3)_
 - L4.5 — Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro _(depende de L4.2 L4.3 L4.4)_
 - L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente _(depende de L4.1 L4.2 L4.3 L4.4)_
@@ -35,6 +34,7 @@ _Actualizado: 10/12/26, 15:38_
 
 ### Últimos commits
 
+- `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
 - `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 - `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
 - `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
@@ -42,7 +42,6 @@ _Actualizado: 10/12/26, 15:38_
 - `7c85d05` feat(L3.6): Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro
 - `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
 - `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
-- `4d611f5` feat(L3.3): Núcleo local: el catálogo de gastos de la casa y el reparto asignado
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 10/12/26, 15:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.3 (10/12/26): cerrados `core/src/local/contributions.ts` (las aportaciones al bote: registrar, ver, cambiar, borrar, confirmar y rechazar, con los `code` del servidor) y `core/tests/local_aportaciones_test.ts` (cinco tests sin servidor), con el export en `core/mod.ts`
+  · los cinco casos que pedía el revisor, dentro de los cuatro tests de antes (y el estado vacío, en un test propio): el `contribution_not_found` al decidir una aportación que no existe, el importe que no vale al crear, la rama de `contribution_rejected` (`"rejected"`, con quién la rechazó y cuándo), el `userId` de `contributionOut` (quien aporta, no quien la registra) y el `emptyContributionState` (un estado nuevo cada vez); `make check` y `make test` en verde (341 tests) y el criterio entero con 0, `deno fmt` no ha tocado nada (no ha hecho falta: `deno fmt --check` pasó a la primera)
+  · dudas: las reglas que son de la aportación (quién la registró, si sigue pendiente, la regla 13) necesitan el estado de las aportaciones, que el cuarto argumento del brief no trae: el quinto de `canEmitContribution` es **opcional** (como el `trustedContact` de `canEmit` en `house.ts`) y el plegado lo pasa
 
 - L4.2 (10/12/26): cerrados `core/src/local/charges.ts` (los cargos se calculan al plegar, con el id `<expenseId>:<YYYY-MM>`, y lo que los pagos les hacen) y `core/tests/local_cargos_test.ts` (once tests sin servidor), con el export en `core/mod.ts`
   · `make check` y `make test` en verde (336 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el módulo nuevo (nada de `core/mod.ts`); por mutación (el `isDue`, el gasto desactivado, el id, el importe real, el reparto congelado, el previsto guardado, el rechazo y el orden de las partes) la suite se pone en rojo
