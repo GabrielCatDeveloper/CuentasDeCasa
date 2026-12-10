@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 6:03_
+_Actualizado: 10/12/26, 6:22_
 
-**Tareas:** 123 de 132 hechas (93 %).
-**Ahora:** L1.8 — Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores) (en_curso, paso ejecutar).
+**Tareas:** 124 de 132 hechas (94 %).
+**Ahora:** L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 6:03_
 
 ### Cola
 
-- L1.9 — Tests del cliente de popdata contra el servidor de verdad en Docker (registro, dos dispositivos, señal y buzón) _(depende de L1.7 L1.8)_
 - L1.10 — El README del núcleo con la parte local y el ESTADO al día _(depende de L1.9)_
 - L2 — Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa _(depende de L1)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
@@ -33,6 +32,7 @@ _Actualizado: 10/12/26, 6:03_
 
 ### Últimos commits
 
+- `16e10b4` feat(L1.8): Núcleo local: el cliente de popdata-server por WebSocket (saludo, señal, buzón, TURN y errores)
 - `c3b2faf` feat(L1.7): Docker: el servicio popdata en el compose, las claves de desarrollo y el helper de invitaciones
 - `634a9f6` feat(L1.6): Núcleo local: la interfaz Store y el MemoryStore (identidad, claves, eventos y pendientes de ack)
 - `df9ed10` feat(L1.5): Núcleo local: el libro en memoria (append, merge, versions, missingFor y fold)
@@ -40,7 +40,6 @@ _Actualizado: 10/12/26, 6:03_
 - `63cf0b1` feat(L1.3): Núcleo local: la identidad (persona, dispositivo, firmar y el código de persona)
 - `f1fdd87` feat(L1.2): Núcleo local: la caja sellada para una persona (X25519 efímera + HKDF + sobre)
 - `1d7e7b2` feat(L1.1): Núcleo local: las tres dependencias @noble, el sobre v1, HKDF, el JSON canónico y PBKDF2
-- `e770395` plan(L1): Épica · Base local: identidad, cifrado, eventos y libros, almacén en memoria y el cliente de popdata-server
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 10/12/26, 6:03_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L1.9 (10/12/26): cerrados los seis tests del cliente de popdata contra el servidor de verdad (`core/tests/local_popdata_servidor_test.ts`): registro con invitación, `invite_required` sin ella, la misma persona en dos dispositivos (el buzón le llega a los dos, también al que se conecta después, y el que confirma no se la quita al otro), señal, buzón que se entrega y se confirma y `not_encrypted`; cada test con sus propias personas e invitaciones
+  · ninguna comprobación depende de una espera: se espera a los avisos (`events()`) o a las promesas; para que el `ack` esté aplicado antes del `fetch` siguiente se manda un `ping` (el protocolo va en orden por conexión); el helper `espera` del contrato solo se usa en la limpieza
+  · `make check` y `make test` en verde (202 tests) y el criterio entero con 0; queda L1.10 (el README del núcleo y el ESTADO)
 
 - L1.8 (10/12/26): cerrada la corrección del revisor del intento 3: las operaciones que esperan respuesta (`put`, `fetch`, `turn`, `ping`) se **encolan** (una en vuelo, las demás en la cola, en orden), así que dos `fetch` seguidos ya no se pisan y ninguna promesa se queda colgada; el `error` del servidor va a la que está en vuelo y, si no hay ninguna, se guarda y lo lanza la siguiente que espera
   · el cliente (`core/src/local/popdata.ts`) con su cola de peticiones y sus doce tests sin red (`core/tests/local_popdata_test.ts`), entre ellos «las operaciones que esperan respuesta se encolan» (con un plazo, para que si una promesa se cuelga el test se ponga rojo en vez de esperar para siempre) y «un error del servidor rompe la operación que espera»; `make check` y `make test` en verde (196 tests) y el criterio entero con 0
