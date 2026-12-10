@@ -100,6 +100,137 @@ Los tests contra el servidor de verdad (en Docker) están en
 `core/tests/local_popdata_servidor_test.ts`; el helper que firma las invitaciones, en
 `core/tests/popdata.ts`.
 
+## La sincronización y el acceso
+
+La sincronización entre dispositivos y el acceso a la cuenta: los libros con clave (de casa, propios
+y de pareja), los eventos de la casa y sus épocas, el canal directo, el buzón y los resúmenes, la
+cuenta con su archivo de recuperación, el contacto de confianza y entrar en una casa.
+
+### Los libros con clave
+
+`core/src/local/books.ts`
+
+Los tres libros: `house:<houseId>` (una clave aleatoria de 32 bytes, con **épocas**),
+`me:<personId>` (derivada de la clave de persona con HKDF e `info` `"cdc-me-v1"`) y `pair:<a>:<b>`
+(el secreto compartido X25519 + HKDF, `info` `"cdc-pair-v1"`).
+
+| Función                                  | Qué hace                                                    |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| `houseBookName(houseId)`                 | El nombre del libro de una casa.                            |
+| `meBookName(personId)`                   | El nombre del libro propio de una persona.                  |
+| `pairBookName(a, b)`                     | El nombre del libro de pareja (el menor primero).           |
+| `meBookKey(person)`                      | La clave del libro propio, derivada de su clave de persona. |
+| `pairBookKey(person, other)`             | La clave del libro de pareja, con el secreto compartido.    |
+| `newHouseKey()`                          | Una clave de casa nueva (32 bytes).                         |
+| `packageAad(book, epoch)`                | El AAD del paquete: `"cdc-v1\|<book>\|<epoch>"`.            |
+| `sealPackage(pkg, key)`                  | Cierra un paquete.                                          |
+| `openPackage(sobre, key, book, epoch)`   | Abre un paquete.                                            |
+| `openPackageWithKeys(sobre, keys, book)` | Abre un paquete probando claves (la más nueva primero).     |
+
+### La casa y sus eventos
+
+`core/src/local/house.ts`
+
+El estado plegado de una casa (sus miembros y su época de clave) y las reglas de quién puede emitir
+cada evento: solo un **admin** añade, quita, rota la clave y crea invitaciones; el único admin no se
+puede quitar (`last_admin`); `member_left` lo puede hacer un miembro; `person_rekeyed` lo puede
+firmar un admin o el contacto de confianza.
+
+| Función                                               | Qué hace                                                    |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| `emptyHouseState()`                                   | El estado de una casa antes de plegar nada.                 |
+| `foldHouse(book)`                                     | Plega el libro de la casa y devuelve su estado.             |
+| `canEmit(state, kind, author, data, trustedContact?)` | Si quien firma puede emitir ese evento: `true` o su `code`. |
+| `needsRotation(lastRotationAt, now)`                  | Si la clave hay que rotarla (cada 30 días).                 |
+| `sealHouseKeyFor(key, member)`                        | La clave de casa, sellada para un miembro.                  |
+
+### El canal directo
+
+`core/src/local/channel.ts`
+
+El canal entre dos dispositivos: `send`, `onMessage` y `close`. En el navegador será un
+`RTCDataChannel`; en los tests, un canal **en memoria**.
+
+| Función                    | Qué hace                      |
+| -------------------------- | ----------------------------- |
+| `createMemoryChannel()`    | Un canal en memoria (suelto). |
+| `connectChannels(a, b)`    | Conecta dos canales.          |
+| `disconnectChannels(a, b)` | Los desconecta.               |
+
+### La sincronización directa
+
+`core/src/local/sync.ts`
+
+Al abrirse el canal, cada lado dice sus `versions()` por libro y el otro le manda lo que le falta.
+
+| Función                      | Qué hace                    |
+| ---------------------------- | --------------------------- |
+| `createSyncEngine(options?)` | El motor de sincronización. |
+
+### El buzón y los resúmenes
+
+`core/src/local/mailbox.ts`
+
+Al crear eventos, un paquete para **todos los miembros** del libro y **para sí mismo** (sus otros
+dispositivos), troceado a **50 destinatarios** y **1 MiB**. Al recibir: abrir, `merge`, guardar y
+**luego** `ack`; lo que no abre ninguna clave se guarda aparte **sin `ack`**. Los **resúmenes** van
+al conectarse y **una vez al día**.
+
+| Función                       | Qué hace                                  |
+| ----------------------------- | ----------------------------------------- |
+| `splitRecipients(recipients)` | Trocea los destinatarios en trozos de 50. |
+| `createMailbox(options)`      | El buzón.                                 |
+
+### La cuenta
+
+`core/src/local/account.ts`
+
+La cuenta vive en el dispositivo: la contraseña cifra en el dispositivo la clave de persona
+(PBKDF2 + sobre) y el **archivo de recuperación**; no viaja a ningún sitio.
+
+| Función                                      | Qué hace                                                    |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `createAccount(input, deps)`                 | Crea la persona y el dispositivo, y se registra en popdata. |
+| `unlock(password, deps)`                     | Desbloquea el dispositivo con la contraseña.                |
+| `lock(deps)`                                 | Bloquea el dispositivo.                                     |
+| `changePassword(current, next, deps)`        | Cambia la contraseña (el archivo viejo sigue valiendo).     |
+| `personCode(deps)`                           | El código de persona de este dispositivo.                   |
+| `recoveryFile(password, houses, deps)`       | El texto del archivo de recuperación.                       |
+| `parseRecoveryFile(text)`                    | Lee el archivo de recuperación (o `null`).                  |
+| `recoveryFileIsStale(downloadedAt, changes)` | Si el archivo se ha quedado viejo.                          |
+| `enterWithFile(text, password, deps)`        | Entra en un dispositivo nuevo con el archivo.               |
+
+### El contacto de confianza
+
+`core/src/local/trusted.ts`
+
+Solo se puede elegir a alguien **con quien se comparte casa** (`not_housemate`). Quien ayuda firma
+`person_rekeyed` en las casas compartidas y, si es admin, en las demás.
+
+| Función                             | Qué hace                                               |
+| ----------------------------------- | ------------------------------------------------------ |
+| `createMemoryVault()`               | Dónde se guarda el contacto de confianza (en memoria). |
+| `setTrustedContact(personId, deps)` | Elige (o quita) el contacto de confianza.              |
+| `trustedContactOf(deps)`            | Quién es el contacto de confianza.                     |
+| `helpRecover(personCode, deps)`     | Ayuda a recuperar la cuenta: firma `person_rekeyed`.   |
+
+### Entrar en una casa
+
+`core/src/local/join.ts`
+
+Con el **código de persona** (solo un admin: `member_added`) o con un **código de invitación**
+(`invite_created`, `invite_used`, `member_joined`): quien entra queda **esperando** hasta que el
+primer dispositivo del admin lo acepta.
+
+| Función                                 | Qué hace                                             |
+| --------------------------------------- | ---------------------------------------------------- |
+| `normalizeInviteCode(code)`             | Normaliza el código de invitación.                   |
+| `addByPersonCode(houseId, code, deps)`  | Añade a alguien con su código de persona.            |
+| `createInvite(houseId, options?, deps)` | Crea una invitación (el código sale una sola vez).   |
+| `joinWithInvite(code, deps)`            | Entra con un código de invitación (queda esperando). |
+
+Los tests contra el servidor de verdad (en Docker) están en `core/tests/local_escenario_test.ts`.
+
 ## Las funciones del cliente
 
 Todas las funciones del cliente, agrupadas como en la app, con la ruta del servidor de cada una.

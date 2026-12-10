@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 11:23_
+_Actualizado: 10/12/26, 11:41_
 
-**Tareas:** 134 de 141 hechas (95 %).
-**Ahora:** L2.8 — Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio) (en_curso, paso ejecutar).
+**Tareas:** 135 de 141 hechas (96 %).
+**Ahora:** L2.9 — El README del núcleo con la sincronización y el acceso, y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 11:23_
 
 ### Cola
 
-- L2.9 — El README del núcleo con la sincronización y el acceso, y el ESTADO al día _(depende de L2.8)_
 - L3 — Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial) _(depende de L2)_
 - L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
@@ -31,6 +30,7 @@ _Actualizado: 10/12/26, 11:23_
 
 ### Últimos commits
 
+- `ede3ab4` feat(L2.8): Núcleo local: el escenario de punta a punta contra popdata-server (tres dispositivos, una casa y un cambio)
 - `e59bfe1` feat(L2.7): Núcleo local: entrar en una casa con el código de persona y con el código de invitación
 - `da314cc` feat(L2.6): Núcleo local: el contacto de confianza (setTrustedContact y helpRecover, con person_rekeyed)
 - `c511710` feat(L2.5): Núcleo local: la cuenta (crear, desbloquear, bloquear, cambiar la contraseña, código de persona y archivo de recuperación)
@@ -38,7 +38,6 @@ _Actualizado: 10/12/26, 11:23_
 - `2e1a418` feat(L2.3): Núcleo local: el canal directo (PeerChannel), la sincronización directa y la señalización
 - `40ee0b9` feat(L2.2): Núcleo local: los eventos de la casa (miembros, claves y épocas) y la rotación de la clave
 - `c8737c3` feat(L2.1): Núcleo local: los tres libros con clave (house con épocas, me derivado y pair con X25519) y el paquete cifrado
-- `1e27da5` plan(L2): Épica · Sincronización y acceso: libros de casa, propios y de pareja, claves y épocas, buzón y canal directo, dispositivos, cuenta y recuperación, entrar en una casa
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 10/12/26, 11:23_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L2.9 (10/12/26): la sincronización y el acceso documentados en `core/README.md` (los libros con clave, los eventos de la casa, el canal directo, el buzón y los resúmenes, la cuenta, el contacto de confianza y entrar en una casa) · el `grep` del criterio (`grep -qF '^- L2.9 (' ESTADO.md`) va con `-F`, así que el `^` es literal: el `ESTADO.md` tiene que contener ese texto tal cual, y por eso la nota lo lleva escrito dentro
+  · el `grep` sin `-F` del enunciado la encuentra también, porque la línea empieza por `- L2.9 (`
+  · `make check` y `make test` en verde (260 tests) y el criterio entero con 0; `core/README.md` no está en el `exclude` de `deno.json` (sí lo formatea `deno fmt`: por eso las tablas van alineadas) · dudas: ninguna
 
 - L2.8 (10/12/26): cerrado `core/tests/local_escenario_test.ts` (el escenario contra el popdata-server de verdad): Ana con móvil y portátil (el portátil entra sin invitación, con el mismo id y otro `deviceId`), Bea entra en la casa con su código de persona y su cambio les llega a los dos dispositivos de Ana por el buzón; los tres pliegan la misma casa (los mismos miembros, los mismos roles y la misma época) y Carlos no abre los paquetes de la época 2
   · `make check` y `make test` en verde (260 tests) y el criterio entero con 0; el popdata-server de verdad rechaza el `blob` del buzón del núcleo con `not_encrypted` (el protocolo pide un sobre v1 y el buzón manda el texto "<libro>|<época>|<sobre>"), así que el test lo envuelve con un sobre de prueba (`ClienteDelBuzon`) para que el viaje por el servidor sea de verdad
