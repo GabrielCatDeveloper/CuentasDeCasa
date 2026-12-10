@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 19:39_
+_Actualizado: 10/12/26, 20:06_
 
-**Tareas:** 153 de 160 hechas (96 %).
-**Ahora:** L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez (en_curso, paso ejecutar).
+**Tareas:** 154 de 160 hechas (96 %).
+**Ahora:** L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 19:39_
 
 ### Cola
 
-- L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
 - L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
 - L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
@@ -31,6 +30,7 @@ _Actualizado: 10/12/26, 19:39_
 
 ### Últimos commits
 
+- `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
 - `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
 - `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 - `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
@@ -38,7 +38,6 @@ _Actualizado: 10/12/26, 19:39_
 - `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
 - `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 - `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
-- `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 10/12/26, 19:39_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.9 (10/12/26): el dinero de la casa en local documentado en `core/README.md` (la lógica pura del dinero, los cargos calculados al plegar, las aportaciones, los pagos, las compras y los saldos) · dudas: ninguna
+  · `deno fmt` **sí** formatea `core/README.md` (no está en el `exclude` de `deno.json`): ha reenvuelto el texto y alineado las tablas de la sección nueva; lo que ya tenía el README sigue intacto
+  · el bloque de `ESTADO.md` regenerado con `make estado-escribir`; `core/src/local/domain/money.ts` no existe (el `formatCents` es el de `core/src/money.ts`, el del núcleo entero), así que no se nombra ningún fichero que no esté
 
 - L4.8 (10/12/26): cerrado `core/tests/local_dinero_escenario_test.ts` (los cinco tests del brief: el escenario de aceptación con tres dispositivos y todas sus cifras, un pago y una aportación a la vez, la confirmación que llega antes, los tres dispositivos con los mismos saldos y la tabla local contra servidor), sin servidor y sin red, con sus helpers `dispositivo`, `creaCasa`, `pasaElLibro` y `juntaLosLibros`
   · `make check` y `make test` en verde (370 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo; ocho repeticiones seguidas del test nuevo dan el mismo resultado (los `personId` son inventados y el reparto del Internet se comprueba por la suma)

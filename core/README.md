@@ -361,6 +361,139 @@ local la casa es un libro de sus miembros, y se queda en los dispositivos de los
 El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones **ya no lo
 usan**: en local no hay servidor de Deno, todo pasa por el libro de la casa.
 
+## El dinero de la casa en local
+
+El dinero de la casa, sobre el **libro de la casa**: cada acción es un evento, cada regla del
+servidor de Deno es una validación del reductor (con el mismo código de error) y las consultas
+pliegan el libro.
+
+### La lógica pura del dinero
+
+`core/src/local/domain/balance.ts` y `core/src/local/domain/period.ts`
+
+El saldo de una persona, la caja del bote, el reparto de lo que alguien ha puesto entre sus partes,
+y los periodos (`YYYY-MM`).
+
+En local **no hay ingresos** de los miembros: el reparto por ingresos **cae a partes iguales** (los
+ingresos son de la cuenta del dispositivo, no de la casa).
+
+| Función                                          | Qué hace                                           |
+| ------------------------------------------------ | -------------------------------------------------- |
+| `saldoDePersona(persona)`                        | El saldo de una persona (regla 8).                 |
+| `cajaDelBote(contributions, payments, refunds?)` | La caja del bote.                                  |
+| `repartirPartes(shares, disponibleCents)`        | Reparte lo que alguien ha puesto entre sus partes. |
+| `parsePeriod(text)`                              | `'YYYY-MM'` → `Period` (o `null`).                 |
+| `formatPeriod(p)`                                | `Period` → `'YYYY-MM'`.                            |
+| `monthsSince(p, from)`                           | Los meses de `from` a `p`.                         |
+| `isDue(frequency, start, period)`                | Si un gasto toca en ese mes.                       |
+| `addMonthsToPeriod(period, months)`              | Un periodo más `months` meses.                     |
+
+### Los cargos de la casa
+
+`core/src/local/charges.ts`
+
+Los cargos **se calculan al plegar**: del catálogo de gastos sale un cargo por cada mes que toca,
+con el id **`<expenseId>:<YYYY-MM>`** (determinista: todos los dispositivos hablan del mismo cargo).
+Lo que un pago les hace (pasar a `paid` con el importe real y el reparto congelado) también se
+calcula.
+
+| Función                                            | Qué hace                                      |
+| -------------------------------------------------- | --------------------------------------------- |
+| `emptyChargeState()`                               | El estado de los cargos antes de plegar nada. |
+| `foldCharges(book, houseState, expenseState, now)` | Plega los cargos y devuelve su estado.        |
+| `chargeOut(charge, houseState)`                    | Un cargo tal y como lo ve quien pregunta.     |
+| `chargeIdOf(expenseId, period)`                    | El id de un cargo: `<expenseId>:<YYYY-MM>`.   |
+| `effectivePeriod(charge)`                          | El mes efectivo de un cargo.                  |
+| `looseChargeIdOf(period)`                          | El id de un cargo suelto: `suelto:<YYYY-MM>`. |
+
+### Las aportaciones al bote
+
+`core/src/local/contributions.ts`
+
+Lo que cada persona pone en el dinero común. Verlas puede cualquiera de la casa; registrarlas,
+cambiarlas y borrarlas es de quien las registra; confirmarlas y rechazarlas, de un tesorero. Lo tuyo
+lo decide **otro** tesorero si hay más de uno.
+
+| Función                                               | Qué hace                                                         |
+| ----------------------------------------------------- | ---------------------------------------------------------------- |
+| `emptyContributionState()`                            | El estado de las aportaciones antes de plegar nada.              |
+| `foldContributions(book, houseState)`                 | Plega las aportaciones y devuelve su estado.                     |
+| `contributionOut(contribution, houseState)`           | Una aportación tal y como la ve quien pregunta.                  |
+| `canEmitContribution(houseState, kind, author, data)` | Si quien firma puede tocar las aportaciones: `true` o su `code`. |
+
+### Los pagos de gastos
+
+`core/src/local/payments.ts`
+
+Lo que se pagó de verdad por uno o varios cargos del mismo gasto. Registrarlos puede cualquiera de
+la casa; borrarlos, solo quien los registró; confirmarlos o rechazarlos, solo un tesorero. Si paga
+**el bote**, solo un tesorero lo registra y el pago **nace confirmado**.
+
+| Función                                                       | Qué hace                                                  |
+| ------------------------------------------------------------- | --------------------------------------------------------- |
+| `emptyPaymentState()`                                         | El estado de los pagos antes de plegar nada.              |
+| `foldPayments(book, houseState, chargeState)`                 | Plega los pagos y devuelve su estado.                     |
+| `paymentOut(payment, houseState, chargeState)`                | Un pago tal y como lo ve quien pregunta.                  |
+| `canEmitPayment(houseState, chargeState, kind, author, data)` | Si quien firma puede tocar los pagos: `true` o su `code`. |
+
+### Las compras de la casa
+
+`core/src/local/purchases.ts`
+
+Una compra puntual se registra en un paso: el cargo suelto y su pago. Los pagadores **suman** el
+importe de la compra.
+
+| Función                                                      | Qué hace                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------- |
+| `emptyPurchaseState()`                                       | El estado de las compras antes de plegar nada.              |
+| `foldPurchases(book, houseState, chargeState, paymentState)` | Plega las compras y devuelve su estado.                     |
+| `purchaseOut(purchase, houseState, chargeState)`             | Una compra tal y como la ve quien pregunta.                 |
+| `canEmitPurchase(houseState, kind, author, data)`            | Si quien firma puede tocar las compras: `true` o su `code`. |
+| `looseChargeWeights(houseState, category, allocations)`      | Los pesos con que se reparte un cargo suelto.               |
+
+### Los saldos de la casa
+
+`core/src/local/balances.ts`
+
+Lo que debe cada persona y cuánto hay en el bote. **Solo lo pagado** es deuda de nadie: lo previsto
+y lo saltado no cuentan. Lo pendiente va aparte (`pendingCents`) y **nadie se va de la casa con
+saldo pendiente**.
+
+| Función                                                                            | Qué hace                                       |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `foldBalances(houseState, chargeState, contributionState, paymentState)`           | Calcula los saldos.                            |
+| `houseBalance(balanceState)`                                                       | El saldo de la casa y la caja del bote.        |
+| `personBalance(balanceState, userId)`                                              | El detalle del saldo de una persona.           |
+| `expensesStatus(houseState, chargeState, paymentState, period?)`                   | El estado de los gastos.                       |
+| `monthSummary(balanceState, chargeState, contributionState, paymentState, period)` | El resumen de un mes.                          |
+| `hasPendingBalance(balanceState, userId)`                                          | Si esa persona tiene saldo o pagos pendientes. |
+
+### El cliente local
+
+`core/src/local/client.ts`
+
+La API de las casas, los miembros, los gastos, las invitaciones **y el dinero** **sobre el libro**,
+con los mismos nombres y tipos que la del servidor. Se crea con
+`createLocalClient({ store, popdata, now, random })`.
+
+| Función                      | Qué hace          |
+| ---------------------------- | ----------------- |
+| `createLocalClient(options)` | El cliente local. |
+
+En local **no tienen sentido** las funciones de los cargos del cliente HTTP (todo eso es de **L5**):
+
+- `charges.generate(houseId, period)`: los cargos **se calculan** al plegar, nadie los genera.
+- `charges.create(houseId, input)`: un cargo **suelto** solo lo crea una **compra**.
+- `charges.update(houseId, chargeId, patch)`: cambiar un cargo.
+- `charges.remove(houseId, chargeId)`: borrar un cargo.
+- `charges.skip(houseId, chargeId, scope)`: no pagar un cargo.
+- `charges.unskip(houseId, chargeId)`: volver a prever un cargo.
+- `charges.postpone(houseId, chargeId)`: aplazar un cargo.
+- `charges.unpostpone(houseId, chargeId)`: devolver el cargo a su mes.
+
+Y en local `payments.create(houseId, input)` **no** tiene `reserveId`: las reservas son de L5.
+Tampoco `paidBy`: las deudas de la cuenta personal son de L6.
+
 ## Las funciones del cliente
 
 Todas las funciones del cliente, agrupadas como en la app, con la ruta del servidor de cada una.
