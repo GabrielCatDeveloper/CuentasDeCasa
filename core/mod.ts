@@ -86,6 +86,9 @@ export * from "./src/local/payments.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/popdata.ts";
 export * from "./src/local/popdata.ts";
+// El export del módulo de las compras de la casa (L4.5): el cargo suelto y su
+// pago, en un paso.
+export * from "./src/local/purchases.ts";
 // El export de la caja sellada (L1.2). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/sealedbox.ts";
