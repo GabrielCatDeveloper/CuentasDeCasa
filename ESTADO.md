@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 19:15_
+_Actualizado: 10/12/26, 19:39_
 
-**Tareas:** 152 de 160 hechas (95 %).
-**Ahora:** L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente (en_curso, paso ejecutar).
+**Tareas:** 153 de 160 hechas (96 %).
+**Ahora:** L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 19:15_
 
 ### Cola
 
-- L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez _(depende de L4.7)_
 - L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
 - L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
 - L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
@@ -32,6 +31,7 @@ _Actualizado: 10/12/26, 19:15_
 
 ### Últimos commits
 
+- `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
 - `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 - `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
 - `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
@@ -39,7 +39,6 @@ _Actualizado: 10/12/26, 19:15_
 - `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
 - `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
 - `753e530` feat(L4.1): Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor
-- `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 10/12/26, 19:15_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.8 (10/12/26): cerrado `core/tests/local_dinero_escenario_test.ts` (los cinco tests del brief: el escenario de aceptación con tres dispositivos y todas sus cifras, un pago y una aportación a la vez, la confirmación que llega antes, los tres dispositivos con los mismos saldos y la tabla local contra servidor), sin servidor y sin red, con sus helpers `dispositivo`, `creaCasa`, `pasaElLibro` y `juntaLosLibros`
+  · `make check` y `make test` en verde (370 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo; ocho repeticiones seguidas del test nuevo dan el mismo resultado (los `personId` son inventados y el reparto del Internet se comprueba por la suma)
+  · dudas: en local los cargos **se calculan** de los gastos **activos** (no son filas guardadas), así que desactivar un gasto **borra** sus cargos (en el servidor un cargo ya creado no se mueve: regla 5): los tres gastos se desactivan **al final** del escenario, con las cifras ya comprobadas, y no en el paso 4 (en local no hace falta: el reloj del test es fijo); en local no hay `charges.update` ni `charges.remove` (son de L5), así que el `charge_paid` del servidor se comprueba con su equivalente local, `charge_already_paid` (409); y el resumen de marzo dice **20000** aportado (no 0 como el del servidor), porque las aportaciones se crean en marzo (el reloj del test está en marzo) y en el servidor se crean el día que se corre el test
 
 - L4.7 (10/12/26): cerrado el `LocalClient` con las nueve APIs (las cuatro de L3.6 y las cinco del dinero: cargos, aportaciones, pagos, compras y saldos) y el gancho de `member_has_balance` (409) en `members.remove` y `members.leave`, con el `last_admin` **antes** (Ana, la única admin, da 409 `last_admin` y sigue en la casa); los `code` del servidor de Deno, letra por letra
   · `make check` y `make test` en verde (365 tests) y el criterio entero con 0; `deno fmt` no ha tocado nada (`deno fmt --check` pasa en `core/src/local/client.ts` y en el test nuevo); por mutación (el gancho de saldo, el filtro del reductor de las compras, el orden de los cargos y de las aportaciones, los cargos plegados sin `now` y el `last_admin` después del saldo) los tests se ponen en rojo
