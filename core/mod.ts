@@ -31,8 +31,21 @@ export * from "./src/local/books.ts";
 // El export del cliente local (L3.6): la API sobre el libro de la casa.
 export * from "./src/local/client.ts";
 export * from "./src/local/crypto.ts";
+// El export del módulo del saldo, la caja del bote y el reparto de las partes (L4.1).
+export * from "./src/local/domain/balance.ts";
+// El `PersonBalance` del saldo local (las seis cifras de la persona) y el
+// `PersonBalance` del servidor (el detalle con sus tres listas) se llaman igual: el
+// export explícito manda sobre el `export *`, así que desde aquí sale el del saldo
+// local.
+export { type PersonBalance } from "./src/local/domain/balance.ts";
 // El export del módulo de los pesos con que se reparte un cargo (L3.1).
 export * from "./src/local/domain/charge-weights.ts";
+// El export del módulo de los periodos (L4.1).
+export * from "./src/local/domain/period.ts";
+// La `Frequency` de los periodos (la de los gastos que se repiten) y la del servidor
+// son la misma lista de frecuencias: el export explícito manda sobre el `export *`,
+// así que desde aquí sale la del módulo de los periodos.
+export { type Frequency } from "./src/local/domain/period.ts";
 // El export del módulo del reparto por pesos (L3.1).
 export * from "./src/local/domain/split.ts";
 // El export del módulo de eventos (L1.4). El criterio de la tarea lo busca con `grep -q`

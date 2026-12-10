@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 14:43_
+_Actualizado: 10/12/26, 15:24_
 
-**Tareas:** 144 de 149 hechas (97 %).
-**Ahora:** L3.8 — El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 146 de 158 hechas (92 %).
+**Ahora:** L4.1 — Núcleo local: la lógica pura del dinero (saldo de una persona, caja del bote, reparto de partes y periodos), portada del servidor (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,26 +17,33 @@ _Actualizado: 10/12/26, 14:43_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█████░░░░░` | 4/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `██████░░░░` | 5/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- L4 — Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos _(depende de L3)_
+- L4.2 — Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen _(depende de L4.1)_
+- L4.3 — Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar) _(depende de L4.1)_
+- L4.4 — Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren _(depende de L4.2 L4.3)_
+- L4.5 — Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro _(depende de L4.2 L4.3 L4.4)_
+- L4.6 — Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente _(depende de L4.1 L4.2 L4.3 L4.4)_
+- L4.7 — Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente _(depende de L4.2 L4.3 L4.4 L4.5 L4.6)_
+- L4.8 — Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez _(depende de L4.7)_
+- L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día _(depende de L4.8)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `1e7dbf6` plan(L4): Épica · El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos
+- `d445c7b` feat(L3.8): El README del núcleo con las casas, los miembros y los gastos en local, y el ESTADO al día
 - `6752bdd` feat(L3.7): Núcleo local: el escenario de punta a punta (tres dispositivos, dos admins incompatibles y la rotación de la clave)
 - `7c85d05` feat(L3.6): Núcleo local: el LocalClient (casas, miembros, gastos, invitaciones e historial) sobre el libro
 - `0485ba9` feat(L3.5): Núcleo local: el historial de la casa es su libro, y describeEvent con los textos nuevos
 - `9f9f6d9` feat(L3.4): Núcleo local: las invitaciones a una casa (crear, listar, revocar y entrar con el código)
 - `4d611f5` feat(L3.3): Núcleo local: el catálogo de gastos de la casa y el reparto asignado
 - `9b1799a` feat(L3.2): Núcleo local: la casa con roles, tesorero, bajas de admin a 24 h y salir de una casa
-- `4304045` feat(L3.1): Núcleo local: el reparto por pesos (split) y los pesos de un cargo, portados del servidor
-- `e92c2ba` plan(L3): Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
 
 <!-- estado:fin -->
 
@@ -50,6 +57,10 @@ _Actualizado: 10/12/26, 14:43_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.1 (10/12/26): cerrados `core/src/local/domain/balance.ts` (el saldo de una persona, la caja del bote y el reparto de sus partes) y `core/src/local/domain/period.ts` (los periodos, `isDue` y `addMonthsToPeriod`), con sus exports en `core/mod.ts` y cuatro tests sin servidor en `core/tests/local_balance_logica_test.ts`
+  · `make check` y `make test` en verde (325 tests) y el criterio entero con 0; `deno fmt` solo ha tocado el test nuevo; por mutación (el orden del reparto, el filtro de lo pagado, el inicio de la frecuencia y el límite del año) la suite se pone en rojo
+  · dudas: el `PersonBalance` local y el del servidor (y la `Frequency` local y la del servidor) se llaman igual: los resuelve un export explícito en `core/mod.ts` (como el `Account` de L2.5) y desde el núcleo sale el local; el `ShareStatus` es el de `core/src/types.ts`, tal como pide el brief
 
 - L3.8 (10/12/26): las casas, los miembros y los gastos en local documentados en `core/README.md` (el reparto por pesos, la casa con sus bajas a 24 h, el catálogo de gastos, las invitaciones, el historial y el cliente local) · dudas: ninguna
   · `deno fmt` **sí** formatea `core/README.md` (no está en el `exclude` de `deno.json`, como suponía el brief): ha reenvuelto el texto y alineado las tablas; y las secciones viejas «La casa y sus eventos» y «Entrar en una casa» se quedan intactas (lo pide el brief), así que `house.ts` y `join.ts` quedan documentados dos veces
