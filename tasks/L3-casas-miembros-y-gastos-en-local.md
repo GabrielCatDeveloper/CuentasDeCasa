@@ -1,7 +1,7 @@
 ---
 id: L3
 titulo: Épica · Casas, miembros y gastos en local (roles, tesorero, bajas, salir, catálogo y reparto, invitaciones a una casa, historial)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L2
 intentos: 0
