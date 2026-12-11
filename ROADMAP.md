@@ -115,7 +115,7 @@ Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con
 - [ ] **UI3** — Saldos, cuota y devoluciones (D8), y la cuenta personal (D9, con L6).
 - [ ] **UI4** — Entrar con el archivo, contacto de confianza, invitaciones; sincronizar (con L7).
 - [ ] **UI5** — Instalable (PWA) y sin conexión.
-- [ ] **UI6** — Sincronizar **sin el servidor**: en la misma red local o por Tailscale (los
+- [ ] **UI6** (próximo, decisión de la persona responsable del 11/12/2026) — Sincronizar **sin el servidor**: en la misma red local o por Tailscale (los
       dispositivos se conectan directamente, sin popdata para encontrarse). **Los términos de uso ya
       lo prometen** con un `[[PENDIENTE`: no se publican hasta que esto esté. Si algún día solo se
       sincroniza así, el responsable no guardaría ningún dato (cambia la privacidad).
