@@ -373,17 +373,20 @@ Deno.test("el cliente local manda el libro de la casa por el buzon", async () =>
   const popdata = new PopdataFalso();
   const client = createLocalClient({ store, popdata, now: () => 1_000 });
 
-  // Al crear la casa, su libro va a los miembros (que de momento es ella).
+  // Al crear la casa, su libro va a los miembros (que de momento es ella) y
+  // detrás va el resumen (que dice de qué dispositivo es).
   const house = await client.houses.create("Piso");
-  assertEquals(popdata.puts.length, 1);
+  assertEquals(popdata.puts.length, 2);
   assertEquals(popdata.puts[0].to, [ana.personId]);
+  assertEquals(popdata.puts[1].to, [ana.personId]);
 
   // Y al meter a Bea: el libro entero va a los dos y la clave de casa (sellada
-  // para ella) va solo a Bea.
+  // para ella) va solo a Bea. (El resumen no se vuelve a mandar: el reloj no
+  // ha pasado los 30 s.)
   await client.members.addByPersonCode(house.id, encodePersonCode(bea.personId, bea));
-  assertEquals(popdata.puts.length, 3);
-  assertEquals(popdata.puts[1].to, [ana.personId, bea.personId]);
-  assertEquals(popdata.puts[2].to, [bea.personId]);
+  assertEquals(popdata.puts.length, 4);
+  assertEquals(popdata.puts[2].to, [ana.personId, bea.personId]);
+  assertEquals(popdata.puts[3].to, [bea.personId]);
 
   // Y el libro queda guardado en el almacén del dispositivo.
   const guardados = await store.loadEvents(houseBookName(house.id));

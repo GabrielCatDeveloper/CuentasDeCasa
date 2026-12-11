@@ -63,6 +63,16 @@ import {
 } from "./charges.ts";
 import { contributionOut, type ContributionState, foldContributions } from "./contributions.ts";
 import { parsePeriod } from "./domain/period.ts";
+import {
+  type Cambio,
+  formaDeBorrador,
+  formaDeEvento,
+  gruposParecidos,
+  normaliza,
+  type PossibleDuplicate,
+  type SimilarDraft,
+  sonParecidos,
+} from "./duplicates.ts";
 import { versionsDe } from "./eventkey.ts";
 import { type Event } from "./events.ts";
 import {
@@ -79,6 +89,15 @@ import {
   type HouseState,
   sealHouseKeyFor,
 } from "./house.ts";
+import {
+  activeDevices,
+  behindAhead,
+  delivery,
+  type DeviceInfo,
+  type EventDelivery,
+  type HouseDevice,
+  knownDevices,
+} from "./devices.ts";
 import { createDeviceId, type Person } from "./identity.ts";
 import {
   addByPersonCode,
@@ -113,6 +132,55 @@ export interface LocalClient {
   readonly purchases: LocalPurchasesApi;
   /** Los saldos de una casa: el de todos, el de una persona y el resumen del mes. */
   readonly balances: LocalBalancesApi;
+  /** El historial de una casa: los cambios y hasta dónde ha llegado cada uno. */
+  readonly history: LocalHistoryApi;
+  /** Los dispositivos: los tuyos y los de la casa. */
+  readonly devices: LocalDevicesApi;
+  /**
+   * Descarta un grupo de posibles duplicados (los cambios **no** son
+   * repetidos).
+   *
+   * Se guarda **solo en este dispositivo** (como los rechazados que ya has
+   * visto): nadie más se entera.
+   */
+  dismissDuplicate(ids: string[]): Promise<void>;
+}
+
+/**
+ * El historial de una casa: los cambios y **hasta dónde ha llegado cada uno**.
+ */
+export interface LocalHistoryApi {
+  /**
+   * Hasta dónde ha llegado un cambio: **tus dispositivos** y **la casa**, por
+   * separado, y si ya es **definitivo** (si no puede cambiar ni contar ni
+   * estar rechazado).
+   *
+   * La consulta vale para cualquier cambio del libro (no solo los propios).
+   */
+  delivery(houseId: string, eventId: string): Promise<EventDelivery>;
+  /**
+   * Los cambios que **cuentan** y son parecidos al borrador (antes de
+   * guardar): la interfaz pregunta si se añade otro.
+   */
+  similar(houseId: string, draft: SimilarDraft): Promise<Event[]>;
+  /**
+   * Los grupos de cambios que **cuentan** y se parecen (los posibles
+   * duplicados), menos los que la persona ya ha descartado.
+   */
+  possibleDuplicates(houseId: string): Promise<PossibleDuplicate[]>;
+}
+
+/** Los dispositivos: los tuyos y los de la casa. */
+export interface LocalDevicesApi {
+  /**
+   * Los dispositivos **activos** de quien pregunta, en todos sus libros.
+   *
+   * Este mismo dispositivo sale el primero, con `self: true`. `ahead` son los
+   * cambios que ese dispositivo tiene y a ti todavía no te han llegado.
+   */
+  mine(): Promise<DeviceInfo[]>;
+  /** Los dispositivos de las **otras personas** de la casa. */
+  house(houseId: string): Promise<HouseDevice[]>;
 }
 
 /** Las casas, en local. */
@@ -320,12 +388,29 @@ export function createLocalClient(options: {
    * firmado): sin él, dos dispositivos de la misma persona no se distinguen.
    */
   deviceId?: string;
+  /**
+   * El nombre de este dispositivo (el que se eligió al instalarlo).
+   *
+   * Va en los resúmenes: es lo que ven los demás dispositivos ("Móvil", "PC"…).
+   */
+  deviceName?: string;
 }): LocalClient {
   const store = options.store;
   const reloj = options.now ?? (() => Date.now());
   const aleatorio = options.random ?? aleatorioPorDefecto;
   /** El `deviceId` de este dispositivo (se busca la primera vez y se guarda). */
   let deviceId: string | null = options.deviceId ?? null;
+  /**
+   * La búsqueda del `deviceId`, si está en marcha.
+   *
+   * Se cachea **la promesa**: dos llamadas a la vez no pueden buscar el
+   * `deviceId` dos veces (y crear dos distintos, con lo que los eventos y
+   * los resúmenes llevarían ids diferentes y los demás no los contarían como
+   * el mismo dispositivo).
+   */
+  let deviceIdPromesa: Promise<string> | null = null;
+  /** El nombre de este dispositivo (el que ven los demás). */
+  const nombreDispositivo = options.deviceName ?? "Dispositivo";
 
   /**
    * Las casas que este cliente conoce.
@@ -337,8 +422,14 @@ export function createLocalClient(options: {
   const casasConocidas = new Set<string>();
   /** Los libros que lleva el buzón, por nombre. */
   const libros: MailboxBooks = {};
-  /** El buzón: solo hay si se pasó el cliente de popdata. */
-  let buzon: Mailbox | null = null;
+  /**
+   * El buzón en construcción (su promesa).
+   *
+   * Se cachea para que dos llamadas a la vez no creen **dos** buzones: el
+   * segundo dejaría al primero con un `deviceId` distinto del que firman los
+   * eventos de este dispositivo (y los demás no lo contarían como el mismo).
+   */
+  let buzonPromesa: Promise<Mailbox | null> | null = null;
 
   /**
    * El buzón del dispositivo (se crea la primera vez que hace falta).
@@ -346,18 +437,31 @@ export function createLocalClient(options: {
    * Sin cliente de popdata no hay buzón: el cliente escribe en el libro, pero
    * no manda nada a los demás dispositivos.
    */
-  function buzonDe(persona: Person): Mailbox | null {
-    if (options.popdata === undefined) return null;
-    if (buzon === null) {
-      buzon = createMailbox({
-        popdata: options.popdata,
-        store,
-        personId: persona.personId,
-        books: libros,
-        now: reloj,
-      });
-    }
-    return buzon;
+  async function buzonDe(persona: Person): Promise<Mailbox | null> {
+    const popdata = options.popdata;
+    if (popdata === undefined) return null;
+    if (buzonPromesa === null) buzonPromesa = creaElBuzon(popdata, persona);
+    return await buzonPromesa;
+  }
+
+  /** Crea el buzón del dispositivo (una sola vez). */
+  async function creaElBuzon(popdata: PopdataClient, persona: Person): Promise<Mailbox> {
+    // El `deviceId` se resuelve **antes** de crear el buzón: así el buzón
+    // lleva el mismo `deviceId` que el de los eventos que firma este
+    // dispositivo (si no, los demás no pueden contarlo como un dispositivo
+    // más, y lo que tiene no llegaría nunca a la casa).
+    const id = await deviceIdDe();
+    return createMailbox({
+      popdata,
+      store,
+      personId: persona.personId,
+      // El resumen dice de qué dispositivo es: sin esto, los demás no
+      // pueden saber hasta dónde ha llegado cada cambio.
+      deviceId: id,
+      deviceName: nombreDispositivo,
+      books: libros,
+      now: reloj,
+    });
   }
 
   /**
@@ -397,16 +501,23 @@ export function createLocalClient(options: {
    * Es el que se le pasó, o el del almacén (donde está la identidad del
    * dispositivo). Sin ninguno de los dos, el dispositivo tiene uno propio
    * (que no cambia mientras viva el cliente).
+   *
+   * La búsqueda se **cachea con su promesa**: dos llamadas a la vez no pueden
+   * buscarlo dos veces (y crear dos `deviceId` distintos, con lo que los
+   * eventos y los resúmenes llevarían ids diferentes).
    */
   async function deviceIdDe(): Promise<string> {
     if (deviceId !== null) return deviceId;
+    if (deviceIdPromesa === null) deviceIdPromesa = buscaElDeviceId();
+    return await deviceIdPromesa;
+  }
+
+  /** Busca (o crea) el `deviceId` de este dispositivo. */
+  async function buscaElDeviceId(): Promise<string> {
     const identidad = await store.loadIdentity();
-    if (identidad !== null) {
-      deviceId = identidad.deviceId;
-      return deviceId;
-    }
-    deviceId = createDeviceId();
-    return deviceId;
+    const id = identidad !== null ? identidad.deviceId : createDeviceId();
+    deviceId = id;
+    return id;
   }
 
   /** El libro de una casa, con los eventos que tiene el dispositivo. */
@@ -471,11 +582,94 @@ export function createLocalClient(options: {
     casa.saldos = plegado.saldos;
     await store.saveEvents(casa.libro.name, casa.libro.all());
     await mandaElLibro(casa);
+    // La fila del propio dispositivo queda al día y se manda el resumen: los
+    // demás saben que ya tiene el cambio.
+    await actualizaTuFila(casa);
+  }
+
+  /**
+   * Actualiza la fila del **propio dispositivo** (lo que tiene de cada libro)
+   * y manda el resumen del libro.
+   *
+   * La fila propia está **siempre al día**: es lo que dice que este
+   * dispositivo tiene el cambio (y lo que hace que un cambio sea definitivo).
+   */
+  async function actualizaTuFila(casa: Casa): Promise<void> {
+    const versiones = casa.libro.versions();
+    const ahora = reloj();
+    await store.saveDeviceState(casa.libro.name, {
+      personId: casa.persona.personId,
+      deviceId: await deviceIdDe(),
+      name: nombreDispositivo,
+      versions: { ...versiones },
+      at: ahora,
+      receivedAt: ahora,
+    });
+    const buzon = await buzonDe(casa.persona);
+    if (buzon === null) return;
+    await buzon.sendSummaries();
+  }
+
+  /**
+   * Los cambios que **cuentan** y pueden estar repetidos: los gastos, las
+   * aportaciones, los pagos y las compras.
+   *
+   * Los que el reductor rechazó no cuentan (no están en el historial) y los
+   * que ya no están (un gasto, una aportación o un pago **borrado**) tampoco:
+   * no existen, así que no se avisa de duplicados de cosas que ya no están.
+   */
+  function cambiosQueSuman(casa: Casa): Cambio[] {
+    // Los `unknown_kind` no son rechazos: solo dicen que un reductor no
+    // conoce ese tipo de suceso (los valida otro).
+    const rechazados = new Set(
+      casa.rechazos
+        .filter((rechazo) => rechazo.code !== "unknown_kind")
+        .map((rechazo) => rechazo.event.id),
+    );
+    // Los cambios que ya no están (los borrados): sus ids.
+    const borrados = new Set([
+      ...Object.keys(casa.gastos.deleted),
+      ...Object.keys(casa.aportaciones.deleted),
+      ...Object.keys(casa.pagos.deleted),
+    ]);
+    const cambios: Cambio[] = [];
+    for (const evento of casa.libro.known()) {
+      if (rechazados.has(evento.id)) continue;
+      const forma = formaDeEvento(evento);
+      if (forma === null) continue;
+      if (estaBorrado(evento, borrados)) continue;
+      cambios.push({
+        id: evento.id,
+        forma,
+        texto: textoDe(evento.data, "name") ?? textoDe(evento.data, "note") ?? "",
+      });
+    }
+    // Las compras: las representa su cargo suelto (el `charge_created`), no su
+    // pago (si no, una compra se parecería a sí misma).
+    for (const compra of Object.values(casa.compras.purchases)) {
+      const cargo = compra.charge;
+      const evento = casa.libro.known().find((otro) =>
+        otro.kind === "charge_created" && textoDe(otro.data, "chargeId") === cargo.chargeId
+      );
+      if (evento === undefined || rechazados.has(evento.id)) continue;
+      cambios.push({
+        id: evento.id,
+        forma: {
+          tipo: "purchase",
+          cantidad: cargo.amountCents,
+          texto: normaliza(cargo.name),
+          personas: compra.payment.payers.map((pagador) => pagador.userId ?? "").sort(),
+          at: evento.at,
+        },
+        texto: cargo.name,
+      });
+    }
+    return cambios;
   }
 
   /** Manda el libro de la casa a sus miembros (y a este dispositivo), por el buzón. */
   async function mandaElLibro(casa: Casa): Promise<void> {
-    const buzon = buzonDe(casa.persona);
+    const buzon = await buzonDe(casa.persona);
     if (buzon === null) return;
     const nombre = casa.libro.name;
     const libro: MailboxBook = {
@@ -498,7 +692,7 @@ export function createLocalClient(options: {
     eventos: Event[],
     to: string[],
   ): Promise<void> {
-    const buzon = buzonDe(persona);
+    const buzon = await buzonDe(persona);
     if (buzon === null) return;
     const libro: MailboxBook = {
       name: nombre,
@@ -667,6 +861,8 @@ export function createLocalClient(options: {
       casasConocidas.add(houseId);
       const casa: Casa = { houseId, libro, persona, ...estadoDe(libro, reloj()) };
       await mandaElLibro(casa);
+      // Y el resumen: para que los demás sepan que este dispositivo existe.
+      await actualizaTuFila(casa);
       return casaDeSalida(casa);
     },
     get: async (houseId) => {
@@ -1375,6 +1571,131 @@ export function createLocalClient(options: {
     },
   };
 
+  const history: LocalHistoryApi = {
+    delivery: async (houseId, eventId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const evento = casa.libro.all().find((otro) => otro.id === eventId);
+      // El cambio no está en el libro: no hay nada que decir de él.
+      if (evento === undefined) throw errorDe("not_found");
+      // La fila del propio dispositivo está siempre al día.
+      await actualizaTuFila(casa);
+      const estados = await store.loadDeviceStates(casa.libro.name);
+      const conocidos = knownDevices(estados, casa.libro.all());
+      return delivery({
+        evento,
+        conocidos,
+        miembros: Object.keys(casa.estado.members),
+        yo: persona.personId,
+        misVersiones: casa.libro.versions(),
+        now: reloj(),
+      });
+    },
+    similar: async (houseId, draft) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const forma = formaDeBorrador(draft, reloj());
+      const parecidos = cambiosQueSuman(casa)
+        .filter((cambio) => sonParecidos(cambio.forma, forma))
+        .map((cambio) => cambio.id);
+      // Los eventos, en el orden del libro.
+      return casa.libro.known().filter((evento) => parecidos.includes(evento.id));
+    },
+    possibleDuplicates: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const descartados = new Set(await store.loadDismissed());
+      const grupos = gruposParecidos(cambiosQueSuman(casa))
+        .filter((grupo) => !grupo.some((cambio) => descartados.has(cambio.id)));
+      return grupos.map((grupo) => ({
+        eventIds: grupo.map((cambio) => cambio.id),
+        kind: grupo[0].forma.tipo,
+        amountCents: grupo[0].forma.cantidad,
+        text: grupo[0].texto,
+        at: new Date(Math.min(...grupo.map((cambio) => cambio.forma.at))).toISOString(),
+      }));
+    },
+  };
+
+  const devices: LocalDevicesApi = {
+    mine: async () => {
+      const persona = await exigePersona();
+      const mio = await deviceIdDe();
+      /** Los dispositivos, por `deviceId`. */
+      const porDispositivo = new Map<string, DeviceInfo>();
+      for (const houseId of [...casasConocidas]) {
+        const casa = await casaDe(houseId, persona);
+        // Las casas de las que ya no es miembro no cuentan.
+        if (casa.estado.members[persona.personId] === undefined) continue;
+        await actualizaTuFila(casa);
+        const estados = await store.loadDeviceStates(casa.libro.name);
+        const conocidos = knownDevices(estados, casa.libro.all());
+        const activos = activeDevices(conocidos, Object.keys(casa.estado.members), reloj());
+        const mias = casa.libro.versions();
+        for (const activo of activos) {
+          // Solo los dispositivos de quien pregunta.
+          if (activo.personId !== persona.personId) continue;
+          const { behind, ahead } = behindAhead(mias, activo.versions);
+          const existente = porDispositivo.get(activo.deviceId);
+          // El mismo dispositivo puede estar en varios libros: se suman los
+          // eventos que le faltan (los de cada libro son distintos).
+          if (existente === undefined) {
+            porDispositivo.set(activo.deviceId, {
+              deviceId: activo.deviceId,
+              name: activo.name,
+              lastSeen: new Date(activo.at).toISOString(),
+              behind,
+              ahead,
+              self: activo.deviceId === mio,
+            });
+            continue;
+          }
+          porDispositivo.set(activo.deviceId, {
+            ...existente,
+            name: existente.name === "" ? activo.name : existente.name,
+            lastSeen: activo.at > Date.parse(existente.lastSeen)
+              ? new Date(activo.at).toISOString()
+              : existente.lastSeen,
+            behind: existente.behind + behind,
+            ahead: existente.ahead + ahead,
+          });
+        }
+      }
+      const lista = [...porDispositivo.values()];
+      // Este dispositivo sale el primero.
+      lista.sort((a, b) => (a.self === b.self ? 0 : a.self ? -1 : 1));
+      return lista;
+    },
+    house: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const estados = await store.loadDeviceStates(casa.libro.name);
+      const conocidos = knownDevices(estados, casa.libro.all());
+      const resultado: HouseDevice[] = [];
+      for (const personaId of Object.keys(casa.estado.members)) {
+        // Solo las **otras** personas de la casa.
+        if (personaId === persona.personId) continue;
+        const suyos = conocidos.filter((conocido) => conocido.personId === personaId);
+        // Lo más reciente de cualquiera de sus dispositivos.
+        const ultimo = suyos.length === 0 ? null : Math.max(...suyos.map((suyo) => suyo.at));
+        resultado.push({
+          personId: personaId,
+          lastSeen: ultimo === null ? null : new Date(ultimo).toISOString(),
+        });
+      }
+      return resultado;
+    },
+  };
+
+  /** Descarta un grupo de posibles duplicados (solo en este dispositivo). */
+  const dismissDuplicate = async (ids: string[]): Promise<void> => {
+    await store.saveDismissed(ids);
+  };
+
   return {
     houses,
     members,
@@ -1385,6 +1706,9 @@ export function createLocalClient(options: {
     payments,
     purchases,
     balances,
+    history,
+    devices,
+    dismissDuplicate,
   };
 }
 
@@ -1699,7 +2023,10 @@ function clavesPublicas(eventos: Event[]): Record<string, string> {
  * contestó.
  */
 function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
-  const copia: ExpenseState = { expenses: { ...gastos.expenses } };
+  const copia: ExpenseState = {
+    expenses: { ...gastos.expenses },
+    deleted: { ...gastos.deleted },
+  };
   let cambiado = false;
   for (const evento of libro.known()) {
     if (evento.kind !== "responsibility_changed") continue;
@@ -1738,6 +2065,20 @@ function textoDe(datos: unknown, campo: string): string | null {
   if (typeof datos !== "object" || datos === null) return null;
   const valor: unknown = Reflect.get(datos, campo);
   return typeof valor === "string" ? valor : null;
+}
+
+/**
+ * Si el cambio del evento **ya no está** (fue borrado).
+ *
+ * Un gasto, una aportación o un pago borrado no cuentan: ya no existen (y no
+ * se avisa de duplicados de cosas que no están).
+ */
+function estaBorrado(evento: Event, borrados: Set<string>): boolean {
+  for (const campo of ["expenseId", "contributionId", "paymentId"]) {
+    const id = textoDe(evento.data, campo);
+    if (id !== null && borrados.has(id)) return true;
+  }
+  return false;
 }
 
 /** Un id de gasto: un UUID v4 con el aleatorio inyectado. */

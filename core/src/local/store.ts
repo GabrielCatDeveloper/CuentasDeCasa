@@ -23,6 +23,27 @@ export interface StoredIdentity {
 }
 
 /**
+ * Lo que el dispositivo sabe de **otro dispositivo** de un libro.
+ *
+ * Es lo último que se supo de él: su nombre, las versiones que dice tener y
+ * cuándo lo mandó (y cuándo lo recibió este dispositivo).
+ */
+export interface StoredDevice {
+  /** La persona del dispositivo (su `personId`). */
+  personId: string;
+  /** El `deviceId` del dispositivo. */
+  deviceId: string;
+  /** El nombre del dispositivo (si lo trajo su resumen). */
+  name: string;
+  /** Las versiones de su último resumen: `{ "<autor>/<dispositivo>": seq }`. */
+  versions: Record<string, number>;
+  /** Cuándo se mandó ese resumen (el reloj de quien lo mandó). */
+  at: number;
+  /** Cuándo lo recibió este dispositivo (el reloj de este). */
+  receivedAt: number;
+}
+
+/**
  * El almacén: lo que guarda el dispositivo.
  *
  * **Todos los métodos son `async`**: el de IndexedDB (que hará la interfaz más
@@ -61,6 +82,25 @@ export interface Store {
   loadPendingAck(): Promise<string[]>;
   /** Quita de los pendientes los ids que ya se han confirmado. */
   removePendingAck(ids: string[]): Promise<void>;
+
+  /**
+   * Guarda lo que el dispositivo sabe de otro dispositivo de un libro.
+   *
+   * La fila del propio dispositivo también se guarda aquí (y siempre al día).
+   */
+  saveDeviceState(book: string, device: StoredDevice): Promise<void>;
+  /** Lo que sabe de los dispositivos de un libro. */
+  loadDeviceStates(book: string): Promise<StoredDevice[]>;
+
+  /**
+   * Guarda los ids de los cambios que la persona ha **descartado** (los
+   * duplicados que no son duplicados, y los rechazados que ya ha visto).
+   *
+   * Es **solo del dispositivo**: nadie más se entera (no va en el libro).
+   */
+  saveDismissed(ids: string[]): Promise<void>;
+  /** Los ids de los cambios descartados. */
+  loadDismissed(): Promise<string[]>;
 }
 
 /**
@@ -84,6 +124,10 @@ export class MemoryStore implements Store {
    * que hay que confirmarlos).
    */
   private readonly pendingAck: Set<string> = new Set();
+  /** Lo que se sabe de cada dispositivo de cada libro: por libro y por dispositivo. */
+  private readonly devices: Map<string, Map<string, StoredDevice>> = new Map();
+  /** Los ids de los cambios que la persona ha descartado en este dispositivo. */
+  private readonly dismissed: Set<string> = new Set();
 
   /** Guarda la identidad propia: la nueva sustituye a la anterior. */
   async saveIdentity(identity: StoredIdentity): Promise<void> {
@@ -185,6 +229,41 @@ export class MemoryStore implements Store {
    */
   private async turno(): Promise<void> {
     await Promise.resolve();
+  }
+
+  /** Guarda lo que se sabe de un dispositivo de un libro (su fila). */
+  async saveDeviceState(book: string, device: StoredDevice): Promise<void> {
+    await this.turno();
+    let delLibro = this.devices.get(book);
+    if (delLibro === undefined) {
+      delLibro = new Map<string, StoredDevice>();
+      this.devices.set(book, delLibro);
+    }
+    // La fila de un dispositivo es una: la nueva sustituye a la anterior.
+    delLibro.set(device.deviceId, { ...device, versions: { ...device.versions } });
+  }
+
+  /** Lo que se sabe de los dispositivos de un libro. */
+  async loadDeviceStates(book: string): Promise<StoredDevice[]> {
+    await this.turno();
+    const delLibro = this.devices.get(book);
+    if (delLibro === undefined) return [];
+    return [...delLibro.values()].map((device) => ({
+      ...device,
+      versions: { ...device.versions },
+    }));
+  }
+
+  /** Guarda los ids descartados: se **añaden** a los que había. */
+  async saveDismissed(ids: string[]): Promise<void> {
+    await this.turno();
+    for (const id of ids) this.dismissed.add(id);
+  }
+
+  /** Los ids de los cambios descartados. */
+  async loadDismissed(): Promise<string[]> {
+    await this.turno();
+    return [...this.dismissed];
   }
 }
 

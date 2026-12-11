@@ -7,7 +7,7 @@
 // apunta en `book.rejected` con su `code` (para depurar).
 // El dinero va en **céntimos enteros** (nunca decimales).
 import { type Contribution, type PaymentStatus } from "../types.ts";
-import { type Book, Rejected } from "./book.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
 
@@ -37,6 +37,13 @@ export interface HouseContribution {
 export interface ContributionState {
   /** Las aportaciones, por id. */
   contributions: Record<string, HouseContribution>;
+  /**
+   * Las aportaciones **borradas**: por id (y cuándo se borraron).
+   *
+   * Hace falta para saber si un borrado es lo mismo hecho dos veces (que no
+   * tiene efecto) o una aportación que nunca existió (que es un rechazo).
+   */
+  deleted: Record<string, number>;
 }
 
 /**
@@ -45,7 +52,7 @@ export interface ContributionState {
  * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
  */
 export function emptyContributionState(): ContributionState {
-  return { contributions: {} };
+  return { contributions: {}, deleted: {} };
 }
 
 /**
@@ -110,7 +117,11 @@ export function foldContributions(book: Book, houseState: HouseState): Contribut
         const borrada = aportacionDe(estado, evento.data);
         const contribuciones = { ...estado.contributions };
         delete contribuciones[borrada.contributionId];
-        return { ...estado, contributions: contribuciones };
+        return {
+          ...estado,
+          contributions: contribuciones,
+          deleted: { ...estado.deleted, [borrada.contributionId]: evento.at },
+        };
       }
       case "contribution_confirmed":
       case "contribution_rejected": {
@@ -206,7 +217,12 @@ export function canEmitContribution(
     case "contribution_deleted": {
       if (!esMiembro(houseState, author)) return "not_member";
       const aportacion = buscaAportacion(data, contributionState);
-      if (aportacion === null) return "contribution_not_found";
+      if (aportacion === null) {
+        // Borrar lo que ya está borrado no tiene efecto (lo mismo hecho dos
+        // veces). Cambiar lo que no existe, sí es un rechazo.
+        if (kind === "contribution_deleted" && estaBorrada(contributionState, data)) return NOOP;
+        return "contribution_not_found";
+      }
       // Solo quien la registró puede cambiarla o borrarla.
       if (aportacion.createdById !== author) return "not_creator";
       // Y solo mientras está pendiente: una ya decidida no se toca (regla 12).
@@ -220,6 +236,12 @@ export function canEmitContribution(
       if (!esTesorero(houseState, author)) return "not_treasurer";
       const aportacion = buscaAportacion(data, contributionState);
       if (aportacion === null) return "contribution_not_found";
+      // El estado ya es el que quiere el evento: no tiene efecto (lo mismo
+      // hecho dos veces).
+      const quiere = kind === "contribution_confirmed" ? "confirmed" : "rejected";
+      if (aportacion.status === quiere) return NOOP;
+      // Lo decidido en el otro sentido choca: es un rechazo (con el mismo
+      // `code` de antes).
       if (aportacion.status !== "pending") return "not_pending";
       // Regla 13: lo tuyo lo tiene que decidir otro tesorero.
       if (aportacion.userId === author && hayOtroTesorero(houseState, author)) {
@@ -308,6 +330,22 @@ function aportacionDe(estado: ContributionState, data: Record<string, unknown>):
   const aportacion: HouseContribution | undefined = estado.contributions[contributionId];
   if (aportacion === undefined) throw new Rejected("contribution_not_found");
   return aportacion;
+}
+
+/**
+ * Si la aportación del evento **ya estaba borrada**.
+ *
+ * Sin el estado de las aportaciones no se puede saber: entonces no se sabe
+ * ninguna.
+ */
+function estaBorrada(
+  contributionState: ContributionState | undefined,
+  data: Record<string, unknown>,
+): boolean {
+  const contributionId = textoDe(data, "contributionId");
+  if (contributionId === null) return false;
+  if (contributionState === undefined) return false;
+  return Object.hasOwn(contributionState.deleted, contributionId);
 }
 
 /**

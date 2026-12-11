@@ -111,6 +111,11 @@ function codeDe(libro: Book, evento: Event): string | undefined {
   return libro.rejected.find((rechazo) => rechazo.event.id === evento.id)?.code;
 }
 
+/** El `code` del `noop` de un evento (si lo tuvo: no rechazado, sin efecto). */
+function noopDe(libro: Book, evento: Event): string | undefined {
+  return libro.noops.find((no) => no.event.id === evento.id)?.code;
+}
+
 Deno.test("el pago del bote nace confirmado", () => {
   const { ana, carlos, libro } = casaDeDos();
   // Ana crea el gasto de la Luz: con `now` en marzo hay tres cargos.
@@ -463,10 +468,10 @@ Deno.test("el tesorero no decide un pago suyo", () => {
   assertEquals(est.pagos.payments["p3"].status, "pending");
 
   // Y un pago ya confirmado no se vuelve a confirmar: el "p2", que confirmó
-  // Bea.
+  // Bea. Volver a decidir lo mismo **no tiene efecto** (L4.11).
   const repetida = libro.append("payment_confirmed", { paymentId: "p2" }, 1_700);
   est = estados(libro);
-  assertEquals(codeDe(libro, repetida), "not_pending");
+  assertEquals(codeDe(libro, repetida), undefined);
   assertEquals(est.pagos.payments["p2"].status, "confirmed");
 });
 
@@ -588,10 +593,12 @@ Deno.test("borrar y rechazar el pago", () => {
   assertEquals(marzo.paymentId, null);
   assertEquals(marzo.paymentStatus, null);
 
-  // Y borrar un pago que no existe no cuenta.
+  // Y borrarlo otra vez (lo mismo hecho dos veces) no tiene efecto (L4.11):
+  // no cuenta y no es un rechazo.
   const deNuevo = libro.append("payment_deleted", { paymentId: "p1" }, 1_200);
   est = estados(libro);
-  assertEquals(codeDe(libro, deNuevo), "payment_not_found");
+  assertEquals(codeDe(libro, deNuevo), undefined);
+  assertEquals(noopDe(libro, deNuevo), "noop");
 
   // Ana registra otro pago y lo rechaza: sus cargos vuelven a quedar sin cubrir.
   libro.append("payment_created", {

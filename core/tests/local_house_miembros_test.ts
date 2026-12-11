@@ -383,9 +383,11 @@ Deno.test("cancelar una baja que no hay no cuenta", () => {
 
   const estado = foldHouse(libro);
   assertEquals(miembroDe(estado, bea.personId).pendingDemotion, null);
-  assertEquals(libro.rejected.length, 2);
+  // Cancelar una baja que no hay no tiene efecto (L4.11): no es un rechazo.
+  assertEquals(libro.noops.length, 1);
+  // Y el que no puede cancelar, sí es un rechazo.
+  assertEquals(libro.rejected.length, 1);
   assertEquals(libro.rejected[0].code, "not_member");
-  assertEquals(libro.rejected[1].code, "not_member");
 });
 
 Deno.test("cancelar una baja es cosa del admin o de la persona", () => {

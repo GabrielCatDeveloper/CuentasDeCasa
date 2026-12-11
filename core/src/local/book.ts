@@ -47,6 +47,15 @@ export interface RejectedEvent {
 }
 
 /**
+ * El `code` de un evento que **no tuvo efecto** (un `noop`).
+ *
+ * Un `noop` **no** es un rechazo: el estado ya era el que el evento quería
+ * (lo mismo hecho dos veces), así que no es un error ni sale entre los
+ * cambios rechazados.
+ */
+export const NOOP = "noop";
+
+/**
  * Un libro: los eventos, en orden.
  */
 export class Book {
@@ -54,6 +63,13 @@ export class Book {
   readonly name: string;
   /** Los eventos que el reductor no aceptó, en orden. */
   readonly rejected: RejectedEvent[];
+  /**
+   * Los eventos que **no tuvieron efecto** (los `noop`), en orden.
+   *
+   * No son rechazos: el estado ya era el que el evento quería. Van aparte
+   * para que no salgan entre los cambios propios rechazados.
+   */
+  readonly noops: RejectedEvent[];
   /**
    * Los eventos que **no han entrado** porque su clave ya la tenía otro.
    *
@@ -102,6 +118,7 @@ export class Book {
   ) {
     this.name = book;
     this.rejected = [];
+    this.noops = [];
     this.conflictos = [];
     this.author = author;
     this.device = device;
@@ -202,12 +219,15 @@ export class Book {
    * Pliega los eventos del libro en orden `(lamport, author, id)`.
    * Un evento que el reductor rechaza (lanza `Rejected`) **no cuenta**: el estado
    * sigue como estaba y el evento se apunta en `rejected`.
+   * Un evento que **no tiene efecto** (lanza `Rejected` con el `code` `noop`)
+   * tampoco cuenta, pero va aparte: en `noops` (no es un rechazo).
    * Devuelve el estado final.
    */
   fold<S>(reducer: Reducer<S>, initial: S, ctx?: FoldContext): S {
     // Cada plegado empieza de cero: el estado se rehace desde el principio (por
     // eso un evento que llega tarde obliga a replegar).
     this.rejected.length = 0;
+    this.noops.length = 0;
     const contexto = ctx ?? { book: this.name, author: "" };
     let estado = initial;
     for (const evento of this.known()) {
@@ -217,6 +237,12 @@ export class Book {
         if (error instanceof Rejected) {
           // El evento no vale: no cuenta (el estado sigue como estaba) y se
           // apunta por qué, para depurar.
+          if (error.code === NOOP) {
+            // Un `noop` no es un rechazo: el estado ya era el que el evento
+            // quería (lo mismo hecho dos veces).
+            this.noops.push({ event: evento, code: NOOP });
+            continue;
+          }
           this.rejected.push({ event: evento, code: error.code });
           continue;
         }

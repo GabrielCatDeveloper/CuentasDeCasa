@@ -200,7 +200,8 @@ Al abrirse el canal, cada lado dice sus `versions()` por libro y el otro le mand
 Al crear eventos, un paquete para **todos los miembros** del libro y **para sí mismo** (sus otros
 dispositivos), troceado a **50 destinatarios** y **1 MiB**. Al recibir: abrir, `merge`, guardar y
 **luego** `ack`; lo que no abre ninguna clave se guarda aparte **sin `ack`**. Los **resúmenes** van
-al conectarse y **una vez al día**.
+al conectarse, al crear eventos y al guardar los que llegan: como mucho **uno por libro cada 30 s**
+(el reloj es inyectado).
 
 | Función                       | Qué hace                                  |
 | ----------------------------- | ----------------------------------------- |
@@ -525,6 +526,110 @@ En local **no tienen sentido** las funciones de los cargos del cliente HTTP (tod
 
 Y en local `payments.create(houseId, input)` **no** tiene `reserveId`: las reservas son de L5.
 Tampoco `paidBy`: las deudas de la cuenta personal son de L6.
+
+## Hasta dónde ha llegado cada cambio
+
+Cada cambio dice **dos cosas por separado**: si ya lo tienen **tus dispositivos** y si ya lo tiene
+**la casa** (el resto de integrantes). Y si ya es **definitivo** (si no puede cambiar ni contar ni
+estar rechazado). Todo sale de los **resúmenes**: cada dispositivo manda el suyo (con su `deviceId`,
+su nombre, a qué persona pertenece y cuándo lo mandó) y quien lo recibe guarda lo último que supo de
+él en el `Store`.
+
+Un dispositivo **cuenta** (es activo) si es de alguien que **es miembro** de la casa ahora y ha dado
+señales en los **últimos 60 días** (el mismo plazo que usa popdata). Uno que lleva 60 días sin dar
+señales, o de alguien que ya no es miembro, **no bloquea** nada.
+
+Y un dispositivo del que **nunca** ha llegado un resumen **no se conoce**: se sabe que existe (ha
+escrito algo), pero no se sabe qué tiene, así que no cuenta (ni sale en las columnas ni bloquea el
+«definitivo»). Es el **límite** del «definitivo»: de un dispositivo desconocido todavía puede llegar
+un suceso anterior.
+
+Lo que se guarda de cada dispositivo es **lo último que se sabe** de él: un resumen puede llegar con
+menos información del que ya se sabía (una petición, que no lleva versiones, o uno viejo que llega
+tarde), y eso no borra lo que ya se tenía.
+
+El resumen va en un formato **versionado**: `"v2|<libro>|<json>"`, donde el JSON lleva el
+`deviceId`, el nombre, la `personId` y el `at` de quien lo manda. El formato viejo
+(`"<libro>|<versiones>"`) **se sigue entendiendo** (las versiones se leen), pero como no dice de qué
+dispositivo es **no crea fila** de dispositivo: de ese resumen no se sabe de quién es.
+
+El texto se parte **solo por las dos primeras barras**: el nombre del dispositivo es texto libre (lo
+elige quien instala) y puede llevar barras, y el JSON del resumen también puede llevarlas dentro.
+Así lo que escribe `formatSummary` siempre se puede volver a leer con `parseSummary`.
+
+El `deviceId` de un dispositivo es **siempre el mismo**: el que busca el cliente (en el almacén, o
+uno nuevo si el dispositivo todavía no tiene cuenta) se cachea **con su promesa**, así que dos
+llamadas a la vez no pueden buscarlo dos veces. Y el buzón se crea **una** vez, con ese mismo
+`deviceId`: si no, el resumen que sale llevaría un `deviceId` distinto del que firman los eventos, y
+los demás no lo contarían como el mismo dispositivo (lo que tiene no llegaría nunca a la casa).
+
+### En el cliente local
+
+| Función                                | Qué hace                                                              |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `client.history.delivery(houseId, id)` | Hasta dónde ha llegado un cambio (y si ya es definitivo).             |
+| `client.history.similar(houseId, …)`   | Los cambios parecidos al borrador (antes de guardar otro).            |
+| `client.history.possibleDuplicates(…)` | Los grupos de cambios que se parecen (los posibles duplicados).       |
+| `client.devices.mine()`                | Tus dispositivos: lo que tienen y lo que te falta (`ahead`).          |
+| `client.devices.house(houseId)`        | Los dispositivos de las otras personas de la casa.                    |
+| `client.dismissDuplicate(ids)`         | Descarta un grupo de duplicados (se guarda solo en este dispositivo). |
+
+### Los dispositivos
+
+`core/src/local/devices.ts`
+
+| Función                    | Qué hace                                                                   |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `knownDevices(estados, …)` | Los dispositivos que se conocen de un libro.                               |
+| `activeDevices(…)`         | Los que están activos (miembro, con señales en los 60 días y con resumen). |
+| `delivery(…)`              | Hasta dónde ha llegado un cambio (tus dispositivos y la casa).             |
+| `behindAhead(mías, suyas)` | Cuántos eventos le faltan a un dispositivo y cuáles te faltan.             |
+
+### Los posibles duplicados
+
+`core/src/local/duplicates.ts`
+
+Dos cambios se parecen cuando son del **mismo tipo**, con la **misma cantidad**, el **mismo concepto
+o nota** (normalizado: minúsculas, sin tildes y sin espacios de sobra), afectan a las **mismas
+personas** y se hicieron con **menos de 24 h** de diferencia.
+
+Solo se comparan los cambios que **cuentan**: los que el reductor rechazó y los que ya no están (un
+gasto, una aportación o un pago **borrado**) no salen ni como posible duplicado ni como parecidos.
+
+| Función                 | Qué hace                                                   |
+| ----------------------- | ---------------------------------------------------------- |
+| `formaDeEvento(evento)` | La forma de un evento (lo que se compara).                 |
+| `formaDeBorrador(…)`    | La forma de un borrador (lo que se va a guardar).          |
+| `sonParecidos(a, b)`    | Si dos cambios se parecen.                                 |
+| `gruposParecidos(…)`    | Los grupos de cambios parecidos (los posibles duplicados). |
+
+### Lo que no tiene efecto
+
+Un cambio que **fija un estado** y que ya está como el evento quiere (lo mismo hecho dos veces, por
+la misma persona o por otra) se pliega como **`noop`**: no cuenta, no es un error y **no sale entre
+los cambios rechazados** (van aparte, en `book.noops`). Lo que **choca** (confirmar lo que otra ya
+ha rechazado) sigue siendo un rechazo con su `code`.
+
+También es un `noop` **salir de la casa dos veces** (el `member_left` de quien ya no está) y
+**añadir a alguien dos veces** (el `member_added` o el `member_joined` de quien ya está en la casa
+con las mismas claves): lo que **choca** sigue siendo el rechazo (`not_member` de quien intenta
+salir de una casa en la que nunca estuvo, y el `member_added` con unas claves distintas: un cambio
+de claves es `person_rekeyed`).
+
+### Las pruebas
+
+La escena de **L4.10** (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión,
+con las entregas desordenadas y repetidas) está en `core/tests/escena_convergencia.ts`, en su propio
+módulo: la usan **las dos** pruebas (la de convergencia y la de «hasta dónde ha llegado cada
+cambio»).
+
+La prueba del «definitivo» recorre esa escena con sus cinco semillas y comprueba, en cada ronda y en
+cada dispositivo, que un evento que alguna vez fue definitivo **no cambia** de estado. Con dos
+excepciones, que son los **límites** del «definitivo»: un dispositivo del que nunca ha llegado un
+resumen (no se conoce) y un dispositivo cuyo resumen está viejo (su resumen es lo que se compara).
+El **conflicto forzado** de la escena (dos tesoreras que confirman la misma aportación: una cuenta y
+la otra no) se comprueba **sin excusas**: si el «definitivo» es el de verdad, el cambio que gana no
+puede llegar después.
 
 ## Las funciones del cliente
 

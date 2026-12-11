@@ -9,7 +9,7 @@
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 import { type Allocation, type Expense } from "../types.ts";
-import { type Book, Rejected } from "./book.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
 
@@ -82,6 +82,13 @@ export interface HouseExpense {
 export interface ExpenseState {
   /** Los gastos, por id. */
   expenses: Record<string, HouseExpense>;
+  /**
+   * Los gastos **borrados**: por id (y cuándo se borraron).
+   *
+   * Hace falta para saber si un borrado es lo mismo hecho dos veces (que no
+   * tiene efecto) o un gasto que nunca existió (que es un rechazo).
+   */
+  deleted: Record<string, number>;
 }
 
 /**
@@ -90,7 +97,7 @@ export interface ExpenseState {
  * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
  */
 export function emptyExpenseState(): ExpenseState {
-  return { expenses: {} };
+  return { expenses: {}, deleted: {} };
 }
 
 /**
@@ -397,14 +404,26 @@ function cambiaGasto(
   return { ...estado, expenses: { ...estado.expenses, [expenseId]: actualizado } };
 }
 
-/** Borra un gasto (el `expense_deleted`). */
+/**
+ * Borra un gasto (el `expense_deleted`).
+ *
+ * Si el gasto **ya estaba borrado**, el borrado no tiene efecto (lo mismo
+ * hecho dos veces). Si nunca existió, es un rechazo.
+ */
 function borraGasto(estado: ExpenseState, evento: Event): ExpenseState {
   const expenseId = textoDe(evento.data, "expenseId");
   if (expenseId === null) throw new Rejected("expense_not_found");
-  if (!Object.hasOwn(estado.expenses, expenseId)) throw new Rejected("expense_not_found");
+  if (!Object.hasOwn(estado.expenses, expenseId)) {
+    if (Object.hasOwn(estado.deleted, expenseId)) throw new Rejected(NOOP);
+    throw new Rejected("expense_not_found");
+  }
   const expenses = { ...estado.expenses };
   delete expenses[expenseId];
-  return { ...estado, expenses };
+  return {
+    ...estado,
+    expenses,
+    deleted: { ...estado.deleted, [expenseId]: evento.at },
+  };
 }
 
 /**

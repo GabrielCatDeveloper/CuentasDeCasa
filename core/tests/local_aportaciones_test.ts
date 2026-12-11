@@ -90,6 +90,11 @@ function codeDe(libro: Book, evento: Event): string | undefined {
   return libro.rejected.find((rechazo) => rechazo.event.id === evento.id)?.code;
 }
 
+/** El `code` del `noop` de un evento (si lo tuvo: no rechazado, sin efecto). */
+function noopDe(libro: Book, evento: Event): string | undefined {
+  return libro.noops.find((no) => no.event.id === evento.id)?.code;
+}
+
 Deno.test("la aportacion de Carlos la confirma el tesorero", () => {
   const { ana, carlos, libro } = casaConGente();
   // Carlos registra su aportación al bote.
@@ -141,11 +146,13 @@ Deno.test("la aportacion de Carlos la confirma el tesorero", () => {
   assertEquals(vistaConfirmada.decidedById, ana.personId);
   assertEquals(vistaConfirmada.decidedAt, new Date(2_000).toISOString());
 
-  // Y no se puede volver a confirmar: el evento no cuenta.
+  // Y volver a confirmar lo mismo **no tiene efecto** (L4.11): no es un
+  // rechazo, así que no sale entre los rechazados.
   const repetida = libro.append("contribution_confirmed", { contributionId: "a1" }, 3_000);
   const trasRepetir = foldContributions(libro, foldHouse(libro)).contributions["a1"];
   assertEquals(trasRepetir.status, "confirmed");
-  assertEquals(codeDe(libro, repetida), "not_pending");
+  assertEquals(codeDe(libro, repetida), undefined);
+  assertEquals(noopDe(libro, repetida), "noop");
 
   // Y la aportación de **otra** persona la da por buena quien la registra (como
   // en el servidor: el tesorero que registra la aportación de otro la da por

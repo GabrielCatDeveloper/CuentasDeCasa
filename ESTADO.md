@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 2:35_
+_Actualizado: 11/12/26, 8:59_
 
-**Tareas:** 155 de 160 hechas (97 %).
-**Ahora:** L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) (en_curso, paso ejecutar).
+**Tareas:** 156 de 160 hechas (98 %).
+**Ahora:** L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,13 +22,13 @@ _Actualizado: 11/12/26, 2:35_
 
 ### Cola
 
-- L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
-- L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
+- L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes) _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `7116913` feat(L4.10): Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas)
 - `678624b` tasks(L4.10): el seq es por dispositivo: dos dispositivos de la misma persona no se pisan
 - `dc8e393` feat(L4.9): El README del núcleo con el dinero de la casa en local, y el ESTADO al día
 - `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
@@ -36,7 +36,6 @@ _Actualizado: 11/12/26, 2:35_
 - `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 - `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
 - `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
-- `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
 
 <!-- estado:fin -->
 
@@ -50,6 +49,10 @@ _Actualizado: 11/12/26, 2:35_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.11 (11/12/26): cerradas las dos correcciones que faltaban del revisor: el `member_added`/`member_joined` de alguien que **ya está** en la casa con las mismas claves se plega como `noop` (antes era un rechazo `not_member`), y hay un test nuevo («al crear eventos se manda el resumen») que comprueba que al crear un evento sale el resumen del libro
+  · el `noop` nuevo está en `core/src/local/house.ts` (`conMiembro`) y su caso en «repetir un cambio de estado no hace nada»; por mutación (quitar el `noop`) y por mutación (`actualizaTuFila` sin mandar el resumen) los tests se ponen en rojo
+  · dudas: ninguna; `make check` y `make test` en verde (390 tests) y el criterio entero con 0
 
 - L4.10 (11/12/26): cerrada la corrección que faltaba del intento 5: en el bucle de operaciones los dispositivos **se desconectan al azar** (el 40 % de las veces), así que el `put` sin conexión se ejecuta de verdad; el test comprueba que sin conexión **no sale nada a la red** (el contador de paquetes de la red de mentira no crece), que el cambio **sí se aplica en local** (el almacén del dispositivo crece) y que hubo operaciones de las dos clases
   · `make check` y `make test` en verde (377 tests) y el criterio entero con 0; por mutación (el `put` sin conexión salen igual) la prueba insignia se pone en rojo en la operación 4, y por mutación (identificar por `(author, seq)`) en la 199; las 20 semillas tardan 48 s con 200 operaciones (con 300 no caben en el minuto del brief)

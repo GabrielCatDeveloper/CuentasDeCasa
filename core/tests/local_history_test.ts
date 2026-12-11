@@ -64,6 +64,8 @@ function suceso(
 /** El catálogo de gastos con un gasto, para probar que de ahí no se copia nada. */
 function catalogoConLuz(): ExpenseState {
   return {
+    // Los gastos borrados (L4.11): aquí no hay ninguno.
+    deleted: {},
     expenses: {
       e1: {
         expenseId: "e1",

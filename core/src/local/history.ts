@@ -55,6 +55,9 @@ export function history(
   // `fold` los vuelve a llenar, así que se guardan para dejar el libro como
   // estaba (los rechazos son para depurar).
   const rechazosDeQuienLlama = deps.book.rejected.slice();
+  // Los `noop` (los cambios que no tuvieron efecto) también: van aparte de
+  // los rechazos, pero tampoco cuentan.
+  const noopsDeQuienLlama = deps.book.noops.slice();
 
   // Los eventos que **no cuentan**: los que el reductor de la casa o el del
   // catálogo de gastos rechazaron **con un motivo**. Los dos reductores
@@ -65,14 +68,20 @@ export function history(
   // El reductor de la casa: el que dice qué sucesos de la casa valen.
   const estadoDeLaCasa = foldHouse(deps.book);
   anota(noCuentan, deps.book.rejected);
+  // Los `noop` de la casa tampoco cuentan: no cambiaron nada. (Cada plegado
+  // vacía los `noop` del libro, así que hay que apuntarlos en cada uno.)
+  anota(noCuentan, deps.book.noops);
   // El reductor del catálogo de gastos (necesita el estado de la casa).
   foldExpenses(deps.book, estadoDeLaCasa);
   anota(noCuentan, deps.book.rejected);
+  anota(noCuentan, deps.book.noops);
 
   // Los rechazos del libro son los que había: el plegado de aquí no borra los
   // de quien llama.
   deps.book.rejected.length = 0;
   deps.book.rejected.push(...rechazosDeQuienLlama);
+  deps.book.noops.length = 0;
+  deps.book.noops.push(...noopsDeQuienLlama);
 
   // Los sucesos: los del libro (del más antiguo al más nuevo) del revés (del
   // más nuevo al más antiguo) y sin los que no cuentan. Los que esperan a que

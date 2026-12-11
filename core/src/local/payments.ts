@@ -12,7 +12,7 @@
 // se validan y se guardan los pagos.
 // El dinero va en **céntimos enteros** (nunca decimales).
 import { type ExpensePayment, type PaymentStatus } from "../types.ts";
-import { type Book, Rejected } from "./book.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
 import { type ChargeState, type HouseCharge } from "./charges.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
@@ -57,6 +57,13 @@ export interface HousePayment {
 export interface PaymentState {
   /** Los pagos, por id. */
   payments: Record<string, HousePayment>;
+  /**
+   * Los pagos **borrados**: por id (y cuándo se borraron).
+   *
+   * Hace falta para saber si un borrado es lo mismo hecho dos veces (que no
+   * tiene efecto) o un pago que nunca existió (que es un rechazo).
+   */
+  deleted: Record<string, number>;
 }
 
 /**
@@ -65,7 +72,7 @@ export interface PaymentState {
  * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
  */
 export function emptyPaymentState(): PaymentState {
-  return { payments: {} };
+  return { payments: {}, deleted: {} };
 }
 
 /**
@@ -114,7 +121,14 @@ export function foldPayments(
         const pagos = { ...estado.payments };
         // El pago existe (eso lo ha comprobado `canEmitPayment`).
         if (paymentId !== null) delete pagos[paymentId];
-        return { ...estado, payments: pagos };
+        return {
+          ...estado,
+          payments: pagos,
+          deleted: paymentId === null ? estado.deleted : {
+            ...estado.deleted,
+            [paymentId]: evento.at,
+          },
+        };
       }
       case "payment_confirmed":
       case "payment_rejected": {
@@ -274,7 +288,12 @@ export function canEmitPayment(
     case "payment_deleted": {
       if (!esMiembro(houseState, author)) return "not_member";
       const pago = pagoDeLosDatos(data, paymentState);
-      if (pago === null) return "payment_not_found";
+      if (pago === null) {
+        // Borrar lo que ya está borrado no tiene efecto (lo mismo hecho dos
+        // veces). Lo que no existe, sí es un rechazo.
+        if (kind === "payment_deleted" && estaBorrado(paymentState, data)) return NOOP;
+        return "payment_not_found";
+      }
       // Solo quien lo registró puede borrarlo.
       if (pago.createdById !== author) return "not_creator";
       // Y solo mientras está pendiente (regla 12: lo decidido no se toca).
@@ -288,6 +307,12 @@ export function canEmitPayment(
       if (!esTesorero(houseState, author)) return "not_treasurer";
       const pago = pagoDeLosDatos(data, paymentState);
       if (pago === null) return "payment_not_found";
+      // El estado ya es el que quiere el evento: no tiene efecto (lo mismo
+      // hecho dos veces).
+      const quiere = kind === "payment_confirmed" ? "confirmed" : "rejected";
+      if (pago.status === quiere) return NOOP;
+      // Lo decidido en el otro sentido choca: es un rechazo (con el mismo
+      // `code` de antes).
       if (pago.status !== "pending") return "not_pending";
       // Regla 13: lo tuyo lo tiene que decidir otro tesorero.
       if (
@@ -340,6 +365,21 @@ function pagoDe(evento: Event, houseState: HouseState, chargeState: ChargeState)
     decidedById: soloElBote ? evento.author : null,
     decidedAt: soloElBote ? evento.at : null,
   };
+}
+
+/**
+ * Si el pago del evento **ya estaba borrado**.
+ *
+ * Sin el estado de los pagos no se puede saber: entonces no se sabe ninguno.
+ */
+function estaBorrado(
+  paymentState: PaymentState | undefined,
+  data: Record<string, unknown>,
+): boolean {
+  const paymentId = textoDe(data, "paymentId");
+  if (paymentId === null) return false;
+  if (paymentState === undefined) return false;
+  return Object.hasOwn(paymentState.deleted, paymentId);
 }
 
 /**

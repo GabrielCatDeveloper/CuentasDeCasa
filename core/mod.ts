@@ -57,6 +57,12 @@ export * from "./src/local/domain/period.ts";
 export { type Frequency } from "./src/local/domain/period.ts";
 // El export del módulo del reparto por pesos (L3.1).
 export * from "./src/local/domain/split.ts";
+// El export del módulo de los dispositivos (L4.11): lo que se sabe de cada
+// dispositivo y hasta dónde ha llegado cada cambio.
+export * from "./src/local/devices.ts";
+// El export del módulo de los posibles duplicados (L4.11): los cambios que
+// cuentan y se parecen.
+export * from "./src/local/duplicates.ts";
 // El export del módulo de eventos (L1.4). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/events.ts";

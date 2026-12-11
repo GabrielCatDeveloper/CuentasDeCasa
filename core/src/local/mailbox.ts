@@ -18,11 +18,22 @@
 // **no abre ninguna clave** se guarda **aparte**, **sin confirmar** (por si llega
 // la clave después).
 //
-// Los resúmenes van una vez al día (el reloj es inyectable): por cada libro, un
-// paquete pequeño con las versiones de cada autor. Quien lo recibe y tiene algo
-// que al otro le falta, se lo manda.
+// Los **resúmenes**: por cada libro, un paquete pequeño con las versiones de
+// cada autor y dispositivo. Quien lo recibe y tiene algo que al otro le falta,
+// se lo manda.
+//
+// Se mandan al conectarse y una vez al día, pero **también** al crear eventos
+// y al guardar los que llegan: así las columnas de «hasta dónde ha llegado cada
+// cambio» avanzan solas. Como mucho se manda uno por libro cada 30 s (el reloj
+// es inyectado).
+//
+// El resumen dice **de quién es**: lleva el `deviceId` de quien lo manda, su
+// nombre, la persona a la que pertenece y cuándo lo mandó (según su reloj).
+// Quien lo recibe guarda lo último que supo de ese dispositivo (en el
+// `Store`), que es lo que permite saber hasta dónde ha llegado cada cambio.
 import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
-import { sameEvent, versionKey } from "./eventkey.ts";
+import { type DeviceSummary, formatSummary, parseSummary } from "./devices.ts";
+import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { type Store } from "./store.ts";
@@ -31,8 +42,8 @@ import { type Store } from "./store.ts";
 const DESTINATARIOS = 50;
 /** El máximo de una popdata: 1 MiB. */
 const TAMANO = 1_048_576;
-/** Un día en milisegundos: el ritmo de los resúmenes. */
-const DIA = 86_400_000;
+/** Los 30 s entre resúmenes del mismo libro (el ritmo de los resúmenes). */
+const TREINTA_SEGUNDOS = 30_000;
 
 /** Lo que el buzón necesita saber de cada libro. */
 export interface MailboxBook {
@@ -90,16 +101,20 @@ export interface Mailbox {
   /**
    * Manda un **resumen** de cada libro a sus miembros y a sí mismo.
    *
-   * Devuelve los `put` que han salido (un resumen va a los destinatarios
-   * troceados de 50 en 50, así que puede salir en varios).
+   * Como mucho uno por libro cada 30 s (el reloj es inyectado). Devuelve los
+   * `put` que han salido (un resumen va a los destinatarios troceados de 50 en
+   * 50, así que puede salir en varios).
    */
   sendSummaries(): Promise<number>;
 
   /**
    * Se guarda el **resumen** que llega de otro: si este tiene algo que al otro
    * le falta, se lo manda. Devuelve cuántos eventos ha mandado.
+   *
+   * Lo que se supo del otro dispositivo (su nombre, sus versiones y cuándo lo
+   * mandó) queda guardado en el `Store`.
    */
-  applySummary(books: Record<string, Record<string, number>>): Promise<number>;
+  applySummary(summaries: Record<string, DeviceSummary>): Promise<number>;
 
   /**
    * Pide un **resumen** a los miembros de un libro (para cuando ve que le
@@ -133,6 +148,15 @@ export function createMailbox(options: {
   store: Store;
   /** La persona de este dispositivo (su `personId`). */
   personId: string;
+  /**
+   * El `deviceId` de este dispositivo (el que va en sus resúmenes).
+   *
+   * Sin él, el resumen no dice de qué dispositivo es (y quien lo recibe no
+   * puede contarlo como un dispositivo más).
+   */
+  deviceId?: string;
+  /** El nombre de este dispositivo (el que va en sus resúmenes). */
+  deviceName?: string;
   /** El reloj: `() => Date.now()`. */
   now?: () => number;
   /** Los libros que el buzón lleva, por nombre. */
@@ -141,12 +165,14 @@ export function createMailbox(options: {
   const popdata = options.popdata;
   const store = options.store;
   const personId = options.personId;
+  const deviceId = options.deviceId ?? "";
+  const deviceName = options.deviceName ?? "";
   const reloj = options.now ?? (() => Date.now());
   const libros = options.books ?? {};
   /** Los paquetes que no ha abierto ninguna clave (a la espera de ella). */
   const pendientes: PendingPackage[] = [];
-  /** Cuándo se mandaron los resúmenes por última vez (`null`: nunca). */
-  let ultimoResumen: number | null = null;
+  /** Cuándo se mandó el último resumen de cada libro (si no, nunca). */
+  const ultimoResumen = new Map<string, number>();
 
   /**
    * Manda lo que hay en un libro a todos sus miembros y a sí mismo.
@@ -191,6 +217,14 @@ export function createMailbox(options: {
         await popdata.ack([item.id]);
         continue;
       }
+      // Un resumen nuevo ("v2|<libro>|<json>") o el viejo ("<libro>|<versiones>").
+      const resumen = parseSummary(texto);
+      if (resumen !== null) {
+        // Un resumen no son eventos: no hay nada que guardar, solo se confirma.
+        await applySummary({ [resumen.book]: resumen.resumen });
+        await popdata.ack([item.id]);
+        continue;
+      }
       const partes = texto.split("|");
       if (partes.length === 3) {
         // Es un paquete: "<book>|<epoch>|<sobre>".
@@ -217,44 +251,39 @@ export function createMailbox(options: {
         quitaPendiente(item.id);
         continue;
       }
-      if (partes.length === 2) {
-        // Es un resumen: "<book>|<versiones en JSON>". Un resumen no son
-        // eventos: no hay nada que guardar, solo se confirma.
-        const [nombre, versiones] = partes;
-        const suyas = versionesDe(versiones);
-        if (suyas === null) {
-          // Un resumen que no se entiende no es nuestro: se descarta.
-          await popdata.ack([item.id]);
-          continue;
-        }
-        await applySummary({ [nombre]: suyas });
-        await popdata.ack([item.id]);
-        continue;
-      }
       // Otra cosa no es nuestra: se descarta (y se confirma).
       await popdata.ack([item.id]);
     }
+    // Con eventos nuevos se manda el resumen: así los demás saben que ya
+    // llegaron (y no tienen que esperar al día siguiente).
+    if (nuevos > 0) await sendSummaries();
     return nuevos;
   }
 
   /** Manda el resumen de cada libro a sus miembros y a sí mismo. */
   async function sendSummaries(): Promise<number> {
     const ahora = reloj();
-    // Los resúmenes van una vez al día: si ya se han mandado hoy, no se
-    // mandan otra vez (el que llama los pide al conectarse y una vez al día).
-    if (ultimoResumen !== null && ahora - ultimoResumen < DIA) return 0;
     let enviados = 0;
     for (const libro of Object.values(libros)) {
-      const texto = `${libro.name}|${JSON.stringify(libro.versions)}`;
+      // Los resúmenes van como mucho uno por libro cada 30 s.
+      const anterior = ultimoResumen.get(libro.name);
+      if (anterior !== undefined && ahora - anterior < TREINTA_SEGUNDOS) continue;
+      // El libro se anota **antes** de mandarlo: dos envíos a la vez (por
+      // ejemplo, dos cambios que llegan juntos) no pueden mandarlo dos veces.
+      ultimoResumen.set(libro.name, ahora);
+      const texto = formatSummary(libro.name, resumenDe(libro, ahora));
       const blob = aBase64Estandar(texto);
-      for (const trozo of splitRecipients(destinatariosDe(libro.members, personId))) {
-        await popdata.put(trozo, blob);
-        enviados++;
+      try {
+        for (const trozo of splitRecipients(destinatariosDe(libro.members, personId))) {
+          await popdata.put(trozo, blob);
+          enviados++;
+        }
+      } catch (error) {
+        // Si no se pudo mandar, se deshace la marca (así se puede reintentar).
+        ultimoResumen.delete(libro.name);
+        throw error;
       }
     }
-    // Solo se apunta la hora si ha salido algo: un buzón sin libros no ha
-    // mandado ningún resumen.
-    if (enviados > 0) ultimoResumen = ahora;
     return enviados;
   }
 
@@ -262,14 +291,17 @@ export function createMailbox(options: {
    * Se guarda el resumen que llega de otro: si este tiene algo que al otro le
    * falta, se lo manda.
    */
-  async function applySummary(books: Record<string, Record<string, number>>): Promise<number> {
+  async function applySummary(summaries: Record<string, DeviceSummary>): Promise<number> {
     let enviados = 0;
-    for (const [nombre, versiones] of Object.entries(books)) {
+    for (const [nombre, resumen] of Object.entries(summaries)) {
       // Un libro que este buzón no tiene no se contesta: no se sabe qué
       // mandarle.
       const libro = libros[nombre];
       if (libro === undefined) continue;
-      const faltan = loQueFalta(libro.events, versiones);
+      // Lo que se supo de ese dispositivo (su nombre y qué tiene) queda
+      // guardado: es lo que dice hasta dónde ha llegado cada cambio.
+      await guardaElDispositivo(nombre, resumen);
+      const faltan = loQueFalta(libro.events, resumen.versions);
       if (faltan.length === 0) continue;
       // Se manda solo lo que le falta, en un paquete con los mismos
       // destinatarios y la misma época.
@@ -279,9 +311,55 @@ export function createMailbox(options: {
     return enviados;
   }
 
+  /**
+   * Lo que se sabe de un dispositivo por un resumen suyo.
+   *
+   * Sin `device` no se sabe de qué dispositivo es (el formato viejo): eso no se
+   * guarda.
+   *
+   * Un resumen puede llegar con **menos** información del que ya se sabía
+   * (una petición, que no lleva versiones, o uno viejo que llega tarde): lo
+   * que se guarda es **lo último que se sabe** de ese dispositivo, así que no
+   * se pierde lo que ya se tenía.
+   */
+  async function guardaElDispositivo(book: string, resumen: DeviceSummary): Promise<void> {
+    if (resumen.device === "") return;
+    const guardado = (await store.loadDeviceStates(book)).find((fila) =>
+      fila.deviceId === resumen.device
+    );
+    const versiones = { ...(guardado?.versions ?? {}) };
+    for (const [clave, seq] of Object.entries(resumen.versions)) {
+      if ((versiones[clave] ?? 0) < seq) versiones[clave] = seq;
+    }
+    await store.saveDeviceState(book, {
+      personId: resumen.person !== "" ? resumen.person : (guardado?.personId ?? ""),
+      deviceId: resumen.device,
+      name: resumen.name !== "" ? resumen.name : (guardado?.name ?? ""),
+      versions: versiones,
+      // La última señal del dispositivo: la del resumen más reciente.
+      at: Math.max(guardado?.at ?? 0, resumen.at),
+      receivedAt: reloj(),
+    });
+  }
+
+  /**
+   * El resumen de un libro: qué tiene este dispositivo y de quién es.
+   */
+  function resumenDe(book: MailboxBook, at: number): DeviceSummary {
+    return {
+      device: deviceId,
+      person: personId,
+      name: deviceName,
+      at,
+      versions: { ...book.versions },
+    };
+  }
+
   /** Pide un resumen (vacío) de un libro a sus miembros y a sí mismo. */
   async function requestSummaries(book: MailboxBook): Promise<number> {
-    const texto = `${book.name}|${JSON.stringify({})}`;
+    // El resumen va **vacío** (sin versiones): lo que se pide es que los
+    // demás digan qué tienen.
+    const texto = formatSummary(book.name, { ...resumenDe(book, reloj()), versions: {} });
     const blob = aBase64Estandar(texto);
     let enviados = 0;
     for (const trozo of splitRecipients(destinatariosDe(book.members, personId))) {
@@ -325,8 +403,37 @@ export function createMailbox(options: {
       nuevos.push(evento);
     }
     if (nuevos.length === 0) return 0;
-    await store.saveEvents(libro, sortEvents([...actuales, ...nuevos]));
+    const guardados = sortEvents([...actuales, ...nuevos]);
+    await store.saveEvents(libro, guardados);
+    // El libro del buzón queda al día (sus eventos y sus versiones): lo que
+    // manda en los resúmenes es lo que tiene.
+    const delLibro = libros[libro];
+    if (delLibro !== undefined) {
+      delLibro.events = guardados;
+      delLibro.versions = versionsDe(guardados);
+    }
+    // Y la fila del propio dispositivo (que siempre está al día).
+    await guardaTuFila(libro, versionsDe(guardados));
     return nuevos.length;
+  }
+
+  /**
+   * Guarda la fila del propio dispositivo: lo que tiene de cada libro.
+   *
+   * La fila propia está **siempre al día**: es lo que dice que este
+   * dispositivo tiene el cambio.
+   */
+  async function guardaTuFila(book: string, versiones: Record<string, number>): Promise<void> {
+    if (deviceId === "") return;
+    const ahora = reloj();
+    await store.saveDeviceState(book, {
+      personId,
+      deviceId,
+      name: deviceName,
+      versions: { ...versiones },
+      at: ahora,
+      receivedAt: ahora,
+    });
   }
 
   /** Guarda un paquete a la espera de la clave (si no está ya guardado). */
@@ -460,22 +567,6 @@ function loQueFalta(eventos: Event[], suyas: Record<string, number>): Event[] {
     if (evento.seq > suyo) faltan.push(evento);
   }
   return sortEvents(faltan);
-}
-
-/** Las versiones de un resumen en JSON, o `null` si no se entienden. */
-function versionesDe(texto: string): Record<string, number> | null {
-  try {
-    const datos: unknown = JSON.parse(texto);
-    if (typeof datos !== "object" || datos === null || Array.isArray(datos)) return null;
-    const versiones: Record<string, number> = {};
-    for (const [autor, seq] of Object.entries(datos)) {
-      if (typeof seq === "number") versiones[autor] = seq;
-    }
-    return versiones;
-  } catch {
-    // Un resumen que no es JSON no se entiende: no es nuestro.
-    return null;
-  }
 }
 
 /** Si el texto es un número (la época de un paquete). */
