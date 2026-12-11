@@ -31,6 +31,17 @@ The app is **only for people aged 18 or over**, or **16 if you're legally emanci
 - The figures depend on what you record. Check them among yourselves: the home's agreements are
   yours.
 
+## The sync server
+
+- The server that connects your devices with your home's is free and **may not always be
+  available**: because of maintenance, a failure, or because it stops being offered. **It isn't
+  guaranteed to work at all times.**
+- If it's unavailable, the app keeps working on your device and **you lose nothing**: your accounts
+  are on your devices. They just take longer to reach the others.
+- You can always sync without the server: with your devices on the **same local network** (your home
+  wifi) or on a **private network such as Tailscale**. [[PENDIENTE: publicar esta frase solo cuando
+  la app sincronice sin el servidor (red local y Tailscale); si no, borrarla]]
+
 ## Fair use
 
 Don't use the app for anything illegal, to harass other people, or to try to break the sync server

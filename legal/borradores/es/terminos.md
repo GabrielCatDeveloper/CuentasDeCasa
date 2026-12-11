@@ -31,6 +31,17 @@ La app es **solo para mayores de 18 años**, o de **16 si estás emancipado o em
 - Las cifras dependen de lo que apuntáis. Revisadlas entre vosotros: los acuerdos de la casa son
   vuestros.
 
+## El servidor de sincronización
+
+- El servidor que conecta tus dispositivos con los de tu casa es gratuito y **puede no estar
+  disponible siempre**: por mantenimiento, por un fallo o porque deje de ofrecerse. **No se
+  garantiza que funcione en todo momento.**
+- Si no está disponible, la app sigue funcionando en tu dispositivo y **no pierdes nada**: tus
+  cuentas están en tus dispositivos. Solo se retrasa que lleguen a los demás.
+- Siempre podéis sincronizar sin el servidor: con los dispositivos en la **misma red local** (la
+  wifi de casa) o en una **red privada como Tailscale**. [[PENDIENTE: publicar esta frase solo
+  cuando la app sincronice sin el servidor (red local y Tailscale); si no, borrarla]]
+
 ## Uso correcto
 
 No uses la app para nada ilegal, para molestar a otras personas ni para intentar romper el servidor

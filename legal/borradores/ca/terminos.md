@@ -31,6 +31,17 @@ L'app és **només per a majors de 18 anys**, o de **16 si estàs emancipat o em
 - Les xifres depenen del que apunteu. Reviseu-les entre vosaltres: els acords de la casa són
   vostres.
 
+## El servidor de sincronització
+
+- El servidor que connecta els teus dispositius amb els de la teva casa és gratuït i **pot no estar
+  disponible sempre**: per manteniment, per una fallada o perquè es deixi d'oferir. **No es
+  garanteix que funcioni en tot moment.**
+- Si no està disponible, l'app continua funcionant al teu dispositiu i **no perds res**: els teus
+  comptes són als teus dispositius. Només es retarda que arribin als altres.
+- Sempre podeu sincronitzar sense el servidor: amb els dispositius a la **mateixa xarxa local** (la
+  wifi de casa) o en una **xarxa privada com Tailscale**. [[PENDIENTE: publicar esta frase solo
+  cuando la app sincronice sin el servidor (red local y Tailscale); si no, borrarla]]
+
 ## Ús correcte
 
 No facis servir l'app per a res il·legal, per molestar altres persones ni per intentar trencar el

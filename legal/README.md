@@ -66,6 +66,10 @@ mismo sistema de borradores que TesoroPersonal.
   las claves y no hay llave maestra.
 - **Sin cookies**, con el aviso de la primera vez.
 
+- **El servidor puede no estar disponible siempre** y no se garantiza; si cae, no se pierde nada. Y
+  **siempre se puede sincronizar sin él** (red local o Tailscale): esto último lo prometen los
+  términos con un `[[PENDIENTE`, porque **la app aún no lo hace** (tarea UI6 del roadmap).
+
 **Más adelante (idea, sin fecha):** sincronizar **solo por la red local** (los dispositivos de la
 casa se hablan en la misma wifi) y dejar sin usar lo de internet. Entonces el responsable no
 guardaría **ningún** dato: ni IP ni identificador. Habría que cambiar la privacidad (quedaría mucho
