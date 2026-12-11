@@ -12,6 +12,7 @@ import { type Allocation, type Expense } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
+import { emptyNameCorrectionState, type NameCorrectionState } from "./name-corrections.ts";
 
 /** La categoría de un gasto: fijo, variable o asignado. */
 export type ExpenseCategory = "fixed" | "variable" | "assigned";
@@ -137,10 +138,15 @@ export function foldExpenses(book: Book, houseState: HouseState): ExpenseState {
  *
  * `members` son los miembros de la casa (para sus nombres). `houseState` es
  * el estado de la casa.
+ *
+ * `correctionState` es el estado de las correcciones de nombre: el gasto
+ * enseña la corrección **pendiente** que tiene (la que otra persona de la
+ * casa tiene que aprobar), o `null` si no tiene ninguna.
  */
 export function expenseOut(
   expense: HouseExpense,
   houseState: HouseState,
+  correctionState: NameCorrectionState = emptyNameCorrectionState(),
 ): Expense {
   const pesos = expense.allocations.reduce((total, parte) => total + parte.weight, 0);
   const allocations: Allocation[] = [...expense.allocations]
@@ -176,11 +182,28 @@ export function expenseOut(
     responsibles,
     estimateMinCents: expense.estimateMinCents,
     estimateMaxCents: expense.estimateMaxCents,
-    // La corrección del nombre de lo pagado es de L5 y lo que se sugiere son
-    // los pagos (de L4): aquí no hay ninguna de las dos cosas.
-    pendingNameCorrection: null,
+    // La corrección del nombre de lo pagado que tiene este gasto pendiente de
+    // que la apruebe otra persona de la casa (o `null` si no tiene ninguna).
+    pendingNameCorrection: pendienteDelGasto(expense.expenseId, correctionState),
+    // Lo que se sugiere es lo de los precios (de L5.12): aquí no hay nada.
     suggestedAmountCents: null,
   };
+}
+
+/**
+ * La corrección de nombre **pendiente** de un gasto (o `null` si no tiene
+ * ninguna): lo que el gasto enseña es lo que hay que aprobar.
+ */
+function pendienteDelGasto(
+  expenseId: string,
+  correcciones: NameCorrectionState,
+): { id: string; newName: string } | null {
+  for (const correccion of Object.values(correcciones.corrections)) {
+    if (correccion.status !== "pending") continue;
+    if (correccion.expenseId !== expenseId) continue;
+    return { id: correccion.correctionId, newName: correccion.newName };
+  }
+  return null;
 }
 
 /**

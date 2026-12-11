@@ -99,6 +99,9 @@ export * from "./src/local/join.ts";
 export { type HouseInvite } from "./src/local/join.ts";
 // El export del módulo del buzón (L2.4).
 export * from "./src/local/mailbox.ts";
+// El export del módulo de las correcciones de nombre de lo pagado (L5.7): las
+// correcciones se pliegan del libro de la casa.
+export * from "./src/local/name-corrections.ts";
 // El export del módulo de los pagos de gastos (L4.4): los pagos se pliegan del
 // libro de la casa.
 export * from "./src/local/payments.ts";

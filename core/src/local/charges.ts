@@ -26,6 +26,11 @@ import { type Share, split, SplitError, type Weighted } from "./domain/split.ts"
 import { type Event } from "./events.ts";
 import { type ExpenseState, type HouseExpense } from "./expenses.ts";
 import { type HouseState } from "./house.ts";
+import {
+  emptyNameCorrectionState,
+  foldNameCorrections,
+  type NameCorrectionState,
+} from "./name-corrections.ts";
 
 /** La categoría de un cargo: fijo, variable o asignado (la del gasto). */
 export type ChargeCategory = "fixed" | "variable" | "assigned";
@@ -122,6 +127,11 @@ export function emptyChargeState(): ChargeState {
  * saber qué cargo cubre qué pago): un evento de pago **no** es un error para
  * este reductor (lo valida el reductor de los pagos, de L4.4).
  *
+ * Las **correcciones de nombre** también se leen del mismo libro: al
+ * aprobarse, los cargos **pagados** del gasto corregido cambian de nombre (lo
+ * pagado no se cambia, el nombre sí: regla 12). Las valida el reductor de las
+ * correcciones (de L5.7).
+ *
  * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
  * `book.rejected` con su `code` (lo hace `Book.fold`).
  */
@@ -134,6 +144,9 @@ export function foldCharges(
   // Los pagos que se leen del libro: los eventos de los pagos los valida otro
   // reductor (L4.4), aquí solo se leen.
   const pagos = new Map<string, PagoLeido>();
+  // Las correcciones de nombre: las valida su propio reductor (L5.7), pero los
+  // cargos son los que cambian de nombre cuando se aprueban.
+  const correcciones = foldNameCorrections(book, houseState, expenseState);
   // Los cargos que cubren los pagos: un cargo pagado no se puede saltar ni
   // aplazar (regla 12). Los pagos se aplican **al final** del plegado, así que
   // esta lista es la que dice qué cargos están pagados mientras se pliega.
@@ -249,6 +262,13 @@ export function foldCharges(
         if (paymentId !== null) pagos.delete(paymentId);
         return estado;
       }
+      case "name_correction_requested":
+      case "name_correction_approved":
+      case "name_correction_rejected":
+        // Las correcciones de nombre las valida su propio reductor (L5.7):
+        // aquí solo se leen (los cargos son los que cambian de nombre cuando
+        // se aprueban).
+        return estado;
       default:
         // Un evento de un tipo que los cargos no conocen: no cuenta (qué tipos
         // de evento hay lo decide otra cosa, aquí no se decide).
@@ -263,15 +283,26 @@ export function foldCharges(
   // Los pagos se aplican **al final**, cuando ya se sabe todos los que hay:
   // así el resultado no depende del orden en que lleguen los eventos (aún
   // más, los ids de los cargos son deterministas).
-  return { charges: aplicaPagos(plegado.charges, pagos) };
+  const conPagos = aplicaPagos(plegado.charges, pagos);
+  // Y las correcciones aprobadas, después de los pagos: solo lo pagado cambia
+  // de nombre (regla 12).
+  return { charges: aplicaCorrecciones(conPagos, correcciones) };
 }
 
 /**
  * Un cargo tal y como lo ve quien pregunta (el `Charge` de `core/src/types.ts`).
  *
  * `houseState` es el estado de la casa (para los nombres de los miembros).
+ *
+ * `correctionState` es el estado de las correcciones de nombre: el cargo
+ * enseña la corrección **pendiente** que tiene (la que otra persona de la
+ * casa tiene que aprobar), o `null` si no tiene ninguna.
  */
-export function chargeOut(charge: HouseCharge, houseState: HouseState): Charge {
+export function chargeOut(
+  charge: HouseCharge,
+  houseState: HouseState,
+  correctionState: NameCorrectionState = emptyNameCorrectionState(),
+): Charge {
   const shares: Charge["shares"] = [...charge.shares].sort(porPersonId).map((parte) => ({
     userId: parte.personId,
     // En local no hay nombre de usuario: la persona es su id.
@@ -294,9 +325,26 @@ export function chargeOut(charge: HouseCharge, houseState: HouseState): Charge {
     status: charge.status,
     plannedAmountCents: charge.plannedAmountCents,
     postponedTo: charge.postponedTo,
-    // La corrección del nombre de lo pagado es de L5: aquí no hay ninguna.
-    pendingNameCorrection: null,
+    // La corrección del nombre de lo pagado que tiene este cargo pendiente de
+    // que la apruebe otra persona de la casa (o `null` si no tiene ninguna).
+    pendingNameCorrection: pendienteDelCargo(charge.chargeId, correctionState),
   };
+}
+
+/**
+ * La corrección de nombre **pendiente** de un cargo (o `null` si no tiene
+ * ninguna): lo que el cargo enseña es lo que hay que aprobar.
+ */
+function pendienteDelCargo(
+  chargeId: string,
+  correcciones: NameCorrectionState,
+): { id: string; newName: string } | null {
+  for (const correccion of Object.values(correcciones.corrections)) {
+    if (correccion.status !== "pending") continue;
+    if (correccion.chargeId !== chargeId) continue;
+    return { id: correccion.correctionId, newName: correccion.newName };
+  }
+  return null;
 }
 
 /**
@@ -800,6 +848,45 @@ function aplicaPagos(
       paymentId: pago.paymentId,
       paymentStatus: pago.status,
     };
+  }
+  return nuevos;
+}
+
+/**
+ * Lo que las correcciones **aprobadas** le hacen a los cargos: **el nombre** de
+ * lo pagado cambia (regla 12: lo pagado no se cambia, el nombre sí).
+ *
+ * - Una corrección de un **gasto** cambia el nombre de los cargos **pagados**
+ *   de ese gasto: los previstos y los saltados no se mueven (lo previsto
+ *   sigue al gasto).
+ * - Una corrección de un **cargo** cambia el nombre de ese cargo (esté pagado
+ *   o no).
+ *
+ * Una corrección que está pendiente o que se ha rechazado no cambia ningún
+ * nombre.
+ */
+function aplicaCorrecciones(
+  cargos: Record<string, HouseCharge>,
+  correcciones: NameCorrectionState,
+): Record<string, HouseCharge> {
+  const nuevos = { ...cargos };
+  for (const correccion of Object.values(correcciones.corrections)) {
+    if (correccion.status !== "approved") continue;
+    if (correccion.expenseId !== null) {
+      for (const cargo of Object.values(nuevos)) {
+        if (cargo.expenseId !== correccion.expenseId) continue;
+        // Solo lo pagado: lo previsto y lo saltado no se mueven (regla 12).
+        if (cargo.status !== "paid") continue;
+        nuevos[cargo.chargeId] = { ...cargo, name: correccion.newName };
+      }
+      continue;
+    }
+    if (correccion.chargeId === null) continue;
+    const cargo = nuevos[correccion.chargeId];
+    // El cargo corregido puede que ya no exista (si se borró): no hay nada que
+    // renombrar.
+    if (cargo === undefined) continue;
+    nuevos[correccion.chargeId] = { ...cargo, name: correccion.newName };
   }
   return nuevos;
 }
