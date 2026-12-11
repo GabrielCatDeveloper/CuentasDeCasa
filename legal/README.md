@@ -43,13 +43,13 @@ mismo sistema de borradores que TesoroPersonal.
 2. **STUN propio: hecho** (rama `stun-propio` de `WebRTC-PopData-Server`). popdata contesta él mismo
    el STUN en UDP 3478 y ya no recomienda el de Google. Al desplegar: abrir el **3478/udp** y poner
    `POPDATA_STUN_URLS=stun:tu-dominio:3478`.
-3. **Los ingresos y quién los ve.** La app dice «Solo lo ven tú y los admins de tus casas». Hoy es
-   verdad porque los ingresos **no salen de tu dispositivo**. Cuando se haga el reparto por ingresos
-   en local (L5), los ingresos **no pueden ir en el libro de la casa** tal cual: ese libro lo tienen
-   todos los miembros en su dispositivo, aunque la pantalla no se lo enseñe. Tienen que ir cifrados
-   **solo para los admins**, o hay que cambiar el texto. Decidido el 11/12/2026: van **cifrados solo
-   para los admins**; la regla está en la épica L5 (`tasks/L5-…`). Lo que los demás sí ven es lo que
-   te toca pagar (de ahí sale la proporción, no la cantidad), y la privacidad ya lo dice.
+3. **Los ingresos y quién los ve.** Decidido el 11/12/2026: **no los ve ninguna persona, ni los
+   admins**; solo la app los usa para el reparto (van cifrados con la clave de la casa y el cliente
+   no los devuelve nunca de otra persona). Como lo que paga cada uno delata los ingresos con una
+   regla de tres, la casa tiene la opción **«Cada uno ve solo lo suyo»**, encendida por defecto con
+   el reparto por ingresos. En casas de dos personas se pueden deducir igualmente (lo dice la
+   privacidad). La regla está en la épica L5; si el núcleo no la cumple, el texto deja de ser
+   verdad.
 4. **Dónde está popdata** (país del servidor y empresa de hosting). Si está fuera del Espacio
    Económico Europeo hay que contarlo como transferencia internacional.
 5. **Telegram**: quien pide una invitación al bot le da a Telegram lo que Telegram ya sabe de él. La

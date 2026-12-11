@@ -155,6 +155,7 @@ function FormularioCasa(
       <h2 className="t-etiqueta seccion">{t("casa.reparto")}</h2>
       <Segmentos etiqueta={t("editar.fijos")} valor={fijos} opciones={opciones} onCambio={setFijos} />
       <Segmentos etiqueta={t("editar.variables")} valor={variables} opciones={opciones} onCambio={setVariables} />
+      {(fijos === "income" || variables === "income") && <Aviso tipo="info">{t("editar.ingresos.aviso")}</Aviso>}
       <h2 className="t-etiqueta seccion">{t("casa.miembros")}</h2>
       <Enlace a={`${ruta(casa.id)}/anadir`} className="boton boton--secundario boton--ancho">
         {t("editar.anadir")}

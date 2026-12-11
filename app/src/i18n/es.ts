@@ -41,7 +41,7 @@ export const es = {
     "Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.",
   "registro.trabajas": "¿Trabajas?",
   "registro.ingresos": "¿Cuánto cobras al mes, más o menos?",
-  "registro.ingresos.ayuda": "Solo lo ven tú y los admins de tus casas. Sirve para repartir por ingresos.",
+  "registro.ingresos.ayuda": "Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.",
   "registro.ingresos.falta": "si trabajas, indica cuánto cobras al mes (más o menos)",
   "registro.crear": "Crear la cuenta",
   "archivo.titulo": "Guarda tu archivo de recuperación",
@@ -92,6 +92,7 @@ export const es = {
   "editar.variables": "Gastos variables",
   "editar.anadir": "Añadir a alguien",
   "editar.nota": "Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».",
+  "editar.ingresos.aviso": "Con el reparto por ingresos, si se ve lo que paga cada uno se pueden deducir los ingresos de los demás. Pronto podréis elegir «Cada uno ve solo lo suyo».",
   "editar.sinCambios": "No has cambiado nada.",
 
   "anadir.titulo": "Añadir a alguien",

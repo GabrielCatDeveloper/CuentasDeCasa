@@ -40,7 +40,7 @@ export const ca: Catalogo = {
     "La teva contrasenya no surt dels teus dispositius i ningú no la pot recuperar. En acabar et donarem un fitxer per no perdre el compte.",
   "registro.trabajas": "Treballes?",
   "registro.ingresos": "Quant cobres al mes, més o menys?",
-  "registro.ingresos.ayuda": "Només ho veus tu i els admins de les teves cases. Serveix per repartir per ingressos.",
+  "registro.ingresos.ayuda": "Ningú ho veu, ni els admins de les teves cases: només l'app ho fa servir per repartir de manera equitativa.",
   "registro.ingresos.falta": "si treballes, indica quant cobres al mes (més o menys)",
   "registro.crear": "Crear el compte",
   "archivo.titulo": "Desa el teu fitxer de recuperació",
@@ -91,6 +91,7 @@ export const ca: Catalogo = {
   "editar.variables": "Despeses variables",
   "editar.anadir": "Afegir algú",
   "editar.nota": "Per canviar el rol d'algú o treure'l de la casa, prem el seu nom a «Membres».",
+  "editar.ingresos.aviso": "Amb el repartiment per ingressos, si es veu el que paga cadascú es poden deduir els ingressos dels altres. Aviat podreu triar «Cadascú veu només el seu».",
   "editar.sinCambios": "No has canviat res.",
 
   "anadir.titulo": "Afegir algú",

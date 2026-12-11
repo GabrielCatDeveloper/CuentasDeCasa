@@ -51,9 +51,10 @@ El responsable **no guarda ni puede ver** tu nombre, tu edad, tus ingresos ni na
   tus dispositivos y los de tu casa. Base: la ejecución del contrato de uso que aceptas al crear la
   cuenta (art. 6.1.b RGPD).
 - **Tus ingresos** sirven solo para repartir por ingresos los gastos de las casas que lo elijan.
-  Solo los ven tú y los admins de tus casas, en vuestros dispositivos; el responsable no los ve
-  nunca. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los
-  ingresos]
+  **No los ve nadie más, ni los admins de tus casas**: solo la app los usa para calcular lo que le
+  toca a cada uno. Van cifrados a los dispositivos de tu casa, porque la app de cada uno los
+  necesita para hacer la cuenta, pero no se los enseña a nadie. El responsable no los ve nunca.
+  [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los ingresos]
 - **Tu edad** sirve para comprobar que tienes 18 años, o 16 si estás emancipado o emancipada.
 - **Tu IP** sirve para conectar tus dispositivos y para proteger el servidor de abusos, y se olvida
   al momento. Base: el interés legítimo en que el servicio funcione y sea seguro (art. 6.1.f RGPD).
@@ -62,10 +63,15 @@ No se toman decisiones automáticas sobre ti ni se hacen perfiles.
 
 ## Quién más ve tus datos
 
-- **La gente de tus casas** ve tu nombre, tu rol y lo que apuntas en la casa (gastos, pagos,
-  aportaciones, saldos). Es para lo que sirve la app. Tus ingresos solo los ven los admins: los
-  demás ven lo que te toca pagar, y si la casa reparte por ingresos de ahí se puede sacar la
-  proporción entre los ingresos de cada uno, pero no la cantidad.
+- **La gente de tus casas** ve tu nombre, tu rol y lo que apuntas en la casa. Es para lo que sirve
+  la app. Tus ingresos no los ve nadie (ver arriba).
+- **Si la casa elige «Cada uno ve solo lo suyo»**, nadie, ni los admins, ve lo que pagan los demás;
+  solo quien tiene que confirmar un pago o una aportación la ve. Es lo que viene marcado cuando se
+  reparte por ingresos, porque si se ve lo que paga cada uno se pueden deducir los ingresos de los
+  demás. Aun así, ten en cuenta que en una casa de **dos personas** que reparte por ingresos, quien
+  sabe lo que cobra, lo que le toca y lo que cuesta un gasto puede deducir lo que cobra la otra
+  persona: son matemáticas, no algo que la app pueda evitar. En casas de tres o más solo se puede
+  deducir lo que cobran los demás entre todos, no cada uno.
 - **Nadie más.** El servidor de sincronización solo ve paquetes cifrados.
 - Si pides una invitación a la beta por **Telegram**, Telegram trata tus datos según su propia
   política: el responsable solo recibe tu identificador de Telegram para mandarte la invitación.

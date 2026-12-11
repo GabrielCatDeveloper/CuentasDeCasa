@@ -375,6 +375,10 @@ function contenidoEditarLaCasa() {
     sinAvatar(fijos);
     const variables = filaEn(c, 'Fila · Gastos variables', 'Simple', 'Gastos variables', 'Por ingresos');
     sinAvatar(variables);
+    /* Opcional (decisión del 11/12/2026): los ingresos solo los usa la app,
+     * pero si se ve lo que paga cada uno se deducen. Con un reparto por
+     * ingresos viene encendido; vale para todos, admins incluidos. */
+    interruptorEn(c, 'Interruptor · Solo lo suyo', 'Sí', 'Cada uno ve solo lo suyo');
     etiquetaEn(c, 'Texto · Miembros', 'Miembros');
     botonEn(c, 'Botón · Añadir a alguien', 'Secundario', 'Añadir a alguien')
       .layoutSizingHorizontal = 'FILL';
@@ -430,10 +434,8 @@ function contenidoMiembro() {
     selectorDeRolesEn(c, 'Selector · Rol', 'Cerrado', 'Editor', ['Miembro', 'Editor', 'Admin']);
     interruptorEn(c, 'Interruptor · Tesorero', 'No', 'Tesorero');
     interruptorEn(c, 'Interruptor · Participa', 'Sí', 'Participa en los gastos');
-    /* Los ingresos solo los ve quien es admin de la casa: aquí se ven porque
-     * quien mira la ficha es admin. */
-    const ingresos = filaEn(c, 'Fila · Ingresos', 'Simple', 'Ingresos', 'Trabaja · 1.800,00 € al mes');
-    sinAvatar(ingresos);
+    /* Sin fila de ingresos: no los ve nadie, ni los admins; solo la app los
+     * usa para el reparto (decisión del 11/12/2026). */
     /* La fila del plan de pagos: Bea no llega a ponerlo todo este mes, así que
      * Ana le parte lo que debe en plazos. */
     const plan = filaEn(c, 'Fila · Plan de pagos', 'Simple', 'Plan de pagos', 'Sin plan');

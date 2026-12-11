@@ -439,7 +439,7 @@ function ayudaIngresos(padre) {
   parrafo(
     padre,
     'Texto · Ayuda',
-    'Solo lo ven tú y los admins de tus casas. Sirve para repartir por ingresos.',
+    'Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.',
     'Pequeño',
     { color: 'text/secondary', width: ANCHO_ACCESO },
   );

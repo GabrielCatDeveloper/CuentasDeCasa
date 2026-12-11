@@ -53,9 +53,11 @@ teves cases.
   entre els teus dispositius i els de la teva casa. Base: l'execució del contracte d'ús que acceptes
   en crear el compte (art. 6.1.b RGPD).
 - **Els teus ingressos** serveixen només per repartir per ingressos les despeses de les cases que ho
-  triïn. Només els veus tu i els admins de les teves cases, als vostres dispositius; el responsable
-  no els veu mai. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso
-  para los ingresos]
+  triïn. **No els veu ningú més, ni els admins de les teves cases**: només l'app els fa servir per
+  calcular el que toca a cadascú. Viatgen xifrats als dispositius de la teva casa, perquè l'app de
+  cadascú els necessita per fer el compte, però no els ensenya a ningú. El responsable no els veu
+  mai. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los
+  ingresos]
 - **La teva edat** serveix per comprovar que tens 18 anys, o 16 si estàs emancipat o emancipada.
 - **La teva IP** serveix per connectar els teus dispositius i per protegir el servidor d'abusos, i
   s'oblida al moment. Base: l'interès legítim que el servei funcioni i sigui segur (art. 6.1.f
@@ -65,10 +67,15 @@ No es prenen decisions automàtiques sobre tu ni es fan perfils.
 
 ## Qui més veu les teves dades
 
-- **La gent de les teves cases** veu el teu nom, el teu rol i el que apuntes a la casa (despeses,
-  pagaments, aportacions, saldos). És per al que serveix l'app. Els teus ingressos només els veuen
-  els admins: els altres veuen el que et toca pagar, i si la casa reparteix per ingressos d'aquí es
-  pot treure la proporció entre els ingressos de cadascú, però no la quantitat.
+- **La gent de les teves cases** veu el teu nom, el teu rol i el que apuntes a la casa. És per al
+  que serveix l'app. Els teus ingressos no els veu ningú (vegeu més amunt).
+- **Si la casa tria «Cadascú veu només el seu»**, ningú, ni els admins, veu el que paguen els
+  altres; només qui ha de confirmar un pagament o una aportació la veu. És el que ve marcat quan es
+  reparteix per ingressos, perquè si es veu el que paga cadascú es poden deduir els ingressos dels
+  altres. Tot i així, tingues en compte que en una casa de **dues persones** que reparteix per
+  ingressos, qui sap el que cobra, el que li toca i el que costa una despesa pot deduir el que cobra
+  l'altra persona: són matemàtiques, no una cosa que l'app pugui evitar. En cases de tres o més
+  només es pot deduir el que cobren els altres entre tots, no cadascú.
 - **Ningú més.** El servidor de sincronització només veu paquets xifrats.
 - Si demanes una invitació a la beta per **Telegram**, Telegram tracta les teves dades segons la
   seva pròpia política: el responsable només rep el teu identificador de Telegram per enviar-te la

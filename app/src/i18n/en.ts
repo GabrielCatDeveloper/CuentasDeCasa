@@ -40,7 +40,7 @@ export const en: Catalogo = {
     "Your password never leaves your devices and nobody can recover it. When you finish we'll give you a file so you don't lose your account.",
   "registro.trabajas": "Do you work?",
   "registro.ingresos": "Roughly how much do you earn a month?",
-  "registro.ingresos.ayuda": "Only you and the admins of your homes can see it. It's used to split by income.",
+  "registro.ingresos.ayuda": "Nobody sees it, not even your homes' admins: only the app uses it to split fairly.",
   "registro.ingresos.falta": "if you work, say roughly how much you earn a month",
   "registro.crear": "Create the account",
   "archivo.titulo": "Save your recovery file",
@@ -91,6 +91,7 @@ export const en: Catalogo = {
   "editar.variables": "Variable expenses",
   "editar.anadir": "Add someone",
   "editar.nota": "To change someone's role or remove them from the home, tap their name in “Members”.",
+  "editar.ingresos.aviso": "When splitting by income, if everyone can see what each person pays, others' income can be worked out. Soon you'll be able to choose “Everyone only sees their own”.",
   "editar.sinCambios": "You haven't changed anything.",
 
   "anadir.titulo": "Add someone",
