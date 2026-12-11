@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 10:16_
+_Actualizado: 11/12/26, 10:33_
 
-**Tareas:** 159 de 175 hechas (91 %).
-**Ahora:** L5.2 — Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos) (en_curso, paso ejecutar).
+**Tareas:** 160 de 175 hechas (91 %).
+**Ahora:** L5.3 — Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 10:16_
 
 ### Cola
 
-- L5.3 — Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa _(depende de L5.1)_
 - L5.4 — Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa _(depende de L5.3)_
 - L5.5 — Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto _(depende de L5.4)_
 - L5.6 — Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro) _(depende de L5.1)_
@@ -40,6 +39,7 @@ _Actualizado: 11/12/26, 10:16_
 
 ### Últimos commits
 
+- `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
 - `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
 - `df8533b` plan(L5): Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
 - `a546267` feat(L4.11): Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados
@@ -47,7 +47,6 @@ _Actualizado: 11/12/26, 10:16_
 - `678624b` tasks(L4.10): el seq es por dispositivo: dos dispositivos de la misma persona no se pisan
 - `dc8e393` feat(L4.9): El README del núcleo con el dinero de la casa en local, y el ESTADO al día
 - `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
-- `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 11/12/26, 10:16_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.3 (11/12/26): cerrado `core/src/local/domain/shares.ts` (los pesos del reparto por porcentajes, la comprobación de los que pone un admin y el "vuelven a ser iguales" cuando alguien entra o sale) y `chargeWeights` ya usa los porcentajes de la casa en el modo "shares", con sus tres tests sin servidor y el test del reparto en `core/tests/local_split_test.ts`
+  · `make check` y `make test` en verde (400 tests) y el criterio entero con 0
+  · dudas: los porcentajes viven en el libro de la casa (L5.13); con los porcentajes a `null` el reparto es exacto a partes iguales (peso 1) y "income" sigue mandando el sueldo
 
 - L5.2 (11/12/26): cerrada la lógica pura de las temporadas y del plan de pagos en `core/src/local/domain/plan-pago.ts` (`mesesDeLaTemporada`, `plannedAmountFor`, `seasonsOverlap`, `installmentsTotal` y `planState`, exportados en `core/mod.ts`), con sus cuatro tests sin servidor en `core/tests/local_plan_logica_test.ts`
   · `make check` y `make test` en verde (396 tests) y el criterio entero con 0

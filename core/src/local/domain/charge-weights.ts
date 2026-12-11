@@ -4,6 +4,7 @@
  * Lógica pura: no sabe nada de la base de datos ni de HTTP.
  */
 
+import { type SharesDeLaCasa, sharesWeights } from "./shares.ts";
 import type { Weighted } from "./split.ts";
 
 /** El estado de una persona respecto de ser responsable de un gasto. */
@@ -36,13 +37,17 @@ function byUserId(a: { key: string }, b: { key: string }): number {
 /**
  * Los pesos por el modo de la casa entre las personas que reparten de verdad.
  * Por ingresos: quien no trabaja pesa 0 (regla 16).
+ * Por porcentajes: cada uno pesa su porcentaje de la casa (y, si nadie los ha
+ * cambiado, todos pesan 1: el reparto exacto a partes iguales).
  */
 function pesosDeLaCasa(
   members: MemberForSplit[],
   mode: "income" | "shares",
+  shares: SharesDeLaCasa,
 ): Weighted<string>[] {
   if (mode === "shares") {
-    return members.map((m) => ({ key: m.userId, weight: 1 })).sort(byUserId);
+    return sharesWeights(shares, members.map((m) => m.userId))
+      .map((peso) => ({ key: peso.userId, weight: peso.weight }));
   }
 
   const pesos = members
@@ -67,6 +72,10 @@ function pesosDeLaCasa(
  *
  * `responsibles` es opcional: si no se pasa, el reparto es el de siempre (los
  * que participan, o los pesos del reparto en los 'assigned').
+ *
+ * `shares` son los porcentajes de la casa: solo se usan en el modo "shares"
+ * (y para los 'assigned' no se usan, llevan sus propios pesos). Si no vienen,
+ * la casa está «por igual» y el reparto es exacto a partes iguales.
  */
 export function chargeWeights(
   category: "fixed" | "variable" | "assigned",
@@ -74,6 +83,7 @@ export function chargeWeights(
   members: MemberForSplit[],
   allocations: { userId: string; weight: number }[],
   responsibles?: ResponsiblesForSplit,
+  shares?: SharesDeLaCasa,
 ): Weighted<string>[] {
   // Quien ha rechazado sale del reparto: su peso cuenta como 0.
   const rechazados = new Set(
@@ -105,7 +115,7 @@ export function chargeWeights(
 
   // Mientras no aceptan ya cuentan: solo quien rechaza sale del reparto.
   const reparten = base.filter((m) => !rechazados.has(m.userId));
-  const pesos = pesosDeLaCasa(reparten, mode);
+  const pesos = pesosDeLaCasa(reparten, mode, shares ?? null);
   // Quien rechaza sigue en la lista, pero con peso 0: su parte sale a 0.
   const rechazan = base
     .filter((m) => rechazados.has(m.userId))

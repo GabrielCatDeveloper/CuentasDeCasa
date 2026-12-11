@@ -58,6 +58,9 @@ export { type Frequency } from "./src/local/domain/period.ts";
 // El export del módulo de las temporadas y el plan de pagos (L5.2): la lógica
 // pura del previsto de un mes y de cómo va un plan de pagos.
 export * from "./src/local/domain/plan-pago.ts";
+// El export del módulo de los porcentajes de la casa (L5.3): los pesos del
+// reparto por porcentajes y la comprobación de los que pone un admin.
+export * from "./src/local/domain/shares.ts";
 // El export del módulo del reparto por pesos (L3.1).
 export * from "./src/local/domain/split.ts";
 // El export del módulo de los dispositivos (L4.11): lo que se sabe de cada

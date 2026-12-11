@@ -138,6 +138,69 @@ Deno.test("un reparto con pesos de verdad reparte por ingresos", () => {
   assertEquals(asignadosConFiltros, [{ key: "bea", weight: 2 }]);
 });
 
+Deno.test("el reparto por porcentajes usa los porcentajes de la casa", () => {
+  const ana: MemberForSplit = {
+    userId: "ana",
+    participates: true,
+    works: true,
+    monthlyIncomeCents: 120000,
+  };
+  const bea: MemberForSplit = {
+    userId: "bea",
+    participates: true,
+    works: false,
+    monthlyIncomeCents: null,
+  };
+  // Entran desordenados a propósito: la lista de pesos sale ordenada por
+  // `userId` y los arrays que se pasan no se tocan.
+  const miembros = [bea, ana];
+  const porcentajes = [
+    { userId: "ana", percent: 60 },
+    { userId: "bea", percent: 40 },
+  ];
+  const copiaMiembros = structuredClone(miembros);
+  const copiaPorcentajes = structuredClone(porcentajes);
+
+  // Con los porcentajes de la casa (el modo "shares"): cada uno pesa el suyo.
+  assertEquals(chargeWeights("fixed", "shares", miembros, [], undefined, porcentajes), [
+    { key: "ana", weight: 60 },
+    { key: "bea", weight: 40 },
+  ]);
+  // Los variables reparten igual que los fijos.
+  assertEquals(chargeWeights("variable", "shares", miembros, [], undefined, porcentajes), [
+    { key: "ana", weight: 60 },
+    { key: "bea", weight: 40 },
+  ]);
+  // El reparto por ingresos no mira los porcentajes: sigue mandando el sueldo.
+  assertEquals(chargeWeights("fixed", "income", miembros, [], undefined, porcentajes), [
+    { key: "ana", weight: 120000 },
+    { key: "bea", weight: 0 },
+  ]);
+  // Un participante sin porcentaje (que no estaba cuando se pusieron) pesa 0.
+  assertEquals(
+    chargeWeights("fixed", "shares", miembros, [], undefined, [{ userId: "ana", percent: 100 }]),
+    [
+      { key: "ana", weight: 100 },
+      { key: "bea", weight: 0 },
+    ],
+  );
+  // Los asignados llevan sus propios pesos: los porcentajes no se usan.
+  assertEquals(
+    chargeWeights(
+      "assigned",
+      "shares",
+      miembros,
+      [{ userId: "bea", weight: 3 }],
+      undefined,
+      porcentajes,
+    ),
+    [{ key: "bea", weight: 3 }],
+  );
+  // Y el reparto no toca los arrays que recibe.
+  assertEquals(miembros, copiaMiembros);
+  assertEquals(porcentajes, copiaPorcentajes);
+});
+
 Deno.test("quien rechaza sale del reparto con peso cero", () => {
   // Ana y Bea participan las dos.
   const ana: MemberForSplit = {
