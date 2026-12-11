@@ -36,6 +36,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -70,7 +71,14 @@ function casaConGente(conocidos: Person[] = []): {
     [carlos.personId]: carlos.signingPublicKey,
   };
   for (const persona of conocidos) claves[persona.personId] = persona.signingPublicKey;
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, claves);
+  const libro = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    claves,
+  );
   libro.append("house_created", { name: "Casa" }, 500);
   libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
   libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);

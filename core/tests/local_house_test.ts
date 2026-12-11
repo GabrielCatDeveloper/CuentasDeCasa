@@ -37,6 +37,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -53,7 +54,7 @@ Deno.test("solo un admin anade a alguien", () => {
   const bea = createPerson();
 
   // El libro de la casa: Ana la crea y añade a Bea como editor.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa de Ana" }, 1_700_000_000_000);
@@ -97,7 +98,7 @@ Deno.test("quien se va no puede volver a entrar", () => {
   const bea = createPerson();
 
   // Ana crea la casa, añade a Carlos y Carlos se va.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
@@ -128,9 +129,16 @@ Deno.test("quien se va no puede volver a entrar", () => {
     "last_admin",
   );
   // Pero con otra admin, quitar a Ana sí puede.
-  const libroConDos = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const libroConDos = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   libroConDos.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   libroConDos.append("member_added", { personId: bea.personId, role: "admin" }, 1_700_000_001_000);
   const estadoConDos = foldHouse(libroConDos);
@@ -152,14 +160,20 @@ Deno.test("la clave se rota cada treinta dias", () => {
 
   // Y en el libro: Ana rota la clave y la época sube.
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   libro.append("key_rotated", { epoch: 2 }, 1_700_000_001_000);
   assertEquals(foldHouse(libro).epoch, 2);
   assertEquals(libro.rejected.length, 0);
 
   // Una época **menor** no cuenta: la época de la clave no retrocede.
-  const libroViejo = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libroViejo = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+  );
   libroViejo.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   libroViejo.append("key_rotated", { epoch: 2 }, 1_700_000_001_000);
   libroViejo.append("key_rotated", { epoch: 1 }, 1_700_000_002_000);
@@ -174,7 +188,7 @@ Deno.test("la clave rota se sella para cada miembro", () => {
   const carlos = createPerson();
 
   // Ana crea la casa y añade a Bea con sus claves públicas.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
@@ -226,7 +240,7 @@ Deno.test("la clave rota se sella para cada miembro", () => {
 
 Deno.test("un evento que no se conoce no cuenta", () => {
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   // Un evento de un tipo que este módulo no conoce (qué tipos hay lo decide
   // otra cosa): no cuenta y se apunta por qué.
@@ -243,7 +257,7 @@ Deno.test("un evento que no se conoce no cuenta", () => {
 Deno.test("la casa solo se puede crear una vez", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa de Ana" }, 1_700_000_000_000);
@@ -265,7 +279,7 @@ Deno.test("la casa solo se puede crear una vez", () => {
 Deno.test("un admin mete a alguien con member joined", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
@@ -286,7 +300,7 @@ Deno.test("un admin mete a alguien con member joined", () => {
 
 Deno.test("la invitacion pendiente es la ultima que se crea", () => {
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   libro.append(
     "invite_created",
@@ -308,7 +322,7 @@ Deno.test("la invitacion pendiente es la ultima que se crea", () => {
 Deno.test("una invitacion usada mete al miembro en la casa", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   libro.append(
     "invite_created",
@@ -335,7 +349,7 @@ Deno.test("un cambio de claves cambia las del miembro", () => {
   const ana = createPerson();
   const bea = createPerson();
   const nuevas = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
@@ -370,7 +384,7 @@ Deno.test("un cambio de claves cambia las del miembro", () => {
 
 Deno.test("un cambio de claves de alguien de fuera no cuenta", () => {
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   // Las claves de alguien que no está en la casa: no hay a quién cambiárselas.
   libro.append(
@@ -389,7 +403,7 @@ Deno.test("el contacto de confianza puede cambiar las claves de otro", () => {
   const bea = createPerson();
   const contacto = createPerson();
   const otro = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);

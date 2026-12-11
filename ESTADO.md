@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 20:06_
+_Actualizado: 11/12/26, 2:35_
 
-**Tareas:** 154 de 160 hechas (96 %).
-**Ahora:** L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 155 de 160 hechas (97 %).
+**Ahora:** L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 10/12/26, 20:06_
 
 ### Cola
 
-- L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
 - L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
 - L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
@@ -30,14 +29,14 @@ _Actualizado: 10/12/26, 20:06_
 
 ### Últimos commits
 
+- `678624b` tasks(L4.10): el seq es por dispositivo: dos dispositivos de la misma persona no se pisan
+- `dc8e393` feat(L4.9): El README del núcleo con el dinero de la casa en local, y el ESTADO al día
 - `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
 - `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
 - `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 - `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
 - `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
 - `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
-- `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
-- `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
 
 <!-- estado:fin -->
 
@@ -51,6 +50,10 @@ _Actualizado: 10/12/26, 20:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L4.10 (11/12/26): cerrada la corrección que faltaba del intento 5: en el bucle de operaciones los dispositivos **se desconectan al azar** (el 40 % de las veces), así que el `put` sin conexión se ejecuta de verdad; el test comprueba que sin conexión **no sale nada a la red** (el contador de paquetes de la red de mentira no crece), que el cambio **sí se aplica en local** (el almacén del dispositivo crece) y que hubo operaciones de las dos clases
+  · `make check` y `make test` en verde (377 tests) y el criterio entero con 0; por mutación (el `put` sin conexión salen igual) la prueba insignia se pone en rojo en la operación 4, y por mutación (identificar por `(author, seq)`) en la 199; las 20 semillas tardan 48 s con 200 operaciones (con 300 no caben en el minuto del brief)
+  · dudas: el cliente local **no tiene consulta de compras** (solo `create`), así que el estado que se compara incluye las compras **plegadas** con el mismo reductor que usa el cliente (`foldPurchases` + `purchaseOut`), no una consulta de la API; el estado comparado es el JSON canónico de miembros, gastos, cargos, aportaciones, pagos, compras, saldos y el resumen del mes
 
 - L4.9 (10/12/26): el dinero de la casa en local documentado en `core/README.md` (la lógica pura del dinero, los cargos calculados al plegar, las aportaciones, los pagos, las compras y los saldos) · dudas: ninguna
   · `deno fmt` **sí** formatea `core/README.md` (no está en el `exclude` de `deno.json`): ha reenvuelto el texto y alineado las tablas de la sección nueva; lo que ya tenía el README sigue intacto

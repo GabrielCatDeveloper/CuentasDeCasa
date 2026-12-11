@@ -36,6 +36,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -89,7 +90,7 @@ function casaConGente(): {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -108,7 +109,7 @@ function casaDeDos(): {
 } {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -171,7 +172,7 @@ Deno.test("solo un editor o un admin toca el catalogo", () => {
   const bea = createPerson();
   const carlos = createPerson();
   const dani = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
     [dani.personId]: dani.signingPublicKey,
@@ -969,7 +970,7 @@ Deno.test("el reparto y los responsables salen ordenados por persona", () => {
   const ana = personaConId("p1");
   const bea = personaConId("p2");
   const carlos = personaConId("p3");
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -1093,9 +1094,16 @@ Deno.test("el estado vacio del catalogo es nuevo cada vez", () => {
 Deno.test("el reductor devuelve el estado y no muta el de antes", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new LibroConInicial(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const libro = new LibroConInicial(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   libro.append("house_created", { name: "Casa" }, 500);
   libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
   const estado = foldHouse(libro);

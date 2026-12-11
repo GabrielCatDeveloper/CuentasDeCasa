@@ -53,9 +53,14 @@ info)` la abre. La caja es de los dos lados.
 
 `core/src/local/events.ts`
 
-Un evento es `{ v, id, book, author, seq, lamport, at, kind, data, sig }`. La `sig` es Ed25519 del
-autor sobre el **JSON canónico** del evento **sin** `sig`. El orden de todos es
+Un evento es `{ v, id, book, author, device, seq, lamport, at, kind, data, sig }`. La `sig` es
+Ed25519 del autor sobre el **JSON canónico** del evento **sin** `sig`. El orden de todos es
 **`(lamport, author, id)`**.
+
+El `device` es el `deviceId` del aparato que escribió el evento, y va **dentro de lo firmado**. El
+`seq` es **por autor, dispositivo y libro** (1, 2, 3… sin huecos): así dos dispositivos de la misma
+persona, sin conexión, nunca chocan. Un evento **es el mismo** si coinciden `(author, device, seq)`:
+da igual que llegue por el buzón, por el canal directo o por un resumen, y cuántas veces.
 
 | Función                         | Qué hace                                                         |
 | ------------------------------- | ---------------------------------------------------------------- |
@@ -72,9 +77,30 @@ autor sobre el **JSON canónico** del evento **sin** `sig`. El orden de todos es
 Un libro es un registro de eventos: `append` añade los **propios** (con el `seq` sin huecos y el
 `lamport` uno más que el mayor visto), `merge` mete los **ajenos** (comprueba la firma, **descarta
 sin error** los repetidos y **no acepta huecos de `seq`**: los guarda aparte hasta que llega lo que
-falta), `versions()` da el último `seq` de cada autor y `missingFor(versions)` lo que le falta al
-otro. `fold(reducer, initial, ctx)` pliega en orden: un evento que el reductor rechaza (lanza
-`Rejected` con su `code`) **no cuenta** y se apunta en `book.rejected`.
+falta), `versions()` da el último `seq` **sin huecos** de cada autor **y dispositivo** (con la clave
+`"<autor>/<dispositivo>"`) y `missingFor(versions)` lo que le falta al otro (un autor o un
+dispositivo que **no está** en las versiones cuenta como `0`: le falta todo lo suyo).
+`fold(reducer, initial, ctx)` pliega en orden: un evento que el reductor rechaza (lanza `Rejected`
+con su `code`) **no cuenta** y se apunta en `book.rejected`.
+
+`known()` son los eventos que **cuentan** (los que el plegado usa) y `all()` todos los que tiene,
+**incluidos los que esperan a que se llene un hueco** (que no cuentan todavía, pero no se pierden:
+siguen en el libro y en el almacén). Si llegan dos eventos **distintos** con la misma
+`(author, device, seq)`, se queda el que ya estaba, el otro **no entra** y se apunta en
+`book.conflictos` (no lanza).
+
+### Las claves de los eventos (interno)
+
+`core/src/local/eventkey.ts`
+
+Este módulo es **interno**: no sale por `core/mod.ts`. Lo usan el libro, el buzón y el motor de
+sincronización, que son los que tienen que entender lo mismo (un suceso es el mismo en todos ellos).
+Ahí están la clave de un suceso (`author`/`device`/`seq`), la de las versiones (`author`/`device`) y
+las versiones de una lista de eventos (el **último `seq` sin huecos** de cada autor y dispositivo).
+
+`mismoSuceso(a, b)` es si dos eventos son **el mismo suceso entero**: la misma clave **y** el mismo
+`id` (que va dentro de lo firmado). Dos sucesos con la misma clave y distinto `id` son la clave
+comprometida: el que ya estaba se queda y el otro no entra (pero se apunta, no lanza).
 
 ### El almacén
 
@@ -346,7 +372,10 @@ Lo ve cualquiera de la casa.
 
 La API de las casas, los miembros, los gastos y las invitaciones **sobre el libro**, con los mismos
 nombres y tipos que la del servidor. Se crea con
-`createLocalClient({ store, popdata, now, random })`.
+`createLocalClient({ store, popdata, now, random, person, deviceId })`.
+
+El `deviceId` es el de este dispositivo (si no se pasa, se lee del almacén, donde está la
+identidad): es lo que va en sus eventos, dentro de lo firmado.
 
 | Función                      | Qué hace          |
 | ---------------------------- | ----------------- |
@@ -474,7 +503,10 @@ saldo pendiente**.
 
 La API de las casas, los miembros, los gastos, las invitaciones **y el dinero** **sobre el libro**,
 con los mismos nombres y tipos que la del servidor. Se crea con
-`createLocalClient({ store, popdata, now, random })`.
+`createLocalClient({ store, popdata, now, random, person, deviceId })`.
+
+El `deviceId` es el de este dispositivo (si no se pasa, se lee del almacén, donde está la
+identidad): es lo que va en sus eventos, dentro de lo firmado.
 
 | Función                      | Qué hace          |
 | ---------------------------- | ----------------- |

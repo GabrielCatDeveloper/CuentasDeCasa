@@ -886,7 +886,7 @@ async function creaCasa(
   const libro = houseBookName(houseId);
   const clave = newHouseKey();
 
-  const book = new Book(libro, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const book = new Book(libro, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   book.append("house_created", {
     name: "Piso Gràcia",
     // Las claves públicas de quien crea la casa: sin ellas los demás

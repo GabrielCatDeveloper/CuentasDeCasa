@@ -324,9 +324,16 @@ async function montaEscena(): Promise<Escena> {
 
   // Bea escribe en la casa: su libro tiene los eventos de Ana y ella añade
   // el suyo.
-  const libroBea = new Book(casa.libro, bea.personId, bea.signingPublicKey, bea.signingKey, {
-    [ana.personId]: ana.signingPublicKey,
-  });
+  const libroBea = new Book(
+    casa.libro,
+    bea.personId,
+    "d1",
+    bea.signingPublicKey,
+    bea.signingKey,
+    {
+      [ana.personId]: ana.signingPublicKey,
+    },
+  );
   libroBea.merge(await almacenBea.loadEvents(casa.libro));
   const eventoBea = libroBea.append(
     "expense_created",
@@ -387,7 +394,7 @@ async function creaCasa(
   const clave = newHouseKey();
   await almacen.saveBookKey(libro, 1, enBase64Url(clave));
 
-  const book = new Book(libro, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const book = new Book(libro, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [dentro.personId]: dentro.signingPublicKey,
   });
   book.append("house_created", { name: "Casa" }, Date.now());
@@ -546,6 +553,7 @@ function libroDe(escena: Escena, persona: Person, eventos: Event[]): Book {
   const libro = new Book(
     escena.libro,
     persona.personId,
+    "d1",
     persona.signingPublicKey,
     persona.signingKey,
     {

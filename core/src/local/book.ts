@@ -4,7 +4,12 @@
 // (`fold`).
 // Un libro no usa el reloj (el `at` lo pone quien escribe) ni genera ids: el
 // evento entra ya hecho.
+//
+// El `seq` es **por autor, dispositivo y libro**: cada aparato de cada persona
+// va por su cuenta, así dos dispositivos de la misma persona sin conexión
+// nunca chocan. Un evento es el mismo si coinciden `(author, device, seq)`.
 import { type Event, signEvent, sortEvents, type UnsignedEvent, verifyEvent } from "./events.ts";
+import { eventKey, keyOf, keyOfSeq, mismoSuceso, versionKey, versionsDe } from "./eventkey.ts";
 
 /**
  * Un evento que el reductor no acepta: **se queda en el libro, pero no cuenta**.
@@ -49,22 +54,39 @@ export class Book {
   readonly name: string;
   /** Los eventos que el reductor no aceptó, en orden. */
   readonly rejected: RejectedEvent[];
+  /**
+   * Los eventos que **no han entrado** porque su clave ya la tenía otro.
+   *
+   * Pasa cuando llegan dos eventos **distintos** con el mismo `(author,
+   * device, seq)`: es que alguien lo ha hecho mal o la clave está
+   * comprometida. Se queda el que ya estaba y el otro **no entra** (y no
+   * lanza: solo se apunta, para depurar).
+   */
+  readonly conflictos: Event[];
 
   /** La persona de este dispositivo: la que puede `append`. */
   private readonly author: string;
+  /** El dispositivo de este dispositivo: el que escribe sus eventos. */
+  private readonly device: string;
   /** La clave privada del autor, para firmar lo que escribe. */
   private readonly privateKey: Uint8Array;
   /** Las claves públicas que se conocen: por autor. */
   private readonly publicKeys: Map<string, string>;
-  /** Los eventos del libro: por autor y `seq`. */
-  private readonly events: Map<string, Map<number, Event>>;
-  /** Los eventos que esperan a que se llene un hueco: por autor y `seq`. */
-  private readonly pending: Map<string, Map<number, Event>>;
+  /** Los eventos del libro: por la clave del suceso (`author`/`device`/`seq`). */
+  private readonly events: Map<string, Event>;
+  /** Los que esperan a que se llene un hueco: por la clave del suceso. */
+  private readonly pending: Map<string, Event>;
+  /** El último `seq` que ha entrado de cada autor y dispositivo. */
+  private readonly ultimoSeq: Map<string, number>;
   /** El `lamport` más alto que se ha visto en este libro. */
   private maxLamport: number;
 
   /**
    * Crea un libro. `author` es la persona de este dispositivo: la que puede `append`.
+   *
+   * `device` es el `deviceId` de este dispositivo: el que va en sus eventos (y
+   * en lo firmado). Es lo que distingue sus sucesos de los de otro aparato de
+   * la misma persona.
    *
    * `publicKeys` son las claves públicas de los demás autores del libro (por
    * autor). Sin ellas no se puede comprobar su firma, así que sus eventos no
@@ -73,13 +95,16 @@ export class Book {
   constructor(
     book: string,
     author: string,
+    device: string,
     authorPublicKey: string,
     authorPrivateKey: Uint8Array,
     publicKeys?: Record<string, string>,
   ) {
     this.name = book;
     this.rejected = [];
+    this.conflictos = [];
     this.author = author;
+    this.device = device;
     this.privateKey = authorPrivateKey;
     this.publicKeys = new Map([[author, authorPublicKey]]);
     for (const [persona, clave] of Object.entries(publicKeys ?? {})) {
@@ -87,22 +112,24 @@ export class Book {
     }
     this.events = new Map();
     this.pending = new Map();
+    this.ultimoSeq = new Map();
     this.maxLamport = 0;
   }
 
   /**
-   * Añade un evento **propio**. Le pone el `seq` (el siguiente del autor) y el
-   * `lamport` (uno más que el mayor visto en este libro), lo firma y lo guarda.
+   * Añade un evento **propio**. Le pone el `seq` (el siguiente de este
+   * dispositivo en este libro) y el `lamport` (uno más que el mayor visto en
+   * este libro), lo firma y lo guarda.
    * `kind` y `data` son lo que quiere contar el autor.
    */
   append(kind: string, data: Record<string, unknown>, at: number): Event {
     // El `seq` del autor es el siguiente: nunca hay huecos (el autor es el
     // único que puede añadir, y añade siempre el que va). Se cuentan también
     // los eventos del propio autor que están esperando un hueco: si ya hay un
-    // `seq` 2 pendiente (escrito en otro dispositivo), el siguiente es el 3.
+    // `seq` 2 pendiente (de este mismo dispositivo), el siguiente es el 3.
     // Si no, el `append` pisaría el `seq` de ese evento y el hueco no se
     // llenaría nunca: los dos dispositivos acabarían con libros distintos.
-    const seq = this.nextSeq(this.author);
+    const seq = this.nextSeq(this.author, this.device);
     // El `lamport` es uno más que el mayor que se ha visto en el libro, venga
     // de quien venga: así el reloj lógico nunca retrocede.
     const lamport = this.maxLamport + 1;
@@ -111,6 +138,7 @@ export class Book {
       id: crypto.randomUUID(),
       book: this.name,
       author: this.author,
+      device: this.device,
       seq,
       lamport,
       at,
@@ -127,7 +155,7 @@ export class Book {
   /**
    * Mete eventos **ajenos**. Devuelve cuántos han entrado de verdad.
    * - Comprueba la firma: un evento con la firma mala **no entra** y **no** es un error.
-   * - Un evento que ya se tiene (mismo autor y `seq`) se **descarta sin error**.
+   * - Un evento que ya se tiene (mismo autor, dispositivo y `seq`) se **descarta sin error**.
    * - Un evento con un hueco de `seq` se **guarda aparte** hasta que llega lo que falta.
    */
   merge(events: Event[]): number {
@@ -146,14 +174,12 @@ export class Book {
     return entraron;
   }
 
-  /** El último `seq` de cada autor: `{ [author]: seq }`. */
+  /** El último `seq` de cada autor y dispositivo: `{ "<autor>/<dispositivo>": seq }`. */
   versions(): Record<string, number> {
-    // Un objeto nuevo cada vez: el de dentro no se enseña.
-    const versiones: Record<string, number> = {};
-    for (const autor of this.events.keys()) {
-      versiones[autor] = this.lastSeq(autor);
-    }
-    return versiones;
+    // El **último `seq` sin huecos** de cada autor y dispositivo: si de uno
+    // falta el 3, el 4 no cuenta (quien lo tiene se creería que lo tiene
+    // todo y el hueco no se llenaría nunca).
+    return versionsDe(this.known());
   }
 
   /**
@@ -162,14 +188,12 @@ export class Book {
    */
   missingFor(versions: Record<string, number>): Event[] {
     const faltan: Event[] = [];
-    // Solo de los autores que están en `versions`: de quien no está, no se sabe
-    // nada (no se le mandan eventos de autores que no conoce).
-    for (const [autor, seq] of Object.entries(versions)) {
-      const delAutor = this.events.get(autor);
-      if (delAutor === undefined) continue;
-      for (const [numero, evento] of delAutor) {
-        if (numero > seq) faltan.push(evento);
-      }
+    // De cada autor y dispositivo de este libro: lo que el otro no tiene.
+    // Un autor o un dispositivo que **no está** en las versiones del otro
+    // cuenta como `0`: es que no tiene **nada** de él, así que le falta todo.
+    for (const evento of this.events.values()) {
+      const suyo = versions[versionKey(evento)] ?? 0;
+      if (evento.seq > suyo) faltan.push(evento);
     }
     return sortEvents(faltan);
   }
@@ -186,7 +210,7 @@ export class Book {
     this.rejected.length = 0;
     const contexto = ctx ?? { book: this.name, author: "" };
     let estado = initial;
-    for (const evento of this.all()) {
+    for (const evento of this.known()) {
       try {
         estado = reducer(estado, evento, contexto);
       } catch (error) {
@@ -203,34 +227,51 @@ export class Book {
     return estado;
   }
 
-  /** Todos los eventos del libro, en orden `(lamport, author, id)`. */
+  /**
+   * Los eventos que el libro **conoce**: los que cuentan, en orden
+   * `(lamport, author, id)`.
+   *
+   * Son los que se pliegan. Los que esperan a que se llene un hueco **no
+   * cuentan** (todavía): están en `all()`, pero no en `known()`.
+   */
+  known(): Event[] {
+    return sortEvents([...this.events.values()]);
+  }
+
+  /**
+   * Todos los eventos que tiene el libro, en orden `(lamport, author, id)`:
+   * los que cuentan **y** los que esperan a que se llene un hueco.
+   *
+   * Los que esperan se guardan para que el hueco se pueda llenar cuando llegue
+   * lo que falta (y para que no se pierdan al guardar el libro).
+   */
   all(): Event[] {
-    const todos: Event[] = [];
-    for (const delAutor of this.events.values()) {
-      for (const evento of delAutor.values()) todos.push(evento);
-    }
-    return sortEvents(todos);
+    return sortEvents([...this.events.values(), ...this.pending.values()]);
   }
 
-  /** Cuántos eventos tiene el libro (los que cuentan y los que no). */
+  /** Cuántos eventos tiene el libro que cuentan (los que no, son los del hueco). */
   get size(): number {
-    let total = 0;
-    for (const delAutor of this.events.values()) total += delAutor.size;
-    return total;
+    return this.events.size;
   }
 
-  /** Mete un evento en el libro (y los que estaban esperando por él). */
-  private put(evento: Event): number {
-    this.putOne(evento);
+  /**
+   * Mete un evento en el libro (y los que estaban esperando por él).
+   *
+   * La clave es la del suceso (`author`/`device`/`seq`): así dos sucesos con
+   * la misma clave se reconocen sin más.
+   */
+  private put(clave: string, evento: Event): number {
+    this.putOne(clave, evento);
     let entraron = 1;
-    // Los pendientes de ese autor que ahora encajen entran también, en orden.
-    let siguiente = this.lastSeq(evento.author) + 1;
+    // Los pendientes de ese autor y dispositivo que ahora encajen entran
+    // también, en orden.
+    let siguiente = evento.seq + 1;
     while (true) {
-      const delAutorPendiente = this.pending.get(evento.author);
-      const pendiente = delAutorPendiente?.get(siguiente);
+      const claveSiguiente = keyOfSeq(evento.author, evento.device, siguiente);
+      const pendiente = this.pending.get(claveSiguiente);
       if (pendiente === undefined) break;
-      delAutorPendiente?.delete(siguiente);
-      this.putOne(pendiente);
+      this.pending.delete(claveSiguiente);
+      this.putOne(claveSiguiente, pendiente);
       entraron++;
       siguiente++;
     }
@@ -243,75 +284,82 @@ export class Book {
    * por él). Nunca lanza: un evento malo no es un error.
    */
   private entra(evento: Event): number {
-    // El mismo autor con el mismo `seq` ya está: se descarta sin más (lo
-    // mismo puede llegar varias veces y por distintos caminos).
-    if (this.has(evento.author, evento.seq)) return 0;
+    const clave = eventKey(evento);
+    // El mismo autor, el mismo dispositivo y el mismo `seq` ya están: se
+    // descarta sin más (lo mismo puede llegar varias veces y por distintos
+    // caminos).
+    const guardado = this.events.get(clave);
+    if (guardado !== undefined) {
+      // Si lo que hay es **otro** suceso con la misma clave (alguien lo ha
+      // hecho mal o la clave está comprometida), se queda el que ya estaba y
+      // este no entra: se apunta (no lanza). Lo que sí es el mismo suceso (el
+      // mismo `id`, que va dentro de lo firmado) se descarta callado.
+      if (!mismoSuceso(guardado, evento)) this.conflictos.push(evento);
+      return 0;
+    }
     // Un `seq` mayor del que toca es un hueco: el evento espera a que llegue
     // lo que falta (y no se pierde: se guarda aparte).
-    if (evento.seq > this.lastSeq(evento.author) + 1) {
-      this.wait(evento);
+    if (evento.seq > this.ultimoSeqDe(evento) + 1) {
+      this.wait(clave, evento);
       return 0;
     }
     // Es el que tocaba: entra tal cual (el `seq` y el `lamport` no se tocan),
     // y con él entran los que estaban esperando.
-    return this.put(evento);
+    return this.put(clave, evento);
   }
 
   /** Mete un evento en el libro, sin mirar los pendientes. */
-  private putOne(evento: Event): void {
-    let delAutor = this.events.get(evento.author);
-    if (delAutor === undefined) {
-      delAutor = new Map<number, Event>();
-      this.events.set(evento.author, delAutor);
-    }
-    delAutor.set(evento.seq, evento);
+  private putOne(clave: string, evento: Event): void {
+    this.events.set(clave, evento);
+    const version = versionKey(evento);
+    const ultimo = this.ultimoSeq.get(version) ?? 0;
+    if (evento.seq > ultimo) this.ultimoSeq.set(version, evento.seq);
     if (evento.lamport > this.maxLamport) this.maxLamport = evento.lamport;
   }
 
   /** Guarda un evento que espera a que se llene un hueco de `seq`. */
-  private wait(evento: Event): void {
-    let delAutor = this.pending.get(evento.author);
-    if (delAutor === undefined) {
-      delAutor = new Map<number, Event>();
-      this.pending.set(evento.author, delAutor);
+  private wait(clave: string, evento: Event): void {
+    // El primero que llega se queda: si otro evento con la misma clave llega
+    // después, se descarta (un autor y un dispositivo no pueden tener dos
+    // eventos con el mismo `seq` en el libro).
+    const pendiente = this.pending.get(clave);
+    if (pendiente !== undefined) {
+      // Si lo que había es **otro** suceso con la misma clave, se apunta el
+      // que no entra (no lanza).
+      if (!mismoSuceso(pendiente, evento)) this.conflictos.push(evento);
+      return;
     }
-    // El primero que llega se queda: si otro evento con el mismo `seq` llega
-    // después, se descarta (un autor no puede tener dos eventos con el mismo
-    // `seq` en el libro).
-    if (delAutor.has(evento.seq)) return;
-    delAutor.set(evento.seq, evento);
+    this.pending.set(clave, evento);
     // El evento se ha visto: su `lamport` cuenta aunque todavía no entre.
     if (evento.lamport > this.maxLamport) this.maxLamport = evento.lamport;
   }
 
-  /** Si el libro ya tiene un evento de ese autor con ese `seq`. */
-  private has(author: string, seq: number): boolean {
-    return this.events.get(author)?.has(seq) ?? false;
+  /** El `seq` siguiente del autor y el dispositivo: el mayor que tiene (dentro o pendiente) más uno. */
+  private nextSeq(author: string, device: string): number {
+    const version = keyOf(author, device);
+    const ultimo = this.ultimoSeq.get(version) ?? 0;
+    const pendiente = this.maxPendingSeq(version);
+    return Math.max(ultimo, pendiente) + 1;
   }
 
-  /** El `seq` siguiente del autor: el mayor que tiene (dentro o pendiente) más uno. */
-  private nextSeq(author: string): number {
-    return Math.max(this.lastSeq(author), this.maxPendingSeq(author)) + 1;
+  /**
+   * El último `seq` que ha entrado de este autor y dispositivo (0 si no tiene
+   * ninguno).
+   *
+   * Es el **último sin huecos**: si de un dispositivo falta el 3, el 4 no
+   * cuenta (quien lo tiene se creería que lo tiene todo y el hueco no se
+   * llenaría nunca).
+   */
+  private ultimoSeqDe(evento: Event): number {
+    return this.ultimoSeq.get(versionKey(evento)) ?? 0;
   }
 
-  /** El último `seq` del autor (0 si no tiene ninguno). */
-  private lastSeq(author: string): number {
-    const delAutor = this.events.get(author);
-    if (delAutor === undefined) return 0;
+  /** El mayor `seq` del autor y el dispositivo entre los que esperan (0 si no tiene ninguno). */
+  private maxPendingSeq(version: string): number {
     let ultimo = 0;
-    for (const seq of delAutor.keys()) {
-      if (seq > ultimo) ultimo = seq;
-    }
-    return ultimo;
-  }
-
-  /** El mayor `seq` del autor entre los que esperan (0 si no tiene ninguno). */
-  private maxPendingSeq(author: string): number {
-    const delAutor = this.pending.get(author);
-    if (delAutor === undefined) return 0;
-    let ultimo = 0;
-    for (const seq of delAutor.keys()) {
-      if (seq > ultimo) ultimo = seq;
+    for (const evento of this.pending.values()) {
+      if (versionKey(evento) !== version) continue;
+      if (evento.seq > ultimo) ultimo = evento.seq;
     }
     return ultimo;
   }

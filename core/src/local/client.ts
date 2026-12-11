@@ -63,6 +63,7 @@ import {
 } from "./charges.ts";
 import { contributionOut, type ContributionState, foldContributions } from "./contributions.ts";
 import { parsePeriod } from "./domain/period.ts";
+import { versionsDe } from "./eventkey.ts";
 import { type Event } from "./events.ts";
 import {
   expenseOut,
@@ -78,7 +79,7 @@ import {
   type HouseState,
   sealHouseKeyFor,
 } from "./house.ts";
-import { type Person } from "./identity.ts";
+import { createDeviceId, type Person } from "./identity.ts";
 import {
   addByPersonCode,
   createInvite,
@@ -312,10 +313,19 @@ export function createLocalClient(options: {
   random?: () => number;
   /** La persona de este dispositivo (si no se pasa, se lee del almacén). */
   person?: Person;
+  /**
+   * El `deviceId` de este dispositivo (si no se pasa, se lee del almacén).
+   *
+   * Es lo que va en los eventos que escribe este dispositivo (dentro de lo
+   * firmado): sin él, dos dispositivos de la misma persona no se distinguen.
+   */
+  deviceId?: string;
 }): LocalClient {
   const store = options.store;
   const reloj = options.now ?? (() => Date.now());
   const aleatorio = options.random ?? aleatorioPorDefecto;
+  /** El `deviceId` de este dispositivo (se busca la primera vez y se guarda). */
+  let deviceId: string | null = options.deviceId ?? null;
 
   /**
    * Las casas que este cliente conoce.
@@ -381,6 +391,24 @@ export function createLocalClient(options: {
     return persona;
   }
 
+  /**
+   * El `deviceId` de este dispositivo: el que va en sus eventos.
+   *
+   * Es el que se le pasó, o el del almacén (donde está la identidad del
+   * dispositivo). Sin ninguno de los dos, el dispositivo tiene uno propio
+   * (que no cambia mientras viva el cliente).
+   */
+  async function deviceIdDe(): Promise<string> {
+    if (deviceId !== null) return deviceId;
+    const identidad = await store.loadIdentity();
+    if (identidad !== null) {
+      deviceId = identidad.deviceId;
+      return deviceId;
+    }
+    deviceId = createDeviceId();
+    return deviceId;
+  }
+
   /** El libro de una casa, con los eventos que tiene el dispositivo. */
   async function libroDe(houseId: string, persona: Person): Promise<Book> {
     const nombre = houseBookName(houseId);
@@ -388,6 +416,7 @@ export function createLocalClient(options: {
     const libro = new Book(
       nombre,
       persona.personId,
+      await deviceIdDe(),
       persona.signingPublicKey,
       persona.signingKey,
       clavesPublicas(eventos),
@@ -475,7 +504,7 @@ export function createLocalClient(options: {
       name: nombre,
       epoch,
       events: eventos,
-      versions: versionesDe(eventos),
+      versions: versionsDe(eventos),
       members: to,
     };
     // El buzón solo manda los libros que conoce: si el libro ya estaba (con
@@ -623,6 +652,7 @@ export function createLocalClient(options: {
       const libro = new Book(
         nombre,
         persona.personId,
+        await deviceIdDe(),
         persona.signingPublicKey,
         persona.signingKey,
       );
@@ -1671,7 +1701,7 @@ function clavesPublicas(eventos: Event[]): Record<string, string> {
 function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
   const copia: ExpenseState = { expenses: { ...gastos.expenses } };
   let cambiado = false;
-  for (const evento of libro.all()) {
+  for (const evento of libro.known()) {
     if (evento.kind !== "responsibility_changed") continue;
     const expenseId = textoDe(evento.data, "expenseId");
     const personId = textoDe(evento.data, "personId");
@@ -1691,26 +1721,16 @@ function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
 
 /** El último evento del libro: el que se acaba de escribir. */
 function ultimoEvento(libro: Book): Event[] {
-  const todos = libro.all();
+  const todos = libro.known();
   return todos.length === 0 ? [] : [todos[todos.length - 1]];
 }
 
 /** Cuándo se creó la casa: el `at` del evento `house_created`. */
 function creadoEn(libro: Book): number {
-  for (const evento of libro.all()) {
+  for (const evento of libro.known()) {
     if (evento.kind === "house_created") return evento.at;
   }
   return 0;
-}
-
-/** Las versiones de los eventos: el último `seq` de cada autor. */
-function versionesDe(eventos: Event[]): Record<string, number> {
-  const versiones: Record<string, number> = {};
-  for (const evento of eventos) {
-    const actual = versiones[evento.author] ?? 0;
-    if (evento.seq > actual) versiones[evento.author] = evento.seq;
-  }
-  return versiones;
 }
 
 /** El texto de los datos de un evento, o `null` si no es una cadena. */

@@ -24,7 +24,7 @@ function casaDeAnaYBea(
   bea: Person,
   rol: "editor" | "admin" = "editor",
 ): { libro: Book; estado: HouseState } {
-  const libro = new Book("house:h1", ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book("house:h1", ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa de Ana" }, 1_700_000_000_000);
@@ -43,7 +43,7 @@ function casaDeAnaYBea(
 
 /** La casa "h2" de Ana: solo ella (y es su admin). */
 function casaDeAna(ana: Person): { libro: Book; estado: HouseState } {
-  const libro = new Book("house:h2", ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book("house:h2", ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa de Ana" }, 1_700_000_000_000);
   return { libro, estado: foldHouse(libro) };
 }
@@ -114,9 +114,16 @@ Deno.test("el contacto firma el rekey de las casas compartidas", async () => {
   });
 
   // Y el plegado no lo rechaza: lo firma un miembro de la casa.
-  const plegado = new Book("house:h1", ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const plegado = new Book(
+    "house:h1",
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   plegado.merge(guardados);
   const despues = foldHouse(plegado);
   assertEquals(plegado.rejected.length, 0);
@@ -210,9 +217,16 @@ Deno.test("un miembro que no creo la casa firma el rekey", async () => {
 
   // Y al plegar el libro que sale del almacén no se rechaza: las claves de la
   // persona recuperada son las nuevas.
-  const plegado = new Book("house:h1", ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const plegado = new Book(
+    "house:h1",
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   plegado.merge(guardados);
   const despues = foldHouse(plegado);
   assertEquals(plegado.rejected.length, 0);

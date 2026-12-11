@@ -68,6 +68,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -123,7 +124,7 @@ function montarEscena(opciones: Opciones = {}): Escena {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -393,7 +394,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   // pendiente impide salir, aunque no deba nada.
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -425,6 +426,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   const libroDelBote = new Book(
     LIBRO,
     tesorera.personId,
+    "d1",
     tesorera.signingPublicKey,
     tesorera.signingKey,
     {
@@ -803,7 +805,7 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
 Deno.test("los pagos del mismo dia se ordenan por cuando se crearon", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -880,7 +882,7 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
   // rechaza (`payer_not_member`), así que no cuenta como pago.
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -947,7 +949,7 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
 Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);

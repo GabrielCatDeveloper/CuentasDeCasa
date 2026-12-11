@@ -1,6 +1,6 @@
 ---
 id: L5
-titulo: Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas
+titulo: Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto por ingresos que solo ve la app
 estado: pendiente
 quien: m3
 depende: L4
@@ -38,6 +38,29 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas L5
     |---|---|
     | `payment_plan_created` | `{actor} puso un plan de pagos a {persona}` |
     | `payment_plan_cancelled` | `{actor} quitó el plan de pagos de {persona}` |
+
+## Los ingresos: solo los usa la app
+
+Decisión de la persona responsable del 11/12/2026: el reparto por ingresos (`"income"`) se queda, pero
+**los ingresos no los ve ninguna persona**, ni los admins: **solo la app los usa** para calcular lo que
+le toca a cada uno de forma equitativa.
+
+- Los ingresos (`works` y `monthlyIncomeCents`) de cada miembro llegan a la casa **cifrados** (con la
+  clave de la casa, para que la app de cualquier dispositivo pueda calcular el reparto), pero **el
+  `LocalClient` no los devuelve nunca** de nadie más: ni `members`, ni el historial (`describeEvent`
+  no dice números: `{persona} actualizó sus ingresos`), ni nada. Cada persona solo ve los suyos.
+- **Opción de la casa: «Cada uno ve solo lo suyo»** (`ownOnly`, la elige un admin al crear o editar la
+  casa). Con ella, el `LocalClient` de cada persona devuelve **solo lo suyo** (sus cargos, sus pagos y
+  su saldo) y la caja del bote, **también a los admins**: si se viera lo que paga cada uno, con una
+  regla de tres saldrían los ingresos de los demás. Por defecto: **encendida** si algún reparto de la
+  casa es por ingresos, **apagada** si todo es a partes iguales; se puede cambiar.
+  Lo que alguien tiene que confirmar (un pago, una aportación al bote) sí lo ve quien lo confirma,
+  y nada más: quien parte la épica decide el mínimo y lo apunta.
+- Sin `ownOnly` y con reparto por ingresos, la app avisa al admin al elegirlo (texto de la UI, no del
+  núcleo): «Si se ve lo que paga cada uno, se pueden deducir los ingresos».
+- **Tests obligatorios**: ningún método del cliente de otra persona (ni de un admin) devuelve los
+  ingresos de alguien; con `ownOnly`, nadie ve por el cliente los cargos, pagos ni saldos de los demás;
+  el reparto por ingresos da los mismos números que en el servidor.
 
 ## Cómo probarlo
 

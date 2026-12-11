@@ -29,6 +29,7 @@ function casaDeAna(
   const libro = new Book(
     "house:h1",
     ana.personId,
+    "d1",
     ana.signingPublicKey,
     ana.signingKey,
     publicKeys,
@@ -46,9 +47,16 @@ function libroEnElDispositivoDe(
   ana: Person,
   libroDeAna: Book,
 ): Book {
-  const libro = new Book("house:h1", carlos.personId, carlos.signingPublicKey, carlos.signingKey, {
-    [ana.personId]: ana.signingPublicKey,
-  });
+  const libro = new Book(
+    "house:h1",
+    carlos.personId,
+    "d1",
+    carlos.signingPublicKey,
+    carlos.signingKey,
+    {
+      [ana.personId]: ana.signingPublicKey,
+    },
+  );
   libro.merge(libroDeAna.all());
   return libro;
 }
@@ -298,9 +306,16 @@ Deno.test("una invitacion revocada no vale", async () => {
   assertEquals(errorDeBea.message, "solo un admin puede revocar una invitacion");
 
   // Y una revocación que no es de un admin no cuenta: el plegado la rechaza.
-  const libroDeBea = new Book("house:h1", bea.personId, bea.signingPublicKey, bea.signingKey, {
-    [ana.personId]: ana.signingPublicKey,
-  });
+  const libroDeBea = new Book(
+    "house:h1",
+    bea.personId,
+    "d1",
+    bea.signingPublicKey,
+    bea.signingKey,
+    {
+      [ana.personId]: ana.signingPublicKey,
+    },
+  );
   libroDeBea.merge(libro.all());
   libroDeBea.append("invite_revoked", { inviteId: invitacion.inviteId, revokedAt: 2500 }, 2500);
   libro.merge(

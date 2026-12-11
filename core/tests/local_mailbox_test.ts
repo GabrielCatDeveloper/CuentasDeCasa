@@ -239,7 +239,7 @@ Deno.test("un paquete que no cabe se trocea", async () => {
   }
   const libro = libroDe(ana, [ana.personId]);
   libro.events = eventos;
-  libro.versions = { [ana.personId]: 11 };
+  libro.versions = { [`${ana.personId}/d1`]: 11 };
   const buzon = createMailbox({
     popdata,
     store,
@@ -332,7 +332,7 @@ Deno.test("el resumen se manda una vez al dia", async () => {
   const evento = eventoDe(ana, 1, 1);
   const libro = libroDe(ana, [ana.personId, bea.personId, carlos.personId]);
   libro.events = [evento];
-  libro.versions = { [ana.personId]: 1 };
+  libro.versions = { [`${ana.personId}/d1`]: 1 };
   const buzon = createMailbox({
     popdata,
     store,
@@ -348,7 +348,7 @@ Deno.test("el resumen se manda una vez al dia", async () => {
   // Y lleva las versiones en JSON, en base64 estándar.
   assertEquals(
     popdata.puts[0].blob,
-    aBase64Estandar(`${LIBRO}|${JSON.stringify({ [ana.personId]: 1 })}`),
+    aBase64Estandar(`${LIBRO}|${JSON.stringify({ [`${ana.personId}/d1`]: 1 })}`),
   );
 
   // El mismo día no se manda otro.
@@ -360,7 +360,7 @@ Deno.test("el resumen se manda una vez al dia", async () => {
   assertEquals(popdata.puts.length, 2);
 
   // Quien recibe el resumen y tiene algo que al otro le falta, se lo manda.
-  const enviados = await buzon.applySummary({ [LIBRO]: { [ana.personId]: 0 } });
+  const enviados = await buzon.applySummary({ [LIBRO]: { [`${ana.personId}/d1`]: 0 } });
   assertEquals(enviados, 1);
   const paquete = popdata.puts[popdata.puts.length - 1];
   const partes = textoDe(paquete.blob).split("|");
@@ -454,7 +454,7 @@ function libroDe(ana: Person, members: string[]): MailboxBook {
     name: LIBRO,
     epoch: 1,
     events: [eventoDe(ana, 1, 1)],
-    versions: { [ana.personId]: 1 },
+    versions: { [`${ana.personId}/d1`]: 1 },
     members,
   };
 }
@@ -472,6 +472,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,

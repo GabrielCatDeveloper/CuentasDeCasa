@@ -75,9 +75,10 @@ export function history(
   deps.book.rejected.push(...rechazosDeQuienLlama);
 
   // Los sucesos: los del libro (del más antiguo al más nuevo) del revés (del
-  // más nuevo al más antiguo) y sin los que no cuentan.
+  // más nuevo al más antiguo) y sin los que no cuentan. Los que esperan a que
+  // se llene un hueco todavía no cuentan: no salen.
   const events: HouseEvent[] = [];
-  for (const evento of deps.book.all().reverse()) {
+  for (const evento of deps.book.known().reverse()) {
     if (noCuentan.has(evento.id)) continue;
     events.push(sucesoDe(evento, deps.state ?? null));
   }

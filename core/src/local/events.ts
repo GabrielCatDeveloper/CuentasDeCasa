@@ -15,7 +15,20 @@ export interface Event {
   book: string;
   /** La persona que lo escribió (su `personId`). */
   author: string;
-  /** El número de orden del autor en este libro: 1, 2, 3… (sin huecos). */
+  /**
+   * El dispositivo que lo escribió (su `deviceId`).
+   *
+   * Va **dentro de lo firmado**: es lo que distingue los sucesos de dos
+   * dispositivos de la misma persona (que si no sacarían el mismo `seq`).
+   */
+  device: string;
+  /**
+   * El número de orden del autor **en este dispositivo** y en este libro:
+   * 1, 2, 3… (sin huecos).
+   *
+   * El `seq` es por autor, dispositivo y libro: así dos dispositivos de la
+   * misma persona, sin conexión, nunca chocan.
+   */
   seq: number;
   /** El reloj lógico: uno más que el mayor que ha visto el autor en este libro. */
   lamport: number;

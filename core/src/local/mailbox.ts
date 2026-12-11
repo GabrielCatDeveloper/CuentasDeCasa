@@ -22,6 +22,7 @@
 // paquete pequeño con las versiones de cada autor. Quien lo recibe y tiene algo
 // que al otro le falta, se lo manda.
 import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
+import { sameEvent, versionKey } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { type Store } from "./store.ts";
@@ -41,7 +42,7 @@ export interface MailboxBook {
   epoch: number;
   /** Los eventos del libro, en orden `(lamport, author, id)`. */
   events: Event[];
-  /** El último `seq` de cada autor. */
+  /** El último `seq` de cada autor y dispositivo: `{ "<autor>/<dispositivo>": seq }`. */
   versions: Record<string, number>;
   /** Quiénes son los miembros del libro (sus `personId`). */
   members: string[];
@@ -317,8 +318,9 @@ export function createMailbox(options: {
     const actuales = await store.loadEvents(libro);
     const nuevos: Event[] = [];
     for (const evento of entrantes) {
-      // Un evento que ya se tiene (mismo autor y `seq`) se descarta sin más:
-      // lo mismo puede llegar dos veces (o por dos caminos).
+      // Un evento que ya se tiene (mismo autor, mismo dispositivo y mismo
+      // `seq`) se descarta sin más: lo mismo puede llegar dos veces (o por dos
+      // caminos).
       if (yaEsta(actuales, evento) || yaEsta(nuevos, evento)) continue;
       nuevos.push(evento);
     }
@@ -434,21 +436,27 @@ function seal(book: MailboxBook, events: Event[], clave: Uint8Array): Paquete {
   };
 }
 
-/** Si ya se tiene un evento de ese autor con ese `seq`. */
+/**
+ * Si ya se tiene un evento con la misma clave (el mismo autor, el mismo
+ * dispositivo y el mismo `seq`).
+ *
+ * Es la misma regla que en el libro y en el canal directo: un evento es el
+ * mismo si su clave coincide.
+ */
 function yaEsta(eventos: Event[], evento: Event): boolean {
-  return eventos.some((otro) => otro.author === evento.author && otro.seq === evento.seq);
+  return eventos.some((otro) => sameEvent(otro, evento));
 }
 
 /**
  * Lo que le falta a quien tiene esas versiones.
  *
- * Un autor que no está en las versiones es que no tiene **nada** de él: así que
- * le faltan todos sus eventos.
+ * Un autor o un dispositivo que no está en las versiones es que no tiene
+ * **nada** de él: así que le faltan todos sus eventos.
  */
 function loQueFalta(eventos: Event[], suyas: Record<string, number>): Event[] {
   const faltan: Event[] = [];
   for (const evento of eventos) {
-    const suyo = suyas[evento.author] ?? 0;
+    const suyo = suyas[versionKey(evento)] ?? 0;
     if (evento.seq > suyo) faltan.push(evento);
   }
   return sortEvents(faltan);

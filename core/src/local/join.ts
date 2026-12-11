@@ -484,7 +484,7 @@ export function inviteCodeOf(
     person: Person;
   },
 ): string | null {
-  for (const evento of deps.book.all()) {
+  for (const evento of deps.book.known()) {
     if (evento.kind !== "invite_created") continue;
     if (textoDe(evento.data, "hash") !== hash) continue;
     // El código en claro: las tres partes (la casa, el admin y el secreto).
@@ -522,7 +522,7 @@ function invitacionDe(book: Book, hash: string): InvitacionDelLibro | null {
 /** Todas las invitaciones del libro, en el orden del libro. */
 function invitacionesDe(book: Book): InvitacionDelLibro[] {
   const invitaciones: InvitacionDelLibro[] = [];
-  for (const evento of book.all()) {
+  for (const evento of book.known()) {
     if (evento.kind !== "invite_created") continue;
     const inviteId = textoDe(evento.data, "inviteId");
     if (inviteId === null) continue;
@@ -553,7 +553,7 @@ function existeInvitacion(book: Book, inviteId: string): boolean {
  */
 function revocacionDe(book: Book, inviteId: string): number | null {
   let revocada: number | null = null;
-  for (const evento of book.all()) {
+  for (const evento of book.known()) {
     if (evento.kind !== "invite_revoked") continue;
     if (textoDe(evento.data, "inviteId") !== inviteId) continue;
     if (revocada !== null) continue;
@@ -572,7 +572,7 @@ function revocacionDe(book: Book, inviteId: string): number | null {
  */
 function rolDeLaInvitacion(book: Book, personId: string): InviteRole {
   let inviteId: string | null = null;
-  for (const evento of book.all()) {
+  for (const evento of book.known()) {
     if (evento.kind !== "invite_used") continue;
     if (textoDe(evento.data, "personId") !== personId) continue;
     inviteId = textoDe(evento.data, "inviteId");
@@ -588,7 +588,7 @@ function rolDeLaInvitacion(book: Book, personId: string): InviteRole {
 /** Cuántas veces se ha usado la invitación (los eventos `invite_used` de esa invitación). */
 function usosDe(book: Book, inviteId: string): number {
   let usos = 0;
-  for (const evento of book.all()) {
+  for (const evento of book.known()) {
     if (evento.kind !== "invite_used") continue;
     if (textoDe(evento.data, "inviteId") !== inviteId) continue;
     usos++;
