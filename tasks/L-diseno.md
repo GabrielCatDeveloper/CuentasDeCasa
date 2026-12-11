@@ -156,6 +156,15 @@ Un **evento**:
   de persona; **el primer dispositivo del admin que lo lee** (le llega a todos) lo comprueba, añade al miembro
   (`member_joined`) y le manda la clave y el libro. Mientras, quien entra ve que está esperando.
 
+### Los nombres
+
+- **Cada persona firma su propio nombre en cada casa** con `member_profile { name }` (autor: ella misma;
+  1 a 60 caracteres; cuenta el último en el orden). El código de persona no lleva el nombre.
+- El `LocalClient` lo firma **al crear la casa**, **al llegarle el libro de una casa** donde su nombre no
+  es el de su cuenta y **al cambiar su nombre** (en todas sus casas).
+- Los textos con `{persona}` usan el nombre **actual** de la persona en la casa; si aún no ha llegado,
+  **«Alguien»**. Lo hace L5.16 (decisión del principal, 11/12/2026).
+
 ## Coherencia: por qué no se rompe con muchas personas a la vez
 
 Lo decide el principal (10/12/2026), por la pregunta de la persona responsable: «si hay 7 personas
