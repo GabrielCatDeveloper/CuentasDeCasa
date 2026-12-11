@@ -31,6 +31,7 @@ import {
 import { type HouseState } from "./house.ts";
 import { type HousePayment, type PaymentState } from "./payments.ts";
 import { type HouseRefund, refundsDueOf, type RefundState } from "./refunds.ts";
+import { reservadoDeLaCasa, type ReserveState } from "./reserves.ts";
 
 /** Una línea de saldo de una persona de la casa. */
 export interface HousePersonLine {
@@ -58,7 +59,7 @@ export interface HousePersonLine {
 export interface HouseBalance {
   /** Lo que hay en el bote. Puede ser negativo. */
   potCents: number;
-  /** Lo que hay **apartado** en las reservas del bote (siempre `0` en local: es de L5). */
+  /** Lo que hay **apartado** en las reservas del bote. */
   potReservedCents: number;
   /** Lo que queda **libre** en el bote: `potCents − potReservedCents`. */
   potFreeCents: number;
@@ -230,11 +231,14 @@ export function foldBalances(
 /**
  * El saldo de la casa: las líneas de las personas y la caja del bote.
  *
- * `balanceState` es el estado que da `foldBalances`.
+ * `balanceState` es el estado que da `foldBalances` y `reserveState` el de las
+ * reservas (L5.10): lo **apartado** en las reservas sale de ahí, y lo que queda
+ * **libre** es la caja menos lo apartado.
  */
-export function houseBalance(balanceState: BalanceState): HouseBalance {
-  // Lo apartado en las reservas es de L5: en local no hay nada apartado.
-  const potReservedCents = 0;
+export function houseBalance(balanceState: BalanceState, reserveState: ReserveState): HouseBalance {
+  // Lo apartado en las reservas de la casa: el dinero que sigue en el bote pero
+  // que ya está reservado (apartado) para un gasto.
+  const potReservedCents = reservadoDeLaCasa(reserveState);
   return {
     potCents: balanceState.potCents,
     potReservedCents,

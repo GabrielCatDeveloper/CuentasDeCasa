@@ -111,6 +111,9 @@ import { foldPayments, paymentOut, type PaymentState } from "./payments.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { emptyRefundState } from "./refunds.ts";
+// Las reservas todavía no se pliegan en el cliente (es de L5.13): no hay nada
+// apartado en el bote.
+import { emptyReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
 
 /** El cliente local: la API sobre el libro de la casa. */
@@ -1532,7 +1535,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      const balance = houseBalance(casa.saldos);
+      const balance = houseBalance(casa.saldos, emptyReserveState());
       return {
         potCents: balance.potCents,
         potReservedCents: balance.potReservedCents,

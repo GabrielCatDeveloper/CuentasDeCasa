@@ -5,6 +5,7 @@ import { assertEquals, assertExists } from "@std/assert";
 import {
   Book,
   createPerson,
+  emptyReserveState,
   foldBalances,
   foldCharges,
   foldContributions,
@@ -239,7 +240,7 @@ Deno.test("una devolucion sale del bote y se ve en el saldo de quien la recibe",
   // La caja del bote: lo que puso Bea (5000) y lo que puso Carlos (5000). El
   // pago de la luz lo hizo Carlos de su bolsillo y está pendiente: no es
   // dinero de la casa todavía.
-  assertEquals(houseBalance(escena.saldos).potCents, 10000);
+  assertEquals(houseBalance(escena.saldos, emptyReserveState()).potCents, 10000);
   // La luz de marzo son 9000 entre los tres: 3000 cada uno. Y lo que puso cada
   // uno son 5000: así cada uno tiene 2000 a favor.
   assertEquals(lineaDe(escena.saldos, escena.bea.personId).balanceCents, -2000);
@@ -258,7 +259,7 @@ Deno.test("una devolucion sale del bote y se ve en el saldo de quien la recibe",
   assertEquals(codeDe(conDevolucion.libro, devolucion), undefined);
 
   // La caja del bote baja: el dinero sale del bote (10000 − 1500).
-  assertEquals(houseBalance(conDevolucion.saldos).potCents, 8500);
+  assertEquals(houseBalance(conDevolucion.saldos, emptyReserveState()).potCents, 8500);
   // Y el saldo de Bea sube 1500: tenía 5000 de más y le devuelven 1500 (de
   // −2000 a −500).
   const bea = lineaDe(conDevolucion.saldos, escena.bea.personId);
@@ -306,7 +307,7 @@ Deno.test("no se puede devolver mas de lo que tiene a favor", () => {
   // La devolución no cuenta: es un rechazo.
   assertEquals(codeDe(conDemasiado.libro, demasiado), "refund_too_big");
   // La caja del bote sigue igual y Carlos no ha recibido nada.
-  assertEquals(houseBalance(conDemasiado.saldos).potCents, 10000);
+  assertEquals(houseBalance(conDemasiado.saldos, emptyReserveState()).potCents, 10000);
   assertEquals(lineaDe(conDemasiado.saldos, escena.carlos.personId).refundedCents, 0);
   assertEquals(Object.values(conDemasiado.devoluciones.refunds).length, 0);
 
@@ -322,7 +323,7 @@ Deno.test("no se puede devolver mas de lo que tiene a favor", () => {
   // Esta sí cuenta.
   assertEquals(codeDe(conJusto.libro, justo), undefined);
   // La caja del bote baja (10000 − 2000) y Carlos ya no tiene nada a favor.
-  assertEquals(houseBalance(conJusto.saldos).potCents, 8000);
+  assertEquals(houseBalance(conJusto.saldos, emptyReserveState()).potCents, 8000);
   assertEquals(lineaDe(conJusto.saldos, escena.carlos.personId).refundedCents, 2000);
   assertEquals(lineaDe(conJusto.saldos, escena.carlos.personId).balanceCents, 0);
   assertEquals(Object.values(conJusto.devoluciones.refunds).length, 1);

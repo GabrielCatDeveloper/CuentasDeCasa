@@ -63,6 +63,9 @@ export { type Frequency } from "./src/local/domain/period.ts";
 // El export del módulo de las temporadas y el plan de pagos (L5.2): la lógica
 // pura del previsto de un mes y de cómo va un plan de pagos.
 export * from "./src/local/domain/plan-pago.ts";
+// El export del módulo de las cuentas de una reserva (L5.10): lo apartado, lo que
+// hay que reponer y lo que falta para el objetivo.
+export * from "./src/local/domain/reserve-totals.ts";
 // El export del módulo de los porcentajes de la casa (L5.3): los pesos del
 // reparto por porcentajes y la comprobación de los que pone un admin.
 export * from "./src/local/domain/shares.ts";
@@ -124,6 +127,9 @@ export * from "./src/local/purchases.ts";
 // El export del módulo de las devoluciones de la casa (L5.9): el bote le
 // devuelve el dinero a alguien, y a quién hay que devolverle al acabar el mes.
 export * from "./src/local/refunds.ts";
+// El export del módulo de las reservas del bote (L5.10): lo que se aparta para
+// los gastos anuales y sus movimientos.
+export * from "./src/local/reserves.ts";
 // El export de la caja sellada (L1.2). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/sealedbox.ts";

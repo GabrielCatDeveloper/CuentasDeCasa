@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 13:48_
+_Actualizado: 11/12/26, 15:22_
 
-**Tareas:** 166 de 175 hechas (95 %).
-**Ahora:** L5.9 — Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes (en_curso, paso ejecutar).
+**Tareas:** 167 de 175 hechas (95 %).
+**Ahora:** L5.10 — Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 13:48_
 
 ### Cola
 
-- L5.10 — Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos _(depende de L5.9)_
 - L5.11 — Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa _(depende de L5.8)_
 - L5.12 — Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes) _(depende de L5.2 L5.3)_
 - L5.13 — Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa _(depende de L5.5 L5.6 L5.7 L5.8 L5.9 L5.10 L5.11 L5.12)_
@@ -33,6 +32,7 @@ _Actualizado: 11/12/26, 13:48_
 
 ### Últimos commits
 
+- `21d729d` feat(L5.9): Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes
 - `b8130eb` feat(L5.8): Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente
 - `dd1908f` feat(L5.7): Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa)
 - `6d2357d` feat(L5.6): Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro)
@@ -40,7 +40,6 @@ _Actualizado: 11/12/26, 13:48_
 - `395ab4b` feat(L5.4): Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa
 - `4a426fe` feat(L5.3): Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa
 - `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
-- `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 11/12/26, 13:48_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.10 (11/12/26): corregido lo que pidió el revisor: lo libre del bote se mira **en el momento de cada apartado** (la caja hasta ese suceso, no la del libro entero), así que apartar sin dinero da `pot_insufficient` y apartar después, con dinero, sí cuenta; añadido el test que lo fija
+  · `make check` y `make test` en verde (428 tests) y el criterio entero con 0; por mutación (volver a la caja del libro entero) el test nuevo se pone en rojo
+  · dudas: el ejemplo del IBI del brief se contradice (30000 apartados con 10000 en el bote no caben: el servidor da `pot_insufficient`), así que el test aporta 10000 antes de cada apartado; la caja se mira por el `at` del suceso (el reloj del autor), como en el servidor, que la lee en la base de datos en el momento de apartar
 
 - L5.9 (11/12/26): cerrados `core/src/local/refunds.ts` (el reductor de las devoluciones: solo el tesorero devuelve, solo para alguien de la casa, con un importe entero mayor que cero y `refund_too_big` si es más de lo que tiene a favor; más `refundOut` y `refundsDueOf`) y `core/tests/local_devoluciones_test.ts` (los tres tests sin servidor), con el export en `core/mod.ts`; `foldBalances` y `monthSummary` ya cuentan con las devoluciones
   · `make check` y `make test` en verde (417 tests) y el criterio entero con 0; por mutación (la comprobación de `refund_too_big`, la caja del bote, el `refundedCents`, el modo de excedente y el orden por `userId`) los tests se ponen en rojo
