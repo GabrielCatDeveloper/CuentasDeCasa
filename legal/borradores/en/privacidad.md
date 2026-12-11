@@ -49,11 +49,11 @@ The controller **doesn't store and can't see** your name, age, income or anythin
 - **To make the app work**: record your home's expenses, split them and sync them between your
   devices and your home's. Basis: performance of the terms of use you accept when you create the
   account (Art. 6(1)(b) GDPR).
-- **Your income** is used only to split expenses by income in the homes that choose to. **Nobody
-  else sees it, not even your homes' admins**: only the app uses it to work out each person's share.
-  It travels encrypted to your home's devices, because everyone's app needs it to do the maths, but
-  the app never shows it to anyone. The controller never sees it. [ABOGADO: confirmar si basta el
-  art. 6.1.b o hace falta consentimiento expreso para los ingresos]
+- **Your income** is used only to split fairly (by income) the expenses that are split that way.
+  **Nobody else sees it, not even your homes' admins**: only the app uses it to work out each
+  person's share. It travels encrypted to your home's devices, because everyone's app needs it to do
+  the maths, but the app never shows it to anyone. The controller never sees it. [ABOGADO: confirmar
+  si basta el art. 6.1.b o hace falta consentimiento expreso para los ingresos]
 - **Your age** is used to check that you're 18, or 16 if you're legally emancipated.
 - **Your IP** is used to connect your devices and to protect the server from abuse, and is forgotten
   straight away. Basis: the legitimate interest in the service working and being secure (Art.

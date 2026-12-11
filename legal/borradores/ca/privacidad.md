@@ -52,12 +52,12 @@ teves cases.
 - **Perquè l'app funcioni**: apuntar les despeses de la teva casa, repartir-les i sincronitzar-les
   entre els teus dispositius i els de la teva casa. Base: l'execució del contracte d'ús que acceptes
   en crear el compte (art. 6.1.b RGPD).
-- **Els teus ingressos** serveixen només per repartir per ingressos les despeses de les cases que ho
-  triïn. **No els veu ningú més, ni els admins de les teves cases**: només l'app els fa servir per
-  calcular el que toca a cadascú. Viatgen xifrats als dispositius de la teva casa, perquè l'app de
-  cadascú els necessita per fer el compte, però no els ensenya a ningú. El responsable no els veu
-  mai. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los
-  ingresos]
+- **Els teus ingressos** serveixen només per repartir de manera equitativa (per ingressos) les
+  despeses que es reparteixin així. **No els veu ningú més, ni els admins de les teves cases**:
+  només l'app els fa servir per calcular el que toca a cadascú. Viatgen xifrats als dispositius de
+  la teva casa, perquè l'app de cadascú els necessita per fer el compte, però no els ensenya a
+  ningú. El responsable no els veu mai. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta
+  consentimiento expreso para los ingresos]
 - **La teva edat** serveix per comprovar que tens 18 anys, o 16 si estàs emancipat o emancipada.
 - **La teva IP** serveix per connectar els teus dispositius i per protegir el servidor d'abusos, i
   s'oblida al moment. Base: l'interès legítim que el servei funcioni i sigui segur (art. 6.1.f
