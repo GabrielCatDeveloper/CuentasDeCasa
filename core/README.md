@@ -527,6 +527,100 @@ En local **no tienen sentido** las funciones de los cargos del cliente HTTP (tod
 Y en local `payments.create(houseId, input)` **no** tiene `reserveId`: las reservas son de L5.
 Tampoco `paidBy`: las deudas de la cuenta personal son de L6.
 
+## Lo previsto y lo pagado en local
+
+Lo previsto y lo pagado de la casa, sobre el **libro de la casa**: los cargos se pueden saltar y
+aplazar, el nombre de lo pagado se puede corregir, la casa tiene cuota, devoluciones y reservas, y
+cada persona puede tener un plan de pagos.
+
+### La lógica pura de lo previsto y lo pagado
+
+`core/src/local/domain/plan-pago.ts`, `core/src/local/domain/shares.ts`,
+`core/src/local/domain/income.ts` y `core/src/local/domain/own-only.ts`
+
+El previsto de un mes con temporadas, la suma de los plazos de un plan de pagos, los porcentajes de
+la casa, el cifrado de los ingresos y el modo «cada uno ve solo lo suyo».
+
+| Función                                                | Qué hace                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `plannedAmountFor(seasons, month, plannedCents)`       | El previsto de un mes: el de su temporada o el del gasto.                             |
+| `seasonsOverlap(seasons)`                              | Si dos temporadas comparten un mes.                                                   |
+| `installmentsTotal(installments)`                      | La suma de los plazos de un plan.                                                     |
+| `planState(installments, paidCents, totalCents, hoy)`  | Cómo va un plan de pagos: lo puesto, lo cubierto y lo atrasado.                       |
+| `mesesDeLaTemporada(temporada)`                        | Los meses que cubre una temporada.                                                    |
+| `sharesWeights(shares, participantes)`                 | Los pesos del reparto por porcentajes.                                                |
+| `validateShares(shares, participantes)`                | Si los porcentajes de la casa valen.                                                  |
+| `sharesOfMembers(previos, participantes)`              | Los porcentajes tal y como están hoy (vuelven a ser iguales si alguien entra o sale). |
+| `sealIncome(key, houseId, personId, income)`           | Cifra los ingresos de una persona con la clave de la casa.                            |
+| `openIncome(key, houseId, personId, sealed)`           | Abre los ingresos (o `null` si el sobre no vale).                                     |
+| `incomesToWeights(members)`                            | Los pesos del reparto por ingresos.                                                   |
+| `visibleTo(ownOnly, viewerId, ownerId)`                | Si alguien puede ver los datos de otra persona.                                       |
+| `visibleToDecider(ownOnly, viewerId, ownerId, status)` | Si alguien puede ver lo que tiene que confirmar.                                      |
+
+El **reparto de cada gasto**: cada gasto elige el suyo (`"income"` o `"shares"`); la casa solo pone
+el **por defecto** de los gastos nuevos (el de su categoría).
+
+Los porcentajes son **de la casa**, los pone un admin y **mientras nadie los cambie el reparto es
+exacto a partes iguales** (no 34 · 33 · 33).
+
+Los **ingresos no los ve nadie**: viajan **cifrados** con la clave de la casa (para que la app
+calcule el reparto por ingresos) y el `LocalClient` **no** los devuelve nunca de nadie más.
+
+El modo «**cada uno ve solo lo suyo**» (`ownOnly`): con él, cada persona ve **solo lo suyo** y la
+caja del bote, **también a los admins**.
+
+### Los cargos: no pagar y aplazar
+
+`core/src/local/charges.ts`
+
+Los cargos **se calculan al plegar** (como en L4) y además se pueden **saltar** (no pagar) y
+**aplazar** (pagarlos el mes que viene). Un cargo pagado no se mueve: lo pagado se congela.
+
+### El nombre de lo pagado
+
+`core/src/local/name-corrections.ts`
+
+Lo ya pagado no se cambia, pero el **nombre** sí: lo pide alguien y lo aprueba otra persona de la
+casa (salvo que la casa tenga una sola persona). Quien lo pidió no puede aprobarlo, pero sí puede
+rechazarlo.
+
+### La cuota y las devoluciones
+
+`core/src/local/quota.ts` y `core/src/local/refunds.ts`
+
+La cuota dice lo que le toca poner a cada persona este mes (lo previsto, lo pagado, el crédito y lo
+que falta). Las devoluciones son las que le devuelve el bote a alguien que ha puesto de más: las
+registra el tesorero y nacen hechas.
+
+### Las reservas del bote
+
+`core/src/local/reserves.ts` y `core/src/local/domain/reserve-totals.ts`
+
+Lo que se aparta para los gastos anuales (el IBI). Apartar dinero **no** baja la caja del bote: solo
+lo deja de estar libre. Una emergencia saca dinero de la reserva y queda **por reponer**.
+
+### El plan de pagos
+
+`core/src/local/payment-plans.ts`
+
+Lo que alguien tiene que poner, repartido en plazos. Lo pone un admin y lo ven el admin o la propia
+persona. El plan **no cambia ninguna cuenta**: solo dice cuánto y para cuándo.
+
+### El cliente local
+
+`core/src/local/client.ts`
+
+La API completa de las casas, los miembros, los gastos, las invitaciones, el dinero y **lo previsto
+y lo pagado**: `charges.skip`/`unskip`/`postpone`/`unpostpone`, `nameCorrections`, `quota`,
+`members.setSurplus`, `refunds`, `reserves`, `members.paymentPlan`/`setPaymentPlan`/
+`cancelPaymentPlan` y `houses.paymentPlans`.
+
+En local **no tienen sentido** `charges.generate` (los cargos se calculan al plegar) ni
+`charges.create` (un cargo suelto solo lo crea una **compra**).
+
+El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones ya no lo
+usan: en local no hay servidor de Deno, todo pasa por el libro de la casa.
+
 ## Hasta dónde ha llegado cada cambio
 
 Cada cambio dice **dos cosas por separado**: si ya lo tienen **tus dispositivos** y si ya lo tiene

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 21:42_
+_Actualizado: 11/12/26, 22:12_
 
-**Tareas:** 172 de 176 hechas (98 %).
-**Ahora:** L5.16 — Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos) (en_curso, paso ejecutar).
+**Tareas:** 173 de 176 hechas (98 %).
+**Ahora:** L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,12 +22,12 @@ _Actualizado: 11/12/26, 21:42_
 
 ### Cola
 
-- L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día _(depende de L5.16)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
 - `f3d85e4` feat(L5.14): Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient
 - `ca5943e` tasks(L5): los nombres de los miembros (L5.16) y lo que decide el principal sobre L5.14
 - `09c0c5f` feat(L5.13): Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa
@@ -35,7 +35,6 @@ _Actualizado: 11/12/26, 21:42_
 - `f899de3` feat(L5.11): Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa
 - `3226f7b` feat(L5.10): Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos
 - `21d729d` feat(L5.9): Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes
-- `b8130eb` feat(L5.8): Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente
 
 <!-- estado:fin -->
 
@@ -49,6 +48,10 @@ _Actualizado: 11/12/26, 21:42_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.15 (11/12/26): cerrado `core/tests/local_previsto_escenario_test.ts` (los tres casos de L5 en local, sin servidor y con varios dispositivos en memoria: el plan de Bea, la luz con una temporada y el IBI con su reserva) y documentado lo previsto y lo pagado en `core/README.md` (los cargos que se saltan y se aplazan, las correcciones de nombre, la cuota, las devoluciones, las reservas, el plan de pagos y las temporadas)
+  · `make check` y `make test` en verde (459 tests) y el criterio entero con 0; `deno fmt` ha formateado el test nuevo y `core/README.md` (reparte el texto y alinea las tablas)
+  · dudas: el ejemplo del IBI va **sin** `reserveId` (el `LocalClient` no lo admite: el pago sale del bote entero y la reserva no se toca) y el reloj de los tests avanza un segundo en cada llamada (con el mismo instante los movimientos de una reserva se ordenarían por su id, que es al azar)
 
 - L5.16 (11/12/26): cerrados los nombres de los miembros: el suceso `member_profile` (cada persona firma su nombre en cada casa; solo ella misma, `not_member` si no es de la casa, `invalid_name` si el nombre no vale, `noop` si es el mismo), el nombre sale **solo** de ahí (el de `member_added`/`member_joined` ya no se lleva) y el `LocalClient` lo firma al crear la casa, al llegarle el libro de una casa en la que es miembro y al cambiar su nombre (`setName`, en todas sus casas); el historial usa el nombre que la persona tiene **ahora** y, si no ha firmado, «Alguien»
   · `make check` y `make test` en verde (456 tests) y el criterio entero con 0; por mutación (el `not_member`, el `invalid_name`, el `noop`, el firma al crear, el firma al llegar y el nombre del estado en el historial) los tests se ponen en rojo
