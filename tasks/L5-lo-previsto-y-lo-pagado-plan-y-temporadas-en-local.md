@@ -1,7 +1,7 @@
 ---
 id: L5
 titulo: Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L4
 intentos: 0
