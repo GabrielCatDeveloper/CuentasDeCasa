@@ -6,6 +6,9 @@
 // Lo que el servidor guardaba de un cargo (si está pagado y con qué importe
 // real) sale de **los pagos del mismo libro**: aquí los eventos de los pagos
 // solo se **leen** (los valida el reductor de los pagos, de L4.4).
+// Los **estados** del cargo (no pagar un cargo, volver a preverlo y aplazar
+// uno) son sucesos del libro: los pliega este reductor, con las reglas del
+// servidor de Deno (ver `../Server/src/modules/charges/routes.ts`).
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 import { periodOf } from "../period.ts";
@@ -131,6 +134,13 @@ export function foldCharges(
   // Los pagos que se leen del libro: los eventos de los pagos los valida otro
   // reductor (L4.4), aquí solo se leen.
   const pagos = new Map<string, PagoLeido>();
+  // Los cargos que cubren los pagos: un cargo pagado no se puede saltar ni
+  // aplazar (regla 12). Los pagos se aplican **al final** del plegado, así que
+  // esta lista es la que dice qué cargos están pagados mientras se pliega.
+  const pagados = cargosPagados(book);
+  // El mes en curso: el del `now` de la consulta (de él en adelante se van los
+  // previstos de un gasto que se cancela).
+  const mesEnCurso = periodOf(new Date(now));
   const reductor = (estado: ChargeState, evento: Event): ChargeState => {
     switch (evento.kind) {
       case "charge_created": {
@@ -140,6 +150,86 @@ export function foldCharges(
         if (permiso !== true) throw new Rejected(permiso);
         const cargo = cargoSueltoDe(evento, houseState);
         return { ...estado, charges: { ...estado.charges, [cargo.chargeId]: cargo } };
+      }
+      case "charge_skipped": {
+        // No pagar un cargo (y volver a preverlo) es de los `editor` y los
+        // `admin` (como en el servidor, donde estas rutas piden rol `editor`).
+        const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const cargo = cargoDe(estado, evento);
+        // El cargo tiene que existir.
+        if (cargo === null) throw new Rejected("charge_not_found");
+        // Solo un cargo previsto se puede saltar: lo pagado no se deshace
+        // (regla 12) y un cargo ya saltado no se salta dos veces.
+        if (cargo.status !== "planned" || pagados.has(cargo.chargeId)) {
+          throw new Rejected("charge_not_planned");
+        }
+        const alcance = alcanceDe(evento.data);
+        if (alcance === null) throw new Rejected("validation");
+        const saltado: HouseCharge = { ...cargo, status: "skipped" };
+        if (alcance === "cancel_recurring") {
+          // Cancelar lo que viene es dejar de prever ese gasto: sus previstos
+          // del mes en curso en adelante se van con él (los meses anteriores se
+          // quedan, como siempre).
+          const cargos = quitaPrevistos(estado.charges, cargo, mesEnCurso, pagados);
+          return { ...estado, charges: { ...cargos, [cargo.chargeId]: saltado } };
+        }
+        return { ...estado, charges: { ...estado.charges, [cargo.chargeId]: saltado } };
+      }
+      case "charge_unskipped": {
+        const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const cargo = cargoDe(estado, evento);
+        if (cargo === null) throw new Rejected("charge_not_found");
+        // Solo un cargo saltado se puede volver a prever.
+        if (cargo.status !== "skipped") throw new Rejected("charge_not_skipped");
+        // Vuelve a estar previsto, con los pesos de ahora (el previsto sigue
+        // al gasto). Volver a prever un cargo no reactiva un gasto cancelado:
+        // los previstos que se fueron con el gasto no vuelven.
+        return {
+          ...estado,
+          charges: { ...estado.charges, [cargo.chargeId]: { ...cargo, status: "planned" } },
+        };
+      }
+      case "charge_postponed": {
+        const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const cargo = cargoDe(estado, evento);
+        if (cargo === null) throw new Rejected("charge_not_found");
+        // Solo un cargo previsto se puede aplazar: lo pagado no se deshace
+        // (regla 12) y un cargo saltado tampoco.
+        if (cargo.status !== "planned" || pagados.has(cargo.chargeId)) {
+          throw new Rejected("charge_not_planned");
+        }
+        const toPeriod = textoDe(evento.data, "toPeriod");
+        // El mes tiene que valer.
+        if (toPeriod === null || parsePeriod(toPeriod) === null) {
+          throw new Rejected("validation");
+        }
+        // Y tiene que ser posterior al mes original del cargo (los meses son
+        // "YYYY-MM", así que comparar como texto es comparar por calendario).
+        if (toPeriod <= cargo.period) throw new Rejected("validation");
+        // El cargo queda aplazado: solo cambia el mes al que está aplazado (ni
+        // el mes original, ni el importe, ni el reparto). Y sigue pendiente:
+        // aplazar un cargo no es una deuda de nadie.
+        return {
+          ...estado,
+          charges: { ...estado.charges, [cargo.chargeId]: { ...cargo, postponedTo: toPeriod } },
+        };
+      }
+      case "charge_unpostponed": {
+        const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const cargo = cargoDe(estado, evento);
+        if (cargo === null) throw new Rejected("charge_not_found");
+        // Un cargo que no está aplazado no tiene mes al que volver.
+        if (cargo.postponedTo === null) throw new Rejected("charge_not_postponed");
+        // El cargo vuelve a su mes: el `period` no cambia, solo se quita el
+        // aplazamiento.
+        return {
+          ...estado,
+          charges: { ...estado.charges, [cargo.chargeId]: { ...cargo, postponedTo: null } },
+        };
       }
       case "payment_created": {
         const pago = pagoDe(evento);
@@ -257,6 +347,18 @@ export function canEmitCharge(
       const chargeId = textoDe(data, "chargeId");
       if (period === null || chargeId === null) return "charge_not_found";
       if (chargeId !== looseChargeIdOf(period)) return "charge_not_found";
+      return true;
+    }
+    case "charge_skipped":
+    case "charge_unskipped":
+    case "charge_postponed":
+    case "charge_unpostponed": {
+      // No pagar un cargo, volver a preverlo y aplazar uno (y devolverlo a su
+      // mes) es de los `editor` y los `admin` (como en el servidor, donde estas
+      // rutas piden rol `editor`).
+      const miembro = houseState.members[author];
+      if (miembro === undefined) return "not_member";
+      if (miembro.role === "member") return "not_editor";
       return true;
     }
     default:
@@ -396,6 +498,101 @@ function partesDe(amountCents: number, pesos: Weighted<string>[]): HouseChargeSh
     }
     throw error;
   }
+}
+
+/**
+ * El cargo que menciona el evento, o `null` si el evento no dice cuál (o si
+ * ese cargo no está en el estado).
+ */
+function cargoDe(estado: ChargeState, evento: Event): HouseCharge | null {
+  const chargeId = textoDe(evento.data, "chargeId");
+  if (chargeId === null) return null;
+  return estado.charges[chargeId] ?? null;
+}
+
+/**
+ * El alcance de un salto: solo este mes o este y los siguientes. `null` si el
+ * evento no dice un alcance que valga.
+ */
+function alcanceDe(datos: unknown): "this_month" | "cancel_recurring" | null {
+  const valor = textoDe(datos, "scope");
+  if (valor === "this_month" || valor === "cancel_recurring") return valor;
+  return null;
+}
+
+/**
+ * Los cargos que se van cuando se cancela lo que viene: los **previstos** de
+ * ese gasto desde el mes en curso en adelante (los meses anteriores se quedan,
+ * como siempre).
+ *
+ * El cargo saltado se queda (es el que se saltó: ya no está previsto).
+ *
+ * Solo se van los **previstos**: lo pagado y lo saltado no se mueven nunca
+ * (regla 12, como en el servidor, donde el refresco solo toca los cargos
+ * `planned`).
+ */
+function quitaPrevistos(
+  cargos: Record<string, HouseCharge>,
+  cargo: HouseCharge,
+  mesEnCurso: string,
+  pagados: Set<string>,
+): Record<string, HouseCharge> {
+  // Un cargo suelto (sin gasto detrás) no tiene previsto que se vaya: para él
+  // cancelar lo que viene es como saltarlo solo este mes.
+  if (cargo.expenseId === null) return cargos;
+  const nuevos: Record<string, HouseCharge> = { ...cargos };
+  for (const [chargeId, otro] of Object.entries(cargos)) {
+    if (otro.expenseId !== cargo.expenseId) continue;
+    // El cargo saltado se queda.
+    if (chargeId === cargo.chargeId) continue;
+    // Solo se van los previstos: lo que ya está saltado y lo que cubre un
+    // pago se quedan donde están (regla 12).
+    if (otro.status !== "planned" || pagados.has(otro.chargeId)) continue;
+    // Del mes en curso en adelante (el mes efectivo: el que está aplazado o el
+    // suyo).
+    if (effectivePeriod(otro) < mesEnCurso) continue;
+    delete nuevos[chargeId];
+  }
+  return nuevos;
+}
+
+/**
+ * Los cargos que cubren los pagos del libro (los de los pagos que no están
+ * rechazados).
+ *
+ * Los pagos se aplican **al final** del plegado (para que el resultado no
+ * dependa del orden en que lleguen los eventos), así que mientras se pliega el
+ * cargo todavía no sabe que está pagado: esta lista es la que dice qué cargos
+ * están pagados (un cargo pagado no se puede saltar ni aplazar: regla 12).
+ */
+function cargosPagados(book: Book): Set<string> {
+  const pagos = new Map<string, PagoLeido>();
+  for (const evento of book.known()) {
+    if (evento.kind === "payment_created") {
+      const pago = pagoDe(evento);
+      if (pago !== null) pagos.set(pago.paymentId, pago);
+      continue;
+    }
+    if (evento.kind === "payment_confirmed") {
+      cambiaPago(pagos, evento, "confirmed");
+      continue;
+    }
+    if (evento.kind === "payment_rejected") {
+      cambiaPago(pagos, evento, "rejected");
+      continue;
+    }
+    if (evento.kind === "payment_deleted") {
+      const paymentId = textoDe(evento.data, "paymentId");
+      if (paymentId !== null) pagos.delete(paymentId);
+    }
+  }
+  const pagados = new Set<string>();
+  for (const pago of pagos.values()) {
+    // Un pago rechazado no cuenta: su cargo se puede volver a cubrir.
+    if (pago.status === "rejected") continue;
+    for (const chargeId of pago.chargeIds) pagados.add(chargeId);
+  }
+  return pagados;
 }
 
 /**

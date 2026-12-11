@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 11:15_
+_Actualizado: 11/12/26, 12:06_
 
-**Tareas:** 162 de 175 hechas (93 %).
-**Ahora:** L5.5 — Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto (en_curso, paso ejecutar).
+**Tareas:** 163 de 175 hechas (93 %).
+**Ahora:** L5.6 — Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 11:15_
 
 ### Cola
 
-- L5.6 — Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro) _(depende de L5.1)_
 - L5.7 — Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa) _(depende de L5.6)_
 - L5.8 — Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente _(depende de L5.6 L5.7)_
 - L5.9 — Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes _(depende de L5.8)_
@@ -37,6 +36,7 @@ _Actualizado: 11/12/26, 11:15_
 
 ### Últimos commits
 
+- `e07da08` feat(L5.5): Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto
 - `395ab4b` feat(L5.4): Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa
 - `4a426fe` feat(L5.3): Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa
 - `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
@@ -44,7 +44,6 @@ _Actualizado: 11/12/26, 11:15_
 - `df8533b` plan(L5): Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
 - `a546267` feat(L4.11): Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados
 - `7116913` feat(L4.10): Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas)
-- `678624b` tasks(L4.10): el seq es por dispositivo: dos dispositivos de la misma persona no se pisan
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 11/12/26, 11:15_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.6 (11/12/26): cerrados `core/src/local/charges.ts` (los cuatro sucesos `charge_skipped`, `charge_unskipped`, `charge_postponed` y `charge_unpostponed`, con sus reglas y sus rechazos `charge_not_planned`, `charge_not_skipped`, `charge_not_postponed` y `validation`) y `core/tests/local_cargos_estado_test.ts` (los tres tests sin servidor)
+  · corrección del revisor aplicada: con `cancel_recurring` solo se van los cargos **previstos** (lo pagado y lo saltado se quedan, como en el refresco del servidor), con un caso nuevo en el test: un cargo futuro pagado y un cargo futuro saltado siguen en el estado con su `status`
+  · `make check` y `make test` en verde (408 tests) y el criterio entero con 0; dudas: con `cancel_recurring` los previstos del gasto desde el mes en curso en adelante dejan de existir (eso se ve en los cargos), pero el catálogo de gastos sigue diciendo que el gasto está activo (dejarlo inactivo en el catálogo es de L5.13, que escribe el suceso); el `LocalClient` con sus cuatro rutas es de L5.13
 
 - L5.5 (11/12/26): cerrados `core/src/local/domain/own-only.ts` (`OwnOnly`, `defaultOwnOnly`, `ownOnlyAfterSplitChange`, `visibleTo` y `visibleToDecider`) y `core/tests/local_own_only_logica_test.ts` (dos tests sin servidor), con el export en `core/mod.ts`
   · el mínimo decidido: con la opción encendida cada uno ve solo lo suyo (los admins también), lo pendiente de cualquiera lo ve quien lo confirma y lo suyo siempre; sin la opción se ve todo, también lo ya decidido
