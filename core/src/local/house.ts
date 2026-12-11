@@ -67,12 +67,12 @@ export interface HouseState {
   /** La **invitación** pendiente más reciente: su id, o `null`. */
   pendingInviteId: string | null;
   /**
-   * El modo de reparto de los gastos **fijos** de la casa: `"equal"` o
+   * El modo de reparto de los gastos **fijos** de la casa: `"shares"` o
    * `"income"`.
    */
   fixedSplit: SplitMode;
   /**
-   * El modo de reparto de los gastos **variables** de la casa: `"equal"` o
+   * El modo de reparto de los gastos **variables** de la casa: `"shares"` o
    * `"income"`.
    */
   variableSplit: SplitMode;
@@ -102,8 +102,8 @@ export function emptyHouseState(): HouseState {
     members: {},
     epoch: 0,
     pendingInviteId: null,
-    fixedSplit: "equal",
-    variableSplit: "equal",
+    fixedSplit: "shares",
+    variableSplit: "shares",
   };
 }
 
@@ -670,7 +670,7 @@ function numeroDe(data: Record<string, unknown>, campo: string): number | null {
 /** El modo de reparto de los datos de un evento, o `null` si no vale. */
 function modoDe(data: Record<string, unknown>, campo: string): SplitMode | null {
   const valor: unknown = Reflect.get(data, campo);
-  if (valor === "equal" || valor === "income") return valor;
+  if (valor === "shares" || valor === "income") return valor;
   return null;
 }
 

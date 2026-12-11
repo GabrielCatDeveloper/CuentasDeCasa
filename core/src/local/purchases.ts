@@ -409,10 +409,10 @@ function repartoUnido(
  * El modo de reparto de la casa para una categoría: los fijos y los variables
  * usan el de su categoría; los asignados llevan sus propios pesos.
  */
-function modoDe(houseState: HouseState, category: ChargeCategory): "equal" | "income" {
+function modoDe(houseState: HouseState, category: ChargeCategory): "income" | "shares" {
   if (category === "fixed") return houseState.fixedSplit;
   if (category === "variable") return houseState.variableSplit;
-  return "equal";
+  return "shares";
 }
 
 /**

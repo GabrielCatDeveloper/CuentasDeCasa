@@ -39,9 +39,9 @@ function byUserId(a: { key: string }, b: { key: string }): number {
  */
 function pesosDeLaCasa(
   members: MemberForSplit[],
-  mode: "equal" | "income",
+  mode: "income" | "shares",
 ): Weighted<string>[] {
-  if (mode === "equal") {
+  if (mode === "shares") {
     return members.map((m) => ({ key: m.userId, weight: 1 })).sort(byUserId);
   }
 
@@ -70,7 +70,7 @@ function pesosDeLaCasa(
  */
 export function chargeWeights(
   category: "fixed" | "variable" | "assigned",
-  mode: "equal" | "income",
+  mode: "income" | "shares",
   members: MemberForSplit[],
   allocations: { userId: string; weight: number }[],
   responsibles?: ResponsiblesForSplit,

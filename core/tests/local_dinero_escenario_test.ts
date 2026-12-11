@@ -642,10 +642,10 @@ async function montaElEscenario(): Promise<Escena> {
   // Paso 2: el reparto de la casa: los fijos a partes iguales y los variables
   // por ingresos.
   const reparto = await movil.client.houses.update(casa.houseId, {
-    fixedSplit: "equal",
+    fixedSplit: "shares",
     variableSplit: "income",
   });
-  assertEquals(reparto.fixedSplit, "equal");
+  assertEquals(reparto.fixedSplit, "shares");
   assertEquals(reparto.variableSplit, "income");
   await pasaElLibro(movil.store, deBea.store, casa.libro);
   await pasaElLibro(movil.store, deCarlos.store, casa.libro);

@@ -52,9 +52,10 @@ export type ResetCheck =
 // El rol de alguien en una casa (`roleSchema` del servidor).
 export type Role = "admin" | "editor" | "member";
 
-// Cómo se reparte una casa: a partes iguales o por ingresos (`updateSchema`
-// de las casas y `houseOutSchema`).
-export type SplitMode = "equal" | "income";
+// Cómo se reparte una casa: por ingresos o por porcentajes (`updateSchema` de las
+// casas y `houseOutSchema`). El valor "equal" del servidor se llama aquí "shares":
+// los porcentajes de la casa, que mientras nadie los cambie son a partes iguales.
+export type SplitMode = "income" | "shares";
 
 // Una casa tal y como sale del servidor (`houseOut` en `houses/routes.ts`):
 // lo de la casa y lo que de ella ve quien pregunta.
@@ -70,6 +71,13 @@ export interface House {
   myRole: Role;
   /** Si quien pregunta es el tesorero de la casa. */
   isTreasurer: boolean;
+}
+
+// El porcentaje de una persona en el reparto por porcentajes de la casa.
+export interface HouseShare {
+  userId: string;
+  /** Su porcentaje: un entero entre 0 y 100. */
+  percent: number;
 }
 
 // La baja de admin que está programada, si la hay (`pendingDemotion` del
@@ -100,6 +108,16 @@ export interface Member {
   works?: boolean;
   /** Sus ingresos mensuales en céntimos; solo los ven los admins y ella misma. */
   monthlyIncomeCents?: number | null;
+}
+
+// Los ingresos de una persona: si trabaja y cuánto gana al mes.
+// En la casa viajan **cifrados** (con la clave de la casa) y el `LocalClient`
+// no los devuelve nunca de nadie más que de quien pregunta.
+export interface MemberIncome {
+  /** Si trabaja. */
+  works: boolean;
+  /** Sus ingresos mensuales en céntimos; null si no trabaja. */
+  monthlyIncomeCents: number | null;
 }
 
 // La categoría de un gasto (`Category` del servidor): fijo, variable o asignado.
@@ -158,6 +176,26 @@ export interface Expense {
    * sugerir.
    */
   suggestedAmountCents: number | null;
+}
+
+// Cómo se reparte un gasto: por ingresos o por porcentajes.
+// Los gastos "assigned" llevan su propio reparto (sus pesos), así que su
+// `split` no se usa: sale siempre "shares".
+export type ExpenseSplit = "income" | "shares";
+
+// Una temporada de precios de un gasto variable: unos meses con su propio
+// previsto y su propio margen (`ExpenseSeasonOut` del servidor).
+export interface ExpenseSeason {
+  /** El mes en que empieza la temporada (1-12). */
+  fromMonth: number;
+  /** El mes en que acaba la temporada (1-12); si es menor que `fromMonth`, pasa por enero. */
+  toMonth: number;
+  /** El previsto de la temporada, en céntimos. */
+  amountCents: number;
+  /** El margen orientativo de la temporada: null si no lo tiene. */
+  estimateMinCents: number | null;
+  /** El margen orientativo de la temporada: null si no lo tiene. */
+  estimateMaxCents: number | null;
 }
 
 // La parte de un cargo: quién es, con qué peso y cuántos céntimos le tocan
@@ -666,6 +704,41 @@ export interface Responsibility {
 // (`ResponsibilityStatus` del servidor, el enum de Prisma).
 export type ResponsibilityStatus = "pending" | "accepted" | "rejected";
 
+// Un plazo de un plan de pagos (`PaymentPlanInstallmentOut` del servidor).
+export interface PaymentPlanInstallment {
+  /** La posición del plazo: 1, 2, 3… (sale del orden de las fechas). */
+  position: number;
+  /** Lo que hay que poner en este plazo, en céntimos. */
+  amountCents: number;
+  /** El día hasta el que se puede poner este plazo ("YYYY-MM-DD"). */
+  dueOn: string;
+  /** Lo que de este plazo ya está cubierto, en céntimos. */
+  paidCents: number;
+  /** Cómo va el plazo: cubierto, pendiente o atrasado. */
+  status: "paid" | "pending" | "late";
+}
+
+// Un plan de pagos: lo que alguien tiene que poner, repartido en plazos
+// (`PaymentPlanOut` del servidor).
+export interface PaymentPlan {
+  id: string;
+  /** La persona a la que es el plan. */
+  userId: string;
+  username: string;
+  name: string;
+  /** Lo que tenía que poner cuando se puso el plan, en céntimos. */
+  totalCents: number;
+  /** Lo que ha puesto desde que se creó el plan, en céntimos. */
+  paidCents: number;
+  /** Si el plan sigue vigente ("active") o ya se ha cubierto entero ("completed"). */
+  status: "active" | "completed";
+  createdAt: string;
+  /** Quién lo puso. */
+  createdBy: { userId: string; username: string; name: string };
+  /** Los plazos, por posición. */
+  installments: PaymentPlanInstallment[];
+}
+
 // Qué puede pasar en una casa: la lista de `kind` del servidor
 // (`HouseEventKind` en `../Server/src/modules/history/events.ts`). Copia la
 // lista **entera**: los `kind` que todavía no se apuntan también van.
@@ -718,7 +791,12 @@ export type HouseEventKind =
   | "house_split_changed"
   | "house_renamed"
   | "invite_revoked"
-  | "responsibility_changed";
+  | "responsibility_changed"
+  // Los `kind` de L5 (lo previsto y lo pagado, el plan de pagos y las temporadas).
+  | "payment_plan_created"
+  | "payment_plan_cancelled"
+  | "income_updated"
+  | "house_shares_changed";
 
 // Quién hizo el suceso: null = el servidor (los cargos que se generan solos).
 export interface HouseEventActor {
@@ -777,6 +855,10 @@ export interface HouseEvent {
     newName?: string;
     /** Qué se corrige: un gasto o un cargo (`name_correction_*`). */
     target?: "expense" | "charge";
+    /** Los plazos del plan de pagos (el `payment_plan_created`). */
+    installments?: number;
+    /** Los porcentajes de la casa (el `house_shares_changed`). */
+    shares?: { userId: string; percent: number }[];
   };
   /** Cuándo pasó (ISO). */
   createdAt: string;

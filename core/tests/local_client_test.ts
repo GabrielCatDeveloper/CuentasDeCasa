@@ -107,8 +107,8 @@ Deno.test("el cliente local crea una casa y la lista", async () => {
   assertEquals(house.myRole, "admin");
   assertEquals(house.isTreasurer, true);
   assertEquals(house.memberCount, 1);
-  assertEquals(house.fixedSplit, "equal");
-  assertEquals(house.variableSplit, "equal");
+  assertEquals(house.fixedSplit, "shares");
+  assertEquals(house.variableSplit, "shares");
 
   // La lista trae esa casa (y solo esa).
   const casas = await client.houses.list();

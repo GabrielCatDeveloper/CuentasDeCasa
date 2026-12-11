@@ -81,12 +81,12 @@ Deno.test("un reparto con pesos de verdad reparte por ingresos", () => {
   assertEquals(porIngresos.find((p) => p.key === "bea")?.weight, 0);
 
   // A partes iguales: los dos pesan lo mismo.
-  assertEquals(chargeWeights("fixed", "equal", [ana, bea], []), [
+  assertEquals(chargeWeights("fixed", "shares", [ana, bea], []), [
     { key: "ana", weight: 1 },
     { key: "bea", weight: 1 },
   ]);
   // Los variables reparten igual que los fijos.
-  assertEquals(chargeWeights("variable", "equal", [ana, bea], []), [
+  assertEquals(chargeWeights("variable", "shares", [ana, bea], []), [
     { key: "ana", weight: 1 },
     { key: "bea", weight: 1 },
   ]);
@@ -117,7 +117,7 @@ Deno.test("un reparto con pesos de verdad reparte por ingresos", () => {
   // la casa, aunque no participe en el reparto de fijos y variables.
   const asignados = chargeWeights(
     "assigned",
-    "equal",
+    "shares",
     [ana, { ...bea, participates: false }],
     [{ userId: "bea", weight: 2 }],
   );
@@ -127,7 +127,7 @@ Deno.test("un reparto con pesos de verdad reparte por ingresos", () => {
   // cero.
   const asignadosConFiltros = chargeWeights(
     "assigned",
-    "equal",
+    "shares",
     [ana, { ...bea, participates: false }],
     [
       { userId: "carlos", weight: 5 },
@@ -155,14 +155,14 @@ Deno.test("quien rechaza sale del reparto con peso cero", () => {
   const miembros = [ana, bea];
 
   // Elegidos: solo reparte quien está elegido (Bea), aunque Ana participe.
-  const soloElegida = chargeWeights("fixed", "equal", miembros, [], {
+  const soloElegida = chargeWeights("fixed", "shares", miembros, [], {
     mode: "chosen",
     responsibles: [{ userId: "bea", status: "accepted" }],
   });
   assertEquals(soloElegida, [{ key: "bea", weight: 1 }]);
 
   // Quien rechaza sigue en la lista, pero con peso 0: su parte sale a 0.
-  const conRechazo = chargeWeights("fixed", "equal", miembros, [], {
+  const conRechazo = chargeWeights("fixed", "shares", miembros, [], {
     mode: "all",
     responsibles: [{ userId: "bea", status: "rejected" }],
   });
@@ -172,7 +172,7 @@ Deno.test("quien rechaza sale del reparto con peso cero", () => {
   ]);
 
   // Mientras no aceptan ya cuentan: solo quien rechaza sale del reparto.
-  const conPendiente = chargeWeights("fixed", "equal", miembros, [], {
+  const conPendiente = chargeWeights("fixed", "shares", miembros, [], {
     mode: "all",
     responsibles: [{ userId: "bea", status: "pending" }],
   });
@@ -183,7 +183,7 @@ Deno.test("quien rechaza sale del reparto con peso cero", () => {
 
   // En modo "all" manda la casa: si no hay nadie elegido, reparten todos los
   // que participan.
-  const sinElegidos = chargeWeights("fixed", "equal", miembros, [], {
+  const sinElegidos = chargeWeights("fixed", "shares", miembros, [], {
     mode: "all",
     responsibles: [],
   });
@@ -194,7 +194,7 @@ Deno.test("quien rechaza sale del reparto con peso cero", () => {
 
   // En modo "chosen" es al revés: sin nadie elegido no hay nadie entre quien
   // repartir, así que no hay pesos (el que llama decide qué hacer).
-  const elegidosNinguno = chargeWeights("fixed", "equal", miembros, [], {
+  const elegidosNinguno = chargeWeights("fixed", "shares", miembros, [], {
     mode: "chosen",
     responsibles: [],
   });

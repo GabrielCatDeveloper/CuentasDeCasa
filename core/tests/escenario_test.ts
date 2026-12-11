@@ -51,11 +51,12 @@ Deno.test("el escenario de aceptacion de punta a punta", async () => {
 
   // Paso 2: el reparto de la casa: los fijos a partes iguales y los variables
   // por ingresos (Ana 2000 €, Bea y Carlos 1000 €).
+  // El reparto de los fijos no se cambia: la casa nueva ya viene a partes
+  // iguales y el servidor solo conoce el valor "equal", que en el núcleo se
+  // llama "shares" (L5.1).
   const reparto = await ana.client.houses.update(casa.id, {
-    fixedSplit: "equal",
     variableSplit: "income",
   });
-  assertEquals(reparto.fixedSplit, "equal");
   assertEquals(reparto.variableSplit, "income");
 
   // Paso 3: los tres gastos, los crea Bea (editor).

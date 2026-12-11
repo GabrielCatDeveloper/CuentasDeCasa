@@ -226,8 +226,8 @@ Deno.test("quien crea la casa es su tesorero y el que entra no", () => {
   assertEquals(miembroDe(estado, bea.personId).participates, true);
   assertEquals(miembroDe(estado, bea.personId).pendingDemotion, null);
   // Y la casa empieza repartiendo a partes iguales.
-  assertEquals(estado.fixedSplit, "equal");
-  assertEquals(estado.variableSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
+  assertEquals(estado.variableSplit, "shares");
 });
 
 Deno.test("un admin cambia el rol el tesorero y la participacion", () => {
@@ -291,7 +291,7 @@ Deno.test("un miembro que no es admin no cambia la casa", () => {
   assertEquals(miembroDe(estado, bea.personId).role, "editor");
   assertEquals(miembroDe(estado, bea.personId).isTreasurer, false);
   assertEquals(miembroDe(estado, bea.personId).participates, true);
-  assertEquals(estado.fixedSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
   assertEquals(estado.name, "Casa");
   assertEquals(libro.rejected.length, 6);
   for (const rechazado of libro.rejected) assertEquals(rechazado.code, "not_admin");
@@ -309,7 +309,7 @@ Deno.test("la casa cambia de nombre y de reparto", () => {
 
   const estado = foldHouse(libro);
   assertEquals(estado.name, "Casa nueva");
-  assertEquals(estado.fixedSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
   assertEquals(estado.variableSplit, "income");
   assertEquals(libro.rejected.length, 0);
 
@@ -566,6 +566,6 @@ Deno.test("la casa vacia es un estado nuevo cada vez", () => {
   assertEquals(uno.members, {});
   assertEquals(uno.epoch, 0);
   assertEquals(uno.pendingInviteId, null);
-  assertEquals(uno.fixedSplit, "equal");
-  assertEquals(uno.variableSplit, "equal");
+  assertEquals(uno.fixedSplit, "shares");
+  assertEquals(uno.variableSplit, "shares");
 });

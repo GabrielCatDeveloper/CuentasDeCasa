@@ -351,10 +351,10 @@ function pesosDe(gasto: HouseExpense, houseState: HouseState): Weighted<string>[
  * El modo de reparto de la casa para una categoría: los fijos y los variables
  * usan el de su categoría; los asignados llevan sus propios pesos.
  */
-function modoDe(houseState: HouseState, categoria: ChargeCategory): "equal" | "income" {
+function modoDe(houseState: HouseState, categoria: ChargeCategory): "income" | "shares" {
   if (categoria === "fixed") return houseState.fixedSplit;
   if (categoria === "variable") return houseState.variableSplit;
-  return "equal";
+  return "shares";
 }
 
 /**

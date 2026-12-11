@@ -264,7 +264,7 @@ Deno.test("la compra se reparte como su categoria", () => {
   assertEquals(Object.keys(est.compras.purchases).sort(), ["p1", "p2"]);
 
   // La compra fija: sus partes son los tres de la casa a partes iguales (el
-  // modo por defecto de la casa es "equal").
+  // modo por defecto de la casa es "shares").
   const fija = purchaseOut(est.compras.purchases["p1"], est.casa, est.cargos);
   assertEquals(fija.charge.category, "fixed");
   assertEquals(fija.charge.shares.length, 3);
