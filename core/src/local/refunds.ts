@@ -10,7 +10,7 @@
 // apunta en `book.rejected` con su `code` (para depurar).
 // El dinero va en **céntimos enteros** (nunca decimales).
 import { periodOf } from "../period.ts";
-import type { Refund } from "../types.ts";
+import type { MemberIncome, Refund } from "../types.ts";
 import { type BalanceState, foldBalances } from "./balances.ts";
 import { type Book, Rejected } from "./book.ts";
 import { type ChargeState, foldCharges } from "./charges.ts";
@@ -57,6 +57,10 @@ export function emptyRefundState(): RefundState {
  *
  * `houseState` es el estado de la casa (para saber quién es tesorera).
  *
+ * `ingresos` son los ingresos **descifrados** de cada persona: los cargos se
+ * pliegan con ellos (como en el cliente), para que el crédito de quien recibe
+ * sea el de los mismos cargos que ve la casa.
+ *
  * Para saber lo que tiene a favor quien recibe, los estados de los cargos, las
  * aportaciones y los pagos salen del **mismo libro** (los pliega este módulo,
  * porque el reductor solo recibe el libro y la casa). El reloj de esos plegados
@@ -65,11 +69,15 @@ export function emptyRefundState(): RefundState {
  * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
  * `book.rejected` con su `code` (lo hace `Book.fold`).
  */
-export function foldRefunds(book: Book, houseState: HouseState): RefundState {
+export function foldRefunds(
+  book: Book,
+  houseState: HouseState,
+  ingresos: Record<string, MemberIncome>,
+): RefundState {
   // Lo que la casa sabe cuando se pliega: los cargos, las aportaciones y los
   // pagos (con el reloj del libro).
   const gastos = foldExpenses(book, houseState);
-  const cargos = foldCharges(book, houseState, gastos, relojDelLibro(book));
+  const cargos = foldCharges(book, houseState, gastos, relojDelLibro(book), ingresos);
   const aportaciones = foldContributions(book, houseState);
   const pagos = foldPayments(book, houseState, cargos);
 

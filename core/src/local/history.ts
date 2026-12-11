@@ -120,7 +120,7 @@ function sucesoDe(evento: Event, estado: HouseState | null): HouseEvent {
     // `HouseEventKind`).
     kind: evento.kind as HouseEventKind,
     actor: actorDe(evento.author, estado),
-    data: datosDe(evento.data),
+    data: datosDe(evento.data, evento, estado),
     createdAt: new Date(evento.at).toISOString(),
   };
 }
@@ -151,8 +151,13 @@ function actorDe(autor: string, estado: HouseState | null): HouseEventActor | nu
  * Los datos del suceso: los del evento, **solo** los que el `HouseEvent`
  * admite y cada uno con su tipo (si el del evento no es del tipo esperado, no
  * se copia).
+ *
+ * Los ingresos son la excepción: su texto dice **quién** los puso y en local el
+ * evento no lleva el nombre (los ingresos van cifrados). El nombre sale del
+ * **estado de la casa** (el que tiene la persona ahora) y, si todavía no ha
+ * llegado, de «Alguien».
  */
-function datosDe(datos: unknown): HouseEvent["data"] {
+function datosDe(datos: unknown, evento: Event, estado: HouseState | null): HouseEvent["data"] {
   const copia: HouseEvent["data"] = {};
   // El nombre: el del evento (el que no lo trae, no lo trae: nada se inventa).
   const nombre = textoDe(datos, "name");
@@ -191,7 +196,22 @@ function datosDe(datos: unknown): HouseEvent["data"] {
   if (newName !== undefined) copia.newName = newName;
   const target = targetDe(datos);
   if (target !== undefined) copia.target = target;
+  // Los ingresos: el texto dice quién los puso. En local el evento no lleva el
+  // nombre (van cifrados): sale del estado de la casa.
+  if (evento.kind === "income_updated" && !Object.hasOwn(copia, "name")) {
+    copia.name = nombreDeLaPersona(evento, estado);
+  }
   return copia;
+}
+
+/**
+ * El nombre de la persona de un suceso de ingresos: el que tiene **ahora** en
+ * el estado de la casa y, si todavía no ha llegado, «Alguien».
+ */
+function nombreDeLaPersona(evento: Event, estado: HouseState | null): string {
+  const persona = textoDe(evento.data, "personId") ?? evento.author;
+  const nombre = estado === null ? null : estado.members[persona]?.name ?? null;
+  return nombre ?? "Alguien";
 }
 
 /**

@@ -202,12 +202,12 @@ interface Estado {
 function estadoDe(libro: Book): Estado {
   const casa = foldHouse(libro);
   const gastos = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, gastos, AHORA);
+  const cargos = foldCharges(libro, casa, gastos, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const devoluciones = foldRefunds(libro, casa);
+  const devoluciones = foldRefunds(libro, casa, {});
   const saldos: BalanceState = foldBalances(casa, cargos, aportaciones, pagos, devoluciones);
-  const reservas = foldReserves(libro, casa, gastos);
+  const reservas = foldReserves(libro, casa, gastos, {});
   return { casa, reservas, saldo: houseBalance(saldos, reservas) };
 }
 

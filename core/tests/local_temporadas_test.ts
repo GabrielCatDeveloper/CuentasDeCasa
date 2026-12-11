@@ -108,7 +108,7 @@ Deno.test("el previsto de un mes es el de su temporada", () => {
   ]);
 
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
 
   // Julio cae en la temporada de mayo a septiembre: se prevé a 9000.
   const julio = cargos.charges["g1:2026-07"];
@@ -168,7 +168,7 @@ Deno.test("el previsto de un mes es el de su temporada", () => {
     }),
   ]);
   const catalogoDos = foldExpenses(dos.libro, dos.estado);
-  const cargosDos = foldCharges(dos.libro, dos.estado, catalogoDos, AHORA);
+  const cargosDos = foldCharges(dos.libro, dos.estado, catalogoDos, AHORA, {});
 
   const enero = cargosDos.charges["g1:2027-01"];
   assertExists(enero);
@@ -466,7 +466,7 @@ Deno.test("dos temporadas no pueden compartir un mes", () => {
   assertExists(sinTemporadas);
   assertEquals(sinTemporadas.seasons, []);
   // Y el cargo de julio vuelve al importe del gasto.
-  const cargos = foldCharges(cambios.libro, cambios.estado, catalogoSin, AHORA);
+  const cargos = foldCharges(cambios.libro, cambios.estado, catalogoSin, AHORA, {});
   const julio = cargos.charges["g1:2026-07"];
   assertExists(julio);
   assertEquals(julio.amountCents, 3000);
@@ -517,7 +517,7 @@ Deno.test("dos temporadas no pueden compartir un mes", () => {
   ]);
 
   const catalogoPagado = foldExpenses(pagado.libro, pagado.estado);
-  const cargosPagados = foldCharges(pagado.libro, pagado.estado, catalogoPagado, AHORA);
+  const cargosPagados = foldCharges(pagado.libro, pagado.estado, catalogoPagado, AHORA, {});
   const julioPagado = cargosPagados.charges["g1:2026-07"];
   assertExists(julioPagado);
   // Lo pagado no se mueve: el importe real (9500) es el que queda.

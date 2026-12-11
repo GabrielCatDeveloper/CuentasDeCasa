@@ -131,7 +131,7 @@ Deno.test("los cargos se calculan al plegar", () => {
   ]);
 
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
 
   // La Luz toca todos los meses desde enero: tres cargos.
   const deLuz = Object.values(cargos.charges).filter((cargo) => cargo.expenseId === "g1");
@@ -223,7 +223,7 @@ Deno.test("el id del cargo es el gasto y el mes", () => {
   ]);
 
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
 
   // El cargo de la Luz de enero tiene el id del gasto y el mes.
   const enero = cargos.charges["g1:2026-01"];
@@ -239,7 +239,7 @@ Deno.test("el id del cargo es el gasto y el mes", () => {
 
   // Dos plegados del mismo libro dan el mismo estado (los ids son
   // deterministas: el resultado no depende del orden de los eventos).
-  const otro = foldCharges(libro, estado, catalogo, AHORA);
+  const otro = foldCharges(libro, estado, catalogo, AHORA, {});
   assertEquals(JSON.stringify(otro), JSON.stringify(cargos));
 });
 
@@ -255,7 +255,7 @@ Deno.test("un gasto que no toca no tiene cargo", () => {
     startPeriod: "2026-01",
   }, 1_000);
   const catalogoIbi = foldExpenses(ibi.libro, ibi.estado);
-  const cargosIbi = foldCharges(ibi.libro, ibi.estado, catalogoIbi, AHORA);
+  const cargosIbi = foldCharges(ibi.libro, ibi.estado, catalogoIbi, AHORA, {});
   assertEquals(Object.keys(cargosIbi.charges), ["g1:2026-01"]);
 
   // Un gasto `once` solo toca en su mes.
@@ -269,7 +269,7 @@ Deno.test("un gasto que no toca no tiene cargo", () => {
     startPeriod: "2026-02",
   }, 1_000);
   const catalogoUnaVez = foldExpenses(unaVez.libro, unaVez.estado);
-  const cargosUnaVez = foldCharges(unaVez.libro, unaVez.estado, catalogoUnaVez, AHORA);
+  const cargosUnaVez = foldCharges(unaVez.libro, unaVez.estado, catalogoUnaVez, AHORA, {});
   assertEquals(Object.keys(cargosUnaVez.charges), ["g2:2026-02"]);
 
   // Un gasto que empieza después del mes de `now` todavía no ha tocado.
@@ -283,7 +283,7 @@ Deno.test("un gasto que no toca no tiene cargo", () => {
     startPeriod: "2026-04",
   }, 1_000);
   const catalogoDespues = foldExpenses(despues.libro, despues.estado);
-  const cargosDespues = foldCharges(despues.libro, despues.estado, catalogoDespues, AHORA);
+  const cargosDespues = foldCharges(despues.libro, despues.estado, catalogoDespues, AHORA, {});
   assertEquals(Object.keys(cargosDespues.charges), []);
 
   // Un gasto desactivado no da ningún cargo, aunque toque.
@@ -306,6 +306,7 @@ Deno.test("un gasto que no toca no tiene cargo", () => {
     desactivado.estado,
     catalogoDesactivado,
     AHORA,
+    {},
   );
   assertEquals(Object.keys(cargosDesactivado.charges), []);
 
@@ -325,6 +326,7 @@ Deno.test("un gasto que no toca no tiene cargo", () => {
     cadaDosMeses.estado,
     catalogoCadaDosMeses,
     AHORA,
+    {},
   );
   assertEquals(Object.keys(cargosCadaDosMeses.charges), ["g5:2026-01", "g5:2026-03"]);
   assertEquals(Object.hasOwn(cargosCadaDosMeses.charges, "g5:2026-02"), false);
@@ -347,7 +349,7 @@ Deno.test("el pago deja su cargo pagado", () => {
   }, 1_000);
 
   const catalogo = foldExpenses(libro, estado);
-  const antes = foldCharges(libro, estado, catalogo, AHORA);
+  const antes = foldCharges(libro, estado, catalogo, AHORA, {});
   // Tres cargos (enero, febrero y marzo), cada uno de 1500.
   assertEquals(Object.keys(antes.charges), ["g1:2026-01", "g1:2026-02", "g1:2026-03"]);
   for (const cargo of Object.values(antes.charges)) {
@@ -368,7 +370,7 @@ Deno.test("el pago deja su cargo pagado", () => {
   }, 2_000);
 
   // Un pago pendiente también cubre: lo comprado está comprado.
-  const pendiente = foldCharges(libro, estado, catalogo, AHORA);
+  const pendiente = foldCharges(libro, estado, catalogo, AHORA, {});
   for (const cargo of Object.values(pendiente.charges)) {
     assertEquals(cargo.status, "paid");
     // 4800 repartidos entre tres cargos de 1500 (a partes iguales, porque los
@@ -395,7 +397,7 @@ Deno.test("el pago deja su cargo pagado", () => {
 
   // Ana (que es la tesorera) lo confirma.
   libro.append("payment_confirmed", { paymentId: "p1" }, 3_000);
-  const confirmado = foldCharges(libro, estado, catalogo, AHORA);
+  const confirmado = foldCharges(libro, estado, catalogo, AHORA, {});
   for (const cargo of Object.values(confirmado.charges)) {
     assertEquals(cargo.status, "paid");
     assertEquals(cargo.amountCents, 1600);
@@ -406,7 +408,7 @@ Deno.test("el pago deja su cargo pagado", () => {
 
   // Y si se rechaza, el cargo vuelve a estar previsto (con su importe previsto).
   libro.append("payment_rejected", { paymentId: "p1" }, 4_000);
-  const rechazado = foldCharges(libro, estado, catalogo, AHORA);
+  const rechazado = foldCharges(libro, estado, catalogo, AHORA, {});
   for (const cargo of Object.values(rechazado.charges)) {
     assertEquals(cargo.status, "planned");
     assertEquals(cargo.amountCents, 1500);
@@ -436,7 +438,7 @@ Deno.test("solo un editor o un admin crea un cargo suelto", () => {
     eventoDe(carlos, 1, 4, 1_000, "charge_created", cargaSuelta(ana, bea)),
   ]);
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
   assertEquals(Object.keys(cargos.charges), []);
   assertEquals(libro.rejected.filter((r) => r.code === "not_editor").length, 1);
 
@@ -477,7 +479,7 @@ Deno.test("solo un editor o un admin crea un cargo suelto", () => {
     eventoDe(otro.bea, 1, 4, 1_000, "charge_created", cargaSuelta(otro.ana, otro.bea)),
   ]);
   const catalogoOtro = foldExpenses(otro.libro, otro.estado);
-  const cargosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA);
+  const cargosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA, {});
   const suelto = cargosOtro.charges["suelto:2026-03"];
   assertExists(suelto);
   assertEquals(suelto.expenseId, null);
@@ -509,7 +511,7 @@ Deno.test("los eventos de los pagos no son un error para los cargos", () => {
   libro.append("payment_deleted", { paymentId: "p1" }, 5_000);
 
   const catalogo = foldExpenses(libro, estado);
-  foldCharges(libro, estado, catalogo, AHORA);
+  foldCharges(libro, estado, catalogo, AHORA, {});
 
   // Los eventos de los pagos los valida el reductor de los pagos (L4.4): aquí
   // no son un error.
@@ -545,7 +547,7 @@ Deno.test("si dos pagos cubren el mismo cargo gana el mas reciente", () => {
   }, 3_000);
 
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
   const enero = cargos.charges["g1:2026-01"];
   assertExists(enero);
   assertEquals(enero.paymentId, "p2");
@@ -577,7 +579,7 @@ Deno.test("si dos pagos cubren el mismo cargo gana el mas reciente", () => {
   }, 2_000);
 
   const catalogoEmpate = foldExpenses(empate.libro, empate.estado);
-  const cargosEmpate = foldCharges(empate.libro, empate.estado, catalogoEmpate, AHORA);
+  const cargosEmpate = foldCharges(empate.libro, empate.estado, catalogoEmpate, AHORA, {});
   const eneroEmpate = cargosEmpate.charges["g1:2026-01"];
   assertExists(eneroEmpate);
   assertEquals(eneroEmpate.paymentId, "p2");
@@ -603,7 +605,7 @@ Deno.test("sin nadie entre quien repartir no hay cargo", () => {
 
   const estado = foldHouse(libro);
   const catalogo = foldExpenses(libro, estado);
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
   assertEquals(Object.keys(cargos.charges), []);
 });
 
@@ -630,7 +632,7 @@ Deno.test("el reparto por ingresos cae a partes iguales", () => {
   const estadoConIngresos = foldHouse(libro);
   assertEquals(estadoConIngresos.fixedSplit, "income");
   const catalogo = foldExpenses(libro, estadoConIngresos);
-  const cargos = foldCharges(libro, estadoConIngresos, catalogo, AHORA);
+  const cargos = foldCharges(libro, estadoConIngresos, catalogo, AHORA, {});
   const enero = cargos.charges["g1:2026-01"];
   assertExists(enero);
   assertEquals(enero.shares.length, 3);

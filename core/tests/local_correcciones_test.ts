@@ -134,7 +134,7 @@ Deno.test("una correccion de nombre la aprueba otra persona de la casa", () => {
   assertEquals(correccion.createdAt, 1_000);
 
   // Y tal y como lo ve quien pregunta: afecta al cargo pagado del gasto.
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
   const fuera = nameCorrectionOut(correccion, estado, cargos);
   assertEquals(fuera.id, "c1");
   assertEquals(fuera.status, "pending");
@@ -229,7 +229,7 @@ Deno.test("quien pidio la correccion puede rechazarla pero no aprobarla", () => 
 
   // Y una corrección rechazada no cambia ningún nombre: el cargo pagado sigue
   // llamándose "Luz".
-  const cargos = foldCharges(libro, estado, catalogo, AHORA);
+  const cargos = foldCharges(libro, estado, catalogo, AHORA, {});
   const marzo = cargos.charges["g1:2026-03"];
   assertExists(marzo);
   assertEquals(marzo.name, "Luz");
@@ -249,7 +249,7 @@ Deno.test("los cargos pagados del gasto corregido cambian de nombre al aprobar",
   assertExists(gasto);
 
   // Dos cargos del gasto: el de marzo (pagado) y el de abril (previsto).
-  const antes = foldCharges(libro, estado, catalogo, AHORA);
+  const antes = foldCharges(libro, estado, catalogo, AHORA, {});
   assertEquals(Object.keys(antes.charges), ["g1:2026-03", "g1:2026-04"]);
   assertEquals(antes.charges["g1:2026-03"].status, "paid");
   assertEquals(antes.charges["g1:2026-04"].status, "planned");
@@ -266,7 +266,7 @@ Deno.test("los cargos pagados del gasto corregido cambian de nombre al aprobar",
 
   // Ana la aprueba.
   libro.append("name_correction_approved", { correctionId: "c1" }, 1_100);
-  const corregidos = foldCharges(libro, estado, catalogo, AHORA);
+  const corregidos = foldCharges(libro, estado, catalogo, AHORA, {});
   // El cargo pagado cambia de nombre.
   const marzo = corregidos.charges["g1:2026-03"];
   assertExists(marzo);
@@ -301,7 +301,7 @@ Deno.test("los cargos pagados del gasto corregido cambian de nombre al aprobar",
     }),
   ]);
   const pendientesOtro = foldNameCorrections(otro.libro, otro.estado, catalogoOtro);
-  const cargosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA);
+  const cargosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA, {});
   const marzoOtro = cargosOtro.charges["g1:2026-03"];
   assertExists(marzoOtro);
   // El cargo enseña la corrección pendiente y el gasto no (la del gasto es
@@ -320,7 +320,7 @@ Deno.test("los cargos pagados del gasto corregido cambian de nombre al aprobar",
 
   // Ana la aprueba: ese cargo cambia de nombre y el otro no.
   otro.libro.append("name_correction_approved", { correctionId: "c1" }, 1_100);
-  const corregidosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA);
+  const corregidosOtro = foldCharges(otro.libro, otro.estado, catalogoOtro, AHORA, {});
   const marzoCorregido = corregidosOtro.charges["g1:2026-03"];
   assertExists(marzoCorregido);
   assertEquals(marzoCorregido.name, "Luz (IBI)");

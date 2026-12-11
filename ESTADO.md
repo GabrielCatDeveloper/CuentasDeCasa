@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 16:53_
+_Actualizado: 11/12/26, 21:06_
 
-**Tareas:** 170 de 175 hechas (97 %).
-**Ahora:** L5.13 — Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa (en_curso, paso ejecutar).
+**Tareas:** 171 de 176 hechas (97 %).
+**Ahora:** L5.14 — Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,21 +22,21 @@ _Actualizado: 11/12/26, 16:53_
 
 ### Cola
 
-- L5.14 — Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient _(depende de L5.13)_
-- L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día _(depende de L5.14)_
+- L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día _(depende de L5.16)_
+- L5.16 — Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos) _(depende de L5.14)_
 - L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `ca5943e` tasks(L5): los nombres de los miembros (L5.16) y lo que decide el principal sobre L5.14
+- `09c0c5f` feat(L5.13): Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa
 - `7934d1a` feat(L5.12): Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes)
 - `f899de3` feat(L5.11): Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa
 - `3226f7b` feat(L5.10): Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos
 - `21d729d` feat(L5.9): Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes
 - `b8130eb` feat(L5.8): Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente
 - `dd1908f` feat(L5.7): Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa)
-- `6d2357d` feat(L5.6): Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro)
-- `e07da08` feat(L5.5): Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto
 
 <!-- estado:fin -->
 
@@ -50,6 +50,10 @@ _Actualizado: 11/12/26, 16:53_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.14 (11/12/26): cerrados los ingresos de cada persona (cifrados en el libro con la clave de la casa: `members.setIncome` y `members.myIncome`, el sobre se abre probando **todas** las claves del libro, de la más nueva a la más vieja) y la opción de la casa «cada uno ve solo lo suyo» (`ownOnly`: de los demás no se ven cargos, pagos, aportaciones ni saldos, **tampoco** para los admins; la caja del bote, la lista de miembros, el catálogo de gastos y el historial no se filtran), con `core/tests/local_privacidad_test.ts` (los tres tests del brief, sin servidor), las seis reglas del reductor de los dos sucesos nuevos y el test de la rotación (un sobre de la época 1 se sigue abriendo con la clave de la época 2 delante)
+  · `make check` y `make test` en verde (452 tests) y el criterio entero con 0; por mutación (probar solo la clave más nueva, el filtro de cargos, la regla de la tesorera, el reparto sin ingresos, el historial y las seis reglas del reductor) los tests se ponen en rojo
+  · dudas: el texto del suceso sale «Alguien actualizó sus ingresos» (en local nadie tiene nombre todavía: lo dan los `member_profile` de L5.16) · `core/src/local/purchases.ts` sigue repartiendo el cargo suelto con su propio `miembrosDe` (sin ingresos): hoy es cálculo muerto, pero si el principal quiere los cuatro caminos, hay que pasarle también los ingresos
 
 - L5.13 (11/12/26): cerrado `core/src/local/client.ts` con las cuatro APIs nuevas (`quota`, `nameCorrections`, `refunds`, `reserves`), `charges.skip/unskip/postpone/unpostpone`, `members.setSurplus/paymentPlan/setPaymentPlan/cancelPaymentPlan`, `houses.paymentPlans` y `houses.update` con `shares` y `ownOnly`, y `expenses.create/update` con `seasons` y `split`; el estado plegado gana los cuatro estados de L5 y `core/tests/local_previsto_test.ts` (siete tests sin servidor)
   · `make check` y `make test` en verde (441 tests) y el criterio entero con 0; `deno fmt` solo ha tocado `core/src/local/client.ts` (y el test nuevo)

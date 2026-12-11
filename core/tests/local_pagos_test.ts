@@ -102,7 +102,7 @@ function estados(libro: Book): {
 } {
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   return { casa, cargos, pagos: foldPayments(libro, casa, cargos) };
 }
 

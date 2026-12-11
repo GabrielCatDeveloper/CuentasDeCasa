@@ -640,10 +640,12 @@ async function montaElEscenario(): Promise<Escena> {
   await pasaElLibro(movil.store, deCarlos.store, casa.libro);
 
   // Paso 2: el reparto de la casa: los fijos a partes iguales y los variables
-  // por ingresos.
+  // por ingresos. La opción de «cada uno ve solo lo suyo» se apaga a propósito
+  // (este escenario mira el dinero de todos, no el filtro).
   const reparto = await movil.client.houses.update(casa.houseId, {
     fixedSplit: "shares",
     variableSplit: "income",
+    ownOnly: false,
   });
   assertEquals(reparto.fixedSplit, "shares");
   assertEquals(reparto.variableSplit, "income");

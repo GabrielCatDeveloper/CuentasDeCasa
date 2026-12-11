@@ -10,7 +10,7 @@
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 // El dinero va en **céntimos enteros** (nunca decimales).
-import type { Reserve } from "../types.ts";
+import type { MemberIncome, Reserve } from "../types.ts";
 import { type Book, Rejected } from "./book.ts";
 import { foldCharges } from "./charges.ts";
 import { type ContributionState, foldContributions } from "./contributions.ts";
@@ -89,6 +89,10 @@ export function emptyReserveState(): ReserveState {
  * `expenseState` el del catálogo de gastos (para saber el nombre y el importe
  * de un gasto).
  *
+ * `ingresos` son los ingresos **descifrados** de cada persona: los cargos se
+ * pliegan con ellos (como en el cliente), para que los tres caminos den los
+ * mismos cargos.
+ *
  * Para saber cuánto dinero **libre** hay en el bote (lo único que se puede
  * apartar) hace falta la caja: sale de las aportaciones confirmadas, de lo que
  * ha salido de ella y de lo que se ha devuelto, y eso se calcula con los mismos
@@ -105,15 +109,16 @@ export function foldReserves(
   book: Book,
   houseState: HouseState,
   expenseState: ExpenseState,
+  ingresos: Record<string, MemberIncome>,
 ): ReserveState {
   // La caja del bote: lo que hay para apartar (o para lo que sea). Los estados
   // que la hacen salen del mismo libro (los pliega este módulo, porque el
   // reductor solo recibe el libro y la casa). Plegarlos vuelve a llenar
   // `book.rejected`, así que al final solo quedan los rechazos de las reservas.
-  const cargos = foldCharges(book, houseState, expenseState, relojDelLibro(book));
+  const cargos = foldCharges(book, houseState, expenseState, relojDelLibro(book), ingresos);
   const aportaciones = foldContributions(book, houseState);
   const pagos = foldPayments(book, houseState, cargos);
-  const devoluciones = foldRefunds(book, houseState);
+  const devoluciones = foldRefunds(book, houseState, ingresos);
   // La línea del tiempo de la caja: lo que hay en el bote en cada instante.
   const caja = lineaDeCaja(aportaciones, pagos, devoluciones);
 

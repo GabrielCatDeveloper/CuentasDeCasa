@@ -553,10 +553,18 @@ Deno.test("el modo de excedente y los porcentajes de la casa", async () => {
   const cambios = await store.loadEvents(houseBookName(house.id));
   const porcentajes = cambios.find((evento) => evento.kind === "house_shares_changed");
   assert(porcentajes !== undefined);
-  assertEquals(porcentajes.data.shares, [
+  // El orden de los porcentajes es el de los `userId` (para que todos los
+  // dispositivos escriban lo mismo), así que se comprueba uno por uno.
+  const filas = porcentajes.data.shares as { userId: string; percent: number }[];
+  assertEquals(filas.length, 2);
+  assertEquals(
+    filas.find((fila) => fila.userId === ana.personId),
     { userId: ana.personId, percent: 60 },
+  );
+  assertEquals(
+    filas.find((fila) => fila.userId === bea.personId),
     { userId: bea.personId, percent: 40 },
-  ]);
+  );
 
   // Los que no suman 100 no valen.
   const noSuman = await assertRejects(

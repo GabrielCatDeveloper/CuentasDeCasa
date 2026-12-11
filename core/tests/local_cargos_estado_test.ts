@@ -108,7 +108,7 @@ function casaConLuz(): {
 /** Los cargos de la casa, plegados del libro (el catálogo también se pliega). */
 function plegar(libro: Book, estado: HouseState, now: number): ChargeState {
   const catalogo = foldExpenses(libro, estado);
-  return foldCharges(libro, estado, catalogo, now);
+  return foldCharges(libro, estado, catalogo, now, {});
 }
 
 Deno.test("no pagar un cargo lo salta y aplazar lo mueve de mes", () => {

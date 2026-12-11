@@ -43,6 +43,15 @@ export interface HouseMember {
    */
   surplus: SurplusMode;
   /**
+   * Los ingresos de la persona, **cifrados** con la clave de la casa.
+   *
+   * Van cifrados porque la app de cualquier dispositivo tiene que poder
+   * calcular el reparto por ingresos: pero **nadie** los ve (ni los admins).
+   * El valor es el sobre, en base64url; `null` si la persona no ha dicho los
+   * suyos.
+   */
+  incomeSealed: string | null;
+  /**
    * La baja de admin **programada**, si la hay: a qué rol baja y desde cuándo.
    *
    * Los dos tiempos en **milisegundos desde 1970**: `effectiveAt` es el `at` del
@@ -83,6 +92,13 @@ export interface HouseState {
    * `"income"`.
    */
   variableSplit: SplitMode;
+  /**
+   * Si la casa está en modo «cada uno ve solo lo suyo».
+   *
+   * Con él, el `LocalClient` de cada persona devuelve **solo lo suyo** (sus
+   * cargos, sus pagos y su saldo) y la caja del bote, **también a los admins**.
+   */
+  ownOnly: boolean;
 }
 
 /** Los treinta días de la rotación de la clave, en milisegundos. */
@@ -111,6 +127,8 @@ export function emptyHouseState(): HouseState {
     pendingInviteId: null,
     fixedSplit: "shares",
     variableSplit: "shares",
+    // Una casa nueva no esconde nada: la opción sale apagada.
+    ownOnly: false,
   };
 }
 
@@ -153,6 +171,8 @@ export function foldHouse(book: Book): HouseState {
           // El modo de excedente de por defecto: que se lo compensen.
           surplus: "carry",
           pendingDemotion: null,
+          // Nadie ha dicho sus ingresos todavía.
+          incomeSealed: null,
         };
         return {
           ...estado,
@@ -351,6 +371,34 @@ export function foldHouse(book: Book): HouseState {
           variableSplit: variable ?? estado.variableSplit,
         };
       }
+      case "house_own_only_changed": {
+        // Solo un admin cambia la opción de la casa.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const ownOnly = booleanoDe(evento.data, "ownOnly");
+        // La opción tiene que ser un booleano: si no, no cambia nada.
+        if (ownOnly === null) throw new Rejected("validation");
+        // La opción ya era esa: el cambio no tiene efecto.
+        if (estado.ownOnly === ownOnly) throw new Rejected(NOOP);
+        return { ...estado, ownOnly };
+      }
+      case "income_updated": {
+        // Los ingresos son de cada persona: solo ella pone los suyos.
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        if (persona !== evento.author) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        // El sobre no se puede comprobar aquí (va cifrado): solo se guarda.
+        const sealed = textoDe(evento.data, "sealed");
+        if (sealed === null) throw new Rejected("validation");
+        // Los ingresos ya son esos: el cambio no tiene efecto.
+        if (miembro.incomeSealed === sealed) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, incomeSealed: sealed } },
+        };
+      }
       case "demotion_scheduled": {
         // Solo un admin programa una baja (o la propia persona, si se va ella).
         const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
@@ -478,10 +526,18 @@ export function canEmit(
     case "member_participation_changed":
     case "house_split_changed":
     case "house_renamed":
+    case "house_own_only_changed":
     case "demotion_scheduled":
       // Los cambios de la casa (el rol, el tesorero, la participación, el
-      // reparto y el nombre) y las bajas las decide un admin.
+      // reparto, el nombre y la opción de «cada uno ve solo lo suyo») y las
+      // bajas los decide un admin.
       return esAdmin(state, author) ? true : "not_admin";
+    case "income_updated": {
+      const persona = personaDe(data);
+      if (persona === null) return "not_member";
+      // Los ingresos son de cada persona: solo ella pone los suyos.
+      return author === persona ? true : "not_member";
+    }
     case "demotion_cancelled": {
       const persona = personaDe(data);
       if (persona === null) return "not_member";
@@ -630,6 +686,8 @@ function conMiembro(estado: HouseState, evento: Event): HouseState {
     // El modo de excedente de por defecto: que se lo compensen.
     surplus: "carry",
     pendingDemotion: null,
+    // Nadie ha dicho sus ingresos todavía.
+    incomeSealed: null,
   };
   return { ...estado, members: { ...estado.members, [persona]: miembro } };
 }

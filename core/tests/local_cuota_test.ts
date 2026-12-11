@@ -215,7 +215,7 @@ function montarEscena(opciones: Opciones = {}): Escena {
 function plegar(ana: Person, bea: Person, carlos: Person, libro: Book): Escena {
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());

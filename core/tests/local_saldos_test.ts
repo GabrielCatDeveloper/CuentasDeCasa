@@ -278,7 +278,7 @@ function montarEscena(opciones: Opciones = {}): Escena {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
@@ -411,7 +411,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   ]);
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
@@ -465,7 +465,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   const saldosDelBote = (): BalanceState => {
     const casa = foldHouse(libroDelBote);
     const catalogo = foldExpenses(libroDelBote, casa);
-    const cargos = foldCharges(libroDelBote, casa, catalogo, AHORA);
+    const cargos = foldCharges(libroDelBote, casa, catalogo, AHORA, {});
     const aportaciones = foldContributions(libroDelBote, casa);
     const pagos = foldPayments(libroDelBote, casa, cargos);
     return foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
@@ -798,6 +798,8 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
         // El modo de excedente (L5.8): el de por defecto.
         surplus: "carry",
         pendingDemotion: null,
+        // Nadie ha dicho sus ingresos todavía.
+        incomeSealed: null,
       },
     },
   };
@@ -877,7 +879,7 @@ Deno.test("los pagos del mismo dia se ordenan por cuando se crearon", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
@@ -920,7 +922,7 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
@@ -1004,7 +1006,7 @@ Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());

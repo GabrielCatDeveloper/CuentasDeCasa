@@ -12,7 +12,7 @@
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 import { periodOf } from "../period.ts";
-import { type Charge } from "../types.ts";
+import { type Charge, type MemberIncome } from "../types.ts";
 import { type Book, Rejected } from "./book.ts";
 import { chargeWeights, type MemberForSplit } from "./domain/charge-weights.ts";
 import {
@@ -135,12 +135,19 @@ export function emptyChargeState(): ChargeState {
  *
  * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
  * `book.rejected` con su `code` (lo hace `Book.fold`).
+ *
+ * `ingresos` son los ingresos **descifrados** de cada persona (`personId` →
+ * ingresos): hacen falta para el reparto por ingresos. Van **siempre**: sin
+ * ellos el reparto por ingresos caería a partes iguales y los cargos de los
+ * tres caminos (el del cliente, el de las devoluciones y el de las reservas)
+ * darían números distintos.
  */
 export function foldCharges(
   book: Book,
   houseState: HouseState,
   expenseState: ExpenseState,
   now: number,
+  ingresos: Record<string, MemberIncome>,
 ): ChargeState {
   // Los pagos que se leen del libro: los eventos de los pagos los valida otro
   // reductor (L4.4), aquí solo se leen.
@@ -162,7 +169,7 @@ export function foldCharges(
         // y se mete en el estado.
         const permiso = canEmitCharge(houseState, evento.kind, evento.author, evento.data);
         if (permiso !== true) throw new Rejected(permiso);
-        const cargo = cargoSueltoDe(evento, houseState);
+        const cargo = cargoSueltoDe(evento, houseState, ingresos);
         return { ...estado, charges: { ...estado.charges, [cargo.chargeId]: cargo } };
       }
       case "charge_skipped": {
@@ -279,7 +286,7 @@ export function foldCharges(
   // Los cargos calculados son la base: el reductor solo añade encima los
   // cargos sueltos que alguien escribió.
   const plegado = book.fold(reductor, {
-    charges: cargosCalculados(houseState, expenseState, now),
+    charges: cargosCalculados(houseState, expenseState, now, ingresos),
   });
   // Los pagos se aplican **al final**, cuando ya se sabe todos los que hay:
   // así el resultado no depende del orden en que lleguen los eventos (aún
@@ -428,6 +435,7 @@ function cargosCalculados(
   houseState: HouseState,
   expenseState: ExpenseState,
   now: number,
+  ingresos: Record<string, MemberIncome>,
 ): Record<string, HouseCharge> {
   const cargos: Record<string, HouseCharge> = {};
   // El mes hasta el que se calculan es el mes de `now`. El reloj va inyectado
@@ -448,7 +456,7 @@ function cargosCalculados(
       const periodo = addMonthsToPeriod(inicio, i);
       // Solo los meses en que el gasto toca.
       if (!isDue(gasto.frequency, inicio, periodo)) continue;
-      const pesos = pesosDe(gasto, houseState);
+      const pesos = pesosDe(gasto, houseState, ingresos);
       // Sin nadie entre quien repartir, ese mes no genera cargo (el servidor lo
       // salta).
       if (pesos.length === 0) continue;
@@ -484,12 +492,19 @@ function cargosCalculados(
 /**
  * Los pesos con que se reparte el cargo de un gasto: los de la casa para los
  * `fixed` y los `variable` y los del propio gasto para los `assigned`.
+ *
+ * `ingresos` son los ingresos descifrados de cada persona: los necesita el
+ * reparto por ingresos (quien no trabaja pesa 0).
  */
-function pesosDe(gasto: HouseExpense, houseState: HouseState): Weighted<string>[] {
+function pesosDe(
+  gasto: HouseExpense,
+  houseState: HouseState,
+  ingresos: Record<string, MemberIncome>,
+): Weighted<string>[] {
   return chargeWeights(
     gasto.category,
     modoDe(houseState, gasto.category),
-    miembrosDe(houseState),
+    miembrosDe(houseState, ingresos),
     gasto.allocations.map((parte) => ({ userId: parte.personId, weight: parte.weight })),
     {
       mode: gasto.responsibleMode,
@@ -514,17 +529,23 @@ function modoDe(houseState: HouseState, categoria: ChargeCategory): "income" | "
 /**
  * Los miembros de la casa para el reparto.
  *
- * En local **no hay ingresos** de los miembros (en el servidor el reparto por
- * ingresos usa los del usuario): con `works: false` y sin ingresos, el modo
- * `"income"` cae a partes iguales (el `chargeWeights` ya lo hace).
+ * `works` y `monthlyIncomeCents` salen de los ingresos **descifrados** de cada
+ * persona (los que trae el cliente): quien no ha dicho los suyos (o cuyo
+ * sobre no se puede abrir) cuenta como que no trabaja y sin ingresos.
  */
-function miembrosDe(houseState: HouseState): MemberForSplit[] {
-  return Object.values(houseState.members).map((miembro) => ({
-    userId: miembro.personId,
-    participates: miembro.participates,
-    works: false,
-    monthlyIncomeCents: null,
-  }));
+function miembrosDe(
+  houseState: HouseState,
+  ingresos: Record<string, MemberIncome>,
+): MemberForSplit[] {
+  return Object.values(houseState.members).map((miembro) => {
+    const ingreso = ingresos[miembro.personId] ?? null;
+    return {
+      userId: miembro.personId,
+      participates: miembro.participates,
+      works: ingreso !== null && ingreso.works,
+      monthlyIncomeCents: ingreso === null ? null : ingreso.monthlyIncomeCents,
+    };
+  });
 }
 
 /**
@@ -651,7 +672,11 @@ function cargosPagados(book: Book): Set<string> {
  * El cargo suelto de un `charge_created` (el de una compra): el que escribe
  * L4.5. Entra en el estado con su importe y sus partes.
  */
-function cargoSueltoDe(evento: Event, houseState: HouseState): HouseCharge {
+function cargoSueltoDe(
+  evento: Event,
+  houseState: HouseState,
+  ingresos: Record<string, MemberIncome>,
+): HouseCharge {
   const chargeId = textoDe(evento.data, "chargeId");
   const period = textoDe(evento.data, "period");
   const name = textoDe(evento.data, "name");
@@ -676,7 +701,7 @@ function cargoSueltoDe(evento: Event, houseState: HouseState): HouseCharge {
     plannedAmountCents: null,
     postponedTo: null,
     status: "planned",
-    shares: sharesDelCargoSuelto(evento, houseState, category, amountCents),
+    shares: sharesDelCargoSuelto(evento, houseState, category, amountCents, ingresos),
     paymentId: null,
     paymentStatus: null,
     createdAt: evento.at,
@@ -692,6 +717,7 @@ function sharesDelCargoSuelto(
   houseState: HouseState,
   category: ChargeCategory,
   amountCents: number,
+  ingresos: Record<string, MemberIncome>,
 ): HouseChargeShare[] {
   const traidas = listaDe(evento.data, "shares");
   if (traidas !== null) {
@@ -717,7 +743,7 @@ function sharesDelCargoSuelto(
   const pesos = chargeWeights(
     category,
     modoDe(houseState, category),
-    miembrosDe(houseState),
+    miembrosDe(houseState, ingresos),
     reparto,
   );
   // En la casa no hay nadie con quien repartir el cargo.

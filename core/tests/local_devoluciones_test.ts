@@ -219,10 +219,10 @@ function montarEscena(opciones: Opciones = {}): Escena {
 function plegar(base: Base): Escena {
   const casa = foldHouse(base.libro);
   const catalogo = foldExpenses(base.libro, casa);
-  const cargos = foldCharges(base.libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(base.libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(base.libro, casa);
   const pagos = foldPayments(base.libro, casa, cargos);
-  const devoluciones = foldRefunds(base.libro, casa);
+  const devoluciones = foldRefunds(base.libro, casa, {});
   const saldos = foldBalances(casa, cargos, aportaciones, pagos, devoluciones);
   return { ...base, casa, cargos, aportaciones, pagos, devoluciones, saldos };
 }

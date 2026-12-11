@@ -1476,7 +1476,7 @@ function plegadoDelLibro(libro: Book, now: number): {
   anota(rechazados, noops, libro);
   const gastos = foldExpenses(libro, estado);
   anota(rechazados, noops, libro);
-  const cargos = foldCharges(libro, estado, gastos, now);
+  const cargos = foldCharges(libro, estado, gastos, now, {});
   anota(rechazados, noops, libro);
   foldContributions(libro, estado);
   anota(rechazados, noops, libro);

@@ -48,6 +48,7 @@ import type {
   HouseInvite,
   HouseInviteCreated,
   Member,
+  MemberIncome,
   Month,
   NameCorrection,
   PaymentPlan,
@@ -78,6 +79,7 @@ import {
   type ChargeState,
   effectivePeriod,
   foldCharges,
+  type HouseCharge,
   looseChargeIdOf,
 } from "./charges.ts";
 import { contributionOut, type ContributionState, foldContributions } from "./contributions.ts";
@@ -100,7 +102,8 @@ import {
   type ExpenseState,
   foldExpenses,
 } from "./expenses.ts";
-import { defaultOwnOnly, ownOnlyAfterSplitChange } from "./domain/own-only.ts";
+import { openIncome, sealIncome } from "./domain/income.ts";
+import { ownOnlyAfterSplitChange, visibleTo, visibleToDecider } from "./domain/own-only.ts";
 import { installmentsTotal } from "./domain/plan-pago.ts";
 import { validateShares } from "./domain/shares.ts";
 import {
@@ -141,7 +144,7 @@ import {
   type PaymentPlanState,
   paymentPlanVigente,
 } from "./payment-plans.ts";
-import { foldPayments, paymentOut, type PaymentState } from "./payments.ts";
+import { foldPayments, type HousePayment, paymentOut, type PaymentState } from "./payments.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { houseQuota } from "./quota.ts";
@@ -340,6 +343,19 @@ export interface LocalMembersApi {
   ): Promise<PaymentPlan>;
   /** Cancela el plan de pagos de una persona (un admin). */
   cancelPaymentPlan(houseId: string, userId: string): Promise<void>;
+  /**
+   * Pone los ingresos de **quien llama** (cifrados con la clave de la casa).
+   *
+   * Cada persona pone los suyos: nadie puede poner los de otro.
+   */
+  setIncome(houseId: string, income: MemberIncome): Promise<Member>;
+  /**
+   * Los ingresos de **quien llama**, descifrados (solo los suyos).
+   *
+   * Con la casa en «cada uno ve solo lo suyo» (o sin ella), **nadie** ve los
+   * ingresos de otro: el `LocalClient` no los tiene en ninguna respuesta.
+   */
+  myIncome(houseId: string): Promise<MemberIncome | null>;
 }
 
 /** El catálogo de gastos de una casa, en local. */
@@ -680,7 +696,7 @@ export function createLocalClient(options: {
     // dispositivo la haya recibido por el buzón).
     casasConocidas.add(houseId);
     const libro = await libroDe(houseId, persona);
-    return { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+    return { houseId, libro, persona, ...await estadoDe(houseId, libro, reloj(), store) };
   }
 
   /**
@@ -704,12 +720,13 @@ export function createLocalClient(options: {
    * libro en el almacén y lo manda a los miembros.
    */
   async function compruebaGuardaYManda(casa: Casa, nuevos: Event[]): Promise<void> {
-    const plegado = estadoDe(casa.libro, reloj());
+    const plegado = await estadoDe(casa.houseId, casa.libro, reloj(), store);
     for (const evento of nuevos) {
       const rechazo = rechazoDe(plegado.rechazos, evento);
       if (rechazo !== null) throw errorDe(RECHAZOS[rechazo] ?? rechazo);
     }
     casa.estado = plegado.estado;
+    casa.ingresos = plegado.ingresos;
     casa.gastos = plegado.gastos;
     casa.cargos = plegado.cargos;
     casa.aportaciones = plegado.aportaciones;
@@ -999,7 +1016,12 @@ export function createLocalClient(options: {
       }, reloj());
       await store.saveEvents(nombre, libro.all());
       casasConocidas.add(houseId);
-      const casa: Casa = { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+      const casa: Casa = {
+        houseId,
+        libro,
+        persona,
+        ...await estadoDe(houseId, libro, reloj(), store),
+      };
       await mandaElLibro(casa);
       // Y el resumen: para que los demás sepan que este dispositivo existe.
       await actualizaTuFila(casa);
@@ -1035,7 +1057,7 @@ export function createLocalClient(options: {
       }
       // La opción «cada uno ve solo lo suyo»: manda lo que puso el admin; si no
       // dijo nada, se enciende con el reparto por ingresos.
-      const ownOnly = valorDeOwnOnly(patch);
+      const ownOnly = valorDeOwnOnly(patch, casa.estado.ownOnly);
       if (ownOnly !== null) {
         eventos.push({ kind: "house_own_only_changed", data: { ownOnly } });
       }
@@ -1069,7 +1091,12 @@ export function createLocalClient(options: {
         throw error;
       }
       // El `invite_used` queda en el libro de la casa (y se manda al admin).
-      const casa: Casa = { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+      const casa: Casa = {
+        houseId,
+        libro,
+        persona,
+        ...await estadoDe(houseId, libro, reloj(), store),
+      };
       await compruebaGuardaYManda(casa, []);
       casasConocidas.add(houseId);
       // El miembro **pendiente**: el que tendrá cuando le acepten.
@@ -1336,6 +1363,38 @@ export function createLocalClient(options: {
         data: { planId: plan.planId },
       }]);
     },
+    setIncome: async (houseId, income) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // La clave de la casa: la de la **época actual** (la del libro). Sin ella
+      // no se pueden cifrar los ingresos (el dispositivo todavía no la ha
+      // recibido): sin la clave de la casa no hay ingresos que poner.
+      const nombre = casa.libro.name;
+      const epoch = await epochDe(nombre, casa.estado);
+      const guardada = await store.loadBookKey(nombre, epoch);
+      const clave = guardada === null ? null : deBase64Url(guardada);
+      if (clave === null) throw errorDe("forbidden");
+      // Los ingresos van **cifrados** con la clave de la casa: en el libro solo
+      // se ve el sobre (nadie lo puede abrir, ni los admins).
+      const sealed = sealIncome(clave, houseId, persona.personId, ingresosValidos(income));
+      await escribe(casa, reloj(), [{
+        kind: "income_updated",
+        data: { personId: persona.personId, sealed },
+      }]);
+      const yo = casa.estado.members[persona.personId];
+      if (yo === undefined) throw errorDe("member_not_found");
+      return memberOut(yo, casa.estado);
+    },
+    myIncome: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Los ingresos de quien llama: los descifrados (los que el cliente ya
+      // abrió para el reparto). `null` si no los ha puesto (o si no se pueden
+      // abrir en este dispositivo).
+      return casa.ingresos[persona.personId] ?? null;
+    },
   };
 
   const expenses: LocalExpensesApi = {
@@ -1566,6 +1625,9 @@ export function createLocalClient(options: {
         // no cubre ninguno.
         if (filter.status === "paid" && cargo.paymentId === null) return false;
         if (filter.status === "unpaid" && cargo.paymentId !== null) return false;
+        // Con «cada uno ve solo lo suyo»: solo los cargos en los que quien
+        // pregunta tiene parte.
+        if (!cargoVisible(casa, cargo)) return false;
         return true;
       });
       // Del mes más reciente al más antiguo y, dentro de un mes, por nombre (como
@@ -1581,7 +1643,7 @@ export function createLocalClient(options: {
           ? 1
           : 0
       );
-      return cargos.map((cargo) => chargeOut(cargo, casa.estado, casa.correcciones));
+      return cargos.map((cargo) => cargoPara(casa, cargo));
     },
     get: async (houseId, chargeId) => {
       const persona = await exigePersona();
@@ -1589,7 +1651,10 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const cargo = casa.cargos.charges[chargeId];
       if (cargo === undefined) throw errorDe("charge_not_found");
-      return chargeOut(cargo, casa.estado, casa.correcciones);
+      // Con «cada uno ve solo lo suyo»: el cargo no es de quien pregunta: no
+      // existe para ella.
+      if (!cargoVisible(casa, cargo)) throw errorDe("charge_not_found");
+      return cargoPara(casa, cargo);
     },
     skip: async (houseId, chargeId, scope) => {
       const persona = await exigePersona();
@@ -1673,6 +1738,9 @@ export function createLocalClient(options: {
       const aportaciones = Object.values(casa.aportaciones.contributions).filter((aportacion) => {
         if (filter.userId !== undefined && aportacion.userId !== filter.userId) return false;
         if (filter.status !== undefined && aportacion.status !== filter.status) return false;
+        // Con «cada uno ve solo lo suyo»: lo suyo siempre; lo pendiente de otro,
+        // solo quien tiene que decidirlo.
+        if (!visibleParaQuienDecide(casa, aportacion.userId, aportacion.status)) return false;
         return true;
       });
       // Más nueva primero (como el servidor).
@@ -1685,6 +1753,11 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
+      // Con «cada uno ve solo lo suyo»: la aportación no es de quien pregunta
+      // (o es de otro y ya está decidida): no existe para ella.
+      if (!visibleParaQuienDecide(casa, aportacion.userId, aportacion.status)) {
+        throw errorDe("contribution_not_found");
+      }
       return contributionOut(aportacion, casa.estado);
     },
     update: async (houseId, contributionId, patch) => {
@@ -1769,6 +1842,9 @@ export function createLocalClient(options: {
       const pagos = Object.values(casa.pagos.payments).filter((pago) => {
         if (filter.expenseId !== undefined && pago.expenseId !== filter.expenseId) return false;
         if (filter.status !== undefined && pago.status !== filter.status) return false;
+        // Con «cada uno ve solo lo suyo»: los pagos en los que quien pregunta es
+        // pagador (y los pendientes que tiene que decidir, si es tesorera).
+        if (!pagoVisible(casa, pago)) return false;
         return true;
       });
       // Del más reciente al más antiguo: el día que se pagó y, a igualdad, cuándo
@@ -1776,7 +1852,7 @@ export function createLocalClient(options: {
       pagos.sort((a, b) =>
         a.paidAt < b.paidAt ? 1 : a.paidAt > b.paidAt ? -1 : b.createdAt - a.createdAt
       );
-      return pagos.map((pago) => paymentOut(pago, casa.estado, casa.cargos));
+      return pagos.map((pago) => pagoPara(casa, pago));
     },
     get: async (houseId, paymentId) => {
       const persona = await exigePersona();
@@ -1784,7 +1860,10 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const pago = casa.pagos.payments[paymentId];
       if (pago === undefined) throw errorDe("payment_not_found");
-      return paymentOut(pago, casa.estado, casa.cargos);
+      // Con «cada uno ve solo lo suyo»: el pago no es de quien pregunta: no
+      // existe para ella.
+      if (!pagoVisible(casa, pago)) throw errorDe("payment_not_found");
+      return pagoPara(casa, pago);
     },
     remove: async (houseId, paymentId) => {
       const persona = await exigePersona();
@@ -1870,18 +1949,28 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       const balance = houseBalance(casa.saldos, casa.reservas);
+      // Con «cada uno ve solo lo suyo»: solo la línea de quien pregunta (la caja
+      // del bote la ve todo el mundo).
+      const people = balance.people
+        .filter((linea) => visibleTo(casa.estado.ownOnly, persona.personId, linea.userId))
+        .map((linea) => ({ ...linea, username: "" }));
       return {
         potCents: balance.potCents,
         potReservedCents: balance.potReservedCents,
         potFreeCents: balance.potFreeCents,
         // En local no hay nombre de usuario: la persona es su id.
-        people: balance.people.map((linea) => ({ ...linea, username: "" })),
+        people,
       };
     },
     person: async (houseId, userId) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
+      // Con «cada uno ve solo lo suyo»: el saldo de otra persona no existe (ni
+      // para los admins).
+      if (!visibleTo(casa.estado.ownOnly, persona.personId, userId)) {
+        throw errorDe("member_not_found");
+      }
       const detalle = personBalance(casa.saldos, userId);
       // Quien nunca estuvo en la casa no tiene detalle.
       if (detalle === null) throw errorDe("member_not_found");
@@ -1905,7 +1994,7 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       // Un mes que no vale es un mes que no hay (como en el servidor).
       if (parsePeriod(period) === null) throw errorDe("not_found");
-      return monthSummary(
+      const mes = monthSummary(
         casa.saldos,
         casa.cargos,
         casa.aportaciones,
@@ -1914,6 +2003,14 @@ export function createLocalClient(options: {
         casa.estado,
         casa.devoluciones,
       );
+      // Con «cada uno ve solo lo suyo»: las devoluciones pendientes salen solo
+      // con la entrada de quien pregunta (las demás cifras son de la casa).
+      return {
+        ...mes,
+        refundsDue: mes.refundsDue.filter((entrada) =>
+          visibleTo(casa.estado.ownOnly, persona.personId, entrada.userId)
+        ),
+      };
     },
   };
 
@@ -2275,6 +2372,12 @@ interface Casa {
   saldos: BalanceState;
   /** Los rechazos del plegado (con el `code` de cada uno). */
   rechazos: RejectedEvent[];
+  /**
+   * Los ingresos **descifrados** de cada persona (`personId` → ingresos).
+   *
+   * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
+   */
+  ingresos: Record<string, MemberIncome>;
 }
 
 /**
@@ -2286,16 +2389,28 @@ interface Casa {
  * El dinero va detrás: los cargos se calculan con los gastos, los pagos con los
  * cargos, las compras con los cargos y los pagos, y los saldos con todo lo
  * anterior. Cada reductor va después del que necesita.
+ *
+ * Los **ingresos** de cada persona (descifrados con la clave de la casa) se
+ * descifran aquí: los necesita el reparto por ingresos, y van **siempre** (sin
+ * ellos, el reparto por ingresos caería a partes iguales).
  */
-function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | "persona"> {
+async function estadoDe(
+  houseId: string,
+  libro: Book,
+  ahora: number,
+  store: Store,
+): Promise<Omit<Casa, "houseId" | "libro" | "persona">> {
   const crudo = foldHouse(libro);
   const rechazosCasa = libro.rejected.slice();
   const estado = applyDueDemotions(crudo, ahora);
   const gastos = foldExpenses(libro, estado);
   const rechazosGastos = libro.rejected.slice();
+  // Los ingresos descifrados de cada persona: solo los usa la app (el reparto
+  // por ingresos). Nadie los ve.
+  const ingresos = await ingresosDe(store, houseId, estado);
   // Los cargos se calculan **hasta el mes de `now`**: el mes en curso sale sin
   // que nadie los genere.
-  const cargos = foldCharges(libro, estado, gastos, ahora);
+  const cargos = foldCharges(libro, estado, gastos, ahora, ingresos);
   const rechazosCargos = libro.rejected.slice();
   const aportaciones = foldContributions(libro, estado);
   const rechazosAportaciones = libro.rejected.slice();
@@ -2304,10 +2419,10 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
   const compras = foldPurchases(libro, estado, cargos, pagos);
   const rechazosCompras = libro.rejected.slice();
   // Las devoluciones del bote: salen de los pagos y las aportaciones.
-  const devoluciones = foldRefunds(libro, estado);
+  const devoluciones = foldRefunds(libro, estado, ingresos);
   const rechazosDevoluciones = libro.rejected.slice();
   // Las reservas del bote: lo que se aparta para los gastos anuales.
-  const reservas = foldReserves(libro, estado, gastos);
+  const reservas = foldReserves(libro, estado, gastos, ingresos);
   const rechazosReservas = libro.rejected.slice();
   // Los planes de pagos: lo que tiene que poner cada persona, en plazos.
   const planes = foldPaymentPlans(libro, estado, aportaciones);
@@ -2319,6 +2434,7 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
   const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
   return {
     estado,
+    ingresos,
     gastos: conResponsabilidades(gastos, libro),
     cargos,
     aportaciones,
@@ -2343,6 +2459,150 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
       ...rechazosCorrecciones,
     ],
   };
+}
+
+/**
+ * Los ingresos **descifrados** de cada persona de la casa.
+ *
+ * Los ingresos viajan **cifrados** en el libro (con la clave de la casa) para
+ * que la app de cualquier dispositivo pueda calcular el reparto por ingresos:
+ * pero **nadie** los ve (ni los admins).
+ *
+ * La clave de la casa **rota cada 30 días**: por eso se prueban **todas** las
+ * claves del libro, de la más nueva a la más vieja (un sobre cifrado con una
+ * clave vieja se abre con esa clave vieja, mientras el dispositivo la conserve).
+ *
+ * Un ingreso que **no** se puede abrir (el dispositivo no tiene la clave de
+ * aquella época) es un ingreso **desconocido**: esa persona cuenta como que
+ * no trabaja y sin ingresos (su parte sale a 0 en el reparto por ingresos). No
+ * es un error: el reparto sale como puede.
+ */
+async function ingresosDe(
+  store: Store,
+  houseId: string,
+  estado: HouseState,
+): Promise<Record<string, MemberIncome>> {
+  const ingresos: Record<string, MemberIncome> = {};
+  const claves = await store.loadBookKeys(houseBookName(houseId));
+  if (claves.length === 0) return ingresos;
+  for (const miembro of Object.values(estado.members)) {
+    if (miembro.incomeSealed === null) continue;
+    const abierto = abreLosIngresos(claves, houseId, miembro.personId, miembro.incomeSealed);
+    // Un ingreso que no se abre es un ingreso desconocido: no se inventa nada.
+    if (abierto === null) continue;
+    ingresos[miembro.personId] = abierto;
+  }
+  return ingresos;
+}
+
+/**
+ * Abre un sobre de ingresos con las claves del libro, de la más nueva a la más
+ * vieja. `null` si ninguna lo abre.
+ */
+function abreLosIngresos(
+  claves: { epoch: number; key: string }[],
+  houseId: string,
+  personId: string,
+  sealed: string,
+): MemberIncome | null {
+  for (const clave of claves) {
+    const bytes = deBase64Url(clave.key);
+    if (bytes === null) continue;
+    const ingreso = openIncome(bytes, houseId, personId, sealed);
+    if (ingreso !== null) return ingreso;
+  }
+  return null;
+}
+
+/**
+ * Los ingresos que alguien pone: tienen que valer (si no, un `validation`).
+ *
+ * El dinero va en **céntimos enteros**: nunca decimales ni negativos.
+ */
+function ingresosValidos(income: MemberIncome): MemberIncome {
+  if (typeof income.works !== "boolean") throw errorDe("validation");
+  const importe = income.monthlyIncomeCents;
+  if (importe !== null && (!Number.isInteger(importe) || importe < 0)) {
+    throw errorDe("validation");
+  }
+  return { works: income.works, monthlyIncomeCents: importe };
+}
+
+/** Si quien pregunta es la tesorera de la casa. */
+function esTesorera(casa: Casa): boolean {
+  const mio = casa.estado.members[casa.persona.personId];
+  return mio !== undefined && mio.isTreasurer;
+}
+
+/**
+ * Si quien pregunta puede ver los datos de una persona (una aportación, un
+ * pago) con la opción de la casa.
+ *
+ * - Sin «cada uno ve solo lo suyo»: se ve todo.
+ * - Con ella: lo **suyo** siempre; lo **pendiente** de otro, solo quien tiene
+ *   que decidirlo (la tesorera de la casa); lo ya decidido de otro, nadie.
+ */
+function visibleParaQuienDecide(casa: Casa, ownerId: string, status: string): boolean {
+  if (!casa.estado.ownOnly) return true;
+  const mio = casa.persona.personId;
+  // Lo suyo: siempre (esté pendiente o decidido).
+  if (ownerId === mio) return true;
+  // Lo pendiente de otro: solo la tesorera (la que tiene que decidirlo).
+  if (!esTesorera(casa)) return false;
+  // Lo ya decidido de otro no lo ve nadie más.
+  return visibleToDecider(casa.estado.ownOnly, mio, ownerId, status);
+}
+
+/**
+ * Si quien pregunta puede ver un cargo.
+ *
+ * Con «cada uno ve solo lo suyo»: solo los cargos en los que tiene parte (los
+ * admins tampoco ven los de los demás).
+ */
+function cargoVisible(casa: Casa, cargo: HouseCharge): boolean {
+  if (!casa.estado.ownOnly) return true;
+  const mio = casa.persona.personId;
+  return cargo.shares.some((parte) => visibleTo(casa.estado.ownOnly, mio, parte.personId));
+}
+
+/**
+ * El cargo, tal y como lo ve quien pregunta: con la opción de la casa
+ * encendida, sus partes salen **solo con la parte de quien pregunta**.
+ */
+function cargoPara(casa: Casa, cargo: HouseCharge): Charge {
+  const salida = chargeOut(cargo, casa.estado, casa.correcciones);
+  if (!casa.estado.ownOnly) return salida;
+  const mio = casa.persona.personId;
+  return { ...salida, shares: salida.shares.filter((parte) => parte.userId === mio) };
+}
+
+/**
+ * Si quien pregunta puede ver un pago.
+ *
+ * Con «cada uno ve solo lo suyo»: los pagos en los que es pagador, y además
+ * los **pendientes** de otro si es la tesorera (los que tiene que decidir).
+ */
+function pagoVisible(casa: Casa, pago: HousePayment): boolean {
+  if (!casa.estado.ownOnly) return true;
+  for (const pagador of pago.payers) {
+    // El bote no es una persona: su línea no es de nadie.
+    if (pagador.userId === null) continue;
+    if (visibleParaQuienDecide(casa, pagador.userId, pago.status)) return true;
+  }
+  return false;
+}
+
+/**
+ * El pago, tal y como lo ve quien pregunta: con la opción de la casa
+ * encendida, sus pagadores salen **solo con su línea** (salvo que lo vea
+ * porque tiene que decidirlo: entonces sale entero, con quién y con cuánto).
+ */
+function pagoPara(casa: Casa, pago: HousePayment): ExpensePayment {
+  const salida = paymentOut(pago, casa.estado, casa.cargos);
+  if (!casa.estado.ownOnly) return salida;
+  const mio = casa.persona.personId;
+  if (!pago.payers.some((pagador) => pagador.userId === mio)) return salida;
+  return { ...salida, payers: salida.payers.filter((pagador) => pagador.userId === mio) };
 }
 
 /** Quien pregunta tiene que ser miembro de la casa (si no, para ella no existe). */
@@ -2378,7 +2638,13 @@ function exigeTesorero(casa: Casa): void {
  */
 function cargosDelMes(casa: Casa, period: string): ChargeState {
   const gastos = foldExpenses(casa.libro, casa.estado);
-  return foldCharges(casa.libro, casa.estado, gastos, Date.parse(`${period}-01T12:00:00Z`));
+  return foldCharges(
+    casa.libro,
+    casa.estado,
+    gastos,
+    Date.parse(`${period}-01T12:00:00Z`),
+    casa.ingresos,
+  );
 }
 
 /**
@@ -2429,14 +2695,14 @@ function porcentajesDe(
  * puso el admin manda; si no dijo nada, se enciende con el reparto por ingresos
  * y, si tampoco cambió el reparto, no se toca.
  *
+ * `actual` es el valor que tiene ahora la casa.
+ *
  * `null` si no hay nada que escribir.
  */
 function valorDeOwnOnly(
   patch: { fixedSplit?: SplitMode; variableSplit?: SplitMode; ownOnly?: boolean },
+  actual: boolean,
 ): boolean | null {
-  // La casa todavía no guarda la opción (el filtro es de L5.14): se parte del
-  // valor por defecto.
-  const actual = defaultOwnOnly();
   if (patch.ownOnly !== undefined) {
     const modo = patch.fixedSplit ?? patch.variableSplit ?? "shares";
     return ownOnlyAfterSplitChange(actual, modo, patch.ownOnly);
