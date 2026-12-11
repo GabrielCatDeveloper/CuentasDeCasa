@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 22:12_
+_Actualizado: 11/12/26, 23:17_
 
-**Tareas:** 173 de 176 hechas (98 %).
-**Ahora:** L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 175 de 182 hechas (96 %).
+**Ahora:** L6.1 — Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,24 +17,28 @@ _Actualizado: 11/12/26, 22:12_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `████████░░` | 6/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█████████░` | 7/8 |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
+- L6.2 — Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto _(depende de L6.1)_
+- L6.3 — Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones _(depende de L6.1 L6.2)_
+- L6.4 — Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen) _(depende de L6.2 L6.3)_
+- L6.5 — Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa) _(depende de L6.1 L6.4)_
+- L6.6 — Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día _(depende de L6.5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `7b75230` plan(L6): Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
+- `9af1b6a` feat(L5.15): Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día
 - `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
 - `f3d85e4` feat(L5.14): Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient
 - `ca5943e` tasks(L5): los nombres de los miembros (L5.16) y lo que decide el principal sobre L5.14
 - `09c0c5f` feat(L5.13): Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa
 - `7934d1a` feat(L5.12): Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes)
 - `f899de3` feat(L5.11): Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa
-- `3226f7b` feat(L5.10): Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos
-- `21d729d` feat(L5.9): Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes
 
 <!-- estado:fin -->
 
@@ -48,6 +52,10 @@ _Actualizado: 11/12/26, 22:12_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L6.1 (11/12/26): cerrados `core/src/local/personal.ts` (los tipos `PersonalContact`, `PersonalRepayment`, `PersonalDebt` y `PersonalState`, y las funciones puras `remainingOf`, `summaryOf` y `accountOf`) y `core/tests/local_personal_logica_test.ts` (ocho tests sin servidor), con el export en `core/mod.ts`
+  · corregido lo que pidió el revisor: `accountOf` ya filtraba las deudas no abiertas, pero faltaba probarlo (ahora una `pending_acceptance` y una `settled` no salen en `people` ni cuentan en los totales)
+  · dudas: el brief dice que una devolución `rejected` de 500 deja 4000, pero el Contrato, el Requisito 3 y el servidor (`../Server/src/modules/account/account.ts`) dicen que solo lo confirmado descuenta: he seguido el Contrato (4500) y el 4000 se comprueba con una devolución `confirmed` de 500
 
 - L5.15 (11/12/26): cerrado `core/tests/local_previsto_escenario_test.ts` (los tres casos de L5 en local, sin servidor y con varios dispositivos en memoria: el plan de Bea, la luz con una temporada y el IBI con su reserva) y documentado lo previsto y lo pagado en `core/README.md` (los cargos que se saltan y se aplazan, las correcciones de nombre, la cuota, las devoluciones, las reservas, el plan de pagos y las temporadas)
   · `make check` y `make test` en verde (459 tests) y el criterio entero con 0; `deno fmt` ha formateado el test nuevo y `core/README.md` (reparte el texto y alinea las tablas)

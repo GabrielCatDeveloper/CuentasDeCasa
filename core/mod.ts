@@ -111,6 +111,10 @@ export * from "./src/local/payment-plans.ts";
 // El export del módulo de los pagos de gastos (L4.4): los pagos se pliegan del
 // libro de la casa.
 export * from "./src/local/payments.ts";
+// El export del módulo de la cuenta personal (L6.1): los contactos, las deudas
+// y las devoluciones, y la lógica pura de la cuenta (lo que queda, el resumen y
+// el desglose por contraparte).
+export * from "./src/local/personal.ts";
 // El export del cliente de popdata (L1.8). El criterio de la tarea lo busca con `grep -q`
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/popdata.ts";
