@@ -127,4 +127,18 @@ export const ca: Catalogo = {
   "error.already_member": "Aquesta persona ja és membre de la casa",
   "error.member_not_found": "Aquesta persona no és membre de la casa",
   "error.member_has_balance": "No es pot sortir de la casa amb saldo pendent",
+  "registro.edad.minima": "Has de tenir almenys 14 anys per fer servir l'app",
+  "registro.legal": "En crear el compte acceptes els {terminos} i confirmes que has llegit la {privacidad}.",
+  "legal.privacidad": "Política de privacitat",
+  "legal.aviso": "Avís legal",
+  "legal.terminos": "Termes d'ús",
+  "legal.licencias": "Llicències",
+  "legal.titulo": "Legal",
+  "cuenta.tusDatos": "Les teves dades",
+  "cuenta.descargar": "Descarregar les meves dades",
+  "cuenta.borrar": "Esborrar-ho tot d'aquest dispositiu",
+  "cuenta.borrar.titulo": "Esborrar-ho tot d'aquest dispositiu?",
+  "cuenta.borrar.texto":
+    "S'esborren d'aquest dispositiu el teu compte i les teves cases. El que vas compartir amb les teves cases continua als dispositius dels altres. Si no tens el fitxer de recuperació, no hi podràs tornar a entrar.",
+  "cuenta.borrar.confirmar": "Esborrar-ho tot",
 };

@@ -8,7 +8,7 @@ SERVER ?= ../Server
 export UID_GID := $(HOST_UID):$(HOST_GID)
 NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
 
-.PHONY: app-instalar app-dev app-check app-build help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+.PHONY: legal legal-publicar app-instalar app-dev app-check app-build help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -67,3 +67,9 @@ app-check: ## Tipos de la interfaz (y del núcleo, tal como lo usa)
 
 app-build: ## La interfaz lista para publicar, en app/dist
 	$(NODE) node:22-alpine npm run build
+
+legal: ## Los textos legales: mismos apartados en es, ca y en; cuenta lo pendiente
+	$(RUN) deno run --allow-read scripts/legal.ts
+
+legal-publicar: ## Lo mismo, y falla mientras quede algún [[PENDIENTE
+	$(RUN) deno run --allow-read scripts/legal.ts --publicar

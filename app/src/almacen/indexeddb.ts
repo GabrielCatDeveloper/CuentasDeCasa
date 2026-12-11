@@ -131,6 +131,22 @@ export class IndexedDbStore implements Store {
     await this.escribir("datos", "nombre", nombre);
   }
 
+  /**
+   * Borra **todo** lo que la app guarda en este dispositivo (derecho de
+   * supresión). Cierra la conexión primero: con ella abierta, IndexedDB no deja
+   * borrar la base de datos.
+   */
+  async borrarTodo(): Promise<void> {
+    this.db.close();
+    await new Promise<void>((resolver, rechazar) => {
+      const peticion = indexedDB.deleteDatabase(this.db.name);
+      peticion.onsuccess = () => resolver();
+      peticion.onerror = () => rechazar(peticion.error);
+      // Otra pestaña con la app abierta: se borrará al cerrarla.
+      peticion.onblocked = () => resolver();
+    });
+  }
+
   /** Las casas que conoce este dispositivo (sus ids), en el orden en que llegaron. */
   async casasConocidas(): Promise<string[]> {
     return (await this.leer<string[]>("datos", "casas")) ?? [];

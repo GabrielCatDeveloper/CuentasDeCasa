@@ -397,3 +397,14 @@ export function Dialogo(
     </dialog>
   );
 }
+
+/** La ventana de leer (los textos legales): barra con volver y el texto, sin pestañas. */
+export function VentanaLectura({ barra, children }: { barra: ReactNode; children: ReactNode }) {
+  return (
+    <div className="ventana ventana--lectura">
+      <Saltar />
+      {barra}
+      <main id="contenido" tabIndex={-1} className="ventana__contenido">{children}</main>
+    </div>
+  );
+}

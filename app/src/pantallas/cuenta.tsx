@@ -1,22 +1,68 @@
 // «Tu cuenta»: el código de persona (para que te añadan a una casa), tus datos,
-// el idioma y bloquear la app.
-import { personCode } from "@core";
+// el idioma, lo legal y bloquear la app.
+//
+// Los derechos del RGPD se ejercen aquí sin pedir nada a nadie: descargar tus
+// datos (acceso y portabilidad) y borrarlo todo de este dispositivo (supresión).
+import { type LocalClient, personCode, type Account } from "@core";
 import { useState } from "react";
 import { IDIOMAS, type Idioma, useT } from "../i18n/index.tsx";
 import { useAbierta, useSesion } from "../sesion.tsx";
-import { BarraPrincipal, Boton, Fila, Segmentos, Ventana } from "../ui/componentes.tsx";
+import { BarraPrincipal, Boton, Dialogo, Fila, Segmentos, Ventana } from "../ui/componentes.tsx";
+
+/** Todo lo que la app sabe de ti, en un JSON que se puede leer y llevar a otro sitio. */
+async function misDatos(cuenta: Account, cliente: LocalClient, codigo: string) {
+  const casas = await cliente.houses.list();
+  return {
+    exportado: new Date().toISOString(),
+    cuenta: {
+      personId: cuenta.person.personId,
+      codigoDePersona: codigo,
+      nombre: cuenta.name,
+      edad: cuenta.age,
+      trabaja: cuenta.works,
+      ingresosAlMesCentimos: cuenta.monthlyIncomeCents,
+    },
+    casas: await Promise.all(casas.map(async (casa) => ({
+      casa,
+      miembros: await cliente.members.list(casa.id),
+      gastos: await cliente.expenses.list(casa.id),
+      saldo: await cliente.balances.house(casa.id),
+    }))),
+  };
+}
+
+function descargar(nombre: string, contenido: string, tipo: string) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export function TuCuenta() {
-  const { cuenta } = useAbierta();
-  const { almacen, bloquear } = useSesion();
-  const { t, euros, idioma, setIdioma } = useT();
+  const { cuenta, cliente } = useAbierta();
+  const { almacen, bloquear, borrarTodo } = useSesion();
+  const { t, euros, idioma, setIdioma, error: textoDeError } = useT();
   const [copiado, setCopiado] = useState(false);
+  const [borrar, setBorrar] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const codigo = almacen ? personCode({ store: almacen }) : "";
 
   async function copiar() {
     await navigator.clipboard.writeText(codigo);
     setCopiado(true);
     setTimeout(() => setCopiado(false), 3000);
+  }
+
+  async function descargarMisDatos() {
+    setError(null);
+    try {
+      const datos = await misDatos(cuenta, cliente, codigo);
+      descargar("cuentasdecasa-mis-datos.json", JSON.stringify(datos, null, 2), "application/json");
+    } catch (e) {
+      setError(textoDeError(e));
+    }
   }
 
   return (
@@ -53,7 +99,36 @@ export function TuCuenta() {
         }))}
         onCambio={setIdioma}
       />
+
+      <h2 className="t-etiqueta seccion">{t("cuenta.tusDatos")}</h2>
+      <Boton tipo="secundario" ancho onClick={() => void descargarMisDatos()}>{t("cuenta.descargar")}</Boton>
+      <Boton tipo="secundario" ancho onClick={() => setBorrar(true)}>{t("cuenta.borrar")}</Boton>
+      {error && <p role="alert" className="t-pequeno">{error}</p>}
+
+      <h2 className="t-etiqueta seccion">{t("legal.titulo")}</h2>
+      <ul className="lista">
+        <li><Fila titulo={t("legal.privacidad")} a="/legal/privacidad" /></li>
+        <li><Fila titulo={t("legal.terminos")} a="/legal/terminos" /></li>
+        <li><Fila titulo={t("legal.aviso")} a="/legal/aviso-legal" /></li>
+        <li>
+          <a className="fila" href="/licencias.txt">
+            <span className="fila__texto"><span className="fila__titulo">{t("legal.licencias")}</span></span>
+          </a>
+        </li>
+      </ul>
+
       <Boton tipo="fantasma" ancho onClick={() => void bloquear()}>{t("cuenta.bloquear")}</Boton>
+
+      <Dialogo
+        abierto={borrar}
+        titulo={t("cuenta.borrar.titulo")}
+        confirmar={t("cuenta.borrar.confirmar")}
+        peligro
+        onConfirmar={() => void borrarTodo()}
+        onCancelar={() => setBorrar(false)}
+      >
+        <p>{t("cuenta.borrar.texto")}</p>
+      </Dialogo>
     </Ventana>
   );
 }

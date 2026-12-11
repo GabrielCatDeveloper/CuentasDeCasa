@@ -1,11 +1,30 @@
 // El acceso: crear la cuenta (y guardar el archivo de recuperación) y entrar con
 // la contraseña. La cuenta no tiene usuario: vive en el dispositivo.
 import { useState } from "react";
+import { Enlace } from "../rutas.tsx";
 import { useSesion } from "../sesion.tsx";
 import { useT } from "../i18n/index.tsx";
 import { Aviso, Boton, Campo, Interruptor, VentanaAcceso } from "../ui/componentes.tsx";
 
 const MINIMO_CONTRASENA = 8;
+const EDAD_MINIMA = 14;
+
+/** «Al crear la cuenta aceptas los Términos de uso y has leído la Política de privacidad». */
+function AvisoLegalDelRegistro() {
+  const { t } = useT();
+  const partes = t("registro.legal").split(/(\{terminos\}|\{privacidad\})/);
+  return (
+    <p className="t-pequeno t-secundario legal-registro">
+      {partes.map((parte, i) =>
+        parte === "{terminos}"
+          ? <Enlace key={i} a="/legal/terminos">{t("legal.terminos")}</Enlace>
+          : parte === "{privacidad}"
+          ? <Enlace key={i} a="/legal/privacidad">{t("legal.privacidad")}</Enlace>
+          : parte
+      )}
+    </p>
+  );
+}
 
 /** «Hola, Ana»: entrar en este dispositivo con la contraseña. */
 export function Entrar({ nombre, onCrear }: { nombre: string | null; onCrear: () => void }) {
@@ -73,7 +92,12 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
   const centimos = Math.round(Number(ingresos.replace(/\./g, "").replace(",", ".")) * 100);
   const errores = {
     nombre: nombre.trim() === "" ? t("registro.nombre.falta") : null,
-    edad: !/^\d{1,3}$/.test(edad) ? t("registro.edad.falta") : null,
+    edad: !/^\d{1,3}$/.test(edad)
+      ? t("registro.edad.falta")
+      // Menos de 14 años: hace falta el permiso de los padres (art. 7 LOPDGDD), y la app no lo pide.
+      : Number(edad) < EDAD_MINIMA
+      ? t("registro.edad.minima")
+      : null,
     contrasena: contrasena.length < MINIMO_CONTRASENA
       ? t("registro.contrasena.corta")
       : null,
@@ -159,6 +183,7 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
             error={ver(errores.ingresos)}
           />
         )}
+        <AvisoLegalDelRegistro />
         <Boton type="submit" ancho disabled={ocupado}>{t("registro.crear")}</Boton>
       </form>
       {onEntrar && <Boton tipo="fantasma" ancho onClick={onEntrar}>{t("acceso.yaTengoCuenta")}</Boton>}

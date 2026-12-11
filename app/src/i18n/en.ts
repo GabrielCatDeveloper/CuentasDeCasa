@@ -127,4 +127,18 @@ export const en: Catalogo = {
   "error.already_member": "That person is already a member of the home",
   "error.member_not_found": "That person isn't a member of the home",
   "error.member_has_balance": "You can't leave the home with an outstanding balance",
+  "registro.edad.minima": "You need to be at least 14 to use the app",
+  "registro.legal": "By creating the account you accept the {terminos} and confirm you've read the {privacidad}.",
+  "legal.privacidad": "Privacy policy",
+  "legal.aviso": "Legal notice",
+  "legal.terminos": "Terms of use",
+  "legal.licencias": "Licences",
+  "legal.titulo": "Legal",
+  "cuenta.tusDatos": "Your data",
+  "cuenta.descargar": "Download my data",
+  "cuenta.borrar": "Delete everything from this device",
+  "cuenta.borrar.titulo": "Delete everything from this device?",
+  "cuenta.borrar.texto":
+    "Your account and your homes are deleted from this device. What you shared with your homes stays on the others' devices. If you don't have the recovery file, you won't be able to get back in.",
+  "cuenta.borrar.confirmar": "Delete everything",
 };

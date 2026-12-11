@@ -46,6 +46,8 @@ interface Sesion {
   bloquear(): Promise<void>;
   /** Después de ofrecer el archivo de recuperación: a la app. */
   entrar(): void;
+  /** Borra todo lo de la app en este dispositivo y vuelve al principio. */
+  borrarTodo(): Promise<void>;
 }
 
 const ContextoSesion = createContext<Sesion | null>(null);
@@ -123,6 +125,19 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       if (almacen === null) return;
       const cuenta = await unlock(contrasena, { store: almacen });
       setEstado({ tipo: "abierta", cuenta, cliente: await abrirCliente(almacen, cuenta) });
+    },
+    async borrarTodo() {
+      if (almacen === null) return;
+      // Fuera las pantallas primero: si no, alguna aún leería del almacén mientras se cierra.
+      setEstado({ tipo: "cargando" });
+      await new Promise((r) => setTimeout(r, 0));
+      await almacen.borrarTodo();
+      // Lo que la app guarda fuera de IndexedDB (el idioma y la casa abierta).
+      for (const clave of Object.keys(localStorage)) {
+        if (clave.startsWith("cuentasdecasa.")) localStorage.removeItem(clave);
+      }
+      window.location.hash = "";
+      window.location.reload();
     },
     async bloquear() {
       if (almacen === null) return;

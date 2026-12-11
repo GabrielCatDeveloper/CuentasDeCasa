@@ -128,4 +128,18 @@ export const es = {
   "error.already_member": "Esa persona ya es miembro de la casa",
   "error.member_not_found": "Esa persona no es miembro de la casa",
   "error.member_has_balance": "No se puede salir de la casa con saldo pendiente",
+  "registro.edad.minima": "Necesitas tener al menos 14 años para usar la app",
+  "registro.legal": "Al crear la cuenta aceptas los {terminos} y confirmas que has leído la {privacidad}.",
+  "legal.privacidad": "Política de privacidad",
+  "legal.aviso": "Aviso legal",
+  "legal.terminos": "Términos de uso",
+  "legal.licencias": "Licencias",
+  "legal.titulo": "Legal",
+  "cuenta.tusDatos": "Tus datos",
+  "cuenta.descargar": "Descargar mis datos",
+  "cuenta.borrar": "Borrar todo de este dispositivo",
+  "cuenta.borrar.titulo": "¿Borrar todo de este dispositivo?",
+  "cuenta.borrar.texto":
+    "Se borran de este dispositivo tu cuenta y tus casas. Lo que compartiste con tus casas sigue en los dispositivos de los demás. Si no tienes el archivo de recuperación, no podrás volver a entrar.",
+  "cuenta.borrar.confirmar": "Borrar todo",
 };

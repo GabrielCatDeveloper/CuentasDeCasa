@@ -7,6 +7,7 @@ import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { Cargando, Pronto } from "./pantallas/estados.tsx";
 import { AnadirAlguien, EditarCasa, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
+import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 import { BarraPrincipal, Ventana } from "./ui/componentes.tsx";
@@ -14,6 +15,13 @@ import { BarraPrincipal, Ventana } from "./ui/componentes.tsx";
 export function App() {
   const { estado } = useSesion();
   const [creando, setCreando] = useState(false);
+  const ruta = useRuta();
+
+  // Los textos legales se leen también sin cuenta (desde el registro).
+  const legal = encaja("/legal/:doc", ruta);
+  if (legal && ["privacidad", "aviso-legal", "terminos"].includes(legal.doc)) {
+    return <PaginaLegal doc={legal.doc as DocumentoLegal} />;
+  }
 
   switch (estado.tipo) {
     case "cargando":

@@ -1,0 +1,4 @@
+# Cómo avisar de un fallo de seguridad en CuentasDeCasa (RFC 9116).
+Contact: mailto:[[PENDIENTE: correo de seguridad]]
+Expires: [[PENDIENTE: fecha de caducidad, como mucho dentro de un año, formato 2027-12-31T23:00:00Z]]
+Preferred-Languages: es, ca, en

@@ -45,6 +45,14 @@ Se comprobó con axe-core (WCAG 2.2 AA) en un recorrido entero (crear la cuenta 
 editar la casa → añadir a alguien → tu cuenta → bloquear y volver a entrar) en los tres idiomas y
 en claro y oscuro: 0 fallos.
 
+## Lo legal
+
+Los textos (privacidad, aviso legal y términos, en es, ca y en) salen de `../legal/borradores` y se
+leen dentro de la app («Tu cuenta» → «Legal», y desde el registro). Los derechos del RGPD se ejercen
+en la propia app: **descargar mis datos** y **borrar todo de este dispositivo**. El registro no deja
+crear la cuenta con menos de 14 años. `public/licencias.txt` (las licencias de terceros) se genera
+en cada build. Qué ley pide qué, y qué falta: [`../legal/README.md`](../legal/README.md).
+
 ## Lo que falta (depende del núcleo)
 
 - **Sincronizar**: la app trabaja en un dispositivo solo (popdata sin red). Juntar la cuenta con
