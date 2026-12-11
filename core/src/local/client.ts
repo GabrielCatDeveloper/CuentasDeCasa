@@ -112,6 +112,7 @@ import {
   foldHouse,
   type HouseMember,
   type HouseState,
+  nombreValido,
   sealHouseKeyFor,
 } from "./house.ts";
 import {
@@ -192,6 +193,14 @@ export interface LocalClient {
    * visto): nadie más se entera.
    */
   dismissDuplicate(ids: string[]): Promise<void>;
+  /**
+   * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
+   * todas sus casas**.
+   *
+   * El nombre es de la persona: lo firma ella en cada casa (con un
+   * `member_profile`), así que en todas sus casas sale el nombre nuevo.
+   */
+  setName(name: string): Promise<void>;
 }
 
 /** La cuota de la casa, en local. */
@@ -546,6 +555,14 @@ export function createLocalClient(options: {
    * Va en los resúmenes: es lo que ven los demás dispositivos ("Móvil", "PC"…).
    */
   deviceName?: string;
+  /**
+   * El **nombre de la persona** en su cuenta (si el dispositivo lo sabe).
+   *
+   * Es el nombre que la persona **firma en cada casa** (con un
+   * `member_profile`): sin él, el cliente no firma ningún nombre (no hay
+   * nombre que firmar).
+   */
+  accountName?: string;
 }): LocalClient {
   const store = options.store;
   const reloj = options.now ?? (() => Date.now());
@@ -563,6 +580,13 @@ export function createLocalClient(options: {
   let deviceIdPromesa: Promise<string> | null = null;
   /** El nombre de este dispositivo (el que ven los demás). */
   const nombreDispositivo = options.deviceName ?? "Dispositivo";
+  /**
+   * El **nombre de la persona** en su cuenta (si el dispositivo lo sabe).
+   *
+   * Es el nombre que la persona firma en cada casa (con un `member_profile`):
+   * si no se sabe, el cliente no firma ningún nombre.
+   */
+  let nombreDeLaCuenta: string | null = options.accountName ?? null;
 
   /**
    * Las casas que este cliente conoce.
@@ -696,7 +720,37 @@ export function createLocalClient(options: {
     // dispositivo la haya recibido por el buzón).
     casasConocidas.add(houseId);
     const libro = await libroDe(houseId, persona);
-    return { houseId, libro, persona, ...await estadoDe(houseId, libro, reloj(), store) };
+    const casa: Casa = {
+      houseId,
+      libro,
+      persona,
+      ...await estadoDe(houseId, libro, reloj(), store),
+    };
+    // La persona firma su nombre en la casa si allí no es el de su cuenta: así
+    // su nombre llega a todos (y solo a las casas donde ella es miembro).
+    await firmaElNombre(casa);
+    return casa;
+  }
+
+  /**
+   * Firma el **nombre de la persona** en la casa, si hace falta.
+   *
+   * Cada persona firma su nombre en cada casa: si su nombre allí no es el de
+   * su cuenta (`null` o distinto), lo firma (con un `member_profile`).
+   *
+   * Si el dispositivo no sabe el nombre de la cuenta, no firma nada: no hay
+   * nombre que firmar (y un `member_profile` que no vale no contaría).
+   */
+  async function firmaElNombre(casa: Casa): Promise<void> {
+    const nombre = nombreDeLaCuenta;
+    if (nombre === null || !nombreValido(nombre)) return;
+    // No es miembro de esta casa: aquí no firma su nombre.
+    const yo = casa.estado.members[casa.persona.personId];
+    if (yo === undefined) return;
+    // Ya está firmado con ese nombre: no hay nada que hacer (y si lo
+    // firmara otra vez, sería un `noop`).
+    if (yo.name === nombre) return;
+    await escribe(casa, reloj(), [{ kind: "member_profile", data: { name: nombre } }]);
   }
 
   /**
@@ -1014,6 +1068,12 @@ export function createLocalClient(options: {
         signingPublicKey: persona.signingPublicKey,
         encryptionPublicKey: persona.encryptionPublicKey,
       }, reloj());
+      // Y la persona firma su nombre en la casa, **justo después** de crearla
+      // (en el mismo envío): así el nombre llega a todos sin que nadie tenga
+      // que hacer nada.
+      if (nombreDeLaCuenta !== null && nombreValido(nombreDeLaCuenta)) {
+        libro.append("member_profile", { name: nombreDeLaCuenta }, reloj());
+      }
       await store.saveEvents(nombre, libro.all());
       casasConocidas.add(houseId);
       const casa: Casa = {
@@ -2320,6 +2380,26 @@ export function createLocalClient(options: {
     await store.saveDismissed(ids);
   };
 
+  /**
+   * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
+   * todas sus casas**.
+   *
+   * El nombre es de la persona: lo firma ella en cada casa (con un
+   * `member_profile`), así que en todas sus casas sale el nombre nuevo.
+   */
+  const setName = async (name: string): Promise<void> => {
+    // El nombre tiene que valer (de 1 a 60 caracteres y sin espacios de
+    // sobra): si no, no se firma en ninguna casa.
+    if (!nombreValido(name)) throw errorDe("validation");
+    nombreDeLaCuenta = name;
+    const persona = await exigePersona();
+    // Y lo firma en todas las casas que conoce (en cada una, si su nombre
+    // allí no es el nuevo).
+    for (const houseId of [...casasConocidas]) {
+      await casaDe(houseId, persona);
+    }
+  };
+
   return {
     houses,
     members,
@@ -2337,6 +2417,7 @@ export function createLocalClient(options: {
     refunds,
     reserves,
     dismissDuplicate,
+    setName,
   };
 }
 

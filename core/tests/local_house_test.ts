@@ -31,13 +31,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
-      device: "d1",
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -285,9 +286,14 @@ Deno.test("un admin mete a alguien con member joined", () => {
   libro.append("house_created", { name: "Casa" }, 1_700_000_000_000);
   const unido = libro.append(
     "member_joined",
-    { personId: bea.personId, role: "editor", name: "Bea" },
+    { personId: bea.personId, role: "editor" },
     1_700_000_001_000,
   );
+  // El nombre de Bea lo firma ella misma (con un `member_profile`): no lo
+  // trae el suceso de entrar. Va en otro dispositivo (`d2`).
+  libro.merge([
+    eventoDe(bea, 1, 3, 1_700_000_002_000, "member_profile", { name: "Bea" }, "d2"),
+  ]);
 
   const estado = foldHouse(libro);
   const beaEnLaCasa: HouseMember | undefined = estado.members[bea.personId];

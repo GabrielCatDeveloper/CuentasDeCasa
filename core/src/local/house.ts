@@ -23,7 +23,12 @@ export interface HouseMember {
   personId: string;
   /** Su rol en la casa. */
   role: HouseRole;
-  /** Su nombre (si lo trajo el evento). */
+  /**
+   * Su nombre: el del **último `member_profile`** que firmó esa persona.
+   *
+   * `null` si todavía no ha llegado ninguno (el nombre de una persona lo
+   * firma ella misma, en cada casa).
+   */
   name: string | null;
   /** Su clave pública de firma (Ed25519), en base64url sin relleno (si la trajo). */
   signingPublicKey: string | null;
@@ -161,6 +166,8 @@ export function foldHouse(book: Book): HouseState {
         const creador: HouseMember = {
           personId: evento.author,
           role: "admin",
+          // El nombre de la persona lo firma ella misma (con su
+          // `member_profile`): aquí todavía no hay ninguno.
           name: null,
           signingPublicKey: null,
           encryptionPublicKey: null,
@@ -339,6 +346,25 @@ export function foldHouse(book: Book): HouseState {
         return {
           ...estado,
           members: { ...estado.members, [persona]: { ...miembro, surplus: mode } },
+        };
+      }
+      case "member_profile": {
+        // Cada persona firma **su** nombre en la casa: si el autor no es
+        // miembro, el suceso no cuenta (nadie pone el nombre de otro).
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const yo: HouseMember | undefined = estado.members[evento.author];
+        if (yo === undefined) throw new Rejected("not_member");
+        // El nombre tiene que valer: de 1 a 60 caracteres y sin espacios de
+        // sobra al principio ni al final.
+        const nombre = textoDe(evento.data, "name");
+        if (nombre === null || !nombreValido(nombre)) throw new Rejected("invalid_name");
+        // El nombre ya es ese: el cambio no tiene efecto (lo mismo hecho dos
+        // veces: dos dispositivos de la misma persona firmándolo a la vez).
+        if (yo.name === nombre) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [evento.author]: { ...yo, name: nombre } },
         };
       }
       case "house_renamed": {
@@ -538,6 +564,11 @@ export function canEmit(
       // Los ingresos son de cada persona: solo ella pone los suyos.
       return author === persona ? true : "not_member";
     }
+    case "member_profile": {
+      // Cada persona firma **su** nombre: solo si es miembro de la casa (el
+      // nombre es del autor: nunca de otro).
+      return Object.hasOwn(state.members, author) ? true : "not_member";
+    }
     case "demotion_cancelled": {
       const persona = personaDe(data);
       if (persona === null) return "not_member";
@@ -565,6 +596,17 @@ export function canEmit(
  */
 export function demotionDate(at: number): number {
   return at + DEMOTION_HORAS * 60 * 60 * 1000;
+}
+
+/**
+ * Si un **nombre de persona** vale: de 1 a 60 caracteres y sin espacios de
+ * sobra al principio ni al final.
+ *
+ * Es la regla del suceso `member_profile` (el nombre que cada persona firma
+ * en cada casa): un nombre que no vale no cuenta.
+ */
+export function nombreValido(nombre: string): boolean {
+  return nombre.length >= 1 && nombre.length <= 60 && nombre.trim() === nombre;
 }
 
 /**
@@ -676,7 +718,9 @@ function conMiembro(estado: HouseState, evento: Event): HouseState {
     // En el servidor, el rol que se da al añadir es el que viene y, si no
     // viene ninguno, `member`.
     role: rolDe(evento.data) ?? "member",
-    name: textoDe(evento.data, "name"),
+    // El nombre **no** viene con el miembro: lo firma la persona en la casa
+    // (con su `member_profile`).
+    name: null,
     signingPublicKey: textoDe(evento.data, "signingPublicKey"),
     encryptionPublicKey: textoDe(evento.data, "encryptionPublicKey"),
     joinedAt: evento.at,

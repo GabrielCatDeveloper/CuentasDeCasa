@@ -61,13 +61,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
-      device: "d1",
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -150,12 +151,19 @@ function montarEscena(opciones: Opciones = {}): Escena {
   // el orden en que se añadieron.
   libro.append("house_created", { name: "Casa" }, MARZO_INICIO);
   const miembros = [
-    { personId: bea.personId, role: "editor", name: "Bea" },
-    { personId: carlos.personId, role: "member", name: "Carlos" },
+    { personId: bea.personId, role: "editor" },
+    { personId: carlos.personId, role: "member" },
   ].sort((a, b) => (a.personId < b.personId ? 1 : -1));
   for (const miembro of miembros) {
     libro.append("member_added", miembro, MARZO_INICIO);
   }
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, MARZO_INICIO, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, MARZO_INICIO, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
 
   // La luz: 9000 al mes desde marzo, repartida a partes iguales entre los tres
   // (3000 cada uno).

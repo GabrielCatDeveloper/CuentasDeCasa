@@ -63,6 +63,9 @@ const TEXTOS: Record<HouseEventKind, string> = {
   payment_plan_cancelled: "{actor} quitó el plan de pagos de {persona}",
   income_updated: "{persona} actualizó sus ingresos",
   house_shares_changed: "",
+  // El nombre que cada persona firma en cada casa: el suceso **no** sale en el
+  // historial (todavía no hay texto para él; lo decide el principal).
+  member_profile: "",
 };
 
 /** Sin actor (lo hizo el servidor, o la persona ya no existe). */

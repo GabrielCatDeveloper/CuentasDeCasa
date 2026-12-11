@@ -68,13 +68,17 @@ function montarCasa(): Base {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
+  const base: Base = { ana, bea, carlos, libro, seqs: {} };
   // La casa y sus miembros: Ana, que la crea, es su admin y su tesorera.
   libro.append("house_created", { name: "Piso" }, enMinuto(0));
   libro.append("member_added", {
     personId: bea.personId,
     role: "editor",
-    name: "Bea",
   }, enMinuto(1));
+  // El nombre de Bea lo firma ella misma (con un `member_profile`). Va en otro
+  // dispositivo (`d2`): el `d1` es el de los sucesos que hace en la casa (y
+  // sus `seq` son los de ahí).
+  libro.merge([perfilDe(bea, "Bea", 3, enMinuto(1))]);
   // La luz: 9000 al mes desde marzo.
   libro.append("expense_created", {
     expenseId: "luz",
@@ -84,7 +88,7 @@ function montarCasa(): Base {
     frequency: "monthly",
     startPeriod: "2026-03",
   }, enMinuto(2));
-  return { ana, bea, carlos, libro, seqs: {} };
+  return base;
 }
 
 /** El siguiente suceso de una persona (su `seq`): el libro no acepta huecos. */
@@ -92,6 +96,30 @@ function siguienteSeq(base: Base, persona: Person): number {
   const actual = base.seqs[persona.personId] ?? 0;
   base.seqs[persona.personId] = actual + 1;
   return actual + 1;
+}
+
+/**
+ * El `member_profile` de una persona: el nombre que firma en la casa.
+ *
+ * Va en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+ * persona hace en la casa (y sus `seq` son los de ahí).
+ */
+function perfilDe(persona: Person, nombre: string, lamport: number, at: number): Event {
+  return signEvent(
+    {
+      v: 1,
+      id: crypto.randomUUID(),
+      book: LIBRO,
+      device: "d2",
+      author: persona.personId,
+      seq: 1,
+      lamport,
+      at,
+      kind: "member_profile",
+      data: { name: nombre },
+    },
+    persona.signingKey,
+  );
 }
 
 /** El reloj lógico más alto del libro: el evento que entra va uno más. */

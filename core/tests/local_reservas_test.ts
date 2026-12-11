@@ -61,13 +61,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
-      device: "d1",
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -139,8 +140,13 @@ function montarCasa(): Base {
   libro.append("member_added", {
     personId: bea.personId,
     role: "editor",
-    name: "Bea",
   }, enMinuto(1));
+  // El nombre de Bea lo firma ella misma (con un `member_profile`). Va en otro
+  // dispositivo (`d2`): el `d1` es el de los sucesos que hace en la casa (y
+  // sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 3, enMinuto(1), "member_profile", { name: "Bea" }, "d2"),
+  ]);
   // El IBI: 60000 al año (lo crea Ana, que es la admin).
   libro.append("expense_created", {
     expenseId: "g1",

@@ -167,8 +167,8 @@ export function addByPersonCode(
       {
         personId: persona.personId,
         role: "member",
-        // El código de persona no lleva el nombre: lo pone quien lo use.
-        name: null,
+        // El nombre **no** va aquí: lo firma quien entra en la casa, con su
+        // `member_profile` (el código de persona no lleva el nombre).
         signingPublicKey: persona.signingPublicKey,
         encryptionPublicKey: persona.encryptionPublicKey,
       },
@@ -453,8 +453,8 @@ export function acceptJoin(
       // El papel es el de la invitación que usó (si se sabe cuál fue): si no se
       // sabe, entra como `member`.
       role: rolDeLaInvitacion(deps.book, persona.personId),
-      // El código de persona no lleva el nombre: lo pone quien lo use.
-      name: null,
+      // El nombre **no** va aquí: lo firma quien entra en la casa, con su
+      // `member_profile` (el código de persona no lleva el nombre).
       signingPublicKey: persona.signingPublicKey,
       encryptionPublicKey: persona.encryptionPublicKey,
     },

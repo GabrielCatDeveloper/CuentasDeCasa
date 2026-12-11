@@ -798,7 +798,9 @@ export type HouseEventKind =
   | "payment_plan_created"
   | "payment_plan_cancelled"
   | "income_updated"
-  | "house_shares_changed";
+  | "house_shares_changed"
+  // El `kind` de L5.16: cada persona firma su nombre en cada casa.
+  | "member_profile";
 
 // Quién hizo el suceso: null = el servidor (los cargos que se generan solos).
 export interface HouseEventActor {

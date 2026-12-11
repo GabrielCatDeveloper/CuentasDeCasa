@@ -64,13 +64,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
-      device: "d1",
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -141,8 +142,15 @@ function montarEscena(opciones: Opciones = {}): Escena {
 
   // La casa y sus miembros.
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   // Bea es tesorera también: sin ella, Ana no podría confirmar lo suyo.
   libro.append("member_treasurer_changed", { personId: bea.personId, isTreasurer: true }, 800);
 
@@ -400,7 +408,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   // Bea aporta 10000 al bote y nadie lo confirma.
   libro.merge([
     eventoDe(bea, 1, relojDe(libro) + 1, FEBRERO, "contribution_created", {
@@ -441,7 +449,6 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   libroDelBote.append("member_added", {
     personId: miembro.personId,
     role: "member",
-    name: "Carlos",
   }, 600);
   libroDelBote.append("expense_created", {
     expenseId: "g1",
@@ -827,7 +834,7 @@ Deno.test("los pagos del mismo dia se ordenan por cuando se crearon", () => {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   // Bea es tesorera también: lo de Ana lo tiene que decidir otro (regla 13).
   libro.append("member_treasurer_changed", { personId: bea.personId, isTreasurer: true }, 700);
   libro.append("expense_created", {
@@ -904,7 +911,7 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
   libro.append("expense_created", {
     expenseId: "g1",
     category: "variable",
@@ -981,7 +988,7 @@ Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
   libro.append("expense_created", {
     expenseId: "g1",
     category: "variable",

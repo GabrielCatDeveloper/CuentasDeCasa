@@ -372,7 +372,9 @@ Deno.test("el admin acepta a quien entro con un codigo", async () => {
   assertEquals(evento.kind, "member_joined");
   assertEquals(evento.data.personId, carlos.personId);
   assertEquals(evento.data.role, "editor");
-  assertEquals(evento.data.name, null);
+  // El nombre **no** va en el suceso: lo firma quien entra, en la casa (con su
+  // `member_profile`).
+  assertEquals(Object.hasOwn(evento.data, "name"), false);
   assertEquals(evento.data.signingPublicKey, carlos.signingPublicKey);
   assertEquals(evento.data.encryptionPublicKey, carlos.encryptionPublicKey);
   assertEquals(evento.at, 4000);

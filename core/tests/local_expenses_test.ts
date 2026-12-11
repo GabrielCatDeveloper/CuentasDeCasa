@@ -30,13 +30,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
-      device: "d1",
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -95,8 +96,15 @@ function casaConGente(): {
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   return { ana, bea, carlos, libro, estado: foldHouse(libro) };
 }
 
@@ -113,7 +121,9 @@ function casaDeDos(): {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  // El nombre de Bea lo firma ella misma (con un `member_profile`).
+  libro.merge([eventoDe(bea, 1, 3, 601, "member_profile", { name: "Bea" }, "d2")]);
   return { ana, bea, libro, estado: foldHouse(libro) };
 }
 
@@ -975,8 +985,8 @@ Deno.test("el reparto y los responsables salen ordenados por persona", () => {
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
   const estado = foldHouse(libro);
 
   // El reparto y los responsables van en los eventos en desorden.
@@ -1105,7 +1115,7 @@ Deno.test("el reductor devuelve el estado y no muta el de antes", () => {
     },
   );
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   const estado = foldHouse(libro);
   libro.merge([
     eventoDe(bea, 1, 4, 1_000, "expense_created", {
