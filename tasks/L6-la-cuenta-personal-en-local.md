@@ -1,7 +1,7 @@
 ---
 id: L6
 titulo: Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L5
 intentos: 0
