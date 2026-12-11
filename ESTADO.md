@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 23:17_
+_Actualizado: 12/12/26, 0:18_
 
-**Tareas:** 175 de 182 hechas (96 %).
-**Ahora:** L6.1 — Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen) (en_curso, paso ejecutar).
+**Tareas:** 176 de 182 hechas (97 %).
+**Ahora:** L6.2 — Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 23:17_
 
 ### Cola
 
-- L6.2 — Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto _(depende de L6.1)_
 - L6.3 — Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones _(depende de L6.1 L6.2)_
 - L6.4 — Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen) _(depende de L6.2 L6.3)_
 - L6.5 — Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa) _(depende de L6.1 L6.4)_
@@ -31,6 +30,7 @@ _Actualizado: 11/12/26, 23:17_
 
 ### Últimos commits
 
+- `0ba51d4` feat(L6.1): Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen)
 - `7b75230` plan(L6): Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
 - `9af1b6a` feat(L5.15): Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día
 - `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
@@ -38,7 +38,6 @@ _Actualizado: 11/12/26, 23:17_
 - `ca5943e` tasks(L5): los nombres de los miembros (L5.16) y lo que decide el principal sobre L5.14
 - `09c0c5f` feat(L5.13): Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa
 - `7934d1a` feat(L5.12): Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes)
-- `f899de3` feat(L5.11): Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 11/12/26, 23:17_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L6.2 (12/12/26): cerrados los seis casos que faltaban del revisor en `core/tests/local_me_test.ts`: el `contactId` repetido y el `debtId` repetido (`validation`), el renombrado de un contacto **borrado** (`contact_not_found`), el borrado de un contacto que no existe (`contact_not_found`), el borrado dos veces (un `noop`, que va a `book.noops`) y la `direction` que no vale (`validation`); cada uno, con su `code` en `libro.rejected` y con `canEmitPersonal` devolviendo el mismo
+  · `make check` y `make test` en verde (473 tests) y el criterio entero con 0; por mutación (las seis reglas) los tests se ponen en rojo
+  · dudas: ninguna nueva; sigue la contradicción del brief en borrar un contacto ya borrado (la tabla dice `noop` y el Requisito 6 dice `contact_not_found`): he seguido la tabla y la corrección del revisor (`noop`)
 
 - L6.1 (11/12/26): cerrados `core/src/local/personal.ts` (los tipos `PersonalContact`, `PersonalRepayment`, `PersonalDebt` y `PersonalState`, y las funciones puras `remainingOf`, `summaryOf` y `accountOf`) y `core/tests/local_personal_logica_test.ts` (ocho tests sin servidor), con el export en `core/mod.ts`
   · corregido lo que pidió el revisor: `accountOf` ya filtraba las deudas no abiertas, pero faltaba probarlo (ahora una `pending_acceptance` y una `settled` no salen en `people` ni cuentan en los totales)

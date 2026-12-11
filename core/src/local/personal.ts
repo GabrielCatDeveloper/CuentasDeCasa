@@ -3,8 +3,15 @@
 //
 // Los contactos y las deudas con un contacto viven en el libro `me` de la
 // persona (son privados: solo los ven sus dispositivos); las deudas con otra
-// persona y sus devoluciones, en el libro `pair` de las dos. Aquí solo están
-// los **tipos** y la cuenta: el plegado de esos libros es de L6.2 y L6.3.
+// persona y sus devoluciones, en el libro `pair` de las dos. Aquí están los
+// **tipos**, el plegado del libro propio (`me`) y la cuenta: el plegado del
+// libro de pareja es de L6.3.
+//
+// El plegado del libro propio: cada suceso del libro `me` es una regla del
+// servidor de Deno comprobada en el reductor, con el mismo `code` de error. Un
+// evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
+// apunta en `book.rejected` con su `code` (para depurar). Un suceso que no
+// tiene efecto (lo mismo hecho dos veces) va aparte, en `book.noops`.
 //
 // La lógica pura es la misma que la del servidor (`core/src/debts.ts`): de cada
 // deuda abierta cuenta solo lo que **queda** por pagar (lo confirmado descuenta
@@ -12,7 +19,9 @@
 // direcciones con la misma contraparte suman en la misma fila del desglose.
 //
 // El dinero va en **céntimos enteros** (nunca decimales).
-import type { Account, AccountParty, DebtStatus, RepaymentStatus } from "../types.ts";
+import type { Account, AccountParty, Contact, DebtStatus, RepaymentStatus } from "../types.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
+import { type Event } from "./events.ts";
 
 /** Un contacto de la cuenta personal, tal y como lo ve el estado plegado. */
 export interface PersonalContact {
@@ -98,6 +107,174 @@ export interface PersonalState {
   contacts: Record<string, PersonalContact>;
   /** Las deudas, por id. */
   debts: Record<string, PersonalDebt>;
+}
+
+/**
+ * El estado inicial de la cuenta personal (antes de plegar nada).
+ *
+ * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
+ */
+export function emptyPersonalState(): PersonalState {
+  return { contacts: {}, debts: {} };
+}
+
+/**
+ * Pliega el libro propio de una persona (el libro `me`) y devuelve su estado.
+ *
+ * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
+ * `book.rejected` con su `code` (lo hace `Book.fold`).
+ */
+export function foldMe(book: Book): PersonalState {
+  const reductor = (estado: PersonalState, evento: Event): PersonalState => {
+    switch (evento.kind) {
+      case "contact_created": {
+        // Las reglas las comprueba `canEmitPersonal` con el estado de este
+        // momento (el de los contactos que ya hay en el libro).
+        const permiso = canEmitPersonal(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const contacto = contactoDe(evento);
+        return {
+          ...estado,
+          contacts: { ...estado.contacts, [contacto.contactId]: contacto },
+        };
+      }
+      case "contact_renamed": {
+        const permiso = canEmitPersonal(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const contactId = textoDe(evento.data, "contactId");
+        const actual = contactId === null ? undefined : estado.contacts[contactId];
+        if (actual === undefined) throw new Rejected("contact_not_found");
+        const nombre = textoDe(evento.data, "name");
+        if (nombre === null) throw new Rejected("validation");
+        const renombrado: PersonalContact = { ...actual, name: nombre };
+        return {
+          ...estado,
+          contacts: { ...estado.contacts, [renombrado.contactId]: renombrado },
+        };
+      }
+      case "contact_deleted": {
+        const permiso = canEmitPersonal(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const contactId = textoDe(evento.data, "contactId");
+        const actual = contactId === null ? undefined : estado.contacts[contactId];
+        if (actual === undefined) throw new Rejected("contact_not_found");
+        // El contacto se queda en el estado, pero **borrado** (y cuándo).
+        const borrado: PersonalContact = { ...actual, deletedAt: evento.at };
+        return {
+          ...estado,
+          contacts: { ...estado.contacts, [borrado.contactId]: borrado },
+        };
+      }
+      case "debt_created": {
+        const permiso = canEmitPersonal(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const deuda = deudaDe(evento);
+        return { ...estado, debts: { ...estado.debts, [deuda.debtId]: deuda } };
+      }
+      default:
+        // Un evento de un tipo que el libro propio no conoce: no cuenta (qué
+        // tipos de evento hay lo decide otra cosa, aquí no se decide).
+        throw new Rejected("unknown_kind");
+    }
+  };
+  return book.fold(reductor, emptyPersonalState());
+}
+
+/**
+ * Dice si quien firma el evento puede emitirlo en ese estado.
+ *
+ * Devuelve `true` o el **`code`** del error: `"contact_not_found"`,
+ * `"contact_exists"`, `"contact_has_debts"` o `"validation"`.
+ *
+ * El libro `me` solo lo escribe su dueño, así que el `author` no se mira aquí:
+ * eso lo comprueba el `LocalClient` (de L6.4).
+ *
+ * **Nunca** lanza: devuelve `true` o el `code`.
+ */
+export function canEmitPersonal(
+  state: PersonalState,
+  kind: string,
+  _author: string,
+  data: Record<string, unknown>,
+): true | string {
+  switch (kind) {
+    case "contact_created": {
+      // El id del contacto: un texto, y no uno que ya exista.
+      const contactId = textoDe(data, "contactId");
+      if (contactId === null) return "validation";
+      if (Object.hasOwn(state.contacts, contactId)) return "validation";
+      // El nombre: de 1 a 80 caracteres y sin espacios de sobra.
+      const name = textoDe(data, "name");
+      if (name === null || !nombreValido(name)) return "validation";
+      // El nombre es único por dueño: otro contacto tuyo no puede llamarse así.
+      if (nombreEnUso(state, name, null)) return "contact_exists";
+      return true;
+    }
+    case "contact_renamed": {
+      const contactId = textoDe(data, "contactId");
+      const contacto = contactId === null ? undefined : state.contacts[contactId];
+      // El contacto tiene que existir (y no estar borrado).
+      if (contacto === undefined || contacto.deletedAt !== null) return "contact_not_found";
+      // El nombre: de 1 a 80 caracteres y sin espacios de sobra.
+      const name = textoDe(data, "name");
+      if (name === null || !nombreValido(name)) return "validation";
+      // Otro contacto tuyo ya usa ese nombre.
+      if (nombreEnUso(state, name, contacto.contactId)) return "contact_exists";
+      // El nombre ya es ese: no tiene efecto (lo mismo hecho dos veces).
+      if (contacto.name === name) return NOOP;
+      return true;
+    }
+    case "contact_deleted": {
+      const contactId = textoDe(data, "contactId");
+      const contacto = contactId === null ? undefined : state.contacts[contactId];
+      // El contacto tiene que existir.
+      if (contacto === undefined) return "contact_not_found";
+      // Lo que ya está borrado: no tiene efecto (lo mismo hecho dos veces).
+      if (contacto.deletedAt !== null) return NOOP;
+      // Con deudas no se borra: las deudas se quedan sin su parte.
+      if (tieneDeudas(state, contacto.contactId)) return "contact_has_debts";
+      return true;
+    }
+    case "debt_created": {
+      // El id de la deuda: un texto, y no uno que ya exista.
+      const debtId = textoDe(data, "debtId");
+      if (debtId === null) return "validation";
+      if (Object.hasOwn(state.debts, debtId)) return "validation";
+      // La otra parte: un contacto que exista (y no esté borrado).
+      const counterpartyId = textoDe(data, "counterpartyId");
+      if (counterpartyId === null) return "contact_not_found";
+      const contacto = state.contacts[counterpartyId];
+      if (contacto === undefined || contacto.deletedAt !== null) return "contact_not_found";
+      // El importe: un entero de un céntimo o más (el dinero va en céntimos).
+      const amountCents = numeroDe(data, "amountCents");
+      if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+        return "validation";
+      }
+      // La dirección: una de las dos.
+      const direction = textoDe(data, "direction");
+      if (direction !== "i_owe" && direction !== "owes_me") return "validation";
+      // La nota, si viene, es un texto.
+      if (trae(data, "note") && textoDe(data, "note") === null) return "validation";
+      return true;
+    }
+    default:
+      // Un tipo de evento que este reductor no conoce: que lo valide otro.
+      return true;
+  }
+}
+
+/**
+ * Un contacto tal y como lo ve la API (el `Contact` de `core/src/types.ts`).
+ *
+ * Los contactos **borrados no salen**: los borra el autor del suceso.
+ */
+export function contactOut(contact: PersonalContact): Contact {
+  return {
+    id: contact.contactId,
+    name: contact.name,
+    // La hora del suceso, en ISO (como en el servidor).
+    createdAt: new Date(contact.createdAt).toISOString(),
+  };
 }
 
 /**
@@ -223,4 +400,113 @@ interface Fila {
 function porNombreEId(a: AccountParty, b: AccountParty): number {
   if (a.party.name !== b.party.name) return a.party.name < b.party.name ? -1 : 1;
   return a.party.id < b.party.id ? -1 : a.party.id > b.party.id ? 1 : 0;
+}
+
+/**
+ * El contacto que crea un `contact_created`.
+ *
+ * Lanza `Rejected` si el evento no vale: eso ya lo ha comprobado
+ * `canEmitPersonal`, pero aquí no se fía nadie.
+ */
+function contactoDe(evento: Event): PersonalContact {
+  const contactId = textoDe(evento.data, "contactId");
+  if (contactId === null) throw new Rejected("validation");
+  const nombre = textoDe(evento.data, "name");
+  if (nombre === null) throw new Rejected("validation");
+  return {
+    contactId,
+    name: nombre,
+    // La hora del suceso, no la del equipo.
+    createdAt: evento.at,
+    deletedAt: null,
+  };
+}
+
+/**
+ * La deuda que crea un `debt_created`.
+ *
+ * Lanza `Rejected` si el evento no vale: eso ya lo ha comprobado
+ * `canEmitPersonal`, pero aquí no se fía nadie.
+ */
+function deudaDe(evento: Event): PersonalDebt {
+  const debtId = textoDe(evento.data, "debtId");
+  if (debtId === null) throw new Rejected("validation");
+  const counterpartyId = textoDe(evento.data, "counterpartyId");
+  if (counterpartyId === null) throw new Rejected("contact_not_found");
+  const amountCents = numeroDe(evento.data, "amountCents");
+  if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+    throw new Rejected("validation");
+  }
+  const direction = textoDe(evento.data, "direction");
+  if (direction !== "i_owe" && direction !== "owes_me") throw new Rejected("validation");
+  return {
+    debtId,
+    direction,
+    counterpartyId,
+    // En el libro propio la otra parte es **siempre** un contacto.
+    counterpartyKind: "contact",
+    amountCents,
+    note: textoDe(evento.data, "note"),
+    // La deuda con un contacto nace **abierta**: no hay a quién que la acepte.
+    status: "open",
+    createdById: evento.author,
+    createdAt: evento.at,
+    decidedById: null,
+    decidedAt: null,
+    repayments: {},
+    deletedAt: null,
+  };
+}
+
+/**
+ * Si un **nombre de contacto** vale: de 1 a 80 caracteres y sin espacios de
+ * sobra al principio ni al final.
+ *
+ * Es la misma regla que el `name` del servidor (`z.string().trim().min(1).max(80)`).
+ */
+function nombreValido(nombre: string): boolean {
+  return nombre.length >= 1 && nombre.length <= 80 && nombre.trim() === nombre;
+}
+
+/**
+ * Si otro contacto (distinto del que se renombra) ya usa ese nombre.
+ *
+ * Los contactos **borrados** no cuentan: su nombre vuelve a estar libre (como
+ * en el servidor, donde el contacto se borra de verdad).
+ */
+function nombreEnUso(state: PersonalState, nombre: string, excepto: string | null): boolean {
+  for (const contacto of Object.values(state.contacts)) {
+    if (contacto.deletedAt !== null) continue;
+    if (excepto !== null && contacto.contactId === excepto) continue;
+    if (contacto.name === nombre) return true;
+  }
+  return false;
+}
+
+/**
+ * Si el contacto aparece en alguna deuda (da igual el estado de la deuda):
+ * con deudas no se puede borrar (las deudas se quedan sin su parte).
+ */
+function tieneDeudas(state: PersonalState, contactId: string): boolean {
+  for (const deuda of Object.values(state.debts)) {
+    if (deuda.counterpartyId === contactId) return true;
+  }
+  return false;
+}
+
+/** Un texto de los datos de un evento, o `null` si no es una cadena. */
+function textoDe(data: Record<string, unknown>, campo: string): string | null {
+  const valor: unknown = Reflect.get(data, campo);
+  return typeof valor === "string" ? valor : null;
+}
+
+/** Un número de los datos de un evento, o `null` si no es un número. */
+function numeroDe(data: Record<string, unknown>, campo: string): number | null {
+  const valor: unknown = Reflect.get(data, campo);
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
+}
+
+/** Si los datos del evento traen ese campo (aunque valga `null`). */
+function trae(data: Record<string, unknown>, campo: string): boolean {
+  return Object.hasOwn(data, campo);
 }
