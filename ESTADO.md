@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 9:54_
+_Actualizado: 11/12/26, 10:16_
 
-**Tareas:** 158 de 175 hechas (90 %).
-**Ahora:** L5.1 — Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial (en_curso, paso ejecutar).
+**Tareas:** 159 de 175 hechas (91 %).
+**Ahora:** L5.2 — Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 9:54_
 
 ### Cola
 
-- L5.2 — Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos) _(depende de L5.1)_
 - L5.3 — Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa _(depende de L5.1)_
 - L5.4 — Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa _(depende de L5.3)_
 - L5.5 — Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto _(depende de L5.4)_
@@ -41,6 +40,7 @@ _Actualizado: 11/12/26, 9:54_
 
 ### Últimos commits
 
+- `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
 - `df8533b` plan(L5): Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
 - `a546267` feat(L4.11): Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados
 - `7116913` feat(L4.10): Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas)
@@ -48,7 +48,6 @@ _Actualizado: 11/12/26, 9:54_
 - `dc8e393` feat(L4.9): El README del núcleo con el dinero de la casa en local, y el ESTADO al día
 - `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
 - `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
-- `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 11/12/26, 9:54_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.2 (11/12/26): cerrada la lógica pura de las temporadas y del plan de pagos en `core/src/local/domain/plan-pago.ts` (`mesesDeLaTemporada`, `plannedAmountFor`, `seasonsOverlap`, `installmentsTotal` y `planState`, exportados en `core/mod.ts`), con sus cuatro tests sin servidor en `core/tests/local_plan_logica_test.ts`
+  · `make check` y `make test` en verde (396 tests) y el criterio entero con 0
+  · dudas: el brief pedía que con 2.000 céntimos puestos el primer plazo saliera "pending", pero con su propio "hoy" (2026-03-15, ya vencido el plazo del 2026-03-10) sale "late", que es la regla del servidor ("late" si venció y no está cubierto); ese caso va en el test con "hoy" = 2026-03-05 (antes de vencer) y se añade el caso "late" con el "hoy" del brief
 
 - L5.1 (11/12/26): cerrados los seis tipos nuevos de `core/src/types.ts` (plan de pagos, temporadas, ingresos, porcentajes y los dos modos de reparto), los cuatro `kind` nuevos con sus dos campos en `HouseEvent.data` y los tres textos del historial (`describeEvent` sin tocar), con sus dos tests sin servidor
   · el cambio de `SplitMode` a `"income" | "shares"` (el "equal" del servidor) obligaba a mover el "equal" del núcleo local (la casa, los cargos, las compras, `chargeWeights` y sus tests) y al escenario del servidor, que ya no puede mandar ese valor: la casa nueva del servidor ya viene a partes iguales, así que las cifras no cambian
