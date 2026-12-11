@@ -115,3 +115,5 @@ Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con
 - [ ] **UI3** — Saldos, cuota y devoluciones (D8), y la cuenta personal (D9, con L6).
 - [ ] **UI4** — Entrar con el archivo, contacto de confianza, invitaciones; sincronizar (con L7).
 - [ ] **UI5** — Instalable (PWA) y sin conexión.
+- [ ] **Idea** — Sincronizar solo por la red local (sin internet): el responsable no guardaría
+      ningún dato. Cambia la privacidad (`legal/README.md`).

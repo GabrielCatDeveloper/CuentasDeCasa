@@ -144,8 +144,8 @@ export const es = {
   "cuenta.borrar.confirmar": "Borrar todo",
   "registro.emancipado": "Estoy emancipado o emancipada",
   "registro.emancipado.falta": "Con 16 o 17 años solo puedes usar la app si estás emancipado o emancipada",
-  "cookies.titulo": "Sin cookies y sin recoger datos",
-  "cookies.texto": "Esta app no usa cookies ni recoge ningún dato tuyo. Todo se guarda en tu dispositivo, y lo que compartes con tu casa sale cifrado: nadie más puede leerlo, tampoco quien hace la app.",
+  "cookies.titulo": "Sin cookies y nada sensible",
+  "cookies.texto": "Esta app no usa cookies. Solo usa lo imprescindible para conectar tus dispositivos con los de tu casa, y nada sensible. Tus cuentas se guardan en tu dispositivo, y lo que compartes sale cifrado: nadie más puede leerlo, tampoco quien hace la app.",
   "cookies.entendido": "Entendido",
   "cookies.leer": "Política de privacidad",
 };

@@ -143,8 +143,8 @@ export const ca: Catalogo = {
   "cuenta.borrar.confirmar": "Esborrar-ho tot",
   "registro.emancipado": "Estic emancipat o emancipada",
   "registro.emancipado.falta": "Amb 16 o 17 anys només pots fer servir l'app si estàs emancipat o emancipada",
-  "cookies.titulo": "Sense galetes i sense recollir dades",
-  "cookies.texto": "Aquesta app no fa servir galetes ni recull cap dada teva. Tot es desa al teu dispositiu, i el que comparteixes amb la teva casa surt xifrat: ningú més no ho pot llegir, tampoc qui fa l'app.",
+  "cookies.titulo": "Sense galetes i res de sensible",
+  "cookies.texto": "Aquesta app no fa servir galetes. Només fa servir l'imprescindible per connectar els teus dispositius amb els de la teva casa, i res de sensible. Els teus comptes es desen al teu dispositiu, i el que comparteixes surt xifrat: ningú més no ho pot llegir, tampoc qui fa l'app.",
   "cookies.entendido": "Entesos",
   "cookies.leer": "Política de privacitat",
 };

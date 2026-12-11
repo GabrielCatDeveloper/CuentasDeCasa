@@ -56,15 +56,20 @@ mismo sistema de borradores que TesoroPersonal.
 6. **La edad** se usa para el mínimo (18, o 16 emancipados). Que la emancipación se confirme con un
    interruptor, sin comprobar documentos, es lo razonable para una app así `[ABOGADO: confirmar]`.
 
-## Lo que dicen claro los textos (decisión de la persona responsable, 11/12/2026)
+## Lo que dicen claro los textos (decisiones de la persona responsable, 11/12/2026)
 
-- **El responsable no guarda ningún dato sensible**: nombre, edad, ingresos y cuentas solo están en
-  los dispositivos. El servidor guarda un identificador aleatorio, una clave pública y paquetes
-  cifrados. (Ojo: el identificador y la IP siguen siendo datos personales «seudónimos» para el RGPD;
-  por eso los textos dicen «ningún dato sensible» y «nada que diga quién eres», no «ningún dato».)
+- **Solo se guarda lo imprescindible para dar el servicio, y nada sensible**: la **IP** y un
+  **identificador** al azar, que sirven para que los dispositivos de una casa se encuentren por
+  internet (explicado sin tecnicismos: «como un número de teléfono que solo sirve para llamar»).
+  Nombre, edad, ingresos y cuentas nunca llegan al servidor.
 - **Todo lo que se envía va cifrado y el responsable no puede leerlo de ninguna manera**: no tiene
   las claves y no hay llave maestra.
-- **Sin cookies y sin recoger datos**, con el aviso de la primera vez.
+- **Sin cookies**, con el aviso de la primera vez.
+
+**Más adelante (idea, sin fecha):** sincronizar **solo por la red local** (los dispositivos de la
+casa se hablan en la misma wifi) y dejar sin usar lo de internet. Entonces el responsable no
+guardaría **ningún** dato: ni IP ni identificador. Habría que cambiar la privacidad (quedaría mucho
+más corta) y el registro de actividades.
 
 ## Lo que hace la app (ya está)
 

@@ -143,8 +143,8 @@ export const en: Catalogo = {
   "cuenta.borrar.confirmar": "Delete everything",
   "registro.emancipado": "I'm legally emancipated",
   "registro.emancipado.falta": "At 16 or 17 you can only use the app if you're legally emancipated",
-  "cookies.titulo": "No cookies, no data collection",
-  "cookies.texto": "This app doesn't use cookies or collect any of your data. Everything is stored on your device, and what you share with your home leaves it encrypted: nobody else can read it, not even the app's maker.",
+  "cookies.titulo": "No cookies, nothing sensitive",
+  "cookies.texto": "This app doesn't use cookies. It only uses what's essential to connect your devices with your home's, and nothing sensitive. Your accounts are stored on your device, and what you share leaves it encrypted: nobody else can read it, not even the app's maker.",
   "cookies.entendido": "Got it",
   "cookies.leer": "Privacy policy",
 };

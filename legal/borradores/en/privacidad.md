@@ -4,12 +4,16 @@ Last updated: [[PENDIENTE: fecha de publicación]]
 
 ## In short
 
-- **We don't store any sensitive data about you.** Your name, age, income and your homes' accounts
-  are only on your devices and your home's. Never on a server of the controller.
+- **We only keep what's essential to provide the service, and nothing sensitive.** That's two
+  things: your **IP address** and a random **identifier**. They let your devices and your home's
+  find each other over the internet and pass the accounts between them, like a phone number that's
+  only good for calling. With them we don't know your name or what you record.
+- Your name, age, income and your homes' accounts **never reach us**: they're only on your devices
+  and your home's.
 - Everything that is sent leaves your device **encrypted**. Neither the controller nor anyone
   outside your home can read it **in any way**: the keys are only on your devices.
-- **We don't use cookies or collect data**: no analytics, no ads, nothing from third parties. We
-  don't sell or share anything.
+- **We don't use cookies**, analytics, ads or anything from third parties. We don't sell or share
+  anything.
 - We don't ask for an email or a username.
 - From “Your account” you can **download your data** and **delete everything** from this device.
 
@@ -29,7 +33,7 @@ dirección]]. For anything about your data: [[PENDIENTE: correo de contacto]].
 - The language you choose, which home you had open and that you've seen the cookie notice.
 
 **On the sync server** (popdata, the controller's) there's only what's needed for your devices to
-find each other, and **nothing that says who you are**:
+find each other, and **nothing sensitive**:
 
 - A random identifier for you and for each device, and your public key.
 - The packages your devices send to others while those are offline. They're **encrypted on your

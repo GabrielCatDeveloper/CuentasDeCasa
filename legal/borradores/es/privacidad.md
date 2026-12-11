@@ -4,12 +4,16 @@
 
 ## En resumen
 
-- **No guardamos ningún dato sensible tuyo.** Tu nombre, tu edad, tus ingresos y las cuentas de tus
-  casas están solo en tus dispositivos y en los de tu casa. Nunca en un servidor del responsable.
+- **Solo guardamos lo imprescindible para darte el servicio, y nada sensible.** Son dos cosas: tu
+  **dirección IP** y un **identificador** al azar. Sirven para que tus dispositivos y los de tu casa
+  se encuentren por internet y puedan pasarse las cuentas, como un número de teléfono que solo sirve
+  para llamar. Con ellos no sabemos tu nombre ni lo que apuntas.
+- Tu nombre, tu edad, tus ingresos y las cuentas de tus casas **nunca llegan a nosotros**: están
+  solo en tus dispositivos y en los de tu casa.
 - Todo lo que se envía sale **cifrado de tu dispositivo**. Ni el responsable ni nadie que no sea de
   tu casa puede leerlo **de ninguna manera**: las claves solo están en vuestros dispositivos.
-- **No usamos cookies ni recogemos datos**: ni analítica, ni anuncios, ni nada de terceros. No
-  vendemos ni cedemos nada.
+- **No usamos cookies**, ni analítica, ni anuncios, ni nada de terceros. No vendemos ni cedemos
+  nada.
 - No te pedimos correo ni usuario.
 - Desde «Tu cuenta» puedes **descargar tus datos** y **borrarlo todo** de este dispositivo.
 
@@ -29,7 +33,7 @@
 - El idioma que eliges, qué casa tenías abierta y que ya has visto el aviso de cookies.
 
 **En el servidor de sincronización** (popdata, del responsable) solo hay lo imprescindible para que
-tus dispositivos se encuentren, y **nada que diga quién eres**:
+tus dispositivos se encuentren, y **nada sensible**:
 
 - Un identificador aleatorio de tu persona y de cada dispositivo, y tu clave pública.
 - Los paquetes que tus dispositivos mandan a otros mientras estos no están conectados. Van

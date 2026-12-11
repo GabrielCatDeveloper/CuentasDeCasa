@@ -4,13 +4,15 @@ Darrera actualització: [[PENDIENTE: fecha de publicación]]
 
 ## En resum
 
-- **No desem cap dada sensible teva.** El teu nom, la teva edat, els teus ingressos i els comptes de
-  les teves cases són només als teus dispositius i als de la teva casa. Mai en un servidor del
-  responsable.
+- **Només desem l'imprescindible per donar-te el servei, i res de sensible.** Són dues coses: la
+  teva **adreça IP** i un **identificador** a l'atzar. Serveixen perquè els teus dispositius i els
+  de la teva casa es trobin per internet i es puguin passar els comptes, com un número de telèfon
+  que només serveix per trucar. Amb ells no sabem el teu nom ni el que apuntes.
+- El teu nom, la teva edat, els teus ingressos i els comptes de les teves cases **mai no ens
+  arriben**: són només als teus dispositius i als de la teva casa.
 - Tot el que s'envia surt **xifrat del teu dispositiu**. Ni el responsable ni ningú que no sigui de
   la teva casa ho pot llegir **de cap manera**: les claus només són als vostres dispositius.
-- **No fem servir galetes ni recollim dades**: ni analítica, ni anuncis, ni res de tercers. No venem
-  ni cedim res.
+- **No fem servir galetes**, ni analítica, ni anuncis, ni res de tercers. No venem ni cedim res.
 - No et demanem correu ni usuari.
 - Des d'«El teu compte» pots **descarregar les teves dades** i **esborrar-ho tot** d'aquest
   dispositiu.
@@ -33,7 +35,7 @@ contacto]].
 - L'idioma que tries, quina casa tenies oberta i que ja has vist l'avís de galetes.
 
 **Al servidor de sincronització** (popdata, del responsable) només hi ha l'imprescindible perquè els
-teus dispositius es trobin, i **res que digui qui ets**:
+teus dispositius es trobin, i **res de sensible**:
 
 - Un identificador aleatori de la teva persona i de cada dispositiu, i la teva clau pública.
 - Els paquets que els teus dispositius envien a d'altres mentre aquests no estan connectats. Van
