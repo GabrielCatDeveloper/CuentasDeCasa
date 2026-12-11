@@ -80,7 +80,7 @@ No es prenen decisions automàtiques sobre tu ni es fan perfils.
 - Si demanes una invitació a la beta per **Telegram**, Telegram tracta les teves dades segons la
   seva pròpia política: el responsable només rep el teu identificador de Telegram per enviar-te la
   invitació.
-- [[PENDIENTE: empresa de alojamiento del servidor y país]], que allotja el servidor de
+- [[PENDIENTE: empresa de alojamiento del servidor]], a Espanya,, que allotja el servidor de
   sincronització com a encarregada del tractament.
 
 ## Quant de temps es conserven
@@ -96,8 +96,8 @@ No es prenen decisions automàtiques sobre tu ni es fan perfils.
 ## Transferències fora de l'Espai Econòmic Europeu
 
 Cap. El servidor de sincronització i l'STUN que connecta els dispositius són del responsable: no es
-fa servir cap servei de tercers (ni de Google ni de ningú) per connectar els teus dispositius.
-[[PENDIENTE: confirmar que el servidor está en el EEE; si no, explicarlo aquí]]
+fa servir cap servei de tercers (ni de Google ni de ningú) per connectar els teus dispositius. El
+servidor és a Espanya.
 
 ## Els teus drets
 

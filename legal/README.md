@@ -50,8 +50,11 @@ mismo sistema de borradores que TesoroPersonal.
    el reparto por ingresos. En casas de dos personas se pueden deducir igualmente (lo dice la
    privacidad). La regla está en la épica L5; si el núcleo no la cumple, el texto deja de ser
    verdad.
-4. **Dónde está popdata** (país del servidor y empresa de hosting). Si está fuera del Espacio
-   Económico Europeo hay que contarlo como transferencia internacional.
+4. **Dónde está popdata**: en **España** (dicho por la persona responsable el 11/12/2026), así que
+   no hay transferencias internacionales. Falta el nombre de la empresa del servidor. Recomendación:
+   un VPS en España mejor que un servidor en casa (la IP de casa no da la dirección, pero abre la
+   red de casa, cambia y se cae con la luz; y el STUN necesita UDP, que no pasa por túneles como
+   Cloudflare, que además es de EE. UU.).
 5. **Telegram**: quien pide una invitación al bot le da a Telegram lo que Telegram ya sabe de él. La
    privacidad lo cuenta; no hay que hacer nada más.
 6. **La edad** se usa para el mínimo (18, o 16 emancipados). Que la emancipación se confirme con un
@@ -102,3 +105,23 @@ más corta) y el registro de actividades.
 - [ ] Rellenar el registro de actividades con Facilita RGPD de la AEPD y guardarlo.
 - [ ] Tener a mano el procedimiento de brechas: si se filtra algo con riesgo, aviso a la AEPD en 72
       h.
+
+## Cuando deje de ser una beta cerrada
+
+Hoy es una **beta cerrada, gratis y sin anuncios**: probablemente sin actividad económica, así que
+la LSSI quizá no aplica y bastan nombre y correo (`[ABOGADO]`). La idea de la persona responsable
+(11/12/2026) para cuando esté terminada: **darse de alta de autónomo**, poner **anuncios** y una
+**versión de pago único** para quitarlos. Eso obliga a revisar, antes de lanzarlo:
+
+- **LSSI**: aviso legal con nombre, **domicilio** y NIF (el domicilio fiscal de autónomo, o una
+  dirección profesional si el abogado lo da por bueno).
+- **Anuncios**: casi todas las redes (AdSense, AdMob…) usan cookies o identificadores y mandan la IP
+  a terceros, a menudo fuera de la UE. Entonces «sin cookies» deja de ser verdad: hace falta un
+  **banner de consentimiento de verdad** (aceptar y rechazar igual de fácil), la lista de terceros y
+  las transferencias en la privacidad. Alternativa más coherente con la app: **anuncios contextuales
+  sin seguimiento**, servidos sin cookies ni datos personales.
+- **Pago único**: condiciones de venta (precio con IVA, desistimiento de 14 días y su excepción para
+  contenido digital con consentimiento expreso), facturas e IVA. Si se vende por Google Play o la
+  App Store, ellos cobran y gestionan el IVA; en la web, hace falta una pasarela de pago (Stripe,
+  Redsys…).
+- **Política de privacidad**: la base legal de los anuncios (consentimiento) y los datos del pago.

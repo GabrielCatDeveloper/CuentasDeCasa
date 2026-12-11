@@ -76,8 +76,8 @@ No se toman decisiones automáticas sobre ti ni se hacen perfiles.
 - **Nadie más.** El servidor de sincronización solo ve paquetes cifrados.
 - Si pides una invitación a la beta por **Telegram**, Telegram trata tus datos según su propia
   política: el responsable solo recibe tu identificador de Telegram para mandarte la invitación.
-- [[PENDIENTE: empresa de alojamiento del servidor y país]], que aloja el servidor de sincronización
-  como encargada del tratamiento.
+- [[PENDIENTE: empresa de alojamiento del servidor]], en España,, que aloja el servidor de
+  sincronización como encargada del tratamiento.
 
 ## Cuánto tiempo se guardan
 
@@ -92,8 +92,8 @@ No se toman decisiones automáticas sobre ti ni se hacen perfiles.
 ## Transferencias fuera del Espacio Económico Europeo
 
 Ninguna. El servidor de sincronización y el STUN que conecta los dispositivos son del responsable:
-no se usa ningún servicio de terceros (ni de Google ni de nadie) para conectar tus dispositivos.
-[[PENDIENTE: confirmar que el servidor está en el EEE; si no, explicarlo aquí]]
+no se usa ningún servicio de terceros (ni de Google ni de nadie) para conectar tus dispositivos. El
+servidor está en España.
 
 ## Tus derechos
 

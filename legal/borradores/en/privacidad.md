@@ -75,7 +75,7 @@ No automated decisions are made about you and no profiles are built.
 - **Nobody else.** The sync server only sees encrypted packages.
 - If you ask for a beta invitation on **Telegram**, Telegram processes your data under its own
   policy: the controller only receives your Telegram ID to send you the invitation.
-- [[PENDIENTE: empresa de alojamiento del servidor y país]], which hosts the sync server as a
+- [[PENDIENTE: empresa de alojamiento del servidor]], in Spain,, which hosts the sync server as a
   processor.
 
 ## How long it is kept
@@ -91,8 +91,7 @@ No automated decisions are made about you and no profiles are built.
 ## Transfers outside the European Economic Area
 
 None. The sync server and the STUN that connects devices are the controller's own: no third-party
-service (not Google's or anyone's) is used to connect your devices. [[PENDIENTE: confirmar que el
-servidor está en el EEE; si no, explicarlo aquí]]
+service (not Google's or anyone's) is used to connect your devices. The server is in Spain.
 
 ## Your rights
 
