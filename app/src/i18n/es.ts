@@ -68,13 +68,13 @@ export const es = {
   "casa.alDia.texto": "No te queda nada por poner en el bote.",
   "casa.miembros": "Miembros",
   "casa.gastos": "Gastos",
-  "casa.reparto": "Reparto",
+  "casa.reparto": "Reparto de los gastos nuevos",
   "casa.reparto.detalle": "Fijos {fijos} · Variables {variables}",
 
-  "reparto.equal": "a partes iguales",
-  "reparto.income": "por ingresos",
-  "reparto.equal.opcion": "A partes iguales",
-  "reparto.income.opcion": "Por ingresos",
+  "reparto.equal": "por porcentajes",
+  "reparto.income": "equitativo",
+  "reparto.equal.opcion": "Por porcentajes",
+  "reparto.income.opcion": "Equitativo (por ingresos)",
 
   "rol.admin": "Admin",
   "rol.editor": "Editor",
@@ -92,6 +92,7 @@ export const es = {
   "editar.variables": "Gastos variables",
   "editar.anadir": "Añadir a alguien",
   "editar.nota": "Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».",
+  "editar.porcentajes": "De momento los porcentajes son iguales para todos. Pronto podréis poner uno distinto a cada persona y cambiar el reparto de cada gasto.",
   "editar.ingresos.aviso": "Con el reparto por ingresos, si se ve lo que paga cada uno se pueden deducir los ingresos de los demás. Pronto podréis elegir «Cada uno ve solo lo suyo».",
   "editar.sinCambios": "No has cambiado nada.",
 

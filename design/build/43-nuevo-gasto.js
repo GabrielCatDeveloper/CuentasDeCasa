@@ -303,7 +303,10 @@ function contenidoNuevoGasto() {
     etiquetaEn(c, 'Texto · Periodo', '¿Cada cuánto?');
     selectorDePeriodoEn(c, 'Selector · Periodo', 'Cada año', PERIODOS);
     campoEn(c, 'Desde', { estado: 'Lleno', valor: 'enero de 2026' });
-    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
+    /* Quién paga y cómo se reparte, en una fila (si no, el formulario no
+     * cabe). Cada gasto elige su reparto (decisión del 11/12/2026); viene
+     * puesto el de la casa para este tipo de gasto. */
+    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables y reparto', 'Todos · Por porcentajes');
     sinAvatar(responsables);
   });
 }
@@ -349,7 +352,10 @@ function contenidoNuevoGastoVariable() {
       .layoutSizingHorizontal = 'FILL';
     etiquetaEn(c, 'Texto · Periodo', '¿Cada cuánto?');
     selectorDePeriodoEn(c, 'Selector · Periodo', 'Cada mes', PERIODOS);
-    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
+    /* Quién paga y cómo se reparte, en una fila (si no, el formulario no
+     * cabe). Cada gasto elige su reparto (decisión del 11/12/2026); viene
+     * puesto el de la casa para este tipo de gasto. */
+    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables y reparto', 'Todos · Equitativo');
     sinAvatar(responsables);
     /* Con el botón de los precios por temporada el formulario es más alto y no
      * cabía entero en el hueco: la fila de «Responsables» quedaba detrás de la
@@ -388,7 +394,10 @@ function contenidoGastoVariablePorTemporadas() {
     );
     etiquetaEn(c, 'Texto · Periodo', '¿Cada cuánto?');
     selectorDePeriodoEn(c, 'Selector · Periodo', 'Cada mes', PERIODOS);
-    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
+    /* Quién paga y cómo se reparte, en una fila (si no, el formulario no
+     * cabe). Cada gasto elige su reparto (decisión del 11/12/2026); viene
+     * puesto el de la casa para este tipo de gasto. */
+    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables y reparto', 'Todos · Equitativo');
     sinAvatar(responsables);
     /* Este formulario es el más largo (dos tarjetas con tres campos cada
      * una): va con 4 px entre cosas (en vez de los 12 de `contenido()`) para
@@ -408,7 +417,10 @@ function contenidoNuevoGastoPuntual() {
     campoEn(c, 'Nombre', { estado: 'Lleno', valor: 'Pintura del salón' });
     campoImporteEn(c, 'Importe', { importe: '180,00 €' });
     campoEn(c, '¿Cuándo?', { estado: 'Lleno', valor: 'diciembre de 2026' });
-    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables', 'Todos');
+    /* Quién paga y cómo se reparte, en una fila (si no, el formulario no
+     * cabe). Cada gasto elige su reparto (decisión del 11/12/2026); viene
+     * puesto el de la casa para este tipo de gasto. */
+    const responsables = filaEn(c, 'Fila · Responsables', 'Simple', 'Responsables y reparto', 'Todos · Por porcentajes');
     sinAvatar(responsables);
     /* El aviso va debajo de la fila: explica por qué aquí no se pregunta cada
      * cuánto se repite. */

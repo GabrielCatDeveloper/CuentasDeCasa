@@ -50,11 +50,12 @@ El responsable **no guarda ni puede ver** tu nombre, tu edad, tus ingresos ni na
 - **Para que la app funcione**: apuntar los gastos de tu casa, repartirlos y sincronizarlos entre
   tus dispositivos y los de tu casa. Base: la ejecución del contrato de uso que aceptas al crear la
   cuenta (art. 6.1.b RGPD).
-- **Tus ingresos** sirven solo para repartir por ingresos los gastos de las casas que lo elijan.
-  **No los ve nadie más, ni los admins de tus casas**: solo la app los usa para calcular lo que le
-  toca a cada uno. Van cifrados a los dispositivos de tu casa, porque la app de cada uno los
-  necesita para hacer la cuenta, pero no se los enseña a nadie. El responsable no los ve nunca.
-  [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los ingresos]
+- **Tus ingresos** sirven solo para repartir de forma equitativa (por ingresos) los gastos que se
+  repartan así. **No los ve nadie más, ni los admins de tus casas**: solo la app los usa para
+  calcular lo que le toca a cada uno. Van cifrados a los dispositivos de tu casa, porque la app de
+  cada uno los necesita para hacer la cuenta, pero no se los enseña a nadie. El responsable no los
+  ve nunca. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso para los
+  ingresos]
 - **Tu edad** sirve para comprobar que tienes 18 años, o 16 si estás emancipado o emancipada.
 - **Tu IP** sirve para conectar tus dispositivos y para proteger el servidor de abusos, y se olvida
   al momento. Base: el interés legítimo en que el servicio funcione y sea seguro (art. 6.1.f RGPD).

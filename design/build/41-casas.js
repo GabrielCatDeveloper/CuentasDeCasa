@@ -294,7 +294,7 @@ function contenidoCasa() {
     sinAvatar(miembros);
     const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
     sinAvatar(gastos);
-    const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos a partes iguales · Variables por ingresos');
+    const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos por porcentajes · Variables equitativo');
     sinAvatar(reparto);
   });
 }
@@ -320,7 +320,7 @@ function contenidoCasaAlDia() {
     sinAvatar(miembros);
     const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
     sinAvatar(gastos);
-    const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos a partes iguales · Variables por ingresos');
+    const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos por porcentajes · Variables equitativo');
     sinAvatar(reparto);
   });
 }
@@ -370,11 +370,17 @@ function contenidoMiRolDeBea() {
 function contenidoEditarLaCasa() {
   return contenido('Contenido · Editar la casa', ANCHO_FORMULARIO, (c) => {
     campoEn(c, 'Nombre de la casa', { estado: 'Lleno', valor: 'Piso Gràcia' });
-    etiquetaEn(c, 'Texto · Reparto', 'Reparto');
-    const fijos = filaEn(c, 'Fila · Gastos fijos', 'Simple', 'Gastos fijos', 'A partes iguales');
+    /* El reparto de la casa es el que viene puesto en cada gasto nuevo; cada
+     * gasto lo puede cambiar. «Equitativo» reparte por ingresos (solo la app
+     * los ve); si no, por los porcentajes de la casa, que pueden ser
+     * distintos para cada persona (decisión del 11/12/2026). */
+    etiquetaEn(c, 'Texto · Reparto', 'Reparto de los gastos nuevos');
+    const fijos = filaEn(c, 'Fila · Gastos fijos', 'Simple', 'Gastos fijos', 'Por porcentajes');
     sinAvatar(fijos);
-    const variables = filaEn(c, 'Fila · Gastos variables', 'Simple', 'Gastos variables', 'Por ingresos');
+    const variables = filaEn(c, 'Fila · Gastos variables', 'Simple', 'Gastos variables', 'Equitativo (por ingresos)');
     sinAvatar(variables);
+    const porcentajes = filaEn(c, 'Fila · Porcentajes', 'Simple', 'Porcentajes', 'Ana 50 % · Bea 25 % · Carlos 25 %');
+    sinAvatar(porcentajes);
     /* Opcional (decisión del 11/12/2026): los ingresos solo los usa la app,
      * pero si se ve lo que paga cada uno se deducen. Con un reparto por
      * ingresos viene encendido; vale para todos, admins incluidos. */

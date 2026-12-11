@@ -67,13 +67,13 @@ export const en: Catalogo = {
   "casa.alDia.texto": "There's nothing left for you to put in the kitty.",
   "casa.miembros": "Members",
   "casa.gastos": "Expenses",
-  "casa.reparto": "Split",
+  "casa.reparto": "Split for new expenses",
   "casa.reparto.detalle": "Fixed {fijos} · Variable {variables}",
 
-  "reparto.equal": "equally",
-  "reparto.income": "by income",
-  "reparto.equal.opcion": "Equally",
-  "reparto.income.opcion": "By income",
+  "reparto.equal": "by percentages",
+  "reparto.income": "fair",
+  "reparto.equal.opcion": "By percentages",
+  "reparto.income.opcion": "Fair (by income)",
 
   "rol.admin": "Admin",
   "rol.editor": "Editor",
@@ -91,6 +91,7 @@ export const en: Catalogo = {
   "editar.variables": "Variable expenses",
   "editar.anadir": "Add someone",
   "editar.nota": "To change someone's role or remove them from the home, tap their name in “Members”.",
+  "editar.porcentajes": "For now everyone has the same percentage. Soon you'll be able to give each person a different one and change the split of each expense.",
   "editar.ingresos.aviso": "When splitting by income, if everyone can see what each person pays, others' income can be worked out. Soon you'll be able to choose “Everyone only sees their own”.",
   "editar.sinCambios": "You haven't changed anything.",
 

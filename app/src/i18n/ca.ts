@@ -67,13 +67,13 @@ export const ca: Catalogo = {
   "casa.alDia.texto": "No et queda res per posar al pot.",
   "casa.miembros": "Membres",
   "casa.gastos": "Despeses",
-  "casa.reparto": "Repartiment",
+  "casa.reparto": "Repartiment de les despeses noves",
   "casa.reparto.detalle": "Fixes {fijos} · Variables {variables}",
 
-  "reparto.equal": "a parts iguals",
-  "reparto.income": "per ingressos",
-  "reparto.equal.opcion": "A parts iguals",
-  "reparto.income.opcion": "Per ingressos",
+  "reparto.equal": "per percentatges",
+  "reparto.income": "equitatiu",
+  "reparto.equal.opcion": "Per percentatges",
+  "reparto.income.opcion": "Equitatiu (per ingressos)",
 
   "rol.admin": "Admin",
   "rol.editor": "Editor",
@@ -91,6 +91,7 @@ export const ca: Catalogo = {
   "editar.variables": "Despeses variables",
   "editar.anadir": "Afegir algú",
   "editar.nota": "Per canviar el rol d'algú o treure'l de la casa, prem el seu nom a «Membres».",
+  "editar.porcentajes": "De moment els percentatges són iguals per a tothom. Aviat podreu posar-ne un de diferent a cada persona i canviar el repartiment de cada despesa.",
   "editar.ingresos.aviso": "Amb el repartiment per ingressos, si es veu el que paga cadascú es poden deduir els ingressos dels altres. Aviat podreu triar «Cadascú veu només el seu».",
   "editar.sinCambios": "No has canviat res.",
 

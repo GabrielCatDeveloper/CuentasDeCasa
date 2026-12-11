@@ -82,7 +82,7 @@ function contenidoCasaConSaldos() {
       'Fila · Reparto',
       'Simple',
       'Reparto',
-      'Fijos a partes iguales · Variables por ingresos',
+      'Fijos por porcentajes · Variables equitativo',
     );
     sinAvatar(reparto);
   });
