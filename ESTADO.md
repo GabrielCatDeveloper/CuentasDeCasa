@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 10:59_
+_Actualizado: 11/12/26, 11:15_
 
-**Tareas:** 161 de 175 hechas (92 %).
-**Ahora:** L5.4 — Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa (en_curso, paso ejecutar).
+**Tareas:** 162 de 175 hechas (93 %).
+**Ahora:** L5.5 — Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 10:59_
 
 ### Cola
 
-- L5.5 — Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto _(depende de L5.4)_
 - L5.6 — Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro) _(depende de L5.1)_
 - L5.7 — Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa) _(depende de L5.6)_
 - L5.8 — Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente _(depende de L5.6 L5.7)_
@@ -38,6 +37,7 @@ _Actualizado: 11/12/26, 10:59_
 
 ### Últimos commits
 
+- `395ab4b` feat(L5.4): Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa
 - `4a426fe` feat(L5.3): Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa
 - `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
 - `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
@@ -45,7 +45,6 @@ _Actualizado: 11/12/26, 10:59_
 - `a546267` feat(L4.11): Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados
 - `7116913` feat(L4.10): Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas)
 - `678624b` tasks(L4.10): el seq es por dispositivo: dos dispositivos de la misma persona no se pisan
-- `dc8e393` feat(L4.9): El README del núcleo con el dinero de la casa en local, y el ESTADO al día
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 11/12/26, 10:59_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.5 (11/12/26): cerrados `core/src/local/domain/own-only.ts` (`OwnOnly`, `defaultOwnOnly`, `ownOnlyAfterSplitChange`, `visibleTo` y `visibleToDecider`) y `core/tests/local_own_only_logica_test.ts` (dos tests sin servidor), con el export en `core/mod.ts`
+  · el mínimo decidido: con la opción encendida cada uno ve solo lo suyo (los admins también), lo pendiente de cualquiera lo ve quien lo confirma y lo suyo siempre; sin la opción se ve todo, también lo ya decidido
+  · `make check` y `make test` en verde (405 tests) y el criterio entero con 0; por mutación (el valor por defecto, lo explícito, el "shares" que no toca, el "income" que enciende, lo ajeno y lo pendiente) los tests se ponen en rojo; dudas: dónde vive `ownOnly` (el estado de la casa y el suceso) es de L5.13 y el filtro del `LocalClient` es de L5.14
 
 - L5.4 (11/12/26): cerrados `core/src/local/domain/income.ts` (los ingresos de cada persona cifrados con la clave de la casa, el AAD `cdc-income-v1|<casa>|<persona>` y los pesos del reparto por ingresos) y `core/tests/local_income_logica_test.ts` (tres tests sin servidor), con el export en `core/mod.ts`
   · `make check` y `make test` en verde (403 tests) y el criterio entero con 0; por mutación (el filtro de participantes, el `works`, el "todos 1", el JSON canónico, la validación del contenido, el AAD y el `catch`) los tests se ponen en rojo

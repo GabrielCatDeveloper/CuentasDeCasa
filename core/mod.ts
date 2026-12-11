@@ -52,6 +52,8 @@ export * from "./src/local/domain/charge-weights.ts";
 // El export del módulo de los ingresos de la casa (L5.4): los ingresos
 // cifrados con la clave de la casa y los pesos del reparto por ingresos.
 export * from "./src/local/domain/income.ts";
+// El export del módulo de la opción de la casa «cada uno ve solo lo suyo» (L5.5).
+export * from "./src/local/domain/own-only.ts";
 // El export del módulo de los periodos (L4.1).
 export * from "./src/local/domain/period.ts";
 // La `Frequency` de los periodos (la de los gastos que se repiten) y la del servidor
