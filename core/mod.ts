@@ -109,6 +109,15 @@ export * from "./src/local/payments.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/popdata.ts";
 export * from "./src/local/popdata.ts";
+// El export del módulo de la cuota del mes y el modo de excedente (L5.8): lo
+// que le toca poner a cada persona y qué quiere hacer cada una con lo que le
+// sobra.
+export * from "./src/local/quota.ts";
+// El `surplusOf` de la cuota (L5.8: el modo de excedente de cada persona) y el
+// `surplusOf` del plan (lo que sobra de un variable) se llaman igual: el
+// export explícito manda sobre el `export *`, así que desde aquí sale el de la
+// cuota.
+export { surplusOf } from "./src/local/quota.ts";
 // El export del módulo de las compras de la casa (L4.5): el cargo suelto y su
 // pago, en un paso.
 export * from "./src/local/purchases.ts";

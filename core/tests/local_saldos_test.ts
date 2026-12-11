@@ -782,6 +782,8 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
         joinedAt: 0,
         isTreasurer: false,
         participates: true,
+        // El modo de excedente (L5.8): el de por defecto.
+        surplus: "carry",
         pendingDemotion: null,
       },
     },

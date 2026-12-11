@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 12:38_
+_Actualizado: 11/12/26, 13:23_
 
-**Tareas:** 164 de 175 hechas (94 %).
-**Ahora:** L5.7 — Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa) (en_curso, paso ejecutar).
+**Tareas:** 165 de 175 hechas (94 %).
+**Ahora:** L5.8 — Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 12:38_
 
 ### Cola
 
-- L5.8 — Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente _(depende de L5.6 L5.7)_
 - L5.9 — Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes _(depende de L5.8)_
 - L5.10 — Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos _(depende de L5.9)_
 - L5.11 — Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa _(depende de L5.8)_
@@ -35,6 +34,7 @@ _Actualizado: 11/12/26, 12:38_
 
 ### Últimos commits
 
+- `dd1908f` feat(L5.7): Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa)
 - `6d2357d` feat(L5.6): Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro)
 - `e07da08` feat(L5.5): Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto
 - `395ab4b` feat(L5.4): Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa
@@ -42,7 +42,6 @@ _Actualizado: 11/12/26, 12:38_
 - `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
 - `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
 - `df8533b` plan(L5): Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
-- `a546267` feat(L4.11): Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 11/12/26, 12:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.8 (11/12/26): cerrados `core/src/local/quota.ts` (`houseQuota` y `surplusOf`) y `core/tests/local_cuota_test.ts` (los tres tests sin servidor); `HouseMember` gana `surplus` y `foldHouse` pliega el suceso `member_surplus_changed` (solo la propia persona; `not_member`, `validation` y `noop`)
+  · corrección del revisor aplicada: el test cubre ahora el cargo **aplazado** (en su mes no hay nada previsto y en el mes efectivo está la parte de cada uno) y el **pago de bolsillo pendiente** (no baja lo que falta): las dos mutaciones que se colaban ya rompen el test
+  · `make check` y `make test` en verde (414 tests) y el criterio entero con 0; el brief se contradice en dos cifras de la verificación y he seguido el Contrato (las reglas del servidor, `cuotaDeLaCasa`): con el cargo de marzo pagado lo previsto es 0 (un cargo pagado ya no es previsto), así que el `dueCents` es 3000 y no 6000; y con el cargo de enero previsto y 1000 aportados el crédito es 1000 (solo lo pagado es deuda), no 0; dudas: el `surplusOf` de la cuota choca con el de `core/src/plan.ts` (lo resuelve un export explícito en `core/mod.ts`, como el `Account` de L2.5) y el campo `surplus` obligatorio me ha obligado a añadirlo al miembro que construye a mano `core/tests/local_saldos_test.ts`
 
 - L5.7 (11/12/26): cerrados `core/src/local/name-corrections.ts` (el reductor: pedir, aprobar y rechazar, con los rechazos `correction_pending`, `correction_not_pending`, `correction_not_found` y `own_correction`) y `core/tests/local_correcciones_test.ts` (los tres tests sin servidor), con `expenseOut` y `chargeOut` enseñando la corrección pendiente
   · al aprobar una corrección de un gasto cambian de nombre solo los cargos pagados de ese gasto (los previstos y los saltados no se mueven); al aprobar una de un cargo cambia ese cargo; al rechazar no cambia ningún nombre

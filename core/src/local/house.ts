@@ -9,7 +9,7 @@
 // `at` del evento y el `now` de la consulta.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
-import { type SplitMode } from "../types.ts";
+import { type SplitMode, type SurplusMode } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type SealedBox, sealForPerson } from "./sealedbox.ts";
@@ -35,6 +35,13 @@ export interface HouseMember {
   isTreasurer: boolean;
   /** Si participa en el reparto de la casa. */
   participates: boolean;
+  /**
+   * Su modo de excedente: qué quiere hacer con lo que le sobra.
+   *
+   * `"carry"`: que se lo compensen el mes siguiente. `"refund"`: que se lo
+   * devuelvan del bote. Es de **cada persona** (lo elige ella).
+   */
+  surplus: SurplusMode;
   /**
    * La baja de admin **programada**, si la hay: a qué rol baja y desde cuándo.
    *
@@ -143,6 +150,8 @@ export function foldHouse(book: Book): HouseState {
           // En el servidor, quien crea la casa es su tesorero.
           isTreasurer: true,
           participates: true,
+          // El modo de excedente de por defecto: que se lo compensen.
+          surplus: "carry",
           pendingDemotion: null,
         };
         return {
@@ -293,6 +302,25 @@ export function foldHouse(book: Book): HouseState {
           members: { ...estado.members, [persona]: { ...miembro, participates: participa } },
         };
       }
+      case "member_surplus_changed": {
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        // El modo de excedente es de cada persona: solo ella cambia el suyo
+        // (en el servidor, la ruta es la de "quien llama": `PUT
+        // /houses/:houseId/me/surplus`).
+        if (persona !== evento.author) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        const mode = surplusDe(evento.data, "mode");
+        if (mode === null) throw new Rejected("validation");
+        // El modo ya era ese: el cambio no tiene efecto (lo mismo hecho dos
+        // veces).
+        if (miembro.surplus === mode) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, surplus: mode } },
+        };
+      }
       case "house_renamed": {
         // Solo un admin cambia el nombre de la casa.
         const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
@@ -438,6 +466,12 @@ export function canEmit(
       if (!Object.hasOwn(state.members, author)) return "not_member";
       // La casa necesita al menos un admin: el único no se puede ir.
       return esLaUnicaAdmin(state, persona) ? "last_admin" : true;
+    }
+    case "member_surplus_changed": {
+      const persona = personaDe(data);
+      if (persona === null) return "not_member";
+      // El modo de excedente es de cada persona: solo ella cambia el suyo.
+      return author === persona ? true : "not_member";
     }
     case "member_role_changed":
     case "member_treasurer_changed":
@@ -593,6 +627,8 @@ function conMiembro(estado: HouseState, evento: Event): HouseState {
     // Quien entra no es la tesorera, pero sí participa en el reparto.
     isTreasurer: false,
     participates: true,
+    // El modo de excedente de por defecto: que se lo compensen.
+    surplus: "carry",
     pendingDemotion: null,
   };
   return { ...estado, members: { ...estado.members, [persona]: miembro } };
@@ -671,6 +707,18 @@ function numeroDe(data: Record<string, unknown>, campo: string): number | null {
 function modoDe(data: Record<string, unknown>, campo: string): SplitMode | null {
   const valor: unknown = Reflect.get(data, campo);
   if (valor === "shares" || valor === "income") return valor;
+  return null;
+}
+
+/**
+ * El modo de excedente de los datos de un evento, o `null` si no vale.
+ *
+ * Va aparte de `modoDe`: el modo de excedente (`"carry"` o `"refund"`) no es un
+ * modo de reparto.
+ */
+function surplusDe(data: Record<string, unknown>, campo: string): SurplusMode | null {
+  const valor: unknown = Reflect.get(data, campo);
+  if (valor === "carry" || valor === "refund") return valor;
   return null;
 }
 
