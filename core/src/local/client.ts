@@ -12,14 +12,25 @@
 // (`now`) y el aleatorio (`random`). Sin `popdata` el cliente funciona igual,
 // pero no manda nada a los demás dispositivos.
 //
-// Lo que **no** tiene sentido en local no existe aquí: no hay `houses.quota`
-// (la cuota del mes es de L5), ni `members.setSurplus` (el modo de excedente
-// es de L5), ni `houses.remove` (la casa es un libro que se queda en los
-// dispositivos de sus miembros) ni `members.add` (quien entra, entra con su
-// **código de persona**: `members.addByPersonCode`).
+// Lo que **no** tiene sentido en local no existe aquí: no hay `houses.remove`
+// (la casa es un libro que se queda en los dispositivos de sus miembros) ni
+// `members.add` (quien entra, entra con su **código de persona**:
+// `members.addByPersonCode`).
+//
+// Lo de L5 (lo previsto y lo pagado) también está: no pagar un cargo,
+// aplazarlo, corregir el nombre de lo pagado, la cuota del mes, el modo de
+// excedente, las devoluciones, las reservas del bote y el plan de pagos.
+import { type SkipScope } from "../charges.ts";
 import { ApiError } from "../errors.ts";
 import { type ExpenseInput } from "../expenses.ts";
+import { formatCents } from "../money.ts";
 import { periodOf } from "../period.ts";
+import { type RefundInput } from "../refunds.ts";
+import {
+  type ReserveDepositInput,
+  type ReserveEmergencyInput,
+  type ReserveInput,
+} from "../reserves.ts";
 import type {
   Balance,
   Category,
@@ -29,6 +40,8 @@ import type {
   Expense,
   ExpensePayment,
   ExpensePaymentInput,
+  ExpenseSeason,
+  ExpenseSplit,
   ExpenseStatusOut,
   Frequency,
   House,
@@ -36,12 +49,18 @@ import type {
   HouseInviteCreated,
   Member,
   Month,
+  NameCorrection,
+  PaymentPlan,
   PaymentStatus,
   PersonBalance,
   Purchase,
   PurchaseInput,
+  Quota,
+  Refund,
+  Reserve,
   Role,
   SplitMode,
+  SurplusMode,
 } from "../types.ts";
 import {
   type BalanceState,
@@ -81,6 +100,9 @@ import {
   type ExpenseState,
   foldExpenses,
 } from "./expenses.ts";
+import { defaultOwnOnly, ownOnlyAfterSplitChange } from "./domain/own-only.ts";
+import { installmentsTotal } from "./domain/plan-pago.ts";
+import { validateShares } from "./domain/shares.ts";
 import {
   applyDueDemotions,
   demotionDate,
@@ -107,13 +129,24 @@ import {
   revokeInvite,
 } from "./join.ts";
 import { createMailbox, type Mailbox, type MailboxBook, type MailboxBooks } from "./mailbox.ts";
+import {
+  foldNameCorrections,
+  nameCorrectionOut,
+  type NameCorrectionState,
+} from "./name-corrections.ts";
+import {
+  foldPaymentPlans,
+  type HousePaymentPlan,
+  paymentPlanOut,
+  type PaymentPlanState,
+  paymentPlanVigente,
+} from "./payment-plans.ts";
 import { foldPayments, paymentOut, type PaymentState } from "./payments.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
-import { emptyRefundState } from "./refunds.ts";
-// Las reservas todavía no se pliegan en el cliente (es de L5.13): no hay nada
-// apartado en el bote.
-import { emptyReserveState } from "./reserves.ts";
+import { houseQuota } from "./quota.ts";
+import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
+import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
 
 /** El cliente local: la API sobre el libro de la casa. */
@@ -140,6 +173,14 @@ export interface LocalClient {
   readonly history: LocalHistoryApi;
   /** Los dispositivos: los tuyos y los de la casa. */
   readonly devices: LocalDevicesApi;
+  /** La cuota de la casa: lo que le toca poner a cada persona. */
+  readonly quota: LocalQuotaApi;
+  /** Las correcciones del nombre de lo pagado. */
+  readonly nameCorrections: LocalNameCorrectionsApi;
+  /** Las devoluciones de la casa. */
+  readonly refunds: LocalRefundsApi;
+  /** Las reservas del bote. */
+  readonly reserves: LocalReservesApi;
   /**
    * Descarta un grupo de posibles duplicados (los cambios **no** son
    * repetidos).
@@ -148,6 +189,53 @@ export interface LocalClient {
    * visto): nadie más se entera.
    */
   dismissDuplicate(ids: string[]): Promise<void>;
+}
+
+/** La cuota de la casa, en local. */
+export interface LocalQuotaApi {
+  /** Lo que le toca poner a cada persona en un mes (el mes en curso, si no viene). */
+  get(houseId: string, period?: string): Promise<Quota>;
+}
+
+/** Las correcciones de nombre de lo pagado, en local. */
+export interface LocalNameCorrectionsApi {
+  /** Las correcciones de la casa (con filtro). */
+  list(
+    houseId: string,
+    filter?: { status?: "pending" | "approved" | "rejected" },
+  ): Promise<NameCorrection[]>;
+  /** La aprueba (otra persona de la casa). */
+  approve(houseId: string, correctionId: string): Promise<NameCorrection>;
+  /** La rechaza (incluso quien la pidió). */
+  reject(houseId: string, correctionId: string): Promise<NameCorrection>;
+}
+
+/** Las devoluciones de la casa, en local. */
+export interface LocalRefundsApi {
+  /** Registra una devolución (el tesorero). */
+  create(houseId: string, input: RefundInput): Promise<Refund>;
+  /** Las devoluciones de la casa (de la más reciente a la más antigua). */
+  list(houseId: string): Promise<Refund[]>;
+}
+
+/** Las reservas del bote, en local. */
+export interface LocalReservesApi {
+  /** Las reservas de la casa. */
+  list(houseId: string): Promise<Reserve[]>;
+  /** Crea una reserva. */
+  create(houseId: string, input: ReserveInput): Promise<Reserve>;
+  /** Cambia el nombre o el objetivo. */
+  update(
+    houseId: string,
+    reserveId: string,
+    patch: { name?: string; targetCents?: number },
+  ): Promise<Reserve>;
+  /** Borra la reserva (si no tiene dinero ni nada por reponer). */
+  remove(houseId: string, reserveId: string): Promise<void>;
+  /** Aparta dinero en la reserva. */
+  deposit(houseId: string, reserveId: string, input: ReserveDepositInput): Promise<Reserve>;
+  /** Saca dinero para una emergencia. */
+  emergency(houseId: string, reserveId: string, input: ReserveEmergencyInput): Promise<Reserve>;
 }
 
 /**
@@ -198,10 +286,20 @@ export interface LocalHousesApi {
   /** Cambia el nombre o el modo de reparto. */
   update(
     houseId: string,
-    patch: { name?: string; fixedSplit?: SplitMode; variableSplit?: SplitMode },
+    patch: {
+      name?: string;
+      fixedSplit?: SplitMode;
+      variableSplit?: SplitMode;
+      /** Los porcentajes de la casa (el modo "shares"): enteros que suman 100. */
+      shares?: { userId: string; percent: number }[];
+      /** La opción «cada uno ve solo lo suyo». */
+      ownOnly?: boolean;
+    },
   ): Promise<House>;
   /** Entra en una casa con el código de una invitación. */
   join(code: string): Promise<Member>;
+  /** Los planes de pagos de la casa (los vigentes). */
+  paymentPlans(houseId: string): Promise<PaymentPlan[]>;
 }
 
 /** Los miembros de una casa, en local. */
@@ -230,6 +328,18 @@ export interface LocalMembersApi {
   leave(houseId: string): Promise<Member | null>;
   /** Cancela la baja de admin pendiente: vuelve el miembro a su rol de antes. */
   cancelDemotion(houseId: string, userId: string): Promise<Member>;
+  /** Cambia el modo de excedente de quien llama. */
+  setSurplus(houseId: string, mode: SurplusMode): Promise<Member>;
+  /** El plan de pagos de una persona (null si no tiene). */
+  paymentPlan(houseId: string, userId: string): Promise<PaymentPlan | null>;
+  /** Pone un plan de pagos a una persona (un admin). */
+  setPaymentPlan(
+    houseId: string,
+    userId: string,
+    installments: { amountCents: number; dueOn: string }[],
+  ): Promise<PaymentPlan>;
+  /** Cancela el plan de pagos de una persona (un admin). */
+  cancelPaymentPlan(houseId: string, userId: string): Promise<void>;
 }
 
 /** El catálogo de gastos de una casa, en local. */
@@ -239,7 +349,15 @@ export interface LocalExpensesApi {
   /** Un gasto. */
   get(houseId: string, expenseId: string): Promise<Expense>;
   /** Crea un gasto. */
-  create(houseId: string, input: ExpenseInput): Promise<Expense>;
+  create(
+    houseId: string,
+    input: ExpenseInput & {
+      /** Las temporadas de precios (solo las tienen los `variable`). */
+      seasons?: ExpenseSeason[];
+      /** Cómo se reparte este gasto (si no viene, el de por defecto de la casa). */
+      split?: ExpenseSplit;
+    },
+  ): Promise<Expense>;
   /** Cambia un gasto. */
   update(
     houseId: string,
@@ -253,6 +371,12 @@ export interface LocalExpensesApi {
       responsibles?: string[] | null;
       estimateMinCents?: number | null;
       estimateMaxCents?: number | null;
+      /** Las temporadas de precios: la lista sustituye la entera; `[]` las quita. */
+      seasons?: ExpenseSeason[];
+      /** Cómo se reparte este gasto. */
+      split?: ExpenseSplit;
+      /** Pedir la corrección del nombre de lo pagado (con un `name` nuevo). */
+      correctPaid?: boolean;
     },
   ): Promise<Expense>;
   /** Borra un gasto. */
@@ -296,6 +420,14 @@ export interface LocalChargesApi {
   ): Promise<Charge[]>;
   /** Un cargo. */
   get(houseId: string, chargeId: string): Promise<Charge>;
+  /** No pagar el cargo (y volver a preverlo). */
+  skip(houseId: string, chargeId: string, scope: SkipScope): Promise<Charge>;
+  /** Volver a prever un cargo. */
+  unskip(houseId: string, chargeId: string): Promise<Charge>;
+  /** Aplazar el cargo a otro mes. */
+  postpone(houseId: string, chargeId: string, toPeriod: string): Promise<Charge>;
+  /** Quitarle el aplazamiento al cargo. */
+  unpostpone(houseId: string, chargeId: string): Promise<Charge>;
 }
 
 /** Las aportaciones al bote, en local. */
@@ -583,6 +715,10 @@ export function createLocalClient(options: {
     casa.aportaciones = plegado.aportaciones;
     casa.pagos = plegado.pagos;
     casa.compras = plegado.compras;
+    casa.devoluciones = plegado.devoluciones;
+    casa.reservas = plegado.reservas;
+    casa.planes = plegado.planes;
+    casa.correcciones = plegado.correcciones;
     casa.saldos = plegado.saldos;
     await store.saveEvents(casa.libro.name, casa.libro.all());
     await mandaElLibro(casa);
@@ -786,8 +922,8 @@ export function createLocalClient(options: {
         ? null
         : { to: baja.to, effectiveAt: new Date(baja.effectiveAt).toISOString() },
       demotionRequestedBy: baja === null ? null : quienPidioLaBaja(estado, baja.requestedBy),
-      // El modo de excedente es de L5: en local es el de por defecto.
-      surplus: "carry",
+      // El modo de excedente es de cada persona (lo elige ella).
+      surplus: miembro.surplus,
     };
   }
 
@@ -889,6 +1025,20 @@ export function createLocalClient(options: {
         if (patch.variableSplit !== undefined) data.variableSplit = patch.variableSplit;
         eventos.push({ kind: "house_split_changed", data });
       }
+      // Los porcentajes de la casa: se comprueban antes de escribir (los que no
+      // valen no se guardan).
+      if (patch.shares !== undefined) {
+        eventos.push({
+          kind: "house_shares_changed",
+          data: { shares: porcentajesDe(casa, patch.shares) },
+        });
+      }
+      // La opción «cada uno ve solo lo suyo»: manda lo que puso el admin; si no
+      // dijo nada, se enciende con el reparto por ingresos.
+      const ownOnly = valorDeOwnOnly(patch);
+      if (ownOnly !== null) {
+        eventos.push({ kind: "house_own_only_changed", data: { ownOnly } });
+      }
       if (eventos.length === 0) {
         throw errorDe("validation", [{ field: "", message: "no hay nada que cambiar" }]);
       }
@@ -935,6 +1085,19 @@ export function createLocalClient(options: {
         demotionRequestedBy: null,
         surplus: "carry",
       };
+    },
+    paymentPlans: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // Los planes **vigentes**: los que no están cancelados ni cubiertos
+      // enteros (como en el servidor).
+      const planes = Object.values(casa.planes.plans)
+        .filter((plan) => plan.cancelledAt === null && loPuestoDe(casa, plan) < plan.totalCents)
+        // Del más antiguo al más reciente (como el servidor).
+        .sort((a, b) => a.createdAt - b.createdAt);
+      const hoy = diaDeLaCasa(reloj());
+      return planes.map((plan) => paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), hoy));
     },
   };
 
@@ -1094,6 +1257,85 @@ export function createLocalClient(options: {
       if (actualizado === undefined) throw errorDe("member_not_found");
       return memberOut(actualizado, casa.estado);
     },
+    setSurplus: async (houseId, mode) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // El modo de excedente es de cada persona: solo ella cambia el suyo.
+      if (mode !== "carry" && mode !== "refund") throw errorDe("validation");
+      await escribe(casa, reloj(), [{
+        kind: "member_surplus_changed",
+        data: { personId: persona.personId, mode },
+      }]);
+      const yo = casa.estado.members[persona.personId];
+      if (yo === undefined) throw errorDe("not_found");
+      return memberOut(yo, casa.estado);
+    },
+    paymentPlan: async (houseId, userId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // La persona tiene que estar en la casa: si no, su plan no existe.
+      if (casa.estado.members[userId] === undefined) throw errorDe("member_not_found");
+      const yo = casa.estado.members[persona.personId];
+      // El plan de una persona solo lo ven los admins de la casa y ella misma.
+      if (yo.role !== "admin" && persona.personId !== userId) throw errorDe("forbidden");
+      const plan = planVigenteDe(casa, userId);
+      // Sin plan vigente no hay nada que devolver (no es un error).
+      if (plan === null) return null;
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+    },
+    setPaymentPlan: async (houseId, userId, installments) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // La persona tiene que estar en la casa: si no, su plan no existe.
+      if (casa.estado.members[userId] === undefined) throw errorDe("member_not_found");
+      // Lo que tiene que poner es su cuota del mes en curso: el plan no cambia
+      // ninguna cuenta, solo dice cómo se paga esa deuda.
+      const cuota = houseQuota(
+        casa.estado,
+        casa.cargos,
+        casa.saldos,
+        periodOf(new Date(reloj())),
+        reloj(),
+      );
+      const linea = cuota.people.find((persona) => persona.userId === userId);
+      const totalCents = linea?.dueCents ?? 0;
+      if (totalCents <= 0) throw errorDe("nothing_due");
+      // Los plazos tienen que sumar lo que la persona tiene que poner.
+      if (installmentsTotal(installments) !== totalCents) {
+        throw errorDe("installments_total", undefined, totalCents);
+      }
+      const planId = uuidDe(aleatorio);
+      await escribe(casa, reloj(), [{
+        kind: "payment_plan_created",
+        data: {
+          planId,
+          userId,
+          totalCents,
+          installments: installments.map((plazo) => ({
+            amountCents: plazo.amountCents,
+            dueOn: plazo.dueOn,
+          })),
+        },
+      }]);
+      const plan = casa.planes.plans[planId];
+      if (plan === undefined) throw errorDe("payment_plan_not_found");
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+    },
+    cancelPaymentPlan: async (houseId, userId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // Sin plan vigente no se puede cancelar nada.
+      const plan = planVigenteDe(casa, userId);
+      if (plan === null) throw errorDe("payment_plan_not_found");
+      await escribe(casa, reloj(), [{
+        kind: "payment_plan_cancelled",
+        data: { planId: plan.planId },
+      }]);
+    },
   };
 
   const expenses: LocalExpensesApi = {
@@ -1112,7 +1354,7 @@ export function createLocalClient(options: {
         ORDEN_CATEGORIAS[a.category] - ORDEN_CATEGORIAS[b.category] ||
         (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
       );
-      return gastos.map((gasto) => expenseOut(gasto, casa.estado));
+      return gastos.map((gasto) => expenseOut(gasto, casa.estado, casa.correcciones));
     },
     get: async (houseId, expenseId) => {
       const persona = await exigePersona();
@@ -1120,7 +1362,7 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const gasto = casa.gastos.expenses[expenseId];
       if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      return expenseOut(gasto, casa.estado, casa.correcciones);
     },
     create: async (houseId, input) => {
       const persona = await exigePersona();
@@ -1144,16 +1386,23 @@ export function createLocalClient(options: {
       if (input.responsibles !== undefined) data.responsibles = input.responsibles;
       if (input.estimateMinCents !== undefined) data.estimateMinCents = input.estimateMinCents;
       if (input.estimateMaxCents !== undefined) data.estimateMaxCents = input.estimateMaxCents;
+      // Las temporadas de precios (solo las tienen los `variable`).
+      if (input.seasons !== undefined) data.seasons = input.seasons;
+      // El reparto del gasto: el que viene o, si no, el de por defecto de la
+      // casa (los `assigned` llevan sus propios pesos, así que van por
+      // porcentajes).
+      data.split = splitDe(casa, input.category, input.split);
       await escribe(casa, reloj(), [{ kind: "expense_created", data }]);
       const gasto = casa.gastos.expenses[expenseId];
       if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      return expenseOut(gasto, casa.estado, casa.correcciones);
     },
     update: async (houseId, expenseId, patch) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
-      if (casa.gastos.expenses[expenseId] === undefined) throw errorDe("expense_not_found");
+      const gasto = casa.gastos.expenses[expenseId];
+      if (gasto === undefined) throw errorDe("expense_not_found");
       const data: Record<string, unknown> = { expenseId };
       if (patch.name !== undefined) data.name = patch.name;
       if (patch.amountCents !== undefined) data.amountCents = patch.amountCents;
@@ -1163,10 +1412,40 @@ export function createLocalClient(options: {
       if (patch.responsibles !== undefined) data.responsibles = patch.responsibles;
       if (patch.estimateMinCents !== undefined) data.estimateMinCents = patch.estimateMinCents;
       if (patch.estimateMaxCents !== undefined) data.estimateMaxCents = patch.estimateMaxCents;
-      await escribe(casa, reloj(), [{ kind: "expense_updated", data }]);
-      const gasto = casa.gastos.expenses[expenseId];
-      if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      // Las temporadas: si vienen, sustituyen la lista entera (con `[]` se
+      // quitan todas); si no vienen, el gasto se queda con las que tenía.
+      if (patch.seasons !== undefined) data.seasons = patch.seasons;
+      // El reparto del gasto: si viene, cambia; si no, el gasto se queda con
+      // el que tenía.
+      if (patch.split !== undefined) data.split = splitDe(casa, gasto.category, patch.split);
+      const eventos: { kind: string; data: Record<string, unknown> }[] = [
+        { kind: "expense_updated", data },
+      ];
+      // Lo pagado no cambia su nombre solo (regla 12): si el gasto tiene cargos
+      // pagados, el nombre nuevo de esos cargos lo tiene que aprobar otra
+      // persona de la casa.
+      if (patch.correctPaid === true && patch.name !== undefined) {
+        const pagados = Object.values(casa.cargos.charges).filter((cargo) =>
+          cargo.expenseId === expenseId && cargo.status === "paid"
+        );
+        if (pagados.length > 0) {
+          eventos.push({
+            kind: "name_correction_requested",
+            data: {
+              correctionId: uuidDe(aleatorio),
+              target: "expense",
+              expenseId,
+              chargeId: null,
+              oldName: gasto.name,
+              newName: patch.name,
+            },
+          });
+        }
+      }
+      await escribe(casa, reloj(), eventos);
+      const actualizado = casa.gastos.expenses[expenseId];
+      if (actualizado === undefined) throw errorDe("expense_not_found");
+      return expenseOut(actualizado, casa.estado, casa.correcciones);
     },
     remove: async (houseId, expenseId) => {
       const persona = await exigePersona();
@@ -1302,7 +1581,7 @@ export function createLocalClient(options: {
           ? 1
           : 0
       );
-      return cargos.map((cargo) => chargeOut(cargo, casa.estado));
+      return cargos.map((cargo) => chargeOut(cargo, casa.estado, casa.correcciones));
     },
     get: async (houseId, chargeId) => {
       const persona = await exigePersona();
@@ -1310,7 +1589,62 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const cargo = casa.cargos.charges[chargeId];
       if (cargo === undefined) throw errorDe("charge_not_found");
-      return chargeOut(cargo, casa.estado);
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    skip: async (houseId, chargeId, scope) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_skipped",
+        data: { chargeId, scope },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    unskip: async (houseId, chargeId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_unskipped",
+        data: { chargeId },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    postpone: async (houseId, chargeId, toPeriod) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      // El mes tiene que valer: un mes que no vale no es un mes.
+      if (parsePeriod(toPeriod) === null) {
+        throw errorDe("validation", [{
+          field: "toPeriod",
+          message: "el periodo tiene que ser YYYY-MM",
+        }]);
+      }
+      await escribe(casa, reloj(), [{
+        kind: "charge_postponed",
+        data: { chargeId, toPeriod },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    unpostpone: async (houseId, chargeId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_unpostponed",
+        data: { chargeId },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
     },
   };
 
@@ -1535,7 +1869,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      const balance = houseBalance(casa.saldos, emptyReserveState());
+      const balance = houseBalance(casa.saldos, casa.reservas);
       return {
         potCents: balance.potCents,
         potReservedCents: balance.potReservedCents,
@@ -1578,9 +1912,189 @@ export function createLocalClient(options: {
         casa.pagos,
         period,
         casa.estado,
-        // Las devoluciones de la casa son de L5.13: aquí no hay ninguna.
-        emptyRefundState(),
+        casa.devoluciones,
       );
+    },
+  };
+
+  const quota: LocalQuotaApi = {
+    get: async (houseId, period) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // El mes que no viene es el mes en curso.
+      const mes = period ?? periodOf(new Date(reloj()));
+      // Un mes que no vale es un mes que no hay (como en el servidor).
+      if (parsePeriod(mes) === null) throw errorDe("not_found");
+      // Los cargos del mes pedido: se pliegan con el reloj de ese mes (así el
+      // mes pedido tiene sus cargos, aunque todavía no haya llegado).
+      return houseQuota(casa.estado, cargosDelMes(casa, mes), casa.saldos, mes, reloj());
+    },
+  };
+
+  const nameCorrections: LocalNameCorrectionsApi = {
+    list: async (houseId, filter = {}) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const correcciones = Object.values(casa.correcciones.corrections).filter((correccion) =>
+        filter.status === undefined || correccion.status === filter.status
+      );
+      // De la más nueva a la más antigua (como en el servidor).
+      correcciones.sort((a, b) => b.createdAt - a.createdAt);
+      return correcciones.map((correccion) =>
+        nameCorrectionOut(correccion, casa.estado, casa.cargos)
+      );
+    },
+    approve: async (houseId, correctionId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      await escribe(casa, reloj(), [{
+        kind: "name_correction_approved",
+        data: { correctionId },
+      }]);
+      const correccion = casa.correcciones.corrections[correctionId];
+      if (correccion === undefined) throw errorDe("correction_not_found");
+      return nameCorrectionOut(correccion, casa.estado, casa.cargos);
+    },
+    reject: async (houseId, correctionId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      await escribe(casa, reloj(), [{
+        kind: "name_correction_rejected",
+        data: { correctionId },
+      }]);
+      const correccion = casa.correcciones.corrections[correctionId];
+      if (correccion === undefined) throw errorDe("correction_not_found");
+      return nameCorrectionOut(correccion, casa.estado, casa.cargos);
+    },
+  };
+
+  const refunds: LocalRefundsApi = {
+    create: async (houseId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Solo el tesorero devuelve dinero del bote.
+      exigeTesorero(casa);
+      // La devolución es para alguien de la casa.
+      if (casa.estado.members[input.userId] === undefined) throw errorDe("member_not_found");
+      const refundId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        refundId,
+        userId: input.userId,
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      await escribe(casa, reloj(), [{ kind: "refund_created", data }]);
+      const devolucion = casa.devoluciones.refunds[refundId];
+      if (devolucion === undefined) throw errorDe("not_found");
+      return refundOut(devolucion, casa.estado);
+    },
+    list: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const devoluciones = Object.values(casa.devoluciones.refunds);
+      // De la más nueva a la más antigua (como en el servidor).
+      devoluciones.sort((a, b) => b.createdAt - a.createdAt);
+      return devoluciones.map((devolucion) => refundOut(devolucion, casa.estado));
+    },
+  };
+
+  const reserves: LocalReservesApi = {
+    list: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const reservas = Object.values(casa.reservas.reserves);
+      // Por nombre (como en el servidor): la lista se lee como un índice de lo
+      // que se está apartando.
+      reservas.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      return reservas.map((reserva) => reserveOut(reserva, casa.estado));
+    },
+    create: async (houseId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Las reservas las hace el tesorero.
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = { reserveId: uuidDe(aleatorio) };
+      if (input.expenseId !== undefined) {
+        // Con gasto, el nombre y el objetivo salen de él.
+        const gasto = casa.gastos.expenses[input.expenseId];
+        if (gasto === undefined) throw errorDe("expense_not_found");
+        data.expenseId = input.expenseId;
+        data.name = gasto.name;
+        data.targetCents = gasto.amountCents;
+      } else {
+        // Sin gasto, la reserva es libre: necesita nombre e importe.
+        if (input.name === undefined || input.targetCents === undefined) {
+          throw errorDe("validation");
+        }
+        data.name = input.name;
+        data.targetCents = input.targetCents;
+      }
+      const reserveId = textoDe(data, "reserveId");
+      if (reserveId === null) throw errorDe("reserve_not_found");
+      await escribe(casa, reloj(), [{ kind: "reserve_created", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    update: async (houseId, reserveId, patch) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = { reserveId };
+      if (patch.name !== undefined) data.name = patch.name;
+      if (patch.targetCents !== undefined) data.targetCents = patch.targetCents;
+      await escribe(casa, reloj(), [{ kind: "reserve_updated", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    remove: async (houseId, reserveId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      await escribe(casa, reloj(), [{ kind: "reserve_deleted", data: { reserveId } }]);
+    },
+    deposit: async (houseId, reserveId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = {
+        reserveId,
+        movementId: uuidDe(aleatorio),
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      await escribe(casa, reloj(), [{ kind: "reserve_deposit", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    emergency: async (houseId, reserveId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = {
+        reserveId,
+        movementId: uuidDe(aleatorio),
+        amountCents: input.amountCents,
+        note: input.note,
+      };
+      await escribe(casa, reloj(), [{ kind: "reserve_emergency", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
     },
   };
 
@@ -1721,6 +2235,10 @@ export function createLocalClient(options: {
     balances,
     history,
     devices,
+    quota,
+    nameCorrections,
+    refunds,
+    reserves,
     dismissDuplicate,
   };
 }
@@ -1745,6 +2263,14 @@ interface Casa {
   pagos: PaymentState;
   /** El estado de las compras puntuales. */
   compras: PurchaseState;
+  /** El estado de las devoluciones del bote. */
+  devoluciones: RefundState;
+  /** El estado de las reservas del bote. */
+  reservas: ReserveState;
+  /** El estado de los planes de pagos. */
+  planes: PaymentPlanState;
+  /** El estado de las correcciones de nombre de lo pagado. */
+  correcciones: NameCorrectionState;
   /** El estado de los saldos (se calculan, no se guardan). */
   saldos: BalanceState;
   /** Los rechazos del plegado (con el `code` de cada uno). */
@@ -1777,9 +2303,20 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
   const rechazosPagos = libro.rejected.slice();
   const compras = foldPurchases(libro, estado, cargos, pagos);
   const rechazosCompras = libro.rejected.slice();
+  // Las devoluciones del bote: salen de los pagos y las aportaciones.
+  const devoluciones = foldRefunds(libro, estado);
+  const rechazosDevoluciones = libro.rejected.slice();
+  // Las reservas del bote: lo que se aparta para los gastos anuales.
+  const reservas = foldReserves(libro, estado, gastos);
+  const rechazosReservas = libro.rejected.slice();
+  // Los planes de pagos: lo que tiene que poner cada persona, en plazos.
+  const planes = foldPaymentPlans(libro, estado, aportaciones);
+  const rechazosPlanes = libro.rejected.slice();
+  // Las correcciones de nombre de lo pagado.
+  const correcciones = foldNameCorrections(libro, estado, gastos);
+  const rechazosCorrecciones = libro.rejected.slice();
   // Los saldos no se pliegan: se calculan con lo que ya está plegado.
-  // Las devoluciones de la casa son de L5.13: aquí no hay ninguna.
-  const saldos = foldBalances(estado, cargos, aportaciones, pagos, emptyRefundState());
+  const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
   return {
     estado,
     gastos: conResponsabilidades(gastos, libro),
@@ -1787,6 +2324,10 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
     aportaciones,
     pagos,
     compras,
+    devoluciones,
+    reservas,
+    planes,
+    correcciones,
     saldos,
     // Cada plegado vacía los rechazos del libro: se guardan los de todos.
     rechazos: [
@@ -1796,6 +2337,10 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
       ...rechazosAportaciones,
       ...rechazosPagos,
       ...rechazosCompras,
+      ...rechazosDevoluciones,
+      ...rechazosReservas,
+      ...rechazosPlanes,
+      ...rechazosCorrecciones,
     ],
   };
 }
@@ -1817,6 +2362,141 @@ function exigeEditor(casa: Casa): void {
   exigeMiembro(casa);
   const rol = casa.estado.members[casa.persona.personId].role;
   if (rol === "member") throw errorDe("forbidden");
+}
+
+/** Quien pregunta tiene que ser el **tesorero** de la casa. */
+function exigeTesorero(casa: Casa): void {
+  exigeMiembro(casa);
+  if (casa.estado.members[casa.persona.personId].isTreasurer !== true) {
+    throw errorDe("not_treasurer");
+  }
+}
+
+/**
+ * Los cargos de la casa en un mes: se pliegan con el reloj de ese mes (así el
+ * mes pedido tiene sus cargos, aunque sea un mes que todavía no ha llegado).
+ */
+function cargosDelMes(casa: Casa, period: string): ChargeState {
+  const gastos = foldExpenses(casa.libro, casa.estado);
+  return foldCharges(casa.libro, casa.estado, gastos, Date.parse(`${period}-01T12:00:00Z`));
+}
+
+/**
+ * El reparto de un gasto: el que viene, o el de por defecto de la casa (el de
+ * los fijos para los `fixed` y el de los variables para los `variable`).
+ *
+ * Los `assigned` llevan su propio reparto (sus pesos), así que el suyo es
+ * siempre por porcentajes.
+ */
+function splitDe(casa: Casa, category: Category, split?: ExpenseSplit): ExpenseSplit {
+  if (category === "assigned") return "shares";
+  if (split !== undefined) return split;
+  if (category === "fixed") return casa.estado.fixedSplit;
+  return casa.estado.variableSplit;
+}
+
+/**
+ * Los porcentajes de la casa: los que el admin ha puesto, comprobados y con las
+ * personas que participan ahora (las que no participan no reparten).
+ */
+function porcentajesDe(
+  casa: Casa,
+  shares: { userId: string; percent: number }[],
+): { userId: string; percent: number }[] {
+  const participantes = new Set(
+    Object.values(casa.estado.members)
+      .filter((miembro) => miembro.participates)
+      .map((miembro) => miembro.personId),
+  );
+  const motivo = validateShares(shares, [...participantes]);
+  if (motivo !== true) {
+    throw errorDe("validation", [{
+      field: "shares",
+      message: motivo === "not_integers"
+        ? "los porcentajes tienen que ser enteros entre 0 y 100"
+        : "los porcentajes tienen que sumar 100",
+    }]);
+  }
+  // Se guardan con las personas que participan en este momento: si el grupo
+  // cambia, los porcentajes vuelven a ser de partes iguales.
+  return shares
+    .filter((fila) => participantes.has(fila.userId))
+    .sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
+}
+
+/**
+ * El valor de la opción «cada uno ve solo lo suyo» después del cambio: lo que
+ * puso el admin manda; si no dijo nada, se enciende con el reparto por ingresos
+ * y, si tampoco cambió el reparto, no se toca.
+ *
+ * `null` si no hay nada que escribir.
+ */
+function valorDeOwnOnly(
+  patch: { fixedSplit?: SplitMode; variableSplit?: SplitMode; ownOnly?: boolean },
+): boolean | null {
+  // La casa todavía no guarda la opción (el filtro es de L5.14): se parte del
+  // valor por defecto.
+  const actual = defaultOwnOnly();
+  if (patch.ownOnly !== undefined) {
+    const modo = patch.fixedSplit ?? patch.variableSplit ?? "shares";
+    return ownOnlyAfterSplitChange(actual, modo, patch.ownOnly);
+  }
+  // Sin valor explícito: cada reparto nuevo dice si la opción se enciende.
+  let valor: boolean | null = null;
+  for (const modo of [patch.fixedSplit, patch.variableSplit]) {
+    if (modo === undefined) continue;
+    const nuevo = ownOnlyAfterSplitChange(actual, modo, undefined);
+    if (nuevo !== actual) valor = nuevo;
+  }
+  return valor;
+}
+
+/**
+ * El plan de pagos **vigente** de una persona: el que no está cancelado y no
+ * está cubierto entero.
+ *
+ * `null` si no tiene ninguno.
+ */
+function planVigenteDe(casa: Casa, userId: string): HousePaymentPlan | null {
+  const planes = Object.values(casa.planes.plans)
+    .filter((plan) => plan.userId === userId)
+    // Del más nuevo al más viejo: el vigente es el último que se puso.
+    .sort((a, b) => b.createdAt - a.createdAt);
+  if (planes.length === 0) return null;
+  // El módulo dice cuál es el vigente: se le dice lo que ha puesto la persona.
+  const loPuesto = loPuestoDe(casa, planes[0]);
+  return paymentPlanVigente(casa.planes, userId, loPuesto);
+}
+
+/**
+ * Lo que ha puesto una persona desde que se creó su plan: la suma de sus
+ * aportaciones **confirmadas** creadas desde entonces.
+ */
+function loPuestoDe(casa: Casa, plan: HousePaymentPlan): number {
+  let total = 0;
+  for (const aportacion of Object.values(casa.aportaciones.contributions)) {
+    if (aportacion.userId !== plan.userId) continue;
+    // Solo el dinero de la casa cuenta: una aportación pendiente no es.
+    if (aportacion.status !== "confirmed") continue;
+    // Y solo lo puesto **desde** que se creó el plan.
+    if (aportacion.createdAt < plan.createdAt) continue;
+    total += aportacion.amountCents;
+  }
+  return total;
+}
+
+/** El día de la casa ("YYYY-MM-DD") de un instante (Europe/Madrid). */
+function diaDeLaCasa(at: number): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(at));
+  const anyo = partes.find((parte) => parte.type === "year")?.value ?? "";
+  const mes = partes.find((parte) => parte.type === "month")?.value ?? "";
+  const dia = partes.find((parte) => parte.type === "day")?.value ?? "";
+  return `${anyo}-${mes}-${dia}`;
 }
 
 /**
@@ -1896,6 +2576,33 @@ const ERRORES: Record<string, { status: number; message: string }> = {
     status: 409,
     message: "El pago de la compra no cubre el cargo de la compra",
   },
+  // Los de lo previsto y lo pagado (L5.13): los mismos `code` y los mismos
+  // textos del servidor de Deno.
+  charge_not_planned: { status: 409, message: "Ese cargo ya está pagado o saltado" },
+  charge_not_skipped: { status: 409, message: "Ese cargo no está saltado" },
+  charge_not_postponed: { status: 409, message: "Ese cargo no está aplazado" },
+  correction_pending: { status: 409, message: "Ya hay un cambio de nombre por aprobar" },
+  correction_not_pending: { status: 409, message: "Esa corrección ya está decidida" },
+  correction_not_found: { status: 404, message: "Corrección no encontrada" },
+  own_correction: { status: 403, message: "Lo tiene que aprobar otra persona de la casa" },
+  refund_too_big: { status: 409, message: "No se puede devolver más de lo que tiene a favor" },
+  reserve_not_found: { status: 404, message: "Reserva no encontrada" },
+  reserve_insufficient: { status: 409, message: "En la reserva no hay tanto dinero" },
+  pot_insufficient: { status: 409, message: "En el bote no hay tanto dinero libre" },
+  reserve_not_empty: { status: 409, message: "La reserva tiene dinero o algo por reponer" },
+  payment_plan_exists: {
+    status: 409,
+    message: "Esta persona ya tiene un plan de pagos. Quítalo antes de poner otro",
+  },
+  // El importe del mensaje lo pone quien lanza el error (los plazos de un plan
+  // de pagos tienen que sumar lo que la persona tiene que poner).
+  installments_total: { status: 409, message: "Los plazos tienen que sumar {importe}" },
+  payment_plan_not_found: { status: 404, message: "Esta persona no tiene un plan de pagos" },
+  nothing_due: { status: 409, message: "Esta persona no tiene nada por poner en el bote" },
+  seasons_only_variable: {
+    status: 409,
+    message: "Solo los gastos variables tienen precios por temporada",
+  },
 };
 
 /**
@@ -1931,13 +2638,43 @@ const RECHAZOS: Record<string, string> = {
   purchase_not_found: "purchase_not_found",
   purchase_mismatch: "purchase_mismatch",
   validation: "validation",
+  // Los de lo previsto y lo pagado (L5.13): cada rechazo tiene su `code` (los
+  // del servidor de Deno).
+  charge_not_planned: "charge_not_planned",
+  charge_not_skipped: "charge_not_skipped",
+  charge_not_postponed: "charge_not_postponed",
+  correction_pending: "correction_pending",
+  correction_not_pending: "correction_not_pending",
+  correction_not_found: "correction_not_found",
+  own_correction: "own_correction",
+  refund_too_big: "refund_too_big",
+  reserve_not_found: "reserve_not_found",
+  reserve_insufficient: "reserve_insufficient",
+  pot_insufficient: "pot_insufficient",
+  reserve_not_empty: "reserve_not_empty",
+  payment_plan_exists: "payment_plan_exists",
+  installments_total: "installments_total",
+  payment_plan_not_found: "payment_plan_not_found",
+  seasons_only_variable: "seasons_only_variable",
 };
 
-/** Un `ApiError` con el `code`, el estado y el texto del servidor de Deno. */
-function errorDe(code: string, details?: { field: string; message: string }[]): ApiError {
+/**
+ * Un `ApiError` con el `code`, el estado y el texto del servidor de Deno.
+ *
+ * `importeCents` es para los textos que llevan el importe (los plazos de un
+ * plan de pagos): en la tabla de errores el importe es `{importe}`.
+ */
+function errorDe(
+  code: string,
+  details?: { field: string; message: string }[],
+  importeCents?: number,
+): ApiError {
   const error = ERRORES[code];
   if (error === undefined) return new ApiError(500, "unexpected", `Error inesperado (${code})`);
-  return new ApiError(error.status, code, error.message, details);
+  const mensaje = importeCents === undefined
+    ? error.message
+    : error.message.replace("{importe}", formatCents(importeCents));
+  return new ApiError(error.status, code, mensaje, details);
 }
 
 /**
