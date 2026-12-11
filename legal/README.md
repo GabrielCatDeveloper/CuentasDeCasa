@@ -120,6 +120,20 @@ la LSSI quizá no aplica y bastan nombre y correo (`[ABOGADO]`). La idea de la p
   **banner de consentimiento de verdad** (aceptar y rechazar igual de fácil), la lista de terceros y
   las transferencias en la privacidad. Alternativa más coherente con la app: **anuncios contextuales
   sin seguimiento**, servidos sin cookies ni datos personales.
+- **Modelo decidido (11/12/2026)**: los anuncios, solo en la **versión gratuita**, con su propio
+  texto de cookies. **Quien no acepta, no usa la gratuita y va a la de pago** (sin anuncios ni
+  cookies de terceros). Es un «muro de cookies» con alternativa de pago, y la Guía de cookies de la
+  AEPD (2023) lo admite si se informa bien antes y la alternativa sin cookies existe de verdad,
+  aunque no sea gratis. Condiciones:
+  - el **precio razonable** (no disuasorio);
+  - **no cargar** el SDK de anuncios **antes** de aceptar;
+  - retirar el consentimiento tiene que ser tan fácil como darlo (y entonces se vuelve a la
+    elección: pagar o aceptar);
+  - aunque no acepte, la persona tiene que poder **descargar y borrar sus datos** (derechos del RGPD
+    sin condiciones);
+  - el EDPB (dictamen 8/2024, para grandes plataformas) pide además una opción gratis con menos
+    seguimiento: no obliga aquí, pero los anuncios contextuales en la gratuita lo evitarían
+    `[ABOGADO: confirmar el muro de cookies y el precio]`.
 - **Pago único**: condiciones de venta (precio con IVA, desistimiento de 14 días y su excepción para
   contenido digital con consentimiento expreso), facturas e IVA. Si se vende por Google Play o la
   App Store, ellos cobran y gestionan el IVA; en la web, hace falta una pasarela de pago (Stripe,
