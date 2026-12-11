@@ -1,0 +1,205 @@
+// Las casas: la lista, crear una y la casa (lo que te queda por poner, sus
+// miembros, sus gastos y el reparto).
+import type { House } from "@core";
+import { useState } from "react";
+import { useCarga } from "../carga.ts";
+import { useT } from "../i18n/index.tsx";
+import { ir } from "../rutas.tsx";
+import { useAbierta } from "../sesion.tsx";
+import {
+  Aviso,
+  Avatar,
+  BarraPrincipal,
+  BotonEnlace,
+  BotonFlotante,
+  Campo,
+  DistintivoRol,
+  Fila,
+  Ventana,
+  VentanaFormulario,
+} from "../ui/componentes.tsx";
+import { IconoAbajo, IconoCheck, IconoMas } from "../ui/iconos.tsx";
+import { Cargando, ErrorDeCarga } from "./estados.tsx";
+
+const CASA_ACTUAL = "cuentasdecasa.casa";
+
+export function casaActual(): string | null {
+  return localStorage.getItem(CASA_ACTUAL);
+}
+
+function abrirCasa(id: string) {
+  localStorage.setItem(CASA_ACTUAL, id);
+  ir(`/casa/${encodeURIComponent(id)}`);
+}
+
+/** «Mis casas» (o «Sin casas»). */
+export function MisCasas() {
+  const { cliente } = useAbierta();
+  const { t, tn } = useT();
+  const [carga, recargar] = useCarga(() => cliente.houses.list(), [cliente]);
+
+  const barra = <BarraPrincipal titulo={t("casas.titulo")} />;
+  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "error") {
+    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+  }
+
+  const casas = carga.datos;
+  if (casas.length === 0) {
+    return (
+      <Ventana barra={barra} centrado>
+        <div className="vacio">
+          <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
+          <p className="t-cuerpo t-secundario">{t("casas.vacio.texto")}</p>
+          <BotonEnlace a="/crear-casa" ancho>{t("casas.crear")}</BotonEnlace>
+        </div>
+      </Ventana>
+    );
+  }
+
+  return (
+    <Ventana
+      barra={barra}
+      flotante={
+        <BotonFlotante a="/crear-casa" etiqueta={t("casas.crear")}>
+          <IconoMas />
+        </BotonFlotante>
+      }
+    >
+      <ul className="lista">
+        {casas.map((casa) => (
+          <li key={casa.id}>
+            <Fila
+              titulo={casa.name}
+              detalle={tn("casas.personas", casa.memberCount)}
+              izquierda={<Avatar letra={casa.name.trim()[0]?.toLocaleUpperCase() ?? "?"} />}
+              derecha={casa.myRole === "admin" ? <DistintivoRol rol="admin" /> : undefined}
+              onClick={() => abrirCasa(casa.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </Ventana>
+  );
+}
+
+/** «Crear una casa»: el nombre; quien la crea es admin y tesorero. */
+export function CrearCasa() {
+  const { cliente } = useAbierta();
+  const { t, error: textoDeError } = useT();
+  const [nombre, setNombre] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const falta = nombre.trim() === "" ? t("crearCasa.nombre.falta") : null;
+
+  async function crear() {
+    setEnviado(true);
+    if (falta) return;
+    setOcupado(true);
+    try {
+      const casa = await cliente.houses.create(nombre.trim());
+      abrirCasa(casa.id);
+    } catch (e) {
+      setError(textoDeError(e));
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <VentanaFormulario
+      titulo={t("crearCasa.titulo")}
+      atras="/"
+      onGuardar={() => void crear()}
+      guardar={t("crearCasa.crear")}
+      ocupado={ocupado}
+    >
+      <Campo
+        etiqueta={t("crearCasa.nombre")}
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+        error={enviado ? falta : null}
+        autoComplete="off"
+      />
+      <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("crearCasa.nota")}</p>
+      {error && <Aviso>{error}</Aviso>}
+    </VentanaFormulario>
+  );
+}
+
+/** «Casa»: lo que te queda por poner en el bote y las secciones de la casa. */
+export function Casa({ id }: { id: string }) {
+  const { cliente, cuenta } = useAbierta();
+  const { t, tn, euros } = useT();
+  const [carga, recargar] = useCarga(async () => {
+    const [casa, saldo] = await Promise.all([cliente.houses.get(id), cliente.balances.house(id)]);
+    const mio = saldo.people.find((p) => p.userId === cuenta.person.personId);
+    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0) };
+  }, [cliente, id]);
+
+  const titulo = carga.estado === "lista" ? carga.datos.casa.name : t("comun.cargando");
+  const barra = (
+    <BarraPrincipal
+      titulo={titulo}
+      accion={
+        <button
+          type="button"
+          className="barra-superior__accion"
+          aria-label={t("casas.cambiar")}
+          onClick={() => {
+            localStorage.removeItem(CASA_ACTUAL);
+            ir("/casas");
+          }}
+        >
+          <IconoAbajo />
+        </button>
+      }
+    />
+  );
+
+  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "error") {
+    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+  }
+  const { casa, debe } = carga.datos;
+  const base = `/casa/${encodeURIComponent(casa.id)}`;
+
+  return (
+    <Ventana barra={barra}>
+      {debe > 0
+        ? (
+          <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">
+            <span id="casa-debe" className="t-etiqueta">{t("casa.debes")}</span>
+            <span className="t-importe-grande">{euros(debe)}</span>
+          </section>
+        )
+        : (
+          <section className="tarjeta tarjeta--al-dia">
+            <span className="tarjeta__cabecera t-cuerpo-fuerte">
+              <IconoCheck tam={20} /> {t("casa.alDia")}
+            </span>
+            <span className="t-pequeno t-secundario">{t("casa.alDia.texto")}</span>
+          </section>
+        )}
+      <ul className="lista">
+        <li>
+          <Fila titulo={t("casa.miembros")} detalle={tn("casas.personas", casa.memberCount)} a={`${base}/miembros`} />
+        </li>
+        <li>
+          <Fila titulo={t("casa.gastos")} a="/gastos" />
+        </li>
+        <li>
+          <Fila titulo={t("casa.reparto")} detalle={detalleReparto(casa, t)} chevron={false} />
+        </li>
+      </ul>
+    </Ventana>
+  );
+}
+
+export function detalleReparto(casa: House, t: ReturnType<typeof useT>["t"]): string {
+  return t("casa.reparto.detalle", {
+    fijos: t(`reparto.${casa.fixedSplit}`),
+    variables: t(`reparto.${casa.variableSplit}`),
+  });
+}
+

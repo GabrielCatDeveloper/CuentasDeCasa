@@ -21,7 +21,8 @@
       "ESTADO.md",
       "design/",
       ".opencode/",
-      "ROADMAP.md"
+      "ROADMAP.md",
+      "app/"
     ]
   },
   "lint": {
@@ -34,7 +35,8 @@
       "ESTADO.md",
       "design/",
       ".opencode/",
-      "ROADMAP.md"
+      "ROADMAP.md",
+      "app/"
     ]
   },
   "exclude": [
@@ -46,6 +48,7 @@
     "ESTADO.md",
     "design/",
     ".opencode/",
-    "ROADMAP.md"
+    "ROADMAP.md",
+    "app/"
   ]
 }

@@ -5,7 +5,10 @@ DC := docker compose
 RUN := $(DC) run --rm --no-deps -T dev
 SERVER ?= ../Server
 
-.PHONY: help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+export UID_GID := $(HOST_UID):$(HOST_GID)
+NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
+
+.PHONY: app-instalar app-dev app-check app-build help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -52,3 +55,15 @@ diseno-lint: ## Lint del prototipo (0 errores y 0 avisos) y su estructura
 
 diseno-vistas: ## Miniaturas de cada pantalla y el recorrido pantalla a pantalla (design/FLUJO.md, design/flujo.html)
 	python3 design/build/vistas.py
+
+app-instalar: ## Instala las dependencias de la interfaz (app/)
+	$(NODE) node:22-alpine npm ci
+
+app-dev: ## La interfaz en desarrollo, en http://localhost:5173
+	$(NODE) -it -p 127.0.0.1:5173:5173 node:22-alpine npm run dev
+
+app-check: ## Tipos de la interfaz (y del núcleo, tal como lo usa)
+	$(NODE) node:22-alpine npm run check
+
+app-build: ## La interfaz lista para publicar, en app/dist
+	$(NODE) node:22-alpine npm run build
