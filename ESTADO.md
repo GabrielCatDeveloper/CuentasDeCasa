@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 15:57_
+_Actualizado: 11/12/26, 16:23_
 
-**Tareas:** 168 de 175 hechas (96 %).
-**Ahora:** L5.11 — Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa (en_curso, paso ejecutar).
+**Tareas:** 169 de 175 hechas (97 %).
+**Ahora:** L5.12 — Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 15:57_
 
 ### Cola
 
-- L5.12 — Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes) _(depende de L5.2 L5.3)_
 - L5.13 — Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa _(depende de L5.5 L5.6 L5.7 L5.8 L5.9 L5.10 L5.11 L5.12)_
 - L5.14 — Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient _(depende de L5.13)_
 - L5.15 — Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día _(depende de L5.14)_
@@ -31,6 +30,7 @@ _Actualizado: 11/12/26, 15:57_
 
 ### Últimos commits
 
+- `f899de3` feat(L5.11): Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa
 - `3226f7b` feat(L5.10): Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos
 - `21d729d` feat(L5.9): Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes
 - `b8130eb` feat(L5.8): Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente
@@ -38,7 +38,6 @@ _Actualizado: 11/12/26, 15:57_
 - `6d2357d` feat(L5.6): Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro)
 - `e07da08` feat(L5.5): Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto
 - `395ab4b` feat(L5.4): Núcleo local: los ingresos de la casa (cifrados con la clave de la casa) y el reparto por ingresos que los usa
-- `4a426fe` feat(L5.3): Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 11/12/26, 15:57_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.12 (11/12/26): cerrados `core/src/local/expenses.ts` (el gasto gana `seasons`: solo los `variable` pueden tenerlas —si no, `seasons_only_variable`—, los meses, el previsto y los márgenes dan `validation`, no puede haber más de seis ni dos que compartan un mes, y se guardan ordenadas por `fromMonth`) y `core/src/local/charges.ts` (el cargo de cada mes lleva el previsto de su temporada), con `core/tests/local_temporadas_test.ts` (los tres tests sin servidor) y `core/src/types.ts` (`Expense.seasons`)
+  · `make check` y `make test` en verde (434 tests) y el criterio entero con 0; por mutación (el previsto del cargo, el orden de las temporadas y el `seasons_only_variable`) los tests se ponen en rojo
+  · dudas: el margen de una temporada puede ir en los dos o en ninguno (lo dice el brief; el servidor los exige siempre) · ha hecho falta tocar `core/tests/local_history_test.ts` (una línea) porque `HouseExpense` gana el campo obligatorio `seasons` · en local los cargos previstos de meses **pasados** también siguen al gasto (el servidor solo refresca desde el mes en curso); lo pagado no se mueve en ninguno de los dos
 
 - L5.11 (11/12/26): cerrados `core/src/local/payment-plans.ts` (el reductor del plan de pagos: lo pone un admin, la persona tiene que ser de la casa, entre 1 y 12 plazos con importes mayores que cero y fechas en orden, y los plazos suman lo que tenía que poner) y `core/tests/local_plan_pagos_test.ts` (los tres tests sin servidor), con el export en `core/mod.ts`
   · `make check` y `make test` en verde (431 tests) y el criterio entero con 0; por mutación (el admin, el miembro, la suma, las cuatro fechas, el plan ya cubierto y el `cancelledAt`) los tests se ponen en rojo

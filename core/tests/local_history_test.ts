@@ -81,6 +81,8 @@ function catalogoConLuz(): ExpenseState {
         responsibles: [],
         estimateMinCents: null,
         estimateMaxCents: null,
+        // Las temporadas de precios (L5.12): este gasto no tiene ninguna.
+        seasons: [],
       },
     },
   };

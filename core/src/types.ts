@@ -168,6 +168,8 @@ export interface Expense {
   estimateMinCents: number | null;
   /** El margen orientativo de un variable: null si no lo tiene. */
   estimateMaxCents: number | null;
+  /** Las temporadas de precios del gasto (solo las tienen los `variable`). */
+  seasons: ExpenseSeason[];
   /** La corrección de nombre pendiente de este gasto (o de este cargo). */
   pendingNameCorrection: { id: string; newName: string } | null;
   /**

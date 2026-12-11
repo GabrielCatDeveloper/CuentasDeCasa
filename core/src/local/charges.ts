@@ -22,6 +22,7 @@ import {
   monthsSince,
   parsePeriod,
 } from "./domain/period.ts";
+import { plannedAmountFor } from "./domain/plan-pago.ts";
 import { type Share, split, SplitError, type Weighted } from "./domain/split.ts";
 import { type Event } from "./events.ts";
 import { type ExpenseState, type HouseExpense } from "./expenses.ts";
@@ -451,7 +452,10 @@ function cargosCalculados(
       // Sin nadie entre quien repartir, ese mes no genera cargo (el servidor lo
       // salta).
       if (pesos.length === 0) continue;
-      const partes = partesDe(gasto.amountCents, pesos);
+      // Lo previsto de este mes: el de su temporada si el mes cae en alguna, o
+      // el del gasto si no está en ninguna.
+      const previsto = plannedAmountFor(gasto.seasons, periodo.month, gasto.amountCents);
+      const partes = partesDe(previsto, pesos);
       // Con pesos que no suman nada, tampoco hay cargo (el servidor lo salta).
       if (partes === null) continue;
       const periodoTexto = formatPeriod(periodo);
@@ -462,7 +466,7 @@ function cargosCalculados(
         period: periodoTexto,
         name: gasto.name,
         category: gasto.category,
-        amountCents: gasto.amountCents,
+        amountCents: previsto,
         plannedAmountCents: null,
         postponedTo: null,
         status: "planned",

@@ -5,11 +5,13 @@
 // el catálogo; el reparto es solo de los `assigned` y solo de gente de la casa
 // (y cada persona una sola vez); los responsables son solo de los `fixed` y los
 // `variable` (también sin repetir); el margen es solo de los `variable` y van
-// los dos o ninguno; la categoría de un gasto no se puede cambiar.
+// los dos o ninguno; las temporadas de precios son solo de los `variable` y no
+// pueden compartir meses; la categoría de un gasto no se puede cambiar.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 import { type Allocation, type Expense } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
+import { seasonsOverlap } from "./domain/plan-pago.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
 import { emptyNameCorrectionState, type NameCorrectionState } from "./name-corrections.ts";
@@ -49,6 +51,20 @@ export interface ExpenseResponsible {
   status: ExpenseResponsibilityStatus;
 }
 
+/** Una temporada de precios de un gasto, tal y como la ve el estado plegado. */
+export interface HouseExpenseSeason {
+  /** El mes en que empieza la temporada (1-12). */
+  fromMonth: number;
+  /** El mes en que acaba la temporada (1-12). */
+  toMonth: number;
+  /** El previsto de la temporada, en céntimos. */
+  amountCents: number;
+  /** El margen orientativo de la temporada: null si no lo tiene. */
+  estimateMinCents: number | null;
+  /** El margen orientativo de la temporada: null si no lo tiene. */
+  estimateMaxCents: number | null;
+}
+
 /** Un gasto de la casa, tal y como lo ve el estado plegado. */
 export interface HouseExpense {
   /** El id del gasto (un UUID v4). */
@@ -77,6 +93,8 @@ export interface HouseExpense {
   estimateMinCents: number | null;
   /** El margen orientativo de un variable: `null` si no lo tiene. */
   estimateMaxCents: number | null;
+  /** Las temporadas de precios del gasto (solo las tienen los `variable`). */
+  seasons: HouseExpenseSeason[];
 }
 
 /** El estado del catálogo de gastos de una casa. */
@@ -182,6 +200,14 @@ export function expenseOut(
     responsibles,
     estimateMinCents: expense.estimateMinCents,
     estimateMaxCents: expense.estimateMaxCents,
+    // Las temporadas de precios del gasto, tal y como se guardan.
+    seasons: expense.seasons.map((temporada) => ({
+      fromMonth: temporada.fromMonth,
+      toMonth: temporada.toMonth,
+      amountCents: temporada.amountCents,
+      estimateMinCents: temporada.estimateMinCents,
+      estimateMaxCents: temporada.estimateMaxCents,
+    })),
     // La corrección del nombre de lo pagado que tiene este gasto pendiente de
     // que la apruebe otra persona de la casa (o `null` si no tiene ninguna).
     pendingNameCorrection: pendienteDelGasto(expense.expenseId, correctionState),
@@ -285,6 +311,9 @@ function creaGasto(
   // El margen: solo lo llevan los `variable`, y van los dos o ninguno.
   const margen = margenDe(evento.data, category) ?? { min: null, max: null };
 
+  // Las temporadas de precios: solo las tienen los `variable`.
+  const temporadas = temporadasDe(evento.data, category) ?? [];
+
   const amountCents = numeroDe(evento.data, "amountCents");
   if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 0) {
     throw new Rejected("expense_not_found");
@@ -314,6 +343,7 @@ function creaGasto(
     responsibles,
     estimateMinCents: margen.min,
     estimateMaxCents: margen.max,
+    seasons: temporadas,
   };
   return { ...estado, expenses: { ...estado.expenses, [expenseId]: gasto } };
 }
@@ -411,6 +441,12 @@ function cambiaGasto(
     estimateMaxCents = margen.max;
   }
 
+  // Las temporadas, si vienen, sustituyen la lista entera (con `[]` se quitan
+  // todas; si no vienen, el gasto se queda con las que tenía).
+  let seasons = actual.seasons;
+  const temporadas = temporadasDe(evento.data, actual.category);
+  if (temporadas !== null) seasons = temporadas;
+
   const actualizado: HouseExpense = {
     ...actual,
     name,
@@ -423,6 +459,7 @@ function cambiaGasto(
     responsibleMode,
     estimateMinCents,
     estimateMaxCents,
+    seasons,
   };
   return { ...estado, expenses: { ...estado.expenses, [expenseId]: actualizado } };
 }
@@ -573,6 +610,84 @@ function margenDe(
   return { min, max };
 }
 
+/**
+ * Las temporadas de precios de un evento: la lista de temporadas, o `null` si
+ * el evento no trae temporadas (el gasto se queda con las que tenía).
+ *
+ * Las reglas son las del servidor: solo los gastos `variable` tienen
+ * temporadas, cada una con los meses del 1 al 12, un importe entero de entre 1
+ * y 100.000.000 y un margen que va de dos en dos; no puede haber más de seis
+ * ni dos que compartan un mes.
+ */
+function temporadasDe(
+  datos: unknown,
+  category: ExpenseCategory,
+): HouseExpenseSeason[] | null {
+  // El evento no trae temporadas: el gasto se queda con las que tenía.
+  if (!trae(datos, "seasons")) return null;
+  const lista = listaDe(datos, "seasons");
+  // Las temporadas tienen que ser una lista.
+  if (lista === null) throw new Rejected("validation");
+  // Solo los gastos variables tienen temporadas (una lista vacía no es ninguna).
+  if (lista.length > 0 && category !== "variable") throw new Rejected("seasons_only_variable");
+  const temporadas: HouseExpenseSeason[] = [];
+  for (const entrada of lista) {
+    temporadas.push(temporadaDe(entrada));
+  }
+  // Como mucho seis temporadas.
+  if (temporadas.length > 6) throw new Rejected("validation");
+  // Y dos temporadas no pueden compartir un mes (si lo hicieran, el previsto de
+  // ese mes dependería de cuál de las dos se mirase).
+  if (seasonsOverlap(temporadas)) throw new Rejected("validation");
+  // Se guardan ordenadas por el mes en que empiezan (como en el servidor).
+  return [...temporadas].sort(porFromMonth);
+}
+
+/**
+ * Una temporada de un evento: sus meses, su previsto y su margen.
+ *
+ * Los meses van del 1 al 12, el previsto es un entero de entre 1 y
+ * 100.000.000 y el margen va los dos o ninguno (y el mínimo no puede ser mayor
+ * que el máximo).
+ */
+function temporadaDe(entrada: unknown): HouseExpenseSeason {
+  const fromMonth = numeroDe(entrada, "fromMonth");
+  const toMonth = numeroDe(entrada, "toMonth");
+  if (
+    fromMonth === null || toMonth === null ||
+    !Number.isInteger(fromMonth) || !Number.isInteger(toMonth) ||
+    fromMonth < 1 || fromMonth > 12 || toMonth < 1 || toMonth > 12
+  ) {
+    throw new Rejected("validation");
+  }
+  const amountCents = numeroDe(entrada, "amountCents");
+  if (
+    amountCents === null || !Number.isInteger(amountCents) ||
+    amountCents < 1 || amountCents > 100_000_000
+  ) {
+    throw new Rejected("validation");
+  }
+  // El margen de la temporada: los dos o ninguno.
+  const min = numeroDe(entrada, "estimateMinCents");
+  const max = numeroDe(entrada, "estimateMaxCents");
+  if ((min === null) !== (max === null)) throw new Rejected("validation");
+  if (min !== null && max !== null) {
+    if (!Number.isInteger(min) || !Number.isInteger(max)) throw new Rejected("validation");
+    if (min < 0 || min > 100_000_000 || max < 0 || max > 100_000_000) {
+      throw new Rejected("validation");
+    }
+    // El mínimo no puede ser mayor que el máximo.
+    if (min > max) throw new Rejected("validation");
+  }
+  return {
+    fromMonth,
+    toMonth,
+    amountCents,
+    estimateMinCents: min,
+    estimateMaxCents: max,
+  };
+}
+
 /** El reparto con el porcentaje que le toca a cada parte (solo para mostrar). */
 function conPorcentajes(partes: { personId: string; weight: number }[]): ExpenseAllocation[] {
   const pesos = partes.reduce((total, parte) => total + parte.weight, 0);
@@ -586,6 +701,11 @@ function conPorcentajes(partes: { personId: string; weight: number }[]): Expense
 /** Ordena por `personId`: el mismo orden en todos los dispositivos. */
 function porPersonId(a: { personId: string }, b: { personId: string }): number {
   return a.personId < b.personId ? -1 : a.personId > b.personId ? 1 : 0;
+}
+
+/** Ordena por el mes en que empieza la temporada: el mismo orden en todos los dispositivos. */
+function porFromMonth(a: HouseExpenseSeason, b: HouseExpenseSeason): number {
+  return a.fromMonth < b.fromMonth ? -1 : a.fromMonth > b.fromMonth ? 1 : 0;
 }
 
 /** El nombre del miembro de la casa, o `""` si no se sabe. */
