@@ -110,6 +110,7 @@ import { createMailbox, type Mailbox, type MailboxBook, type MailboxBooks } from
 import { foldPayments, paymentOut, type PaymentState } from "./payments.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
+import { emptyRefundState } from "./refunds.ts";
 import { type Store } from "./store.ts";
 
 /** El cliente local: la API sobre el libro de la casa. */
@@ -1567,7 +1568,16 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       // Un mes que no vale es un mes que no hay (como en el servidor).
       if (parsePeriod(period) === null) throw errorDe("not_found");
-      return monthSummary(casa.saldos, casa.cargos, casa.aportaciones, casa.pagos, period);
+      return monthSummary(
+        casa.saldos,
+        casa.cargos,
+        casa.aportaciones,
+        casa.pagos,
+        period,
+        casa.estado,
+        // Las devoluciones de la casa son de L5.13: aquí no hay ninguna.
+        emptyRefundState(),
+      );
     },
   };
 
@@ -1765,7 +1775,8 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
   const compras = foldPurchases(libro, estado, cargos, pagos);
   const rechazosCompras = libro.rejected.slice();
   // Los saldos no se pliegan: se calculan con lo que ya está plegado.
-  const saldos = foldBalances(estado, cargos, aportaciones, pagos);
+  // Las devoluciones de la casa son de L5.13: aquí no hay ninguna.
+  const saldos = foldBalances(estado, cargos, aportaciones, pagos, emptyRefundState());
   return {
     estado,
     gastos: conResponsabilidades(gastos, libro),

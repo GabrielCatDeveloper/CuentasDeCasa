@@ -1,8 +1,8 @@
 // Los saldos de la casa (regla 8): lo que debe cada persona, cuánto hay en el
 // bote, el estado de cada gasto y el resumen del mes.
-// Nada se guarda: todo sale de los cargos, las aportaciones y los pagos, que ya
-// están plegados (L4.2, L4.3 y L4.4). Por eso los saldos **no** pliegan el
-// libro: no hay eventos propios de los saldos.
+// Nada se guarda: todo sale de los cargos, las aportaciones, los pagos y las
+// devoluciones, que ya están plegados (L4.2, L4.3, L4.4 y L5.9). Por eso los
+// saldos **no** pliegan el libro: no hay eventos propios de los saldos.
 // El saldo es **sobre lo pagado**: lo previsto y lo saltado no son deuda de
 // nadie, y lo pendiente va aparte (no baja el saldo hasta que el tesorero lo
 // confirma).
@@ -23,12 +23,14 @@ import {
   cajaDelBote,
   type ContributionLine,
   type PaymentLine,
+  type RefundLine,
   repartirPartes,
   saldoDePersona,
   type ShareInput,
 } from "./domain/balance.ts";
 import { type HouseState } from "./house.ts";
 import { type HousePayment, type PaymentState } from "./payments.ts";
+import { type HouseRefund, refundsDueOf, type RefundState } from "./refunds.ts";
 
 /** Una línea de saldo de una persona de la casa. */
 export interface HousePersonLine {
@@ -44,7 +46,7 @@ export interface HousePersonLine {
   contributedCents: number;
   /** Lo que ha pagado **de su bolsillo** en pagos **confirmados**. */
   paidOutOfPocketCents: number;
-  /** Lo que la casa le ha **devuelto** del bote (siempre `0` en local: es de L5). */
+  /** Lo que la casa le ha **devuelto** del bote. */
   refundedCents: number;
   /** Sus aportaciones y sus pagos **pendientes** de confirmar. */
   pendingCents: number;
@@ -106,17 +108,19 @@ export interface BalanceState {
  *
  * `houseState` es el estado **de la casa** (el que da `foldHouse`), `chargeState`
  * el de los **cargos** (L4.2), `contributionState` el de las **aportaciones**
- * (L4.3) y `paymentState` el de los **pagos** (L4.4).
+ * (L4.3), `paymentState` el de los **pagos** (L4.4) y `refundState` el de las
+ * **devoluciones** (L5.9).
  *
  * Esto **no** pliega el libro: los saldos se calculan a partir de los estados
- * que ya están plegados (los cargos, las aportaciones y los pagos). Por eso
- * **no** hay eventos propios de los saldos.
+ * que ya están plegados (los cargos, las aportaciones, los pagos y las
+ * devoluciones). Por eso **no** hay eventos propios de los saldos.
  */
 export function foldBalances(
   houseState: HouseState,
   chargeState: ChargeState,
   contributionState: ContributionState,
   paymentState: PaymentState,
+  refundState: RefundState,
 ): BalanceState {
   const shares: Record<string, ShareInput[]> = {};
   const contributions: Record<string, ContributionLine[]> = {};
@@ -189,8 +193,10 @@ export function foldBalances(
       shares: shares[userId] ?? [],
       contributions: contributions[userId] ?? [],
       payments: payments[userId] ?? [],
-      // Las devoluciones son de L5: en local no hay ninguna.
-      refunds: [],
+      // Las devoluciones que recibió del bote: el dinero ya salió de la caja.
+      refunds: devolucionesDe(refundState, userId).map((devolucion) => ({
+        amountCents: devolucion.amountCents,
+      })),
     });
     people.push({
       userId,
@@ -203,9 +209,14 @@ export function foldBalances(
 
   return {
     people,
-    // La caja: lo recogido menos lo que salió de ella. Lo pendiente ni sube ni
-    // baja, y puede quedar negativa (se ha pagado más de lo recogido).
-    potCents: cajaDelBote(Object.values(contributions).flat(), potPayments, []),
+    // La caja: lo recogido menos lo que salió de ella (y lo que se devolvió).
+    // Lo pendiente ni sube ni baja, y puede quedar negativa (se ha pagado más
+    // de lo recogido).
+    potCents: cajaDelBote(
+      Object.values(contributions).flat(),
+      potPayments,
+      todasLasDevoluciones(refundState),
+    ),
     shares,
     contributions,
     payments,
@@ -350,6 +361,10 @@ export function expensesStatus(
 /**
  * El resumen de un mes: lo que se ha cargado, lo que se ha aportado, lo que se
  * ha pagado y lo que falta.
+ *
+ * `houseState` es el estado de la casa y `refundState` el de las devoluciones
+ * (L5.9): hacen falta para saber a quién hay que devolverle dinero al acabar
+ * el mes.
  */
 export function monthSummary(
   balanceState: BalanceState,
@@ -357,11 +372,16 @@ export function monthSummary(
   contributionState: ContributionState,
   paymentState: PaymentState,
   period: string,
+  houseState: HouseState,
+  refundState: RefundState,
 ): Month {
   // El estado de los saldos no hace falta aquí (el resumen sale de los cargos,
   // las aportaciones y los pagos), pero va en la firma porque así lo llama el
   // `LocalClient` (L4.7).
   void balanceState;
+  // Las devoluciones tampoco: lo que ya se devolvió del bote está en el saldo
+  // de cada persona (su `refundedCents`), que es lo que mira `refundsDueOf`.
+  void refundState;
 
   // Lo cargado: los cargos de ese mes (con su importe real, no el previsto).
   const cargos = Object.values(chargeState.charges).filter((cargo) => cargo.period === period);
@@ -395,8 +415,9 @@ export function monthSummary(
     contributedCents,
     paidCents,
     unpaidChargesCents,
-    // A quién hay que devolverle dinero: las devoluciones son de L5.
-    refundsDue: [],
+    // A quién hay que devolverle dinero al acabar el mes: solo quien ha pedido
+    // que se lo devuelvan y está a favor.
+    refundsDue: refundsDueOf(houseState, balanceState, period),
   };
 }
 
@@ -468,6 +489,18 @@ function anota<T>(diccionario: Record<string, T[]>, userId: string, valor: T): v
   const lista = diccionario[userId] ?? [];
   lista.push(valor);
   diccionario[userId] = lista;
+}
+
+/** Las devoluciones que recibió una persona del bote. */
+function devolucionesDe(refundState: RefundState, userId: string): HouseRefund[] {
+  return Object.values(refundState.refunds).filter((devolucion) => devolucion.userId === userId);
+}
+
+/** Todas las devoluciones de la casa (con su importe): las que salen del bote. */
+function todasLasDevoluciones(refundState: RefundState): RefundLine[] {
+  return Object.values(refundState.refunds).map((devolucion) => ({
+    amountCents: devolucion.amountCents,
+  }));
 }
 
 /** El nombre del miembro de la casa, o `""` si no se sabe. */

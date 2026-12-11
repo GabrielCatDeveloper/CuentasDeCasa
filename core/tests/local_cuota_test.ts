@@ -5,6 +5,7 @@ import { assertEquals, assertExists } from "@std/assert";
 import {
   Book,
   createPerson,
+  emptyRefundState,
   foldBalances,
   foldCharges,
   foldContributions,
@@ -217,7 +218,7 @@ function plegar(ana: Person, bea: Person, carlos: Person, libro: Book): Escena {
   const cargos = foldCharges(libro, casa, catalogo, AHORA);
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
   return { ana, bea, carlos, libro, casa, cargos, aportaciones, pagos, saldos };
 }
 

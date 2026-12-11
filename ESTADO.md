@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 11/12/26, 13:23_
+_Actualizado: 11/12/26, 13:48_
 
-**Tareas:** 165 de 175 hechas (94 %).
-**Ahora:** L5.8 — Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente (en_curso, paso ejecutar).
+**Tareas:** 166 de 175 hechas (95 %).
+**Ahora:** L5.9 — Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 11/12/26, 13:23_
 
 ### Cola
 
-- L5.9 — Núcleo local: las devoluciones de la casa (el bote le devuelve el dinero a alguien) y a quién hay que devolverle al acabar el mes _(depende de L5.8)_
 - L5.10 — Núcleo local: las reservas del bote (lo que se aparta para los gastos anuales) y sus movimientos _(depende de L5.9)_
 - L5.11 — Núcleo local: el plan de pagos de una persona (lo que tiene que poner, repartido en plazos) en el libro de la casa _(depende de L5.8)_
 - L5.12 — Núcleo local: los precios por temporada de los gastos variables (las temporadas de un gasto y el previsto de cada mes) _(depende de L5.2 L5.3)_
@@ -34,6 +33,7 @@ _Actualizado: 11/12/26, 13:23_
 
 ### Últimos commits
 
+- `b8130eb` feat(L5.8): Núcleo local: la cuota del mes (lo que le toca poner a cada persona) y el modo de excedente
 - `dd1908f` feat(L5.7): Núcleo local: corregir el nombre de lo pagado (las correcciones de nombre en el libro de la casa)
 - `6d2357d` feat(L5.6): Núcleo local: no pagar un cargo, volver a preverlo y aplazar un cargo (los estados de los cargos en el libro)
 - `e07da08` feat(L5.5): Núcleo local: la opción de la casa "cada uno ve solo lo suyo" (ownOnly) y la regla de su valor por defecto
@@ -41,7 +41,6 @@ _Actualizado: 11/12/26, 13:23_
 - `4a426fe` feat(L5.3): Núcleo local: el reparto por porcentajes de la casa (los pesos de "shares") y el reparto por ingresos que usa los ingresos de la casa
 - `1439dbb` feat(L5.2): Núcleo local: la lógica pura de las temporadas de precios y del plan de pagos (previsto del mes, temporadas que se pisan y suma de los plazos)
 - `d2cb88b` feat(L5.1): Núcleo local: los tipos nuevos (plan de pagos, temporadas, ingresos, porcentajes) y los textos del historial
-- `df8533b` plan(L5): Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas), el plan de pagos, las temporadas y el reparto de cada gasto (equitativo, con ingresos que solo ve la app, o por porcentajes)
 
 <!-- estado:fin -->
 
@@ -55,6 +54,10 @@ _Actualizado: 11/12/26, 13:23_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L5.9 (11/12/26): cerrados `core/src/local/refunds.ts` (el reductor de las devoluciones: solo el tesorero devuelve, solo para alguien de la casa, con un importe entero mayor que cero y `refund_too_big` si es más de lo que tiene a favor; más `refundOut` y `refundsDueOf`) y `core/tests/local_devoluciones_test.ts` (los tres tests sin servidor), con el export en `core/mod.ts`; `foldBalances` y `monthSummary` ya cuentan con las devoluciones
+  · `make check` y `make test` en verde (417 tests) y el criterio entero con 0; por mutación (la comprobación de `refund_too_big`, la caja del bote, el `refundedCents`, el modo de excedente y el orden por `userId`) los tests se ponen en rojo
+  · dudas: el contrato de `foldRefunds` solo recibe el libro y la casa, así que el reductor pliega los cargos, las aportaciones y los pagos del mismo libro (con el reloj del libro) para saber el crédito de quien recibe; el brief pedía `refundState.refunds[userId]` (por persona) y el contrato dice `Record<string, HouseRefund>` (por id de devolución), y he seguido el contrato (agrupo por `userId` en `foldBalances`); `refundsDueOf` no recibe el estado de las devoluciones (su firma es la del contrato), así que usa el `refundedCents` del saldo de cada persona, y las partes se filtran por el mes del cargo (no por su mes efectivo, que el estado de los saldos no trae); y `foldBalances` y `monthSummary` ganan un parámetro, así que he tenido que pasarles el estado de las devoluciones en `core/src/local/client.ts` y en los tests viejos (`local_saldos_test.ts` y `local_cuota_test.ts`)
 
 - L5.8 (11/12/26): cerrados `core/src/local/quota.ts` (`houseQuota` y `surplusOf`) y `core/tests/local_cuota_test.ts` (los tres tests sin servidor); `HouseMember` gana `surplus` y `foldHouse` pliega el suceso `member_surplus_changed` (solo la propia persona; `not_member`, `validation` y `noop`)
   · corrección del revisor aplicada: el test cubre ahora el cargo **aplazado** (en su mes no hay nada previsto y en el mes efectivo está la parte de cada uno) y el **pago de bolsillo pendiente** (no baja lo que falta): las dos mutaciones que se colaban ya rompen el test
