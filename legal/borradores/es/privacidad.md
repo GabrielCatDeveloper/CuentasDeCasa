@@ -63,7 +63,9 @@ No se toman decisiones automáticas sobre ti ni se hacen perfiles.
 ## Quién más ve tus datos
 
 - **La gente de tus casas** ve tu nombre, tu rol y lo que apuntas en la casa (gastos, pagos,
-  aportaciones, saldos). Es para lo que sirve la app. Tus ingresos solo los ven los admins.
+  aportaciones, saldos). Es para lo que sirve la app. Tus ingresos solo los ven los admins: los
+  demás ven lo que te toca pagar, y si la casa reparte por ingresos de ahí se puede sacar la
+  proporción entre los ingresos de cada uno, pero no la cantidad.
 - **Nadie más.** El servidor de sincronización solo ve paquetes cifrados.
 - Si pides una invitación a la beta por **Telegram**, Telegram trata tus datos según su propia
   política: el responsable solo recibe tu identificador de Telegram para mandarte la invitación.

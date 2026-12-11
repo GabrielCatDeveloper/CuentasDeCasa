@@ -67,7 +67,8 @@ No es prenen decisions automàtiques sobre tu ni es fan perfils.
 
 - **La gent de les teves cases** veu el teu nom, el teu rol i el que apuntes a la casa (despeses,
   pagaments, aportacions, saldos). És per al que serveix l'app. Els teus ingressos només els veuen
-  els admins.
+  els admins: els altres veuen el que et toca pagar, i si la casa reparteix per ingressos d'aquí es
+  pot treure la proporció entre els ingressos de cadascú, però no la quantitat.
 - **Ningú més.** El servidor de sincronització només veu paquets xifrats.
 - Si demanes una invitació a la beta per **Telegram**, Telegram tracta les teves dades segons la
   seva pròpia política: el responsable només rep el teu identificador de Telegram per enviar-te la

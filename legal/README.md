@@ -47,8 +47,9 @@ mismo sistema de borradores que TesoroPersonal.
    verdad porque los ingresos **no salen de tu dispositivo**. Cuando se haga el reparto por ingresos
    en local (L5), los ingresos **no pueden ir en el libro de la casa** tal cual: ese libro lo tienen
    todos los miembros en su dispositivo, aunque la pantalla no se lo enseñe. Tienen que ir cifrados
-   **solo para los admins**, o hay que cambiar el texto. Es una decisión de diseño del núcleo: va
-   apuntada para L5.
+   **solo para los admins**, o hay que cambiar el texto. Decidido el 11/12/2026: van **cifrados solo
+   para los admins**; la regla está en la épica L5 (`tasks/L5-…`). Lo que los demás sí ven es lo que
+   te toca pagar (de ahí sale la proporción, no la cantidad), y la privacidad ya lo dice.
 4. **Dónde está popdata** (país del servidor y empresa de hosting). Si está fuera del Espacio
    Económico Europeo hay que contarlo como transferencia internacional.
 5. **Telegram**: quien pide una invitación al bot le da a Telegram lo que Telegram ya sabe de él. La

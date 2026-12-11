@@ -62,7 +62,9 @@ No automated decisions are made about you and no profiles are built.
 ## Who else sees your data
 
 - **The people in your homes** see your name, your role and what you record in the home (expenses,
-  payments, contributions, balances). That's what the app is for. Only admins see your income.
+  payments, contributions, balances). That's what the app is for. Only admins see your income: the
+  others see what you have to pay, and if the home splits by income they can work out the ratio
+  between everyone's income from it, but not the amount.
 - **Nobody else.** The sync server only sees encrypted packages.
 - If you ask for a beta invitation on **Telegram**, Telegram processes your data under its own
   policy: the controller only receives your Telegram ID to send you the invitation.
