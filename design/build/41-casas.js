@@ -398,6 +398,59 @@ function contenidoEditarLaCasa() {
   });
 }
 
+/**
+ * «Porcentajes»: el porcentaje de cada persona en los gastos que se reparten
+ * por porcentajes (decisión del 11/12/2026). Al elegirlo, todos tienen el
+ * mismo; luego se cambia aquí.
+ *
+ * Para que sea fácil, la suma siempre da 100 %: lo que le quitas o le das a
+ * alguien se reparte entre los demás en proporción a lo que ya tienen, y se ve
+ * al momento. Quien está «Fijado» no se mueve. Aquí Ana pasa de 33 % a 50 %
+ * con Carlos fijado en 25 %: el resto sale de Bea.
+ */
+function contenidoPorcentajes() {
+  return contenido('Contenido · Porcentajes', ANCHO_FORMULARIO, (c) => {
+    parrafo(
+      c,
+      'Texto · Ayuda',
+      'Si cambias a alguien, la diferencia se reparte entre los demás. Quien está fijado no se mueve.',
+      'Pequeño',
+      { color: 'text/secondary', width: ANCHO_FORMULARIO },
+    );
+    [['Ana', '50', false], ['Bea', '25', false], ['Carlos', '25', true]].forEach(
+      ([nombre, valor, fijado]) => {
+        const fila = row(c, {
+          name: 'Fila · ' + nombre,
+          layoutMode: 'HORIZONTAL',
+          itemSpacing: ESPACIO_2,
+          counterAxisAlignItems: 'CENTER',
+          width: ANCHO_FORMULARIO,
+          fills: [],
+        });
+        fila.primaryAxisSizingMode = 'FIXED';
+        fila.counterAxisSizingMode = 'AUTO';
+        parrafo(fila, 'Texto · Nombre', nombre, 'Cuerpo/Fuerte', { width: 100 })
+          .layoutSizingHorizontal = 'FILL';
+        const contador = variante('Contador', { Tipo: 'Número' }).createInstance();
+        contador.name = 'Contador · ' + nombre;
+        fila.appendChild(contador);
+        const numero = contador.findOne((x) => x.name === 'Texto · Valor');
+        if (numero) numero.characters = valor;
+        /* El «%» va fuera del contador: en sus 32 px solo cabe el número. */
+        parrafo(fila, 'Texto · Por ciento', '%', 'Cuerpo/Fuerte', { width: 16 });
+        /* Los dos botones miden lo mismo, «Fijar» y «Fijado»: si no, los
+         * contadores no quedan en columna. */
+        const fijar = botonEn(fila, 'Botón · Fijar', fijado ? 'Secundario' : 'Fantasma', fijado ? 'Fijado' : 'Fijar');
+        fijar.layoutSizingHorizontal = 'FIXED';
+        fijar.resize(96, fijar.height);
+      },
+    );
+    parrafo(c, 'Texto · Suma', 'Suma: 100 %', 'Cuerpo/Fuerte', { width: ANCHO_FORMULARIO });
+    botonEn(c, 'Botón · Repartir por igual', 'Fantasma', 'Repartir por igual')
+      .layoutSizingHorizontal = 'FILL';
+  });
+}
+
 /** «Añadir a alguien»: el código de persona y el rol que se le da. */
 function contenidoAnadirAlguien() {
   return contenido('Contenido · Añadir a alguien', ANCHO_FORMULARIO, (c) => {
@@ -520,6 +573,9 @@ function buildCasas(page) {
     ['Ventana · Detalle', 'Miembros (lo ve Carlos)', contenidoMiembrosDeCarlos, { Título: 'Miembros' }],
     ['Ventana · Detalle', 'Mi rol (lo ve Bea)', contenidoMiRolDeBea, { Título: 'Bea' }],
     ['Ventana · Formulario', 'Editar la casa', contenidoEditarLaCasa, { Título: 'Editar la casa' }, {
+      'pestana': 'Inicio',
+    }],
+    ['Ventana · Formulario', 'Porcentajes', contenidoPorcentajes, { Título: 'Porcentajes' }, {
       'pestana': 'Inicio',
     }],
     ['Ventana · Formulario', 'Añadir a alguien', contenidoAnadirAlguien, { Título: 'Añadir a alguien' }, {

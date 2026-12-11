@@ -111,7 +111,7 @@ Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con
 - [x] **UI1** — Base: Vite + React + TS sobre el núcleo local, almacén en IndexedDB, componentes y
       ventanas del prototipo, idiomas y accesibilidad; acceso (crear la cuenta, el archivo,
       entrar, bloquear), casas, miembros, editar la casa, añadir a alguien y tu cuenta.
-- [ ] **UI2** — Gastos (D6) y el mes (D7), cuando L5 esté.
+- [ ] **UI2** — Gastos (D6) y el mes (D7), cuando L5 esté, con el reparto de cada gasto (equitativo o por porcentajes) y la pantalla «Porcentajes» (la cuenta ya está en `app/src/reparto/porcentajes.ts`).
 - [ ] **UI3** — Saldos, cuota y devoluciones (D8), y la cuenta personal (D9, con L6).
 - [ ] **UI4** — Entrar con el archivo, contacto de confianza, invitaciones; sincronizar (con L7).
 - [ ] **UI5** — Instalable (PWA) y sin conexión.

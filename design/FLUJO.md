@@ -539,3 +539,7 @@ Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el 
 **Pagar desde el bote sin ser tesorero**
 
 [![Pagar desde el bote sin ser tesorero](vistas/miniaturas/pagar-desde-el-bote-sin-ser-tesorero.png)](vistas/pantallas/pagar-desde-el-bote-sin-ser-tesorero.png)
+
+**Porcentajes**
+
+[![Porcentajes](vistas/miniaturas/porcentajes.png)](vistas/pantallas/porcentajes.png)

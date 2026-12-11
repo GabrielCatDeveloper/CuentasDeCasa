@@ -8,7 +8,7 @@ SERVER ?= ../Server
 export UID_GID := $(HOST_UID):$(HOST_GID)
 NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
 
-.PHONY: legal legal-publicar app-instalar app-dev app-check app-build help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -64,6 +64,9 @@ app-dev: ## La interfaz en desarrollo, en http://localhost:5173
 
 app-check: ## Tipos de la interfaz (y del núcleo, tal como lo usa)
 	$(NODE) node:22-alpine npm run check
+
+app-test: ## Pruebas de la lógica pura de la interfaz (p. ej. los porcentajes)
+	$(DC) run --rm -T dev deno test --no-config -q app/src
 
 app-build: ## La interfaz lista para publicar, en app/dist
 	$(NODE) node:22-alpine npm run build
