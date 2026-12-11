@@ -127,7 +127,7 @@ export const en: Catalogo = {
   "error.already_member": "That person is already a member of the home",
   "error.member_not_found": "That person isn't a member of the home",
   "error.member_has_balance": "You can't leave the home with an outstanding balance",
-  "registro.edad.minima": "You need to be at least 14 to use the app",
+  "registro.edad.minima": "This app is only for people aged 18 or over, or 16 if you're legally emancipated",
   "registro.legal": "By creating the account you accept the {terminos} and confirm you've read the {privacidad}.",
   "legal.privacidad": "Privacy policy",
   "legal.aviso": "Legal notice",
@@ -141,4 +141,10 @@ export const en: Catalogo = {
   "cuenta.borrar.texto":
     "Your account and your homes are deleted from this device. What you shared with your homes stays on the others' devices. If you don't have the recovery file, you won't be able to get back in.",
   "cuenta.borrar.confirmar": "Delete everything",
+  "registro.emancipado": "I'm legally emancipated",
+  "registro.emancipado.falta": "At 16 or 17 you can only use the app if you're legally emancipated",
+  "cookies.titulo": "No cookies, no data collection",
+  "cookies.texto": "This app doesn't use cookies or collect any of your data. Everything is stored on your device, and what you share with your home leaves it encrypted: nobody else can read it, not even the app's maker.",
+  "cookies.entendido": "Got it",
+  "cookies.leer": "Privacy policy",
 };

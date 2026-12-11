@@ -4,8 +4,9 @@ Last updated: [[PENDIENTE: fecha de publicación]]
 
 ## What you accept when you create the account
 
-By creating the account you accept these terms. If you don't agree, don't create the account. You
-must be at least **14**.
+By creating the account you accept these terms. If you don't agree, don't create the account.
+
+The app is **only for people aged 18 or over**, or **16 if you're legally emancipated**.
 
 ## What the app does and doesn't do
 

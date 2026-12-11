@@ -127,7 +127,7 @@ export const ca: Catalogo = {
   "error.already_member": "Aquesta persona ja és membre de la casa",
   "error.member_not_found": "Aquesta persona no és membre de la casa",
   "error.member_has_balance": "No es pot sortir de la casa amb saldo pendent",
-  "registro.edad.minima": "Has de tenir almenys 14 anys per fer servir l'app",
+  "registro.edad.minima": "Aquesta app és només per a majors de 18 anys, o de 16 si estàs emancipat o emancipada",
   "registro.legal": "En crear el compte acceptes els {terminos} i confirmes que has llegit la {privacidad}.",
   "legal.privacidad": "Política de privacitat",
   "legal.aviso": "Avís legal",
@@ -141,4 +141,10 @@ export const ca: Catalogo = {
   "cuenta.borrar.texto":
     "S'esborren d'aquest dispositiu el teu compte i les teves cases. El que vas compartir amb les teves cases continua als dispositius dels altres. Si no tens el fitxer de recuperació, no hi podràs tornar a entrar.",
   "cuenta.borrar.confirmar": "Esborrar-ho tot",
+  "registro.emancipado": "Estic emancipat o emancipada",
+  "registro.emancipado.falta": "Amb 16 o 17 anys només pots fer servir l'app si estàs emancipat o emancipada",
+  "cookies.titulo": "Sense galetes i sense recollir dades",
+  "cookies.texto": "Aquesta app no fa servir galetes ni recull cap dada teva. Tot es desa al teu dispositiu, i el que comparteixes amb la teva casa surt xifrat: ningú més no ho pot llegir, tampoc qui fa l'app.",
+  "cookies.entendido": "Entesos",
+  "cookies.leer": "Política de privacitat",
 };

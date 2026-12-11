@@ -4,10 +4,13 @@ Last updated: [[PENDIENTE: fecha de publicación]]
 
 ## In short
 
-- Your accounts **live on your devices**, not on a server. We don't ask for an email or a username.
-- What you share with your home travels **encrypted** from one device to another. The server that
-  connects them can't read it.
-- No ads, no analytics, no third-party cookies. We don't sell or share data.
+- **We don't store any sensitive data about you.** Your name, age, income and your homes' accounts
+  are only on your devices and your home's. Never on a server of the controller.
+- Everything that is sent leaves your device **encrypted**. Neither the controller nor anyone
+  outside your home can read it **in any way**: the keys are only on your devices.
+- **We don't use cookies or collect data**: no analytics, no ads, nothing from third parties. We
+  don't sell or share anything.
+- We don't ask for an email or a username.
 - From “Your account” you can **download your data** and **delete everything** from this device.
 
 ## Who is the controller
@@ -17,20 +20,25 @@ dirección]]. For anything about your data: [[PENDIENTE: correo de contacto]].
 
 ## What data is processed and where it is
 
-**On your device** (in the browser's or the app's storage):
+**On your device** (in the browser's or the app's storage), and nowhere else:
 
 - Your name, your age, whether you work and, if you do, roughly how much you earn a month.
 - Your keys: the private one is encrypted with your password. **Your password isn't stored
   anywhere.**
 - Your homes' data: their members and roles, expenses, payments, contributions and balances.
-- The language you choose and which home you had open.
+- The language you choose, which home you had open and that you've seen the cookie notice.
 
-**On the sync server** (popdata, run by the controller):
+**On the sync server** (popdata, the controller's) there's only what's needed for your devices to
+find each other, and **nothing that says who you are**:
 
-- A random identifier for you and for each device, and your public key. They don't say who you are.
-- The packages your devices send to others while those are offline. They are **encrypted on your
-  device** and the server doesn't have the key to open them.
-- Your IP address, only while you're connected and only to stop abuse. It isn't kept in the logs.
+- A random identifier for you and for each device, and your public key.
+- The packages your devices send to others while those are offline. They're **encrypted on your
+  device**; the server doesn't have the key and **can't open them in any way**.
+- Your IP address, only while you're connected: to stop abuse and to tell your device which IP the
+  internet sees it with (the “STUN” that connects two devices). **It isn't stored**: not in the logs
+  or anywhere else.
+
+The controller **doesn't store and can't see** your name, age, income or anything about your homes.
 
 ## Why, and on what legal basis
 
@@ -38,11 +46,12 @@ dirección]]. For anything about your data: [[PENDIENTE: correo de contacto]].
   devices and your home's. Basis: performance of the terms of use you accept when you create the
   account (Art. 6(1)(b) GDPR).
 - **Your income** is used only to split expenses by income in the homes that choose to. Only you and
-  your homes' admins can see it. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta
-  consentimiento expreso para los ingresos]
-- **Your age** is used to check that you're at least 14.
-- **Your IP** is used to protect the server from abuse. Basis: the legitimate interest in keeping
-  the service secure (Art. 6(1)(f) GDPR).
+  your homes' admins see it, on your devices; the controller never does. [ABOGADO: confirmar si
+  basta el art. 6.1.b o hace falta consentimiento expreso para los ingresos]
+- **Your age** is used to check that you're 18, or 16 if you're legally emancipated.
+- **Your IP** is used to connect your devices and to protect the server from abuse, and is forgotten
+  straight away. Basis: the legitimate interest in the service working and being secure (Art.
+  6(1)(f) GDPR).
 
 No automated decisions are made about you and no profiles are built.
 
@@ -68,8 +77,9 @@ No automated decisions are made about you and no profiles are built.
 
 ## Transfers outside the European Economic Area
 
-None by the controller. [[PENDIENTE: confirmar que el servidor está en el EEE y que el STUN no es el
-de Google; si no, explicarlo aquí]]
+None. The sync server and the STUN that connects devices are the controller's own: no third-party
+service (not Google's or anyone's) is used to connect your devices. [[PENDIENTE: confirmar que el
+servidor está en el EEE; si no, explicarlo aquí]]
 
 ## Your rights
 
@@ -84,8 +94,11 @@ You can access, correct, delete and take your data with you, and restrict or obj
 
 ## Security
 
-- End-to-end encryption between devices (XChaCha20-Poly1305) and a signature on every change
-  (Ed25519).
+- **End-to-end encryption**: what you share is encrypted on your device (XChaCha20-Poly1305) and
+  only your home's devices can open it. Every change is signed (Ed25519), so nobody can impersonate
+  you.
+- **Not even the controller can read your data**: they don't have the keys and there's no “master
+  key”.
 - Your private key is stored encrypted with your password. If you lose it and don't have the
   recovery file, **nobody can recover your account**, not even the controller.
 - If there were a security breach with a risk to you, the AEPD would be told within 72 hours, and
@@ -93,13 +106,17 @@ You can access, correct, delete and take your data with you, and restrict or obj
 
 ## Children
 
-The app is for people aged **14 and over**. An account can't be created by anyone younger.
+The app is **only for people aged 18 or over**, or **16 if you're legally emancipated**. Otherwise
+an account can't be created.
 
 ## What is stored on your device (cookies and similar)
 
-The app doesn't use cookies. It stores on your device only what is **strictly necessary for it to
-work** (your account, your homes, your language), so it doesn't need your consent (Art. 22(2) of
-Spain's LSSI). There's no analytics or advertising.
+**The app doesn't use cookies or collect any of your data.** There's no analytics or advertising,
+and nothing from third parties. We tell you so in a notice the first time you open it.
+
+It stores on your device only what is **strictly necessary for it to work** (your account, your
+homes, your language and that you've seen that notice). That never leaves your device and doesn't
+need your consent (Art. 22(2) of Spain's LSSI).
 
 ## Changes
 

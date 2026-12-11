@@ -4,8 +4,9 @@ Darrera actualització: [[PENDIENTE: fecha de publicación]]
 
 ## Què acceptes en crear el compte
 
-En crear el compte acceptes aquests termes. Si no hi estàs d'acord, no creïs el compte. Has de tenir
-almenys **14 anys**.
+En crear el compte acceptes aquests termes. Si no hi estàs d'acord, no creïs el compte.
+
+L'app és **només per a majors de 18 anys**, o de **16 si estàs emancipat o emancipada**.
 
 ## Què fa l'app i què no
 

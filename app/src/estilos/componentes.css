@@ -371,3 +371,18 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; box-shadow: 
 .pendiente { background: var(--pending-soft); color: var(--text-primary); border-radius: var(--radius-sm); padding: 0 2px; }
 a { color: var(--accent); }
 .legal-registro { margin: 0; text-align: center; }
+
+/* ---------- Aviso de «sin cookies» ---------- */
+
+.aviso-cookies {
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  width: min(464px, calc(100% - 16px));
+  padding: var(--space-4);
+  background: var(--bg-raised); color: var(--text-primary);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.aviso-cookies h2, .aviso-cookies p { margin: 0; }
+.aviso-cookies__botones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }

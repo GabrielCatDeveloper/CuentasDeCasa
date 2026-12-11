@@ -7,7 +7,12 @@ import { useT } from "../i18n/index.tsx";
 import { Aviso, Boton, Campo, Interruptor, VentanaAcceso } from "../ui/componentes.tsx";
 
 const MINIMO_CONTRASENA = 8;
-const EDAD_MINIMA = 14;
+/**
+ * La app es para mayores de edad (18), o de 16 si están emancipados: con menos,
+ * un menor no puede obligarse solo a los términos ni consentir sin sus padres.
+ */
+const MAYORIA_DE_EDAD = 18;
+const EDAD_EMANCIPACION = 16;
 
 /** «Al crear la cuenta aceptas los Términos de uso y has leído la Política de privacidad». */
 function AvisoLegalDelRegistro() {
@@ -84,6 +89,10 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
   const [contrasena, setContrasena] = useState("");
   const [repetida, setRepetida] = useState("");
   const [trabaja, setTrabaja] = useState(false);
+  const [emancipado, setEmancipado] = useState(false);
+  // Con 16 o 17 años, solo si está emancipado.
+  const puedeEmanciparse = /^\d{1,3}$/.test(edad) && Number(edad) >= EDAD_EMANCIPACION &&
+    Number(edad) < MAYORIA_DE_EDAD;
   const [ingresos, setIngresos] = useState("");
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,10 +103,10 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
     nombre: nombre.trim() === "" ? t("registro.nombre.falta") : null,
     edad: !/^\d{1,3}$/.test(edad)
       ? t("registro.edad.falta")
-      // Menos de 14 años: hace falta el permiso de los padres (art. 7 LOPDGDD), y la app no lo pide.
-      : Number(edad) < EDAD_MINIMA
+      : Number(edad) < EDAD_EMANCIPACION
       ? t("registro.edad.minima")
       : null,
+    emancipado: puedeEmanciparse && !emancipado ? t("registro.emancipado.falta") : null,
     contrasena: contrasena.length < MINIMO_CONTRASENA
       ? t("registro.contrasena.corta")
       : null,
@@ -155,6 +164,12 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
           onChange={(e) => setEdad(e.target.value.replace(/\D/g, ""))}
           error={ver(errores.edad)}
         />
+        {puedeEmanciparse && (
+          <>
+            <Interruptor etiqueta={t("registro.emancipado")} valor={emancipado} onCambio={setEmancipado} />
+            {ver(errores.emancipado) && <Aviso>{errores.emancipado}</Aviso>}
+          </>
+        )}
         <Campo
           etiqueta={t("acceso.contrasena")}
           type="password"

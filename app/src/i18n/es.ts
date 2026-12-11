@@ -128,7 +128,7 @@ export const es = {
   "error.already_member": "Esa persona ya es miembro de la casa",
   "error.member_not_found": "Esa persona no es miembro de la casa",
   "error.member_has_balance": "No se puede salir de la casa con saldo pendiente",
-  "registro.edad.minima": "Necesitas tener al menos 14 años para usar la app",
+  "registro.edad.minima": "Esta app es solo para mayores de 18 años, o de 16 si estás emancipado o emancipada",
   "registro.legal": "Al crear la cuenta aceptas los {terminos} y confirmas que has leído la {privacidad}.",
   "legal.privacidad": "Política de privacidad",
   "legal.aviso": "Aviso legal",
@@ -142,4 +142,10 @@ export const es = {
   "cuenta.borrar.texto":
     "Se borran de este dispositivo tu cuenta y tus casas. Lo que compartiste con tus casas sigue en los dispositivos de los demás. Si no tienes el archivo de recuperación, no podrás volver a entrar.",
   "cuenta.borrar.confirmar": "Borrar todo",
+  "registro.emancipado": "Estoy emancipado o emancipada",
+  "registro.emancipado.falta": "Con 16 o 17 años solo puedes usar la app si estás emancipado o emancipada",
+  "cookies.titulo": "Sin cookies y sin recoger datos",
+  "cookies.texto": "Esta app no usa cookies ni recoge ningún dato tuyo. Todo se guarda en tu dispositivo, y lo que compartes con tu casa sale cifrado: nadie más puede leerlo, tampoco quien hace la app.",
+  "cookies.entendido": "Entendido",
+  "cookies.leer": "Política de privacidad",
 };

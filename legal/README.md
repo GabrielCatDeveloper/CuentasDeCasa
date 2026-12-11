@@ -25,9 +25,9 @@ mismo sistema de borradores que TesoroPersonal.
 | Ley                                       | ¿Aplica?                                                                                                                             | Cómo se cumple                                                                                                                                                                                                                                                                                            | Estado                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | **RGPD + LOPDGDD** (datos personales)     | Sí. Tú eres responsable de lo que pasa por popdata (UUID, clave pública, paquetes cifrados, la IP en memoria) y de la app que tratas | Política de privacidad (es, ca, en) en la app y en la web; registro de actividades (`registro-de-actividades.md`); minimización: sin correo ni usuario; cifrado de extremo a extremo; derechos dentro de la app: **descargar mis datos** (portabilidad) y **borrar todo de este dispositivo** (supresión) | Hecho en la app; borradores con `[[PENDIENTE` |
-| **Menores (art. 7 LOPDGDD)**              | Sí: la app pide la edad                                                                                                              | Por debajo de **14 años** no se puede crear la cuenta (lo comprueba el registro)                                                                                                                                                                                                                          | Hecho                                         |
+| **Menores y capacidad para contratar**    | Sí: la app pide la edad                                                                                                              | Decisión de la persona responsable (11/12/2026): **solo mayores de 18, o de 16 emancipados**. El registro lo comprueba (con 16 o 17 pide confirmar la emancipación)                                                                                                                                       | Hecho                                         |
 | **LSSI** (servicios por internet)         | Probablemente sí aunque sea gratis, si hay actividad económica detrás `[ABOGADO]`; en todo caso, el aviso legal no cuesta nada       | Aviso legal (es, ca, en) enlazado desde la app                                                                                                                                                                                                                                                            | Borrador con tus datos `[[PENDIENTE`          |
-| **Cookies (art. 22.2 LSSI)**              | La app guarda en el dispositivo solo lo **estrictamente necesario** (la cuenta, las casas, el idioma)                                | Exento de consentimiento; se explica en la privacidad. **Sin banner** porque no hace falta                                                                                                                                                                                                                | Hecho                                         |
+| **Cookies (art. 22.2 LSSI)**              | La app no usa cookies; guarda en el dispositivo solo lo **estrictamente necesario** (la cuenta, las casas, el idioma)                | No necesita consentimiento, pero **hay un aviso** la primera vez que dice que no hay cookies ni se recoge nada (decisión de la persona responsable)                                                                                                                                                       | Hecho                                         |
 | **Consumo (TRLGDCU)**                     | Solo si cobras. Hoy no                                                                                                               | Términos de uso sin cláusulas abusivas (sin arbitraje, ley española, tus derechos como consumidor intactos)                                                                                                                                                                                               | Borrador                                      |
 | **Servicios de pago (PSD2, RDL 19/2018)** | **No**: la app no guarda ni mueve dinero                                                                                             | Los términos lo dicen claro: es un cuaderno de cuentas, no un banco                                                                                                                                                                                                                                       | Hecho en los términos                         |
 | **Accesibilidad (Ley 11/2023, EAA)**      | Las microempresas de servicios están exentas                                                                                         | Aun así cumple WCAG 2.2 AA (comprobado con axe)                                                                                                                                                                                                                                                           | Hecho                                         |
@@ -40,11 +40,9 @@ mismo sistema de borradores que TesoroPersonal.
 1. **Tus datos de responsable** (nombre, NIF, dirección, correo de contacto y de seguridad). Sin
    ellos no se puede publicar el aviso legal ni la privacidad. Si no quieres publicar tu casa, mira
    la oficina virtual (`GabrielCatDev/legal/tutoriales/08-oficina-virtual-y-domicilio.md`).
-2. **El STUN de Google.** popdata trae por defecto `stun:stun.l.google.com:19302`: cada dispositivo
-   le enseña su IP a Google (EE. UU.) al conectar con otro. Para no tener que contarlo en la
-   privacidad ni depender del Marco UE-EE. UU., **pon tu propio STUN** (el TURN que ya tienes sirve:
-   `POPDATA_STUN_URLS=stun:tu-dominio:3478`). Los borradores ya suponen que lo cambias
-   (`[[PENDIENTE` si no).
+2. **STUN propio: hecho** (rama `stun-propio` de `WebRTC-PopData-Server`). popdata contesta él mismo
+   el STUN en UDP 3478 y ya no recomienda el de Google. Al desplegar: abrir el **3478/udp** y poner
+   `POPDATA_STUN_URLS=stun:tu-dominio:3478`.
 3. **Los ingresos y quién los ve.** La app dice «Solo lo ven tú y los admins de tus casas». Hoy es
    verdad porque los ingresos **no salen de tu dispositivo**. Cuando se haga el reparto por ingresos
    en local (L5), los ingresos **no pueden ir en el libro de la casa** tal cual: ese libro lo tienen
@@ -55,12 +53,22 @@ mismo sistema de borradores que TesoroPersonal.
    Económico Europeo hay que contarlo como transferencia internacional.
 5. **Telegram**: quien pide una invitación al bot le da a Telegram lo que Telegram ya sabe de él. La
    privacidad lo cuenta; no hay que hacer nada más.
-6. **La edad.** La app la pide y el núcleo la guarda, pero no la usa para nada (los repartos van por
-   ingresos o a partes iguales). Por minimización de datos (art. 5.1.c RGPD) lo correcto es **pedir
-   solo «tengo 14 años o más»** y no guardar la edad. Mientras se decide, se usa para el mínimo de
-   14 años y la privacidad lo dice.
+6. **La edad** se usa para el mínimo (18, o 16 emancipados). Que la emancipación se confirme con un
+   interruptor, sin comprobar documentos, es lo razonable para una app así `[ABOGADO: confirmar]`.
+
+## Lo que dicen claro los textos (decisión de la persona responsable, 11/12/2026)
+
+- **El responsable no guarda ningún dato sensible**: nombre, edad, ingresos y cuentas solo están en
+  los dispositivos. El servidor guarda un identificador aleatorio, una clave pública y paquetes
+  cifrados. (Ojo: el identificador y la IP siguen siendo datos personales «seudónimos» para el RGPD;
+  por eso los textos dicen «ningún dato sensible» y «nada que diga quién eres», no «ningún dato».)
+- **Todo lo que se envía va cifrado y el responsable no puede leerlo de ninguna manera**: no tiene
+  las claves y no hay llave maestra.
+- **Sin cookies y sin recoger datos**, con el aviso de la primera vez.
 
 ## Lo que hace la app (ya está)
+
+- El aviso de «sin cookies» la primera vez (se cierra con «Entendido» y no vuelve).
 
 - «Tu cuenta» → **Privacidad**, **Aviso legal**, **Términos de uso**, **Licencias**, en el idioma de
   la app. También desde el registro, antes de crear la cuenta.
@@ -79,7 +87,7 @@ mismo sistema de borradores que TesoroPersonal.
 - [ ] Rellenar los `[[PENDIENTE` (`make legal` dice cuántos quedan) y `make legal-publicar` en
       verde.
 - [ ] Que un abogado lea los `[ABOGADO` (una consulta de una hora suele bastar para esto).
-- [ ] STUN propio en popdata.
+- [ ] Desplegar popdata con el STUN propio (3478/udp abierto y `POPDATA_STUN_URLS`).
 - [ ] Publicar privacidad y aviso legal también en una URL pública (las tiendas lo piden).
 - [ ] Rellenar el registro de actividades con Facilita RGPD de la AEPD y guardarlo.
 - [ ] Tener a mano el procedimiento de brechas: si se filtra algo con riesgo, aviso a la AEPD en 72

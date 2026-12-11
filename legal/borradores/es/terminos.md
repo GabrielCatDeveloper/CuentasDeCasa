@@ -4,8 +4,9 @@
 
 ## Qué aceptas al crear la cuenta
 
-Al crear la cuenta aceptas estos términos. Si no estás de acuerdo, no crees la cuenta. Necesitas
-tener al menos **14 años**.
+Al crear la cuenta aceptas estos términos. Si no estás de acuerdo, no crees la cuenta.
+
+La app es **solo para mayores de 18 años**, o de **16 si estás emancipado o emancipada**.
 
 ## Qué hace la app y qué no
 

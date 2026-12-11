@@ -14,7 +14,7 @@ Borrador para guardar (no se publica). Se puede pasar por Facilita RGPD de la AE
 | Interesados                    | Usuarios de la app                                                                                                                                                 |
 | Datos                          | Identificador aleatorio de persona y de dispositivo, clave pública, paquetes cifrados (el responsable no puede leerlos), IP en memoria                             |
 | Destinatarios                  | Ninguno. Encargado: [[PENDIENTE: empresa de alojamiento del servidor y país]]                                                                                      |
-| Transferencias internacionales | Ninguna [[PENDIENTE: confirmar que el servidor está en el EEE y que el STUN no es el de Google; si no, explicarlo aquí]]                                           |
+| Transferencias internacionales | Ninguna: el STUN es el propio del servidor, sin terceros [[PENDIENTE: confirmar que el servidor está en el EEE]]                                                   |
 | Plazos                         | Paquetes: hasta su entrega o 7 días. Dispositivo sin conexión: 60 días. Identidad sin uso: 1 año. IP: no se guarda                                                 |
 | Seguridad                      | Cifrado de extremo a extremo (XChaCha20-Poly1305), firma Ed25519 con reto, registro solo con invitación firmada, límites por IP, sin IPs ni contenidos en los logs |
 

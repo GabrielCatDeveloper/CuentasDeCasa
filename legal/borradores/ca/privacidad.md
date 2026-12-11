@@ -4,11 +4,14 @@ Darrera actualització: [[PENDIENTE: fecha de publicación]]
 
 ## En resum
 
-- Els teus comptes **viuen als teus dispositius**, no en un servidor. No et demanem correu ni
-  usuari.
-- El que comparteixes amb la teva casa viatja **xifrat** d'un dispositiu a un altre. El servidor que
-  els posa en contacte no ho pot llegir.
-- No hi ha anuncis, ni analítica, ni galetes de tercers. No venem ni cedim dades.
+- **No desem cap dada sensible teva.** El teu nom, la teva edat, els teus ingressos i els comptes de
+  les teves cases són només als teus dispositius i als de la teva casa. Mai en un servidor del
+  responsable.
+- Tot el que s'envia surt **xifrat del teu dispositiu**. Ni el responsable ni ningú que no sigui de
+  la teva casa ho pot llegir **de cap manera**: les claus només són als vostres dispositius.
+- **No fem servir galetes ni recollim dades**: ni analítica, ni anuncis, ni res de tercers. No venem
+  ni cedim res.
+- No et demanem correu ni usuari.
 - Des d'«El teu compte» pots **descarregar les teves dades** i **esborrar-ho tot** d'aquest
   dispositiu.
 
@@ -20,23 +23,27 @@ contacto]].
 
 ## Quines dades es tracten i on són
 
-**Al teu dispositiu** (a l'emmagatzematge del navegador o de l'app):
+**Al teu dispositiu** (a l'emmagatzematge del navegador o de l'app), i enlloc més:
 
 - El teu nom, la teva edat, si treballes i, si treballes, quant cobres al mes més o menys.
 - Les teves claus: la privada va xifrada amb la teva contrasenya. **La contrasenya no es desa
   enlloc.**
 - El de les teves cases: els membres i el seu rol, les despeses, els pagaments, les aportacions i
   els saldos.
-- L'idioma que tries i quina casa tenies oberta.
+- L'idioma que tries, quina casa tenies oberta i que ja has vist l'avís de galetes.
 
-**Al servidor de sincronització** (popdata, gestionat pel responsable):
+**Al servidor de sincronització** (popdata, del responsable) només hi ha l'imprescindible perquè els
+teus dispositius es trobin, i **res que digui qui ets**:
 
-- Un identificador aleatori de la teva persona i de cada dispositiu, i la teva clau pública. No
-  diuen qui ets.
+- Un identificador aleatori de la teva persona i de cada dispositiu, i la teva clau pública.
 - Els paquets que els teus dispositius envien a d'altres mentre aquests no estan connectats. Van
-  **xifrats al teu dispositiu** i el servidor no té la clau per obrir-los.
-- La teva adreça IP, només mentre estàs connectat i només per frenar abusos. No es desa als
-  registres.
+  **xifrats al teu dispositiu**; el servidor no té la clau i **no els pot obrir de cap manera**.
+- La teva adreça IP, només mentre estàs connectat: per frenar abusos i per dir al teu dispositiu amb
+  quina IP el veu internet (l'«STUN» que connecta dos dispositius). **No es desa**: ni als registres
+  ni enlloc.
+
+El responsable **no desa ni pot veure** el teu nom, la teva edat, els teus ingressos ni res de les
+teves cases.
 
 ## Per a què i amb quina base legal
 
@@ -44,11 +51,13 @@ contacto]].
   entre els teus dispositius i els de la teva casa. Base: l'execució del contracte d'ús que acceptes
   en crear el compte (art. 6.1.b RGPD).
 - **Els teus ingressos** serveixen només per repartir per ingressos les despeses de les cases que ho
-  triïn. Només els veus tu i els admins de les teves cases. [ABOGADO: confirmar si basta el art.
-  6.1.b o hace falta consentimiento expreso para los ingresos]
-- **La teva edat** serveix per comprovar que tens almenys 14 anys.
-- **La teva IP** serveix per protegir el servidor d'abusos. Base: l'interès legítim a mantenir el
-  servei segur (art. 6.1.f RGPD).
+  triïn. Només els veus tu i els admins de les teves cases, als vostres dispositius; el responsable
+  no els veu mai. [ABOGADO: confirmar si basta el art. 6.1.b o hace falta consentimiento expreso
+  para los ingresos]
+- **La teva edat** serveix per comprovar que tens 18 anys, o 16 si estàs emancipat o emancipada.
+- **La teva IP** serveix per connectar els teus dispositius i per protegir el servidor d'abusos, i
+  s'oblida al moment. Base: l'interès legítim que el servei funcioni i sigui segur (art. 6.1.f
+  RGPD).
 
 No es prenen decisions automàtiques sobre tu ni es fan perfils.
 
@@ -76,8 +85,9 @@ No es prenen decisions automàtiques sobre tu ni es fan perfils.
 
 ## Transferències fora de l'Espai Econòmic Europeu
 
-Cap per part del responsable. [[PENDIENTE: confirmar que el servidor está en el EEE y que el STUN no
-es el de Google; si no, explicarlo aquí]]
+Cap. El servidor de sincronització i l'STUN que connecta els dispositius són del responsable: no es
+fa servir cap servei de tercers (ni de Google ni de ningú) per connectar els teus dispositius.
+[[PENDIENTE: confirmar que el servidor está en el EEE; si no, explicarlo aquí]]
 
 ## Els teus drets
 
@@ -93,8 +103,10 @@ oposar-t'hi.
 
 ## Seguretat
 
-- Xifratge d'extrem a extrem entre dispositius (XChaCha20-Poly1305) i signatura de cada canvi
-  (Ed25519).
+- **Xifratge d'extrem a extrem**: el que comparteixes es xifra al teu dispositiu
+  (XChaCha20-Poly1305) i només ho poden obrir els dispositius de la teva casa. Cada canvi va signat
+  (Ed25519), així que ningú no es pot fer passar per tu.
+- **Ni el responsable pot llegir les teves dades**: no té les claus i no hi ha cap «clau mestra».
 - La teva clau privada es desa xifrada amb la teva contrasenya. Si la perds i no tens el fitxer de
   recuperació, **ningú no pot recuperar el teu compte**, tampoc el responsable.
 - Si hi hagués una bretxa de seguretat amb risc per a tu, s'avisaria l'AEPD en 72 hores i a tu si el
@@ -102,13 +114,17 @@ oposar-t'hi.
 
 ## Menors
 
-L'app és per a majors de **14 anys**. No es pot crear un compte amb menys edat.
+L'app és **només per a majors de 18 anys**, o de **16 si estàs emancipat o emancipada**. En cap
+altre cas no es pot crear un compte.
 
 ## El que es desa al teu dispositiu (galetes i semblants)
 
-L'app no fa servir galetes. Desa a l'emmagatzematge del teu dispositiu només el que és
-**imprescindible per funcionar** (el teu compte, les teves cases, el teu idioma), per la qual cosa
-no necessita el teu consentiment (art. 22.2 LSSI). No hi ha analítica ni publicitat.
+**L'app no fa servir galetes ni recull cap dada teva.** No hi ha analítica ni publicitat, ni res de
+tercers. Quan l'obres per primer cop t'ho diem en un avís.
+
+A l'emmagatzematge del teu dispositiu desa només l'**imprescindible per funcionar** (el teu compte,
+les teves cases, el teu idioma i que ja has vist aquest avís). Això no surt del teu dispositiu i no
+necessita el teu consentiment (art. 22.2 LSSI).
 
 ## Canvis
 
