@@ -49,6 +49,9 @@ export * from "./src/local/domain/balance.ts";
 export { type PersonBalance } from "./src/local/domain/balance.ts";
 // El export del módulo de los pesos con que se reparte un cargo (L3.1).
 export * from "./src/local/domain/charge-weights.ts";
+// El export del módulo de los ingresos de la casa (L5.4): los ingresos
+// cifrados con la clave de la casa y los pesos del reparto por ingresos.
+export * from "./src/local/domain/income.ts";
 // El export del módulo de los periodos (L4.1).
 export * from "./src/local/domain/period.ts";
 // La `Frequency` de los periodos (la de los gastos que se repiten) y la del servidor
