@@ -4,14 +4,18 @@
 // Los contactos y las deudas con un contacto viven en el libro `me` de la
 // persona (son privados: solo los ven sus dispositivos); las deudas con otra
 // persona y sus devoluciones, en el libro `pair` de las dos. Aquí están los
-// **tipos**, el plegado del libro propio (`me`) y la cuenta: el plegado del
-// libro de pareja es de L6.3.
+// **tipos**, el plegado del libro propio (`me`), el plegado del libro de
+// pareja (`pair`) y la cuenta.
 //
-// El plegado del libro propio: cada suceso del libro `me` es una regla del
-// servidor de Deno comprobada en el reductor, con el mismo `code` de error. Un
-// evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
-// apunta en `book.rejected` con su `code` (para depurar). Un suceso que no
-// tiene efecto (lo mismo hecho dos veces) va aparte, en `book.noops`.
+// El plegado de los dos libros: cada suceso es una regla del servidor de Deno
+// comprobada en el reductor, con el mismo `code` de error. Un evento que no
+// vale **no cuenta**: se queda en el libro y `Book.fold` lo apunta en
+// `book.rejected` con su `code` (para depurar). Un suceso que no tiene efecto
+// (lo mismo hecho dos veces) va aparte, en `book.noops`.
+//
+// En el libro `pair` (el de las dos personas) **decide la otra parte**: la
+// deuda nace pendiente de que la acepte, y las devoluciones del deudor quedan
+// pendientes hasta que las confirme el acreedor (como en el servidor).
 //
 // La lógica pura es la misma que la del servidor (`core/src/debts.ts`): de cada
 // deuda abierta cuenta solo lo que **queda** por pagar (lo confirmado descuenta
@@ -19,7 +23,15 @@
 // direcciones con la misma contraparte suman en la misma fila del desglose.
 //
 // El dinero va en **céntimos enteros** (nunca decimales).
-import type { Account, AccountParty, Contact, DebtStatus, RepaymentStatus } from "../types.ts";
+import type {
+  Account,
+  AccountParty,
+  Contact,
+  Debt,
+  DebtStatus,
+  Repayment,
+  RepaymentStatus,
+} from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 
@@ -181,6 +193,82 @@ export function foldMe(book: Book): PersonalState {
 }
 
 /**
+ * Pliega el libro de pareja de dos personas (el libro `pair:<a>:<b>`) y
+ * devuelve su estado.
+ *
+ * Un evento que no vale **no cuenta**: se queda en el libro y se apunta en
+ * `book.rejected` con su `code` (lo hace `Book.fold`).
+ */
+export function foldPair(book: Book): PersonalState {
+  const reductor = (estado: PersonalState, evento: Event): PersonalState => {
+    switch (evento.kind) {
+      case "debt_created": {
+        // Las reglas las comprueba `canEmitPair` con el estado de este momento
+        // (el de las deudas que ya hay en el libro).
+        const permiso = canEmitPair(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const deuda = deudaDePareja(evento);
+        return conDeuda(estado, deuda);
+      }
+      case "debt_accepted":
+      case "debt_rejected": {
+        const permiso = canEmitPair(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const deuda = deudaDeLosDatos(evento.data, estado);
+        if (deuda === undefined) throw new Rejected("cannot_decide");
+        // La otra parte decide: la deuda pasa a abierta o a rechazada, y queda
+        // anotado quién la decidió y cuándo (el `at` del suceso).
+        const decidida: PersonalDebt = {
+          ...deuda,
+          status: evento.kind === "debt_accepted" ? "open" : "rejected",
+          decidedById: evento.author,
+          decidedAt: evento.at,
+        };
+        return conDeuda(estado, decidida);
+      }
+      case "repayment_created": {
+        const permiso = canEmitPair(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const deuda = deudaDeLosDatos(evento.data, estado);
+        if (deuda === undefined) throw new Rejected("debt_not_open");
+        const devolucion = devolucionDe(evento, deuda);
+        return conDeuda(estado, {
+          ...deuda,
+          repayments: { ...deuda.repayments, [devolucion.repaymentId]: devolucion },
+        });
+      }
+      case "repayment_confirmed":
+      case "repayment_rejected": {
+        const permiso = canEmitPair(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const deuda = deudaDeLosDatos(evento.data, estado);
+        if (deuda === undefined) throw new Rejected("cannot_decide");
+        const repaymentId = textoDe(evento.data, "repaymentId");
+        const devolucion = repaymentId === null ? undefined : deuda.repayments[repaymentId];
+        if (devolucion === undefined) throw new Rejected("cannot_decide");
+        // Al confirmar, la devolución pasa a contar: la deuda puede quedar
+        // saldada. Al rechazar, no: lo que queda sigue igual.
+        const decidida: PersonalRepayment = {
+          ...devolucion,
+          status: evento.kind === "repayment_confirmed" ? "confirmed" : "rejected",
+          decidedById: evento.author,
+          decidedAt: evento.at,
+        };
+        return conDeuda(estado, {
+          ...deuda,
+          repayments: { ...deuda.repayments, [decidida.repaymentId]: decidida },
+        });
+      }
+      default:
+        // Un evento de un tipo que el libro de pareja no conoce: no cuenta (qué
+        // tipos de evento hay lo decide otra cosa, aquí no se decide).
+        throw new Rejected("unknown_kind");
+    }
+  };
+  return book.fold(reductor, emptyPersonalState());
+}
+
+/**
  * Dice si quien firma el evento puede emitirlo en ese estado.
  *
  * Devuelve `true` o el **`code`** del error: `"contact_not_found"`,
@@ -264,6 +352,92 @@ export function canEmitPersonal(
 }
 
 /**
+ * Dice si quien firma el evento puede emitirlo en ese estado.
+ *
+ * Devuelve `true` o el **`code`** del error: `"cannot_decide"`,
+ * `"debt_not_open"`, `"repayment_too_big"`, `"debt_not_found"`,
+ * `"repayment_not_found"` o `"validation"`.
+ *
+ * **Nunca** lanza: devuelve `true` o el `code`.
+ */
+export function canEmitPair(
+  state: PersonalState,
+  kind: string,
+  author: string,
+  data: Record<string, unknown>,
+): true | string {
+  switch (kind) {
+    case "debt_created": {
+      // El id de la deuda: un texto, y no uno que ya exista.
+      const debtId = textoDe(data, "debtId");
+      if (debtId === null) return "validation";
+      if (Object.hasOwn(state.debts, debtId)) return "validation";
+      // La otra parte: un texto, y no quien firma (una deuda contigo mismo no
+      // vale).
+      const counterpartyId = textoDe(data, "counterpartyId");
+      if (counterpartyId === null) return "validation";
+      if (counterpartyId === author) return "validation";
+      // El importe: un entero de un céntimo o más (el dinero va en céntimos).
+      const amountCents = numeroDe(data, "amountCents");
+      if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+        return "validation";
+      }
+      // La dirección: una de las dos.
+      const direction = textoDe(data, "direction");
+      if (direction !== "i_owe" && direction !== "owes_me") return "validation";
+      return true;
+    }
+    case "debt_accepted":
+    case "debt_rejected": {
+      const deuda = deudaDeLosDatos(data, state);
+      // La deuda tiene que existir y seguir pendiente de aceptación.
+      if (deuda === undefined) return "cannot_decide";
+      if (deuda.status !== "pending_acceptance") return "cannot_decide";
+      // Y solo decide la **otra** parte: quien la creó no.
+      if (deuda.createdById === author) return "cannot_decide";
+      return true;
+    }
+    case "repayment_created": {
+      const deuda = deudaDeLosDatos(data, state);
+      // Solo se devuelve en una deuda **abierta**.
+      if (deuda === undefined || deuda.status !== "open") return "debt_not_open";
+      // El id de la devolución: un texto, y no uno que ya exista.
+      const repaymentId = textoDe(data, "repaymentId");
+      if (repaymentId === null) return "validation";
+      if (Object.hasOwn(deuda.repayments, repaymentId)) return "validation";
+      // El importe: un entero de un céntimo o más (el dinero va en céntimos).
+      const amountCents = numeroDe(data, "amountCents");
+      if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+        return "validation";
+      }
+      // El día que se devolvió: "YYYY-MM-DD".
+      if (!esFechaDePago(textoDe(data, "paidAt"))) return "validation";
+      // Y nunca más de lo que queda por pagar.
+      if (amountCents > remainingOf(deuda)) return "repayment_too_big";
+      return true;
+    }
+    case "repayment_confirmed":
+    case "repayment_rejected": {
+      const deuda = deudaDeLosDatos(data, state);
+      if (deuda === undefined) return "cannot_decide";
+      const repaymentId = textoDe(data, "repaymentId");
+      const devolucion = repaymentId === null ? undefined : deuda.repayments[repaymentId];
+      // La devolución tiene que existir y seguir pendiente.
+      if (devolucion === undefined) return "cannot_decide";
+      if (devolucion.status !== "pending") return "cannot_decide";
+      // Y solo decide la **otra** parte: quien la registró no.
+      if (devolucion.createdById === author) return "cannot_decide";
+      // Al confirmar, la deuda tiene que seguir abierta.
+      if (kind === "repayment_confirmed" && deuda.status !== "open") return "cannot_decide";
+      return true;
+    }
+    default:
+      // Un tipo de evento que este reductor no conoce: que lo valide otro.
+      return true;
+  }
+}
+
+/**
  * Un contacto tal y como lo ve la API (el `Contact` de `core/src/types.ts`).
  *
  * Los contactos **borrados no salen**: los borra el autor del suceso.
@@ -274,6 +448,77 @@ export function contactOut(contact: PersonalContact): Contact {
     name: contact.name,
     // La hora del suceso, en ISO (como en el servidor).
     createdAt: new Date(contact.createdAt).toISOString(),
+  };
+}
+
+/**
+ * Una deuda tal y como la ve la API (el `Debt` de `core/src/types.ts`).
+ *
+ * `viewerId` es **quien pregunta**: la dirección y la `counterparty` salen
+ * **según quién pregunta** (la misma deuda es «me deben» para uno y «debo»
+ * para el otro).
+ *
+ * `names` son los nombres de las personas, por `personId`: los que no están,
+ * son `""`.
+ */
+export function debtOut(
+  debt: PersonalDebt,
+  viewerId: string,
+  names: Record<string, string>,
+): Debt {
+  // La dirección depende de **quién pregunta**: la del suceso es la de quien la
+  // creó; la del otro es la contraria.
+  const esElCreador = viewerId === debt.createdById;
+  const direccion = esElCreador
+    ? debt.direction
+    : (debt.direction === "i_owe" ? "owes_me" : "i_owe");
+  // La otra parte es siempre la que **no** pregunta.
+  const otraParte = esElCreador ? debt.counterpartyId : debt.createdById;
+  // Solo cuenta lo confirmado: lo pendiente todavía se puede rechazar.
+  let repaidCents = 0;
+  for (const devolucion of Object.values(debt.repayments)) {
+    if (devolucion.status === "confirmed") repaidCents += devolucion.amountCents;
+  }
+  return {
+    id: debt.debtId,
+    direction: direccion,
+    counterparty: {
+      // En el libro de pareja la otra parte es una persona; en el libro propio
+      // es un contacto (y sale con su `kind`).
+      kind: debt.counterpartyKind,
+      id: otraParte,
+      // El nombre es el que se sabe de la otra parte; si no se sabe, vacío.
+      name: names[otraParte] ?? "",
+      // En local no hay nombre de usuario: la persona es su id.
+      username: null,
+    },
+    amountCents: debt.amountCents,
+    repaidCents,
+    remainingCents: debt.amountCents - repaidCents,
+    note: debt.note,
+    status: debt.status,
+    createdById: debt.createdById,
+    createdAt: new Date(debt.createdAt).toISOString(),
+    decidedAt: debt.decidedAt === null ? null : new Date(debt.decidedAt).toISOString(),
+    // Una deuda del libro de pareja no viene de la casa (eso es de L6.5).
+    origin: null,
+    // Las devoluciones, de más antigua a más reciente.
+    repayments: Object.values(debt.repayments).sort(porFechaDeDevolucion).map(repaymentOut),
+  };
+}
+
+/**
+ * Una devolución tal y como la ve la API (el `Repayment` de
+ * `core/src/types.ts`).
+ */
+export function repaymentOut(repayment: PersonalRepayment): Repayment {
+  return {
+    id: repayment.repaymentId,
+    amountCents: repayment.amountCents,
+    paidAt: repayment.paidAt,
+    note: repayment.note,
+    status: repayment.status,
+    createdById: repayment.createdById,
   };
 }
 
@@ -456,6 +701,136 @@ function deudaDe(evento: Event): PersonalDebt {
     repayments: {},
     deletedAt: null,
   };
+}
+
+/**
+ * La deuda que crea un `debt_created` **en el libro de pareja**.
+ *
+ * Lanza `Rejected` si el evento no vale: eso ya lo ha comprobado
+ * `canEmitPair`, pero aquí no se fía nadie.
+ */
+function deudaDePareja(evento: Event): PersonalDebt {
+  const debtId = textoDe(evento.data, "debtId");
+  if (debtId === null) throw new Rejected("validation");
+  const counterpartyId = textoDe(evento.data, "counterpartyId");
+  if (counterpartyId === null) throw new Rejected("validation");
+  const amountCents = numeroDe(evento.data, "amountCents");
+  if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+    throw new Rejected("validation");
+  }
+  const direction = textoDe(evento.data, "direction");
+  if (direction !== "i_owe" && direction !== "owes_me") throw new Rejected("validation");
+  return {
+    debtId,
+    // La dirección es la del **autor** del suceso (la parte que lo escribió).
+    direction,
+    counterpartyId,
+    // En el libro de pareja la otra parte es **siempre** una persona.
+    counterpartyKind: "user",
+    amountCents,
+    note: textoDe(evento.data, "note"),
+    // La deuda con otra persona nace **pendiente de que la acepte**: la otra
+    // parte tiene que decir que sí (o que no).
+    status: "pending_acceptance",
+    createdById: evento.author,
+    createdAt: evento.at,
+    decidedById: null,
+    decidedAt: null,
+    repayments: {},
+    deletedAt: null,
+  };
+}
+
+/**
+ * La devolución que crea un `repayment_created`.
+ *
+ * Lanza `Rejected` si el evento no vale: eso ya lo ha comprobado
+ * `canEmitPair`, pero aquí no se fía nadie.
+ */
+function devolucionDe(evento: Event, deuda: PersonalDebt): PersonalRepayment {
+  const repaymentId = textoDe(evento.data, "repaymentId");
+  if (repaymentId === null) throw new Rejected("validation");
+  const amountCents = numeroDe(evento.data, "amountCents");
+  if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) {
+    throw new Rejected("validation");
+  }
+  const paidAt = textoDe(evento.data, "paidAt");
+  if (paidAt === null) throw new Rejected("validation");
+  // La del deudor queda pendiente hasta que la confirme el acreedor; la del
+  // acreedor cuenta al momento (en el libro de pareja siempre hay un acreedor
+  // persona: con un contacto esto no pasa).
+  const delDeudor = evento.author === deudorDe(deuda);
+  return {
+    repaymentId,
+    debtId: deuda.debtId,
+    amountCents,
+    paidAt,
+    note: textoDe(evento.data, "note"),
+    status: delDeudor ? "pending" : "confirmed",
+    createdById: evento.author,
+    createdAt: evento.at,
+    decidedById: delDeudor ? null : evento.author,
+    decidedAt: delDeudor ? null : evento.at,
+  };
+}
+
+/**
+ * Quién debe la deuda: quien la creó si la creó con `"i_owe"` (debo); si la
+ * creó con `"owes_me"`, la otra parte.
+ */
+function deudorDe(deuda: PersonalDebt): string {
+  return deuda.direction === "i_owe" ? deuda.createdById : deuda.counterpartyId;
+}
+
+/** La deuda de los datos de un suceso, o `undefined` si no hay ninguna. */
+function deudaDeLosDatos(
+  data: Record<string, unknown>,
+  estado: PersonalState,
+): PersonalDebt | undefined {
+  const debtId = textoDe(data, "debtId");
+  if (debtId === null) return undefined;
+  return estado.debts[debtId];
+}
+
+/**
+ * El estado nuevo con la deuda puesta.
+ *
+ * La deuda se **salda** si ya no queda nada por pagar (como en el servidor):
+ * se comprueba al plegar, después de cada suceso.
+ */
+function conDeuda(estado: PersonalState, deuda: PersonalDebt): PersonalState {
+  const puesta = saldadaSiCabe(deuda);
+  return { ...estado, debts: { ...estado.debts, [puesta.debtId]: puesta } };
+}
+
+/**
+ * La deuda **saldada** si ya no queda nada por pagar (si no, la misma deuda).
+ *
+ * Solo se salda una deuda **abierta**: ni la pendiente de aceptación ni la
+ * rechazada.
+ */
+function saldadaSiCabe(deuda: PersonalDebt): PersonalDebt {
+  if (deuda.status !== "open") return deuda;
+  if (remainingOf(deuda) !== 0) return deuda;
+  return { ...deuda, status: "settled" };
+}
+
+/** Ordena las devoluciones por `createdAt` y, a igualdad, por id. */
+function porFechaDeDevolucion(a: PersonalRepayment, b: PersonalRepayment): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+  return a.repaymentId < b.repaymentId ? -1 : a.repaymentId > b.repaymentId ? 1 : 0;
+}
+
+/**
+ * Si el día que se devolvió es una fecha ("YYYY-MM-DD").
+ *
+ * Es el mismo patrón que usa `esFechaDePago` de `core/src/local/payments.ts`:
+ * cuatro dígitos, un guion, dos dígitos, un guion, dos dígitos. Que el día
+ * exista lo comprueba el servidor; aquí solo el formato.
+ */
+function esFechaDePago(fecha: string | null): boolean {
+  if (fecha === null) return false;
+  return /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha) !== null;
 }
 
 /**
