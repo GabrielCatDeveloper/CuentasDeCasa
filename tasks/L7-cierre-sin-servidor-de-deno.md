@@ -1,7 +1,7 @@
 ---
 id: L7
 titulo: Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
-estado: pendiente
+estado: hecha
 quien: m3
 depende: L6
 intentos: 0
