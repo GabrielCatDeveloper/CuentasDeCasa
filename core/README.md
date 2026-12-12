@@ -621,6 +621,91 @@ En local **no tienen sentido** `charges.generate` (los cargos se calculan al ple
 El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones ya no lo
 usan: en local no hay servidor de Deno, todo pasa por el libro de la casa.
 
+## La cuenta personal en local
+
+La cuenta personal es lo que una persona debe o le deben **por fuera de la casa**: los contactos,
+las deudas con otras personas y las deudas que nacen en la casa. Vive en **libros propios** y
+**libros de pareja**: cada persona tiene el suyo (`me:<personId>`), y cada deuda con otra persona
+vive en el de las dos (`pair:<a>:<b>`).
+
+### Los contactos y las deudas con un contacto
+
+En el libro **propio** (`me`), que **solo ven sus dispositivos**: los contactos (la gente sin
+cuenta, «Mamá») y las deudas con ellos (que **nacen abiertas**, porque un contacto no puede
+aceptarlas).
+
+Un contacto **con deudas no se puede borrar**.
+
+### Las deudas con otra persona
+
+En el libro de **pareja** (`pair`), que ven **las dos** partes y nadie más. La deuda **nace
+pendiente de que la otra parte la acepte**, y la acepta o la rechaza **la otra parte**. Las
+devoluciones van por partes: las registra el acreedor y cuentan al momento, las registra el deudor y
+quedan **pendientes** hasta que el acreedor las confirme.
+
+El libro `pair` **se crea la primera vez que hace falta**, con las claves públicas de la otra
+persona (de una casa compartida o de su código de persona).
+
+Cuando lo que queda por pagar llega a cero, la deuda queda **saldada**.
+
+### Las deudas que vienen de la casa
+
+**No se copian**: se **calculan** del estado de la casa. Cuando alguien paga la parte de otro (el
+`paidBy`), nace una deuda de quien debe la parte a quien puso el dinero. Si en la casa se rechaza,
+la deuda sale **`rejected`**.
+
+### El resumen
+
+`account.summary()` junta los **tres** sitios (el libro propio, los libros de pareja y las deudas de
+la casa) y sale con la misma forma que el servidor: `owedToMeCents`, `iOweCents`, `netCents` y
+`people`.
+
+La **privacidad** es de la cuenta: cada persona ve **la suya** y nadie más ve la de otra.
+
+### La lógica pura
+
+`core/src/local/personal.ts`
+
+| Función                   | Qué hace                                                  |
+| ------------------------- | --------------------------------------------------------- |
+| `remainingOf(debt)`       | Lo que queda por pagar de una deuda.                      |
+| `summaryOf(debts)`        | Lo que te deben y lo que debes, con las deudas abiertas.  |
+| `accountOf(debts, names)` | El resumen de la cuenta, con el desglose por contraparte. |
+
+### El plegado
+
+`core/src/local/personal.ts`
+
+| Función                                             | Qué hace                                                                   |
+| --------------------------------------------------- | -------------------------------------------------------------------------- |
+| `foldMe(book)`                                      | Pliega el libro propio: los contactos y las deudas con un contacto.        |
+| `foldPair(book)`                                    | Pliega el libro de pareja: las deudas con otra persona y sus devoluciones. |
+| `canEmitPersonal(state, kind, author, data)`        | Quién puede escribir cada suceso del libro propio.                         |
+| `canEmitPair(state, kind, author, data)`            | Quién puede escribir cada suceso del libro de pareja.                      |
+| `contactOut(contact)`                               | Un contacto, tal y como lo ve la API.                                      |
+| `debtOut(debt, viewerId, names)`                    | Una deuda, con la dirección según quién pregunta.                          |
+| `repaymentOut(repayment)`                           | Una devolución, tal y como la ve la API.                                   |
+| `debtsOfHouse(houseState, contributions, payments)` | Las deudas que nacen en la casa (se calculan).                             |
+
+### El cliente local
+
+`core/src/local/client.ts`
+
+La API de la cuenta personal: `contacts.list/create/rename/remove`,
+`debts.list/get/create/accept/reject/remove/repay/confirmRepayment/rejectRepayment` y
+`account.summary()`.
+
+El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7: la API de la cuenta personal
+también está en `core/src/contacts.ts` y `core/src/debts.ts`, contra el servidor de Deno.
+
+### Lo que se recupera y lo que no
+
+El libro **propio** (`me`) **solo estaba** en los dispositivos de su dueño: si los pierde todos,
+**no se recupera** (ni sus contactos, ni sus deudas con ellos).
+
+Las deudas con **otras personas** **sí** se recuperan: están en los libros de **pareja**, que
+también tienen las otras personas.
+
 ## Hasta dónde ha llegado cada cambio
 
 Cada cambio dice **dos cosas por separado**: si ya lo tienen **tus dispositivos** y si ya lo tiene

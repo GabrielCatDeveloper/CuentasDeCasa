@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 4:00_
+_Actualizado: 12/12/26, 4:44_
 
-**Tareas:** 179 de 182 hechas (98 %).
-**Ahora:** L6.5 — Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa) (en_curso, paso ejecutar).
+**Tareas:** 180 de 182 hechas (99 %).
+**Ahora:** L6.6 — Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,11 +22,11 @@ _Actualizado: 12/12/26, 4:00_
 
 ### Cola
 
-- L6.6 — Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día _(depende de L6.5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `001c520` feat(L6.5): Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa)
 - `616c8b5` feat(L6.4): Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen)
 - `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
 - `e5c64a9` feat(L6.2): Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto
@@ -34,7 +34,6 @@ _Actualizado: 12/12/26, 4:00_
 - `7b75230` plan(L6): Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
 - `9af1b6a` feat(L5.15): Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día
 - `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
-- `f3d85e4` feat(L5.14): Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient
 
 <!-- estado:fin -->
 
@@ -48,6 +47,8 @@ _Actualizado: 12/12/26, 4:00_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L6.6 (12/12/26): la cuenta personal en local documentada en `core/README.md` (los contactos y las deudas con un contacto en el libro propio, las deudas con otra persona y sus devoluciones en el libro de pareja, y las deudas que nacen en la casa, que se calculan) · dudas: ninguna
 
 - L6.5 (12/12/26): cerrados `core/src/local/payments.ts` (el `HousePaidBy` y el `paidBy` de los pagadores), `core/src/local/contributions.ts` (el `paidBy` de la aportación), `core/src/local/personal.ts` (el `HouseDebt` y `debtsOfHouse`) y `core/src/local/client.ts` (el `paidBy` en las dos entradas, y las deudas de la casa en `debts.list` y en `account.summary`), con `core/tests/local_cuenta_casa_test.ts` (los tres tests del brief, sin servidor, más el del reductor)
   · `make check` y `make test` en verde (489 tests) y el criterio entero con 0; por mutación (no guardar el `paidBy`, no invertir la dirección, no aplicar la decisión del `pair`, la deuda con el `paidBy` de la misma persona, la aportación rechazada, el `paidBy` de otro pagador, no sumar las deudas de la casa al resumen y las dos reglas del reductor) los tests se ponen en rojo
