@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 4:44_
+_Actualizado: 12/12/26, 5:20_
 
-**Tareas:** 180 de 182 hechas (99 %).
-**Ahora:** L6.6 — Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 182 de 191 hechas (95 %).
+**Ahora:** L7.1 — Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,23 +17,30 @@ _Actualizado: 12/12/26, 4:44_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█████████░` | 7/8 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `██████████` | ✅ |
 | Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
 
 ### Cola
 
-- L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
+- L7.2 — Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba _(depende de L7.1)_
+- L7.3 — Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña) _(depende de L7.1)_
+- L7.4 — Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected _(depende de L7.1)_
+- L7.5 — Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica) _(depende de L7.1)_
+- L7.6 — Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos) _(depende de L7.1)_
+- L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata _(depende de L7.2)_
+- L7.8 — Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea) _(depende de L7.3 L7.4 L7.5 L7.6)_
+- L7.9 — El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz _(depende de L7.7 L7.8)_
 
 ### Últimos commits
 
+- `ad5a6bd` plan(L7): Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
+- `bb38066` feat(L6.6): Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día
 - `001c520` feat(L6.5): Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa)
 - `616c8b5` feat(L6.4): Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen)
 - `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
 - `e5c64a9` feat(L6.2): Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto
 - `0ba51d4` feat(L6.1): Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen)
 - `7b75230` plan(L6): Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
-- `9af1b6a` feat(L5.15): Núcleo local: el escenario de lo previsto y lo pagado (el plan de Bea, la luz con temporada y el IBI) y el README y el ESTADO al día
-- `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
 
 <!-- estado:fin -->
 
@@ -47,6 +54,10 @@ _Actualizado: 12/12/26, 4:44_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.1 (12/12/26): fuera el cliente HTTP del núcleo (borrados los once módulos del servidor de Deno y la parte HTTP de los ocho que quedan, que se quedan con sus funciones puras y sus tipos de entrada; `passwordsMatch` se ha copiado a `core/src/local/account.ts`)
+  · `make check` en verde y `make test` con 365 tests en verde; el criterio entero sale con 0
+  · dudas: los tests contra el servidor de Deno se han borrado aquí (los mismos que L7.2 borra) porque `deno check core/` los comprobaba y no compilaban sin `createClient`, `Client`, `Me`, `RegisterInput`, `historyPages` ni `parseRecoveryKit`; queda `core/tests/servidor_test.ts` (el que mira que el servidor esté arriba) y L7.2 solo tiene que reescribir `recovery_kit_logica_test.ts` con los dos tests de su contrato
 
 - L6.6 (12/12/26): la cuenta personal en local documentada en `core/README.md` (los contactos y las deudas con un contacto en el libro propio, las deudas con otra persona y sus devoluciones en el libro de pareja, y las deudas que nacen en la casa, que se calculan) · dudas: ninguna
 

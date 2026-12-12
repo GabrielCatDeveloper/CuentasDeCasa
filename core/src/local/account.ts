@@ -271,6 +271,12 @@ export async function changePassword(
   if (sesion !== undefined) sesion.identidad = nueva;
 }
 
+/** Si la contraseña repetida es exactamente la misma (y no está vacía). */
+export function passwordsMatch(password: string, repeated: string): boolean {
+  // Sin recortar espacios: una contraseña puede llevarlos dentro.
+  return password !== "" && password === repeated;
+}
+
 /**
  * El **código de persona** de este dispositivo: el `personId` y las dos claves
  * públicas, en base64url (para copiarlo o ponerlo en un QR).

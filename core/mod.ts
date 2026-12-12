@@ -1,17 +1,11 @@
 // El núcleo de la WebApp: TypeScript puro, sin DOM ni framework. La interfaz
 // (el prototipo y el frontend definitivo) solo tiene que llamar a esto.
-export * from "./src/auth.ts";
 export * from "./src/balances.ts";
 export * from "./src/charges.ts";
-export * from "./src/contacts.ts";
-export * from "./src/client.ts";
 export * from "./src/debts.ts";
 export * from "./src/errors.ts";
 export * from "./src/events.ts";
 export * from "./src/expenses.ts";
-export * from "./src/houses.ts";
-export * from "./src/history.ts";
-export * from "./src/http.ts";
 export * from "./src/invites.ts";
 // El export del módulo de la cuenta (L2.5). Es el primero de los módulos
 // locales por orden alfabético.
@@ -154,15 +148,10 @@ export * from "./src/local/trusted.ts";
 export { type TrustedContact } from "./src/local/trusted.ts";
 // El export del módulo de la sincronización directa (L2.3).
 export * from "./src/local/sync.ts";
-export * from "./src/me.ts";
-export * from "./src/members.ts";
 export * from "./src/money.ts";
-export * from "./src/name-corrections.ts";
 export * from "./src/period.ts";
 export * from "./src/plan.ts";
 export * from "./src/payments.ts";
-export * from "./src/recovery-kit.ts";
-export * from "./src/recovery.ts";
 export * from "./src/refunds.ts";
 export * from "./src/reserves.ts";
 export * from "./src/types.ts";
