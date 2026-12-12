@@ -23,6 +23,7 @@
 // el dispositivo se conecte.
 import { assert, assertEquals, assertExists } from "@std/assert";
 import {
+  accountOf,
   ApiError,
   applyDueDemotions,
   Book,
@@ -33,9 +34,12 @@ import {
   foldContributions,
   foldExpenses,
   foldHouse,
+  foldMe,
+  foldPair,
   foldPayments,
   foldPurchases,
   houseBookName,
+  meBookName,
   type Person,
   purchaseOut,
 } from "../mod.ts";
@@ -69,6 +73,8 @@ Deno.test("siete personas y diez dispositivos acaban igual", async () => {
     try {
       const escena = await correLaEscena(semilla);
       await compruebaLaConvergencia(escena, semilla);
+      // Y los libros personales (los de la cuenta personal) también convergen.
+      await compruebaLosLibrosPersonales(escena, semilla);
     } catch (error) {
       // El fallo dice qué semilla es (y, si es de la convergencia, en qué
       // operación se separaron los dispositivos).
@@ -77,6 +83,14 @@ Deno.test("siete personas y diez dispositivos acaban igual", async () => {
       throw new Error(`semilla ${semilla}: ${mensaje}`, { cause: error });
     }
   }
+});
+
+Deno.test("los libros personales también convergen", async () => {
+  // Con la semilla del entorno, si la hay (para depurar un caso concreto).
+  const delEntorno = Deno.env.get("CONVERGENCIA_SEMILLA");
+  const semilla = delEntorno === undefined ? SEMILLAS[0] : Number(delEntorno);
+  const escena = await correLaEscena(semilla);
+  await compruebaLosLibrosPersonales(escena, semilla);
 });
 
 Deno.test("lo mismo llega repetido y desordenado", () => {
@@ -387,6 +401,7 @@ interface EstadoDeLaCasa {
     charges: { id: string }[];
   }[];
   compras: unknown[];
+  devoluciones: { id: string; amountCents: number }[];
   saldos: { potCents: number };
   mes: unknown;
 }
@@ -456,6 +471,7 @@ async function vistaDeLaCasa(
         cargos: await cliente.charges.list(casa),
         aportaciones: await cliente.contributions.list(casa),
         pagos: await cliente.payments.list(casa),
+        devoluciones: await cliente.refunds.list(casa),
         saldos: await cliente.balances.house(casa),
         mes: await cliente.balances.month(casa, PERIODO),
       },
@@ -539,7 +555,7 @@ function anota(rechazos: { id: string; code: string }[], libro: Book): void {
 /**
  * Las cuentas cuadran:
  * - la caja del bote es lo confirmado que ha entrado menos lo confirmado que
- *   ha salido de ella;
+ *   ha salido de ella (y menos lo que se le ha devuelto);
  * - nada confirmado apunta a algo que no existe.
  */
 function compruebaLasCuentas(
@@ -566,11 +582,151 @@ function compruebaLasCuentas(
       mensaje(`el pago confirmado ${pago.id} no cubre ningún cargo`),
     );
   }
+  // Lo que el bote le ha devuelto a alguien también sale de la caja.
+  let devuelto = 0;
+  for (const devolucion of estado.devoluciones) devuelto += devolucion.amountCents;
   assertEquals(
     estado.saldos.potCents,
-    recogido - pagado,
+    recogido - pagado - devuelto,
     mensaje("la caja del bote no cuadra"),
   );
+}
+
+/**
+ * Comprueba que los **libros personales** (los de la cuenta personal) también
+ * convergen.
+ *
+ * Los libros se comparan **por libro** (no por dispositivo): los dispositivos
+ * que tienen el **mismo** libro tienen que ver los **mismos eventos** (los
+ * mismos ids, en el mismo orden) y el **mismo estado** (los mismos contactos y
+ * las mismas deudas).
+ *
+ * Los dispositivos que **no** tienen un libro personal no se echan la bronca:
+ * el libro todavía no les ha llegado (la red de mentira **pierde** paquetes).
+ */
+async function compruebaLosLibrosPersonales(escena: Escena, semilla: number): Promise<void> {
+  const mensaje = (que: string): string =>
+    `semilla ${semilla}, operación ${escena.operacion}: ${que}`;
+
+  // Los libros personales, por nombre: los dispositivos que los tienen.
+  const porLibro = new Map<string, Dispositivo[]>();
+  for (const dispositivo of escena.dispositivos) {
+    for (const nombre of await librosPersonalesDe(dispositivo, escena)) {
+      const lista = porLibro.get(nombre) ?? [];
+      lista.push(dispositivo);
+      porLibro.set(nombre, lista);
+    }
+  }
+
+  for (const [nombre, dispositivos] of porLibro) {
+    // Un solo dispositivo con el libro: no hay con quién compararlo.
+    if (dispositivos.length < 2) continue;
+    const vistas: VistaDelLibroPersonal[] = [];
+    for (const dispositivo of dispositivos) {
+      vistas.push(await vistaDelLibroPersonal(dispositivo, nombre, escena));
+    }
+    // Los mismos eventos, en el mismo orden.
+    for (const otra of vistas.slice(1)) {
+      assertEquals(
+        otra.ids,
+        vistas[0].ids,
+        mensaje(`${otra.nombre} tiene otros eventos en ${nombre} que ${vistas[0].nombre}`),
+      );
+    }
+    // El mismo estado: los mismos contactos y las mismas deudas.
+    for (const otra of vistas.slice(1)) {
+      assertEquals(
+        otra.estado,
+        vistas[0].estado,
+        mensaje(`${otra.nombre} ve otro estado en ${nombre} que ${vistas[0].nombre}`),
+      );
+    }
+    // Los mismos rechazos, con su `code`.
+    for (const otra of vistas.slice(1)) {
+      assertEquals(
+        otra.rechazos,
+        vistas[0].rechazos,
+        mensaje(`${otra.nombre} tiene otros rechazos en ${nombre} que ${vistas[0].nombre}`),
+      );
+    }
+  }
+}
+
+/** Los libros personales que tiene un dispositivo (los que no son de la casa). */
+async function librosPersonalesDe(dispositivo: Dispositivo, escena: Escena): Promise<string[]> {
+  const libros = await dispositivo.store.listBooks();
+  return libros.filter((nombre) => nombre !== escena.libro);
+}
+
+/**
+ * Lo que ve un dispositivo de un libro personal: sus **eventos**, su **estado**
+ * y sus **rechazos**.
+ */
+interface VistaDelLibroPersonal {
+  /** El nombre del dispositivo (para los mensajes). */
+  nombre: string;
+  /** Los ids de los eventos que el dispositivo **conoce** (los que cuentan). */
+  ids: string[];
+  /** El estado del libro (el JSON canónico). */
+  estado: string;
+  /** Los rechazos del plegado (con su `code`). */
+  rechazos: { id: string; code: string }[];
+}
+
+/**
+ * Lo que ve un dispositivo de un libro personal.
+ *
+ * El libro se monta **a mano** (como el de la casa) y se **pliega** con
+ * `foldMe` (el libro propio) o con `foldPair` (el libro de pareja): la API
+ * pliega los libros que conoce el cliente, y aquí lo que se compara es **un**
+ * libro, el que tiene el dispositivo.
+ */
+async function vistaDelLibroPersonal(
+  dispositivo: Dispositivo,
+  nombre: string,
+  escena: Escena,
+): Promise<VistaDelLibroPersonal> {
+  const eventos = await dispositivo.store.loadEvents(nombre);
+  const propio = nombre === meBookName(dispositivo.persona.personId);
+  // Las claves públicas: las del propio (su libro propio) o las de las dos
+  // partes (el libro de pareja).
+  const claves: Record<string, string> = {};
+  if (propio) {
+    claves[dispositivo.persona.personId] = dispositivo.persona.signingPublicKey;
+  } else {
+    for (const persona of escena.personas) {
+      claves[persona.persona.personId] = persona.persona.signingPublicKey;
+    }
+  }
+  const libro = new Book(
+    nombre,
+    dispositivo.persona.personId,
+    dispositivo.deviceId,
+    dispositivo.persona.signingPublicKey,
+    dispositivo.persona.signingKey,
+    claves,
+  );
+  libro.merge(eventos);
+  const estado = propio ? foldMe(libro) : foldPair(libro);
+  // Los nombres de los contactos (los de la fila del resumen).
+  const nombres: Record<string, string> = {};
+  for (const contacto of Object.values(estado.contacts)) {
+    if (contacto.deletedAt !== null) continue;
+    nombres[contacto.contactId] = contacto.name;
+  }
+  return {
+    nombre: dispositivo.nombre,
+    ids: libro.known().map((evento) => evento.id),
+    estado: canonicalJson({
+      contactos: estado.contacts,
+      deudas: estado.debts,
+      resumen: accountOf(Object.values(estado.debts), nombres),
+    }),
+    rechazos: libro.rejected.map((rechazo) => ({
+      id: rechazo.event.id,
+      code: rechazo.code,
+    })),
+  };
 }
 
 /** Un reductor que cuenta los eventos. */

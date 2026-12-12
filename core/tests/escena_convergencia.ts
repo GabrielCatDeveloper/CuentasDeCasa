@@ -44,8 +44,12 @@ import {
   type Mailbox,
   type MailboxBooks,
   type MailItem,
+  meBookKey,
+  meBookName,
   type MemoryStore,
   newHouseKey,
+  pairBookKey,
+  pairBookName,
   type Person,
   type PopdataClient,
   type PopdataEvent,
@@ -98,6 +102,12 @@ export const DIA = 86_400_000;
 
 /** El periodo del resumen del mes. */
 export const PERIODO = "2026-03";
+
+/** El periodo siguiente (el mes al que se aplaza un cargo). */
+const PERIODO_SIGUIENTE = "2026-04";
+
+/** La época de la clave de los libros personales (la primera). */
+const EPOCA = 1;
 
 /** Una persona de la casa. */
 export interface Persona {
@@ -267,6 +277,21 @@ export async function correLaEscena(
   // una aportación).
   await copiaLosEventosDeLaCasa(movil, dispositivos, libro);
 
+  // Los **libros personales** (los de la cuenta personal: el propio de cada
+  // persona y el de pareja con cada una de las demás) se reparten **a mano**,
+  // como la clave de la casa: cada dispositivo recibe los suyos con su clave
+  // (la del libro propio sale de la clave de cifrado de la persona y la del
+  // libro de pareja, del secreto compartido de las dos: la misma en los dos
+  // lados) y con sus eventos (vacíos al principio).
+  for (const dispositivo of dispositivos) {
+    const persona = personas.find((otra) => otra.persona.personId === dispositivo.persona.personId);
+    if (persona === undefined) throw new Error("no hay nadie con ese dispositivo");
+    for (const personal of librosPersonalesDe(persona, personas)) {
+      await dispositivo.store.saveBookKey(personal.nombre, EPOCA, enBase64Url(personal.clave));
+      registraElLibroPersonal(dispositivo, personal);
+    }
+  }
+
   const escena: Escena = {
     semilla,
     reloj,
@@ -314,7 +339,7 @@ export async function correLaEscena(
     for (const dispositivo of dispositivos) {
       dispositivo.popdata.conectado = azar() < 0.7;
       if (!dispositivo.popdata.conectado) continue;
-      await refrescaElBuzon(dispositivo, libro);
+      await refrescaLosLibros(dispositivo);
       await dispositivo.buzon.collect();
     }
     if (azar() < 0.4) {
@@ -330,7 +355,7 @@ export async function correLaEscena(
     reloj.ahora += DIA;
     for (const dispositivo of dispositivos) {
       dispositivo.popdata.conectado = true;
-      await refrescaElBuzon(dispositivo, libro);
+      await refrescaLosLibros(dispositivo);
       await dispositivo.buzon.collect();
       await dispositivo.buzon.sendSummaries();
     }
@@ -355,7 +380,7 @@ async function sePresentanLosDispositivos(
 ): Promise<void> {
   for (let ronda = 0; ronda < 5; ronda++) {
     for (const dispositivo of dispositivos) {
-      await refrescaElBuzon(dispositivo, libro);
+      await refrescaLosLibros(dispositivo);
       await dispositivo.buzon.sendSummaries();
     }
     for (const dispositivo of dispositivos) {
@@ -656,6 +681,258 @@ async function aplicaUnaOperacion(
       await dispositivo.client.members.leave(casa);
       return;
     }
+    // L5 · lo previsto y lo pagado.
+    case "saltar_cargo": {
+      // Los cargos que hay: sin ellos no hay qué saltar.
+      const cargos = await dispositivo.client.charges.list(casa);
+      if (cargos.length === 0) return;
+      const cargo = cargos[Math.floor(azar() * cargos.length)];
+      await dispositivo.client.charges.skip(casa, cargo.id, "this_month");
+      return;
+    }
+    case "aplazar_cargo": {
+      // Los cargos que hay: sin ellos no hay qué aplazar.
+      const cargos = await dispositivo.client.charges.list(casa);
+      if (cargos.length === 0) return;
+      const cargo = cargos[Math.floor(azar() * cargos.length)];
+      await dispositivo.client.charges.postpone(casa, cargo.id, PERIODO_SIGUIENTE);
+      return;
+    }
+    case "corregir_nombre": {
+      // Los gastos que hay: sin ellos no hay qué corregir.
+      if (escena.gastos.length === 0) return;
+      const gasto = escena.gastos[Math.floor(azar() * escena.gastos.length)];
+      // El nombre nuevo y `correctPaid`: lo pagado no cambia su nombre solo, y
+      // el nombre nuevo es lo que se pide corregir.
+      await dispositivo.client.expenses.update(casa, gasto, {
+        correctPaid: true,
+        name: `Corregido ${Math.floor(azar() * 1000)}`,
+      });
+      return;
+    }
+    case "aprobar_correccion": {
+      // Las correcciones pendientes: sin ellas no hay qué aprobar.
+      const correcciones = await dispositivo.client.nameCorrections.list(casa, {
+        status: "pending",
+      });
+      if (correcciones.length === 0) return;
+      const correccion = correcciones[Math.floor(azar() * correcciones.length)];
+      await dispositivo.client.nameCorrections.approve(casa, correccion.id);
+      return;
+    }
+    case "poner_plan_de_pagos": {
+      // El plan de pagos de una persona de la casa.
+      const persona = escena.personas[Math.floor(azar() * escena.personas.length)];
+      await dispositivo.client.members.setPaymentPlan(casa, persona.persona.personId, [
+        { amountCents: 5000, dueOn: "2026-04-01" },
+      ]);
+      return;
+    }
+    case "cancelar_plan_de_pagos": {
+      // El plan de pagos de una persona de la casa (si no tiene, no vale).
+      const persona = escena.personas[Math.floor(azar() * escena.personas.length)];
+      await dispositivo.client.members.cancelPaymentPlan(casa, persona.persona.personId);
+      return;
+    }
+    case "cambiar_excedente": {
+      // El modo de excedente es de cada persona: solo el propio dispositivo.
+      const modo = modosDeExcedente[Math.floor(azar() * modosDeExcedente.length)];
+      await dispositivo.client.members.setSurplus(casa, modo);
+      return;
+    }
+    case "crear_reserva": {
+      // Una reserva del bote (la hace el tesorero).
+      await dispositivo.client.reserves.create(casa, { name: "IBI", targetCents: 50_000 });
+      return;
+    }
+    case "apartar_dinero": {
+      // Las reservas que hay: sin ellas no hay dónde apartar.
+      const reservas = await dispositivo.client.reserves.list(casa);
+      if (reservas.length === 0) return;
+      const reserva = reservas[Math.floor(azar() * reservas.length)];
+      await dispositivo.client.reserves.deposit(casa, reserva.id, { amountCents: 1000 });
+      return;
+    }
+    case "sacar_dinero": {
+      // Las reservas que hay: sin ellas no hay de dónde sacar.
+      const reservas = await dispositivo.client.reserves.list(casa);
+      if (reservas.length === 0) return;
+      const reserva = reservas[Math.floor(azar() * reservas.length)];
+      await dispositivo.client.reserves.emergency(casa, reserva.id, {
+        amountCents: 500,
+        note: "Urgencia",
+      });
+      return;
+    }
+    case "crear_devolucion": {
+      // La devolución es para alguien de la casa (la hace el tesorero).
+      const persona = escena.personas[Math.floor(azar() * escena.personas.length)];
+      await dispositivo.client.refunds.create(casa, {
+        userId: persona.persona.personId,
+        amountCents: 1000,
+      });
+      return;
+    }
+    case "poner_ingresos": {
+      // Los ingresos son de cada persona: solo el propio dispositivo.
+      await dispositivo.client.members.setIncome(casa, {
+        works: true,
+        monthlyIncomeCents: 200_000,
+      });
+      return;
+    }
+    case "cambiar_porcentajes": {
+      // Los porcentajes son de la casa entera: los que participan.
+      const miembros = await dispositivo.client.members.list(casa);
+      const participantes = miembros.filter((miembro) => miembro.participates);
+      if (participantes.length === 0) return;
+      // Los porcentajes son enteros que suman 100 entre los que participan: a
+      // partes iguales, y el resto (lo que no da el reparto) va a una persona.
+      const base = Math.floor(100 / participantes.length);
+      const sobra = 100 - base * participantes.length;
+      const elegido = Math.floor(azar() * participantes.length);
+      const shares = participantes.map((miembro, indice) => ({
+        userId: miembro.userId,
+        percent: base + (indice === elegido ? sobra : 0),
+      }));
+      await dispositivo.client.houses.update(casa, { shares });
+      return;
+    }
+    // L5 · las temporadas (los precios de un variable en unos meses).
+    case "crear_gasto_con_temporada": {
+      const importe = 100 + Math.floor(azar() * 10_000);
+      const gasto = await dispositivo.client.expenses.create(casa, {
+        category: "variable",
+        name: `Temporada ${Math.floor(azar() * 1000)}`,
+        amountCents: importe,
+        frequency: "monthly",
+        startPeriod: PERIODO,
+        // La temporada: de abril a septiembre, con su propio previsto.
+        seasons: [{
+          fromMonth: 4,
+          toMonth: 9,
+          amountCents: importe,
+          estimateMinCents: null,
+          estimateMaxCents: null,
+        }],
+      });
+      escena.gastos.push(gasto.id);
+      return;
+    }
+    case "cambiar_temporadas": {
+      // Los gastos variables que hay: las temporadas solo las tienen ellos.
+      const gastos = await dispositivo.client.expenses.list(casa, { category: "variable" });
+      if (gastos.length === 0) return;
+      const gasto = gastos[Math.floor(azar() * gastos.length)];
+      await dispositivo.client.expenses.update(casa, gasto.id, {
+        seasons: [{
+          fromMonth: 1,
+          toMonth: 12,
+          amountCents: 1000 + Math.floor(azar() * 5_000),
+          estimateMinCents: null,
+          estimateMaxCents: null,
+        }],
+      });
+      return;
+    }
+    // L6 · la cuenta personal (los contactos y las deudas).
+    case "crear_contacto": {
+      await dispositivo.client.contacts.create(`Contacto ${Math.floor(azar() * 1000)}`);
+      return;
+    }
+    case "renombrar_contacto": {
+      // Los contactos que hay: sin ellos no hay a quién renombrar.
+      const contactos = await dispositivo.client.contacts.list();
+      if (contactos.length === 0) return;
+      const contacto = contactos[Math.floor(azar() * contactos.length)];
+      await dispositivo.client.contacts.rename(contacto.id, `Otro ${Math.floor(azar() * 1000)}`);
+      return;
+    }
+    case "borrar_contacto": {
+      // Los contactos que hay: sin ellos no hay a quién borrar (y con deudas
+      // no se pueden borrar).
+      const contactos = await dispositivo.client.contacts.list();
+      if (contactos.length === 0) return;
+      const contacto = contactos[Math.floor(azar() * contactos.length)];
+      await dispositivo.client.contacts.remove(contacto.id);
+      return;
+    }
+    case "crear_deuda_con_contacto": {
+      // La deuda con un contacto: los contactos que hay.
+      const contactos = await dispositivo.client.contacts.list();
+      if (contactos.length === 0) return;
+      const contacto = contactos[Math.floor(azar() * contactos.length)];
+      await dispositivo.client.debts.create({
+        direction: "owes_me",
+        contactId: contacto.id,
+        amountCents: 500 + Math.floor(azar() * 5_000),
+      });
+      return;
+    }
+    case "crear_deuda_con_persona": {
+      // La deuda con otra persona: va al libro de pareja de los dos.
+      const persona = escena.personas[Math.floor(azar() * escena.personas.length)];
+      await dispositivo.client.debts.create({
+        direction: "owes_me",
+        userId: persona.persona.personId,
+        amountCents: 500 + Math.floor(azar() * 5_000),
+      });
+      return;
+    }
+    case "aceptar_deuda": {
+      // Las deudas pendientes que sabe el dispositivo (las de la cuenta
+      // personal): sin ellas no hay qué aceptar.
+      const pendientes = (await dispositivo.client.debts.list()).filter((deuda) =>
+        deuda.status === "pending_acceptance" && deuda.origin === null
+      );
+      if (pendientes.length === 0) return;
+      const deuda = pendientes[Math.floor(azar() * pendientes.length)];
+      await dispositivo.client.debts.accept(deuda.id);
+      return;
+    }
+    case "rechazar_deuda": {
+      // Las deudas pendientes que sabe el dispositivo: sin ellas no hay qué
+      // rechazar.
+      const pendientes = (await dispositivo.client.debts.list()).filter((deuda) =>
+        deuda.status === "pending_acceptance" && deuda.origin === null
+      );
+      if (pendientes.length === 0) return;
+      const deuda = pendientes[Math.floor(azar() * pendientes.length)];
+      await dispositivo.client.debts.reject(deuda.id);
+      return;
+    }
+    case "borrar_deuda": {
+      // Las deudas que sabe el dispositivo: sin ellas no hay qué borrar.
+      const deudas = (await dispositivo.client.debts.list()).filter((deuda) =>
+        deuda.origin === null
+      );
+      if (deudas.length === 0) return;
+      const deuda = deudas[Math.floor(azar() * deudas.length)];
+      await dispositivo.client.debts.remove(deuda.id);
+      return;
+    }
+    case "devolver_deuda": {
+      // Las deudas abiertas que sabe el dispositivo: sin ellas no hay qué
+      // devolver.
+      const abiertas = (await dispositivo.client.debts.list()).filter((deuda) =>
+        deuda.status === "open" && deuda.origin === null
+      );
+      if (abiertas.length === 0) return;
+      const deuda = abiertas[Math.floor(azar() * abiertas.length)];
+      await dispositivo.client.debts.repay(deuda.id, { amountCents: 1000, paidAt: "2026-03-15" });
+      return;
+    }
+    case "confirmar_devolucion": {
+      // Las devoluciones pendientes: la confirma el acreedor.
+      const deudas = await dispositivo.client.debts.list();
+      for (const deuda of deudas) {
+        const pendiente = deuda.repayments.find((devolucion) => devolucion.status === "pending");
+        if (pendiente === undefined) continue;
+        await dispositivo.client.debts.confirmRepayment(deuda.id, pendiente.id);
+        return;
+      }
+      return;
+    }
   }
 }
 
@@ -862,6 +1139,73 @@ export async function refrescaElBuzon(dispositivo: Dispositivo, libro: string): 
   delLibro.versions = versionsDe(eventos);
 }
 
+/**
+ * Actualiza **todos** los libros que lleva el buzón (el de la casa y los
+ * personales).
+ *
+ * El buzón manda lo que tiene de cada libro en los resúmenes: si el libro no
+ * está al día, el resumen dice que no se tiene lo que sí se tiene, y lo que
+ * falta no llega nunca.
+ */
+async function refrescaLosLibros(dispositivo: Dispositivo): Promise<void> {
+  for (const nombre of Object.keys(dispositivo.libros)) {
+    await refrescaElBuzon(dispositivo, nombre);
+  }
+}
+
+/**
+ * Un libro personal: el de la cuenta personal de una persona (`me`) o el de
+ * pareja con otra (`pair`).
+ */
+interface LibroPersonal {
+  /** El nombre del libro (`me:<personId>` o `pair:<a>:<b>`). */
+  nombre: string;
+  /** La clave del libro (la misma en los dos lados del de pareja). */
+  clave: Uint8Array;
+  /** Quiénes lo comparten (sus `personId`). */
+  miembros: string[];
+}
+
+/**
+ * Los libros personales de una persona: el suyo propio y el de pareja con
+ * cada una de las demás de la casa.
+ *
+ * - La clave del libro **propio** sale de la clave de cifrado de la persona:
+ *   la misma en todos sus dispositivos.
+ * - La clave del libro de **pareja** sale del secreto compartido de las dos
+ *   personas: la misma en los dos lados (y solo la tienen las dos).
+ */
+function librosPersonalesDe(persona: Persona, personas: Persona[]): LibroPersonal[] {
+  const libros: LibroPersonal[] = [{
+    nombre: meBookName(persona.persona.personId),
+    clave: meBookKey(persona.persona),
+    miembros: [persona.persona.personId],
+  }];
+  for (const otra of personas) {
+    if (otra.persona.personId === persona.persona.personId) continue;
+    libros.push({
+      nombre: pairBookName(persona.persona.personId, otra.persona.personId),
+      clave: pairBookKey(persona.persona, otra.persona),
+      miembros: [persona.persona.personId, otra.persona.personId],
+    });
+  }
+  return libros;
+}
+
+/** Registra un libro personal en el buzón del dispositivo. */
+function registraElLibroPersonal(
+  dispositivo: Dispositivo,
+  libro: LibroPersonal,
+): void {
+  dispositivo.libros[libro.nombre] = {
+    name: libro.nombre,
+    epoch: EPOCA,
+    events: [],
+    versions: {},
+    members: libro.miembros,
+  };
+}
+
 /** Un paquete de la red de mentira: lo que han confirmado sus dispositivos. */
 interface PaqueteFalso {
   /** El id del paquete. */
@@ -1034,8 +1378,14 @@ export function mulberry32(semilla: number): () => number {
   };
 }
 
-/** Las operaciones que puede hacer un dispositivo. */
+/**
+ * Las operaciones que puede hacer un dispositivo.
+ *
+ * Las de L4 (la casa) y las de L5 (lo previsto, lo pagado, las temporadas) y
+ * L6 (la cuenta personal: los contactos y las deudas).
+ */
 const TIPOS_DE_OPERACION = [
+  // L4 · la casa.
   "crear_gasto",
   "cambiar_gasto",
   "borrar_gasto",
@@ -1050,10 +1400,41 @@ const TIPOS_DE_OPERACION = [
   "cambiar_rol",
   "cambiar_tesorero",
   "salir",
+  // L5 · lo previsto y lo pagado.
+  "saltar_cargo",
+  "aplazar_cargo",
+  "corregir_nombre",
+  "aprobar_correccion",
+  "poner_plan_de_pagos",
+  "cancelar_plan_de_pagos",
+  "cambiar_excedente",
+  "crear_reserva",
+  "apartar_dinero",
+  "sacar_dinero",
+  "crear_devolucion",
+  "poner_ingresos",
+  "cambiar_porcentajes",
+  // L5 · las temporadas (los precios de un variable en unos meses).
+  "crear_gasto_con_temporada",
+  "cambiar_temporadas",
+  // L6 · la cuenta personal (los contactos y las deudas).
+  "crear_contacto",
+  "renombrar_contacto",
+  "borrar_contacto",
+  "crear_deuda_con_contacto",
+  "crear_deuda_con_persona",
+  "aceptar_deuda",
+  "rechazar_deuda",
+  "borrar_deuda",
+  "devolver_deuda",
+  "confirmar_devolucion",
 ] as const;
 
 /** Las categorías de los gastos. */
 const categorias = ["fixed", "variable", "assigned"] as const;
+
+/** Los modos de excedente (lo que hace cada persona con lo que le sobra). */
+const modosDeExcedente = ["carry", "refund"] as const;
 
 /** Los roles de la casa. */
 const roles: Role[] = ["admin", "editor", "member"];
