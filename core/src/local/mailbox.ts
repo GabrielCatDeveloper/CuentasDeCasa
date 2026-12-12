@@ -241,11 +241,10 @@ export function createMailbox(options: {
           });
           continue;
         }
-        const eventos = await guarda(nombre, abierto.events);
+        const eventos = await guarda(nombre, abierto.events, [item.id]);
         nuevos += eventos;
         // El `ack` va **después** de guardar: hasta que no está guardado, la
         // popdata no se puede dar por cobrada.
-        await store.savePendingAck([item.id]);
         await popdata.ack([item.id]);
         await store.removePendingAck([item.id]);
         quitaPendiente(item.id);
@@ -389,10 +388,18 @@ export function createMailbox(options: {
   }
 
   /**
-   * Mete los eventos que llegan en el libro y lo guarda. Devuelve cuántos han
-   * entrado de verdad (los que no estaban).
+   * Mete los eventos que llegan en el libro y lo guarda.
+   *
+   * Los eventos y lo pendiente de confirmar se guardan **juntos**, en **una
+   * sola operación**: si la app se corta a mitad, no queda nada a medias.
+   *
+   * Devuelve cuántos han entrado de verdad (los que no estaban).
    */
-  async function guarda(libro: string, entrantes: Event[]): Promise<number> {
+  async function guarda(
+    libro: string,
+    entrantes: Event[],
+    pendingAckIds: string[] = [],
+  ): Promise<number> {
     const actuales = await store.loadEvents(libro);
     const nuevos: Event[] = [];
     for (const evento of entrantes) {
@@ -402,9 +409,15 @@ export function createMailbox(options: {
       if (yaEsta(actuales, evento) || yaEsta(nuevos, evento)) continue;
       nuevos.push(evento);
     }
-    if (nuevos.length === 0) return 0;
+    if (nuevos.length === 0) {
+      // No entra ningún evento nuevo, pero la popdata hay que confirmarla:
+      // se guarda lo que ya había (que es lo mismo) **junto** con lo pendiente
+      // de confirmar, para que la guarda siga siendo de todo o nada.
+      await store.saveIncoming(libro, actuales, pendingAckIds);
+      return 0;
+    }
     const guardados = sortEvents([...actuales, ...nuevos]);
-    await store.saveEvents(libro, guardados);
+    await store.saveIncoming(libro, guardados, pendingAckIds);
     // El libro del buzón queda al día (sus eventos y sus versiones): lo que
     // manda en los resúmenes es lo que tiene.
     const delLibro = libros[libro];

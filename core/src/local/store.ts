@@ -94,6 +94,19 @@ export interface Store {
   removePendingAck(ids: string[]): Promise<void>;
 
   /**
+   * Guarda lo que **llega** en **una sola operación**: los eventos de un libro
+   * y los ids de las popdatas que quedan **pendientes de confirmar**.
+   *
+   * O se guarda **todo**, o **no** se guarda **nada**: si la app se corta a
+   * mitad, el almacén **no** queda a medias.
+   */
+  saveIncoming(
+    book: string,
+    events: Event[],
+    pendingAckIds: string[],
+  ): Promise<void>;
+
+  /**
    * Guarda lo que el dispositivo sabe de otro dispositivo de un libro.
    *
    * La fila del propio dispositivo también se guarda aquí (y siempre al día).
@@ -238,6 +251,22 @@ export class MemoryStore implements Store {
     // Solo se quitan los indicados. Un id que no estaba no es un error: no
     // cambia nada.
     for (const id of ids) this.pendingAck.delete(id);
+  }
+
+  /**
+   * Guarda lo que llega: los eventos del libro y los ids pendientes de
+   * confirmar, **juntos**.
+   *
+   * En memoria no hay transacciones que se corten, pero el **contrato** es que
+   * sea **una sola operación**: el almacén de verdad (IndexedDB) la hace con
+   * una transacción, y así el que llama no cambia.
+   */
+  async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {
+    await this.turno();
+    // Los eventos sustituyen a los que había (como `saveEvents`).
+    this.events.set(book, [...events]);
+    // Y los ids pendientes se **añaden** a los que había (como `savePendingAck`).
+    for (const id of pendingAckIds) this.pendingAck.add(id);
   }
 
   /**

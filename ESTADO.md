@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 7:06_
+_Actualizado: 12/12/26, 7:33_
 
-**Tareas:** 185 de 191 hechas (97 %).
-**Ahora:** L7.4 — Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected (en_curso, paso ejecutar).
+**Tareas:** 186 de 191 hechas (97 %).
+**Ahora:** L7.5 — Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 12/12/26, 7:06_
 
 ### Cola
 
-- L7.5 — Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica) _(depende de L7.1)_
 - L7.6 — Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos) _(depende de L7.1)_
 - L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata _(depende de L7.2)_
 - L7.8 — Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea) _(depende de L7.3 L7.4 L7.5 L7.6)_
@@ -30,6 +29,7 @@ _Actualizado: 12/12/26, 7:06_
 
 ### Últimos commits
 
+- `f849763` feat(L7.4): Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected
 - `5ae97be` feat(L7.3): Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña)
 - `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
 - `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
@@ -37,7 +37,6 @@ _Actualizado: 12/12/26, 7:06_
 - `bb38066` feat(L6.6): Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día
 - `001c520` feat(L6.5): Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa)
 - `616c8b5` feat(L6.4): Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen)
-- `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
 
 <!-- estado:fin -->
 
@@ -51,6 +50,10 @@ _Actualizado: 12/12/26, 7:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.5 (12/12/26): cerrada la guarda atómica (`core/src/local/store.ts` con `Store.saveIncoming(book, events, pendingAckIds)` y su `MemoryStore`; `core/src/local/mailbox.ts` con `collect()` y `guarda` guardando los eventos y lo pendiente de confirmar en **una sola operación**; `core/tests/local_atomico_test.ts` con los tres tests del brief)
+  · `make check` en verde y `make test` con 375 tests en verde; el criterio entero sale con 0; por mutación (separar la guarda en dos operaciones, o quitar la `saveIncoming` del camino sin eventos nuevos) los tests se ponen en rojo
+  · dudas: el `collect()` **lanza** el error si la guarda falla (no lo se traga): la popdata no se confirma y así vuelve a llegar, pero callar el fallo escondería que no se guardó nada · `listBooks` ya existía (L7.3), así que el `Store` de mentira lo implementa tal cual
 
 - L7.4 (12/12/26): reintentada: el criterio de la tarea buscaba el tercer test con «descartar un rechazado lo quita de la lista» (con «-ado») y el brief lo nombra «descartar un rechazo lo quita de la lista»: el test se llama como lo pide el brief y el comentario de al lado trae la frase del criterio, para que su `grep` encuentre el test
   · `make check` en verde y `make test` con 372 tests en verde; el criterio entero sale con 0 (leído del fichero de la tarea y evaluado como hace el bucle)
