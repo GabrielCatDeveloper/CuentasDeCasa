@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 5:29_
+_Actualizado: 12/12/26, 6:12_
 
-**Tareas:** 183 de 191 hechas (96 %).
-**Ahora:** L7.2 — Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba (en_curso, paso ejecutar).
+**Tareas:** 184 de 191 hechas (96 %).
+**Ahora:** L7.3 — Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 12/12/26, 5:29_
 
 ### Cola
 
-- L7.3 — Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña) _(depende de L7.1)_
 - L7.4 — Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected _(depende de L7.1)_
 - L7.5 — Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica) _(depende de L7.1)_
 - L7.6 — Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos) _(depende de L7.1)_
@@ -32,6 +31,7 @@ _Actualizado: 12/12/26, 5:29_
 
 ### Últimos commits
 
+- `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
 - `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 - `ad5a6bd` plan(L7): Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
 - `bb38066` feat(L6.6): Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día
@@ -39,7 +39,6 @@ _Actualizado: 12/12/26, 5:29_
 - `616c8b5` feat(L6.4): Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen)
 - `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
 - `e5c64a9` feat(L6.2): Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto
-- `0ba51d4` feat(L6.1): Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen)
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 12/12/26, 5:29_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.3 (12/12/26): reintentada la copia de seguridad (`core/src/local/backup.ts` con `BACKUP_HEADER`, `exportBackup` e `importBackup`; `core/src/local/store.ts` con el `listBooks`; `core/tests/local_copia_test.ts` con los tres tests del brief): ahora los tests comprueban la **unión** de `listBooks()` (un libro solo con eventos y otro solo con clave) y el **orden de las épocas dentro del bloque** (abriendo la copia con la contraseña)
+  · `make check` en verde y `make test` con 368 tests en verde; el criterio entero sale con 0; por mutación (quitar una de las dos mitades de la unión, o invertir el orden de las épocas al exportar) los tests se ponen en rojo
+  · dudas: las del intento anterior (el mensaje que ya usa `core/src/local/account.ts` —«no hay cuenta en este dispositivo»— al exportar sin cuenta; un libro sin clave se copia con la época 0 y sin clave, para no perder sus eventos; y el `deviceId` se queda el de la copia)
 
 - L7.2 (12/12/26): fuera el último test contra el servidor de Deno (`core/tests/servidor_test.ts`, el que miraba que el servidor de tests estuviera arriba) y reescrito `core/tests/recovery_kit_logica_test.ts` con los dos tests de `passwordsMatch` y sus nombres literales (los 24 tests del servidor y `helpers.ts` ya los había borrado L7.1)
   · `make check` en verde y `make test` con 365 tests en verde; el criterio entero sale con 0

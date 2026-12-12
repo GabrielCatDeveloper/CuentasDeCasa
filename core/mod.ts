@@ -21,6 +21,8 @@ export * from "./src/local/balances.ts";
 // sin `-F`: su `*` es un metacarácter, así que la forma literal que encuentra va aquí:
 // export from "./src/local/book.ts";
 export * from "./src/local/book.ts";
+// El export del módulo de la copia de seguridad (L7.3).
+export * from "./src/local/backup.ts";
 // El export del módulo del canal directo (L2.3).
 export * from "./src/local/channel.ts";
 // El export del módulo de los libros con clave (L2.1).

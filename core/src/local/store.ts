@@ -74,6 +74,16 @@ export interface Store {
   clearEvents(book: string): Promise<void>;
 
   /**
+   * Los nombres de **todos** los libros que tiene el dispositivo.
+   *
+   * Un libro es `"house:<houseId>"`, `"me:<personId>"` o `"pair:<a>:<b>"`.
+   *
+   * Sin huecos: los nombres **no** se repiten y vienen **ordenados** (por el
+   * orden de sus bytes, que es el mismo en todas partes).
+   */
+  listBooks(): Promise<string[]>;
+
+  /**
    * Guarda las popdatas que hay que confirmar (`ack`) después de guardarlas.
    * Cada una con su id de popdata.
    */
@@ -196,6 +206,16 @@ export class MemoryStore implements Store {
     this.events.delete(book);
   }
 
+  /** Los nombres de todos los libros: los que tienen eventos y los que tienen clave. */
+  async listBooks(): Promise<string[]> {
+    await this.turno();
+    // La unión de los dos mapas: un libro puede estar en uno o en los dos (o
+    // en los dos).
+    const nombres = new Set<string>([...this.events.keys(), ...this.bookKeys.keys()]);
+    // Ordenados por el orden de sus bytes: el mismo en todas partes.
+    return [...nombres].sort(compararPorBytes);
+  }
+
   /** Guarda las popdatas que hay que confirmar: se **añaden** a las que había. */
   async savePendingAck(ids: string[]): Promise<void> {
     await this.turno();
@@ -270,4 +290,20 @@ export class MemoryStore implements Store {
 /** Crea un almacén en memoria. */
 export function createMemoryStore(): MemoryStore {
   return new MemoryStore();
+}
+
+/**
+ * Compara dos nombres de libro por el orden de sus bytes.
+ *
+ * El orden de los bytes es el mismo en todas partes (a diferencia del de las
+ * letras, que depende del idioma).
+ */
+function compararPorBytes(a: string, b: string): number {
+  const uno = new TextEncoder().encode(a);
+  const otro = new TextEncoder().encode(b);
+  const largo = Math.min(uno.length, otro.length);
+  for (let i = 0; i < largo; i++) {
+    if (uno[i] !== otro[i]) return uno[i] - otro[i];
+  }
+  return uno.length - otro.length;
 }
