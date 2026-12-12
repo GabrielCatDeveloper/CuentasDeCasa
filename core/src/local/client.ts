@@ -180,6 +180,28 @@ import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
 import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
 
+/**
+ * Un cambio **propio** que **no ha contado**: el reductor lo rechazó.
+ *
+ * `kind` es el tipo de suceso (`"contribution_confirmed"`, `"debt_accepted"…) y `code`
+ * es el del **error de la API** (el mismo que habría dado el servidor: `"not_pending"`,
+ * `"member_not_found"`…).
+ *
+ * `message` es el **mensaje de siempre** del `ApiError`: el que se enseña.
+ */
+export interface RejectedChange {
+  /** El id del evento (el del libro). */
+  eventId: string;
+  /** El tipo de suceso del cambio. */
+  kind: string;
+  /** El `code` del error de la API (el de siempre). */
+  code: string;
+  /** El mensaje de error de siempre (el del `ApiError`). */
+  message: string;
+  /** Cuándo lo hizo el autor (ISO). */
+  at: string;
+}
+
 /** El cliente local: la API sobre el libro de la casa. */
 export interface LocalClient {
   /** Las casas: crearlas, verlas y cambiarlas. */
@@ -226,6 +248,13 @@ export interface LocalClient {
    * visto): nadie más se entera.
    */
   dismissDuplicate(ids: string[]): Promise<void>;
+  /**
+   * Marca un cambio rechazado como **visto**: la interfaz no lo vuelve a
+   * enseñar.
+   *
+   * Se guarda **solo en este dispositivo** (nadie más se entera).
+   */
+  dismissRejected(eventId: string): Promise<void>;
   /**
    * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
    * todas sus casas**.
@@ -282,6 +311,13 @@ export interface LocalAccountApi {
    * pareja (las personas) y las deudas que vienen de la casa (L6.5).
    */
   summary(): Promise<Account>;
+  /**
+   * Los cambios **propios** de la cuenta personal que **no han contado**: los
+   * de los libros `me` y `pair` que el reductor rechazó.
+   *
+   * Los que la persona ya ha **descartado** (`dismissRejected`) **no salen**.
+   */
+  myRejected(): Promise<RejectedChange[]>;
 }
 
 /** La cuota de la casa, en local. */
@@ -353,6 +389,13 @@ export interface LocalHistoryApi {
    * duplicados), menos los que la persona ya ha descartado.
    */
   possibleDuplicates(houseId: string): Promise<PossibleDuplicate[]>;
+  /**
+   * Los cambios **propios** de esta casa que **no han contado**: los que el
+   * reductor rechazó (con su `code` y el mensaje de siempre).
+   *
+   * Los que la persona ya ha **descartado** (`dismissRejected`) **no salen**.
+   */
+  myRejected(houseId: string): Promise<RejectedChange[]>;
 }
 
 /** Los dispositivos: los tuyos y los de la casa. */
@@ -3121,6 +3164,26 @@ export function createLocalClient(options: {
       });
       return accountOf(vistas, nombres);
     },
+    myRejected: async () => {
+      const persona = await exigePersona();
+      const descartados = new Set(await store.loadDismissed());
+      const filas: RejectedChange[] = [];
+      // El libro propio (`me`): sus rechazos quedan en el libro al plegarlo.
+      const { libro: propio } = await libroPropio(persona);
+      filas.push(
+        ...filasDeRechazos(propio.rejected, propio.known(), persona.personId, descartados),
+      );
+      // Y los libros de pareja (`pair`), uno por cada persona que se conoce.
+      for (const otra of await personasConocidas(persona)) {
+        // Sin las dos claves públicas no se puede abrir el libro de pareja.
+        if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+        const { libro } = await libroDePareja(persona, otra);
+        filas.push(
+          ...filasDeRechazos(libro.rejected, libro.known(), persona.personId, descartados),
+        );
+      }
+      return filas;
+    },
   };
 
   const history: LocalHistoryApi = {
@@ -3169,6 +3232,19 @@ export function createLocalClient(options: {
         text: grupo[0].texto,
         at: new Date(Math.min(...grupo.map((cambio) => cambio.forma.at))).toISOString(),
       }));
+    },
+    myRejected: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      // Quien pregunta tiene que ser de la casa. Aquí no se usa `exigeMiembro`:
+      // ese da el `not_found` de la casa (que no existe para quien no es de
+      // ella) y lo que pide el brief para esta lista es el `member_not_found`
+      // (que dice quién no es miembro).
+      if (casa.estado.members[persona.personId] === undefined) {
+        throw errorDe("member_not_found");
+      }
+      const descartados = new Set(await store.loadDismissed());
+      return filasDeRechazos(casa.rechazos, casa.libro.known(), persona.personId, descartados);
     },
   };
 
@@ -3249,6 +3325,15 @@ export function createLocalClient(options: {
   };
 
   /**
+   * Marca un cambio rechazado como **visto** (solo en este dispositivo).
+   *
+   * Comparte la lista de descartados con `dismissDuplicate`: un id es un id.
+   */
+  const dismissRejected = async (eventId: string): Promise<void> => {
+    await store.saveDismissed([eventId]);
+  };
+
+  /**
    * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
    * todas sus casas**.
    *
@@ -3288,6 +3373,7 @@ export function createLocalClient(options: {
     debts,
     account,
     dismissDuplicate,
+    dismissRejected,
     setName,
   };
 }
@@ -3954,6 +4040,58 @@ function errorDe(
     ? error.message
     : error.message.replace("{importe}", formatCents(importeCents));
   return new ApiError(error.status, code, mensaje, details);
+}
+
+/**
+ * Las filas de los cambios **propios** que **no han contado**.
+ *
+ * `rechazos` son los rechazos de los reductores (con el `code` del reductor) y
+ * `eventos` el orden del libro: las filas salen en ese orden (el mismo en que
+ * se pliega).
+ *
+ * - Solo los **propios**: lo de otra persona no se le enseña a esta.
+ * - El `code` es el de la **API** (el de la tabla de rechazos) y el mensaje, el
+ *   de siempre (el de la tabla de errores).
+ * - Los **descartados** (los que la interfaz ya ha visto) no salen.
+ */
+function filasDeRechazos(
+  rechazos: RejectedEvent[],
+  eventos: Event[],
+  personaId: string,
+  descartados: Set<string>,
+): RejectedChange[] {
+  const filas: RejectedChange[] = [];
+  for (const evento of eventos) {
+    // Solo los cambios propios.
+    if (evento.author !== personaId) continue;
+    // El `code` con el que el reductor rechazó el evento (si lo rechazó).
+    const code = rechazoDe(rechazos, evento);
+    if (code === null) continue;
+    // Los descartados: la interfaz ya los ha visto.
+    if (descartados.has(evento.id)) continue;
+    // El `code` de la API (el del reductor, traducido) y su mensaje de siempre.
+    const api = RECHAZOS[code] ?? code;
+    filas.push({
+      eventId: evento.id,
+      kind: evento.kind,
+      code: api,
+      message: mensajeDe(api),
+      at: new Date(evento.at).toISOString(),
+    });
+  }
+  return filas;
+}
+
+/**
+ * El mensaje de siempre de un `code` de la API.
+ *
+ * Si el `code` no está en la tabla de errores (es de la maquinaria, como
+ * `unknown_kind`), el mensaje es el `code` mismo: no se inventa un texto.
+ */
+function mensajeDe(code: string): string {
+  const error = ERRORES[code];
+  if (error === undefined) return code;
+  return error.message;
 }
 
 /**

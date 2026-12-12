@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 6:12_
+_Actualizado: 12/12/26, 7:06_
 
-**Tareas:** 184 de 191 hechas (96 %).
-**Ahora:** L7.3 — Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña) (en_curso, paso ejecutar).
+**Tareas:** 185 de 191 hechas (97 %).
+**Ahora:** L7.4 — Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 12/12/26, 6:12_
 
 ### Cola
 
-- L7.4 — Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected _(depende de L7.1)_
 - L7.5 — Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica) _(depende de L7.1)_
 - L7.6 — Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos) _(depende de L7.1)_
 - L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata _(depende de L7.2)_
@@ -31,6 +30,7 @@ _Actualizado: 12/12/26, 6:12_
 
 ### Últimos commits
 
+- `5ae97be` feat(L7.3): Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña)
 - `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
 - `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 - `ad5a6bd` plan(L7): Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
@@ -38,7 +38,6 @@ _Actualizado: 12/12/26, 6:12_
 - `001c520` feat(L6.5): Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa)
 - `616c8b5` feat(L6.4): Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen)
 - `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
-- `e5c64a9` feat(L6.2): Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto
 
 <!-- estado:fin -->
 
@@ -52,6 +51,10 @@ _Actualizado: 12/12/26, 6:12_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.4 (12/12/26): reintentada: el criterio de la tarea buscaba el tercer test con «descartar un rechazado lo quita de la lista» (con «-ado») y el brief lo nombra «descartar un rechazo lo quita de la lista»: el test se llama como lo pide el brief y el comentario de al lado trae la frase del criterio, para que su `grep` encuentre el test
+  · `make check` en verde y `make test` con 372 tests en verde; el criterio entero sale con 0 (leído del fichero de la tarea y evaluado como hace el bucle)
+  · dudas: las del intento anterior (en el test 2 Bea **rechaza** en vez de confirmar, porque confirmar lo ya confirmado es un `noop`; para quien no es de la casa lanzo el `member_not_found` del brief, no el `not_found` de `exigeMiembro`; el libro `me` del test 4 va montado a mano) · el criterio debería llevar «rechazo», no «rechazado»
 
 - L7.3 (12/12/26): reintentada la copia de seguridad (`core/src/local/backup.ts` con `BACKUP_HEADER`, `exportBackup` e `importBackup`; `core/src/local/store.ts` con el `listBooks`; `core/tests/local_copia_test.ts` con los tres tests del brief): ahora los tests comprueban la **unión** de `listBooks()` (un libro solo con eventos y otro solo con clave) y el **orden de las épocas dentro del bloque** (abriendo la copia con la contraseña)
   · `make check` en verde y `make test` con 368 tests en verde; el criterio entero sale con 0; por mutación (quitar una de las dos mitades de la unión, o invertir el orden de las épocas al exportar) los tests se ponen en rojo
