@@ -1,50 +1,9 @@
 # Entorno de desarrollo y de tests de la WebApp: todo en contenedores.
-#   db   → PostgreSQL de usar y tirar (en memoria): cada `make up` empieza de cero
-#   api  → el servidor real, construido desde el último commit de ../Server
-#          (make api-imagen), con el registro abierto
-#   dev  → Deno para correr los tests del núcleo contra esa API
+#   popdata → el servidor de popdata-server de verdad, para los tests del cliente de popdata
+#   dev     → Deno para correr los tests del núcleo
 name: cuentasdecasa-webapp
 
 services:
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: cuentas
-      POSTGRES_PASSWORD: cuentas
-      POSTGRES_DB: cuentas
-    tmpfs:
-      - /var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cuentas"]
-      interval: 2s
-      retries: 30
-
-  api:
-    image: cuentasdecasa-api:webapp
-    environment:
-      DATABASE_URL: postgresql://cuentas:cuentas@db:5432/cuentas
-      JWT_SECRET: secreto-de-desarrollo-de-la-webapp-no-usar-en-produccion
-      REGISTRATION_MODE: open
-      # Los tests ponen una IP distinta en X-Forwarded-For para que los límites
-      # de intentos por IP del servidor no se mezclen entre tests.
-      TRUST_PROXY: "true"
-      PASSWORD_RESET_URL: http://localhost:5173/restablecer
-      CORS_ORIGINS: http://localhost:5173
-    ports:
-      - "127.0.0.1:8180:8080"
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: [
-        "CMD",
-        "deno",
-        "eval",
-        "const r = await fetch('http://127.0.0.1:8080/health'); Deno.exit(r.ok ? 0 : 1)",
-      ]
-      interval: 2s
-      retries: 60
-
   popdata:
     # El servidor de popdata-server de verdad, para los tests del cliente de popdata.
     # Se construye desde el repositorio hermano; el código se copia tal cual.
@@ -76,6 +35,5 @@ services:
       # La caché de Deno, dentro del repositorio (ignorada por git) y con tu usuario.
       DENO_DIR: /app/.deno
       HOME: /tmp
-      API_URL: http://api:8080
       # El servidor de popdata para los tests del cliente de popdata.
       POPDATA_URL: ws://popdata:8080/ws

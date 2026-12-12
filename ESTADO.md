@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 8:04_
+_Actualizado: 12/12/26, 8:41_
 
-**Tareas:** 187 de 191 hechas (98 %).
-**Ahora:** L7.6 — Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos) (en_curso, paso ejecutar).
+**Tareas:** 188 de 191 hechas (98 %).
+**Ahora:** L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,12 +22,12 @@ _Actualizado: 12/12/26, 8:04_
 
 ### Cola
 
-- L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata _(depende de L7.2)_
 - L7.8 — Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea) _(depende de L7.3 L7.4 L7.5 L7.6)_
 - L7.9 — El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz _(depende de L7.7 L7.8)_
 
 ### Últimos commits
 
+- `b800765` feat(L7.6): Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos)
 - `5edb011` feat(L7.5): Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica)
 - `f849763` feat(L7.4): Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected
 - `5ae97be` feat(L7.3): Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña)
@@ -35,7 +35,6 @@ _Actualizado: 12/12/26, 8:04_
 - `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 - `ad5a6bd` plan(L7): Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
 - `bb38066` feat(L6.6): Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día
-- `001c520` feat(L6.5): Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa)
 
 <!-- estado:fin -->
 
@@ -49,6 +48,10 @@ _Actualizado: 12/12/26, 8:04_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.7 (12/12/26): fuera el servidor de Deno: `docker-compose.yml` se queda solo con `popdata` y `dev` (sin `db` ni `api`, sin `API_URL` y con la cabecera reescrita) y el `Makefile` pierde `api-imagen`, `SERVER` y todo texto que hablara de la API; `up` y `test` levantan solo `popdata` y `test` corre `deno task test`
+  · `make check` en verde y `make test` con 376 tests en verde; el criterio entero sale con 0
+  · decisiones: `make logs` se queda y sigue los logs de `popdata`; `make test` no depende de `make up` (levanta `popdata` él mismo) · duda: el texto de `make sh` («Shell en el contenedor de desarrollo») lo he escrito yo, porque el del brief («Shell de Deno con acceso a la API») nombraba la API que ya no existe
 
 - L7.6 (12/12/26): cerrada la prueba de convergencia **con todo**: la escena suma 25 operaciones de L5 (cargos saltados y aplazados, correcciones de nombre, plan de pagos, excedente, reservas, devoluciones, ingresos, porcentajes y temporadas) y de L6 (contactos y deudas), y los libros personales (`me` y `pair`) se reparten a mano y se comparan **entre los dispositivos que los tienen** (`core/tests/escena_convergencia.ts` y `core/tests/local_convergencia_test.ts`, con el test nuevo «los libros personales también convergen»)
   · `make check` en verde y `make test` con 376 tests en verde; el criterio entero sale con 0; las 20 semillas tardan 1 m 46 s (antes 1 m 23 s: el objetivo de 60 s ya no se cumplía en esta máquina)

@@ -3,30 +3,26 @@ export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 DC := docker compose
 RUN := $(DC) run --rm --no-deps -T dev
-SERVER ?= ../Server
 
-.PHONY: help api-imagen up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+.PHONY: help up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
 
-api-imagen: ## Construye la imagen del servidor desde el último commit de ../Server
-	git -C $(SERVER) archive --format=tar HEAD | docker build -q -t cuentasdecasa-api:webapp - >/dev/null
-
-up: api-imagen ## Levanta una BD limpia y el servidor (http://localhost:8180)
-	$(DC) up -d --force-recreate --wait db api
+up: ## Levanta el servidor de popdata (ws://localhost:8190)
+	$(DC) up -d --force-recreate --wait popdata
 
 down: ## Para todo
 	$(DC) --profile dev down
 
-logs: ## Sigue los logs del servidor
-	$(DC) logs -f api
+logs: ## Sigue los logs del servidor de popdata
+	$(DC) logs -f popdata
 
-test: up ## Servidor limpio y los tests del núcleo contra él
+test: ## El servidor de popdata limpio y los tests del núcleo contra él
 	$(DC) up -d --force-recreate --wait popdata
 	$(DC) run --rm -T dev deno task test
 
-sh: ## Shell de Deno con acceso a la API
+sh: ## Shell en el contenedor de desarrollo
 	$(DC) run --rm dev bash
 
 lint: ## deno lint
