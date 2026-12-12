@@ -34,6 +34,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -63,6 +64,8 @@ function suceso(
 /** El catálogo de gastos con un gasto, para probar que de ahí no se copia nada. */
 function catalogoConLuz(): ExpenseState {
   return {
+    // Los gastos borrados (L4.11): aquí no hay ninguno.
+    deleted: {},
     expenses: {
       e1: {
         expenseId: "e1",
@@ -78,6 +81,8 @@ function catalogoConLuz(): ExpenseState {
         responsibles: [],
         estimateMinCents: null,
         estimateMaxCents: null,
+        // Las temporadas de precios (L5.12): este gasto no tiene ninguna.
+        seasons: [],
       },
     },
   };
@@ -89,7 +94,7 @@ Deno.test("el historial son los eventos validos del libro", () => {
   const carlos = createPerson();
 
   // El libro de la casa: Ana la crea y Bea entra como miembro.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -139,9 +144,16 @@ Deno.test("el historial son los eventos validos del libro", () => {
 
   // Un suceso cuyo autor **no** es de la casa: el actor sale `null` (no se
   // inventa quién lo hizo). Carlos nunca estuvo en la casa.
-  const libroDeCarlos = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [carlos.personId]: carlos.signingPublicKey,
-  });
+  const libroDeCarlos = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [carlos.personId]: carlos.signingPublicKey,
+    },
+  );
   libroDeCarlos.append("house_created", { name: "Piso" }, 1);
   libroDeCarlos.merge([
     eventoDe(carlos, 1, 2, 2, "charge_created", { expenseId: "e1", amountCents: 1000 }),
@@ -164,7 +176,13 @@ Deno.test("el historial son los eventos validos del libro", () => {
 
   // Los datos del suceso son **los del evento**, cada uno con su tipo: lo que
   // no es del tipo esperado (o no está en la lista) no se copia.
-  const libroDeDatos = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libroDeDatos = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+  );
   libroDeDatos.append("house_created", {
     name: "Piso",
     amountCents: "1000",

@@ -23,6 +23,27 @@ export interface StoredIdentity {
 }
 
 /**
+ * Lo que el dispositivo sabe de **otro dispositivo** de un libro.
+ *
+ * Es lo último que se supo de él: su nombre, las versiones que dice tener y
+ * cuándo lo mandó (y cuándo lo recibió este dispositivo).
+ */
+export interface StoredDevice {
+  /** La persona del dispositivo (su `personId`). */
+  personId: string;
+  /** El `deviceId` del dispositivo. */
+  deviceId: string;
+  /** El nombre del dispositivo (si lo trajo su resumen). */
+  name: string;
+  /** Las versiones de su último resumen: `{ "<autor>/<dispositivo>": seq }`. */
+  versions: Record<string, number>;
+  /** Cuándo se mandó ese resumen (el reloj de quien lo mandó). */
+  at: number;
+  /** Cuándo lo recibió este dispositivo (el reloj de este). */
+  receivedAt: number;
+}
+
+/**
  * El almacén: lo que guarda el dispositivo.
  *
  * **Todos los métodos son `async`**: el de IndexedDB (que hará la interfaz más
@@ -53,6 +74,16 @@ export interface Store {
   clearEvents(book: string): Promise<void>;
 
   /**
+   * Los nombres de **todos** los libros que tiene el dispositivo.
+   *
+   * Un libro es `"house:<houseId>"`, `"me:<personId>"` o `"pair:<a>:<b>"`.
+   *
+   * Sin huecos: los nombres **no** se repiten y vienen **ordenados** (por el
+   * orden de sus bytes, que es el mismo en todas partes).
+   */
+  listBooks(): Promise<string[]>;
+
+  /**
    * Guarda las popdatas que hay que confirmar (`ack`) después de guardarlas.
    * Cada una con su id de popdata.
    */
@@ -61,6 +92,38 @@ export interface Store {
   loadPendingAck(): Promise<string[]>;
   /** Quita de los pendientes los ids que ya se han confirmado. */
   removePendingAck(ids: string[]): Promise<void>;
+
+  /**
+   * Guarda lo que **llega** en **una sola operación**: los eventos de un libro
+   * y los ids de las popdatas que quedan **pendientes de confirmar**.
+   *
+   * O se guarda **todo**, o **no** se guarda **nada**: si la app se corta a
+   * mitad, el almacén **no** queda a medias.
+   */
+  saveIncoming(
+    book: string,
+    events: Event[],
+    pendingAckIds: string[],
+  ): Promise<void>;
+
+  /**
+   * Guarda lo que el dispositivo sabe de otro dispositivo de un libro.
+   *
+   * La fila del propio dispositivo también se guarda aquí (y siempre al día).
+   */
+  saveDeviceState(book: string, device: StoredDevice): Promise<void>;
+  /** Lo que sabe de los dispositivos de un libro. */
+  loadDeviceStates(book: string): Promise<StoredDevice[]>;
+
+  /**
+   * Guarda los ids de los cambios que la persona ha **descartado** (los
+   * duplicados que no son duplicados, y los rechazados que ya ha visto).
+   *
+   * Es **solo del dispositivo**: nadie más se entera (no va en el libro).
+   */
+  saveDismissed(ids: string[]): Promise<void>;
+  /** Los ids de los cambios descartados. */
+  loadDismissed(): Promise<string[]>;
 }
 
 /**
@@ -84,6 +147,10 @@ export class MemoryStore implements Store {
    * que hay que confirmarlos).
    */
   private readonly pendingAck: Set<string> = new Set();
+  /** Lo que se sabe de cada dispositivo de cada libro: por libro y por dispositivo. */
+  private readonly devices: Map<string, Map<string, StoredDevice>> = new Map();
+  /** Los ids de los cambios que la persona ha descartado en este dispositivo. */
+  private readonly dismissed: Set<string> = new Set();
 
   /** Guarda la identidad propia: la nueva sustituye a la anterior. */
   async saveIdentity(identity: StoredIdentity): Promise<void> {
@@ -152,6 +219,16 @@ export class MemoryStore implements Store {
     this.events.delete(book);
   }
 
+  /** Los nombres de todos los libros: los que tienen eventos y los que tienen clave. */
+  async listBooks(): Promise<string[]> {
+    await this.turno();
+    // La unión de los dos mapas: un libro puede estar en uno o en los dos (o
+    // en los dos).
+    const nombres = new Set<string>([...this.events.keys(), ...this.bookKeys.keys()]);
+    // Ordenados por el orden de sus bytes: el mismo en todas partes.
+    return [...nombres].sort(compararPorBytes);
+  }
+
   /** Guarda las popdatas que hay que confirmar: se **añaden** a las que había. */
   async savePendingAck(ids: string[]): Promise<void> {
     await this.turno();
@@ -177,6 +254,22 @@ export class MemoryStore implements Store {
   }
 
   /**
+   * Guarda lo que llega: los eventos del libro y los ids pendientes de
+   * confirmar, **juntos**.
+   *
+   * En memoria no hay transacciones que se corten, pero el **contrato** es que
+   * sea **una sola operación**: el almacén de verdad (IndexedDB) la hace con
+   * una transacción, y así el que llama no cambia.
+   */
+  async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {
+    await this.turno();
+    // Los eventos sustituyen a los que había (como `saveEvents`).
+    this.events.set(book, [...events]);
+    // Y los ids pendientes se **añaden** a los que había (como `savePendingAck`).
+    for (const id of pendingAckIds) this.pendingAck.add(id);
+  }
+
+  /**
    * Espera su turno (a la cola de microtareas).
    *
    * El almacén en memoria no tarda nada, pero espera igual: el de verdad
@@ -186,9 +279,60 @@ export class MemoryStore implements Store {
   private async turno(): Promise<void> {
     await Promise.resolve();
   }
+
+  /** Guarda lo que se sabe de un dispositivo de un libro (su fila). */
+  async saveDeviceState(book: string, device: StoredDevice): Promise<void> {
+    await this.turno();
+    let delLibro = this.devices.get(book);
+    if (delLibro === undefined) {
+      delLibro = new Map<string, StoredDevice>();
+      this.devices.set(book, delLibro);
+    }
+    // La fila de un dispositivo es una: la nueva sustituye a la anterior.
+    delLibro.set(device.deviceId, { ...device, versions: { ...device.versions } });
+  }
+
+  /** Lo que se sabe de los dispositivos de un libro. */
+  async loadDeviceStates(book: string): Promise<StoredDevice[]> {
+    await this.turno();
+    const delLibro = this.devices.get(book);
+    if (delLibro === undefined) return [];
+    return [...delLibro.values()].map((device) => ({
+      ...device,
+      versions: { ...device.versions },
+    }));
+  }
+
+  /** Guarda los ids descartados: se **añaden** a los que había. */
+  async saveDismissed(ids: string[]): Promise<void> {
+    await this.turno();
+    for (const id of ids) this.dismissed.add(id);
+  }
+
+  /** Los ids de los cambios descartados. */
+  async loadDismissed(): Promise<string[]> {
+    await this.turno();
+    return [...this.dismissed];
+  }
 }
 
 /** Crea un almacén en memoria. */
 export function createMemoryStore(): MemoryStore {
   return new MemoryStore();
+}
+
+/**
+ * Compara dos nombres de libro por el orden de sus bytes.
+ *
+ * El orden de los bytes es el mismo en todas partes (a diferencia del de las
+ * letras, que depende del idioma).
+ */
+function compararPorBytes(a: string, b: string): number {
+  const uno = new TextEncoder().encode(a);
+  const otro = new TextEncoder().encode(b);
+  const largo = Math.min(uno.length, otro.length);
+  for (let i = 0; i < largo; i++) {
+    if (uno[i] !== otro[i]) return uno[i] - otro[i];
+  }
+  return uno.length - otro.length;
 }

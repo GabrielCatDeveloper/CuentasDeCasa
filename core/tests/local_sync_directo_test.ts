@@ -24,14 +24,14 @@ Deno.test("al abrir el canal se dicen las versiones", () => {
       name: LIBRO,
       epoch: 1,
       events: [evento],
-      versions: { [ana.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 1 },
     },
   });
 
   assertEquals(canalAna.sent.length, 1);
   const mensaje = JSON.parse(canalAna.sent[0]);
   assertEquals(mensaje.t, "versions");
-  assertEquals(mensaje.books, { [LIBRO]: { [ana.personId]: 1 } });
+  assertEquals(mensaje.books, { [LIBRO]: { [`${ana.personId}/d1`]: 1 } });
 
   // Y Bea, al abrir **su** canal, manda otro `versions` con los libros que
   // tenga: si no tiene ninguno, sus `books` son `{}`.
@@ -63,7 +63,7 @@ Deno.test("cada lado manda lo que le falta", () => {
       name: LIBRO,
       epoch: 1,
       events: [evento1, evento2],
-      versions: { [ana.personId]: 2 },
+      versions: { [`${ana.personId}/d1`]: 2 },
     },
   });
 
@@ -71,7 +71,7 @@ Deno.test("cada lado manda lo que le falta", () => {
   assertEquals(canalAna.sent.length, 1);
   const versionesDeAna = JSON.parse(canalAna.sent[0]);
   assertEquals(versionesDeAna.t, "versions");
-  assertEquals(versionesDeAna.books, { [LIBRO]: { [ana.personId]: 2 } });
+  assertEquals(versionesDeAna.books, { [LIBRO]: { [`${ana.personId}/d1`]: 2 } });
 
   // Y Bea abre con el suyo (aún vacío) y dice los suyos.
   motorBea.open(canalBea, {
@@ -99,7 +99,7 @@ Deno.test("cada lado manda lo que le falta", () => {
 
   // Y Bea los mete en su libro: ya tiene lo de Ana.
   assertEquals(motorBea.books[LIBRO].events.length, 2);
-  assertEquals(motorBea.books[LIBRO].versions, { [ana.personId]: 2 });
+  assertEquals(motorBea.books[LIBRO].versions, { [`${ana.personId}/d1`]: 2 });
 
   // Y si a Bea le llegan después las versiones de Ana, no le manda lo que ya
   // tiene (Ana ya tiene sus dos eventos).
@@ -130,7 +130,7 @@ Deno.test("los eventos van en orden lamport", () => {
       name: LIBRO,
       epoch: 1,
       events: [ana2, bea1, ana1],
-      versions: { [ana.personId]: 2, [bea.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 2, [`${bea.personId}/d1`]: 1 },
     },
   });
 
@@ -194,13 +194,13 @@ Deno.test("cada libro viaja en su mensaje", () => {
       name: LIBRO,
       epoch: 1,
       events: [eventoDe(ana, 1, 1)],
-      versions: { [ana.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 1 },
     },
     [otroLibro]: {
       name: otroLibro,
       epoch: 3,
       events: [eventoDe(ana, 1, 2, otroLibro)],
-      versions: { [ana.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 1 },
     },
   });
 
@@ -252,7 +252,7 @@ Deno.test("el resumen manda lo que le falta", () => {
       name: LIBRO,
       epoch: 1,
       events: [evento1, evento2],
-      versions: { [ana.personId]: 2 },
+      versions: { [`${ana.personId}/d1`]: 2 },
     },
   });
 
@@ -260,7 +260,7 @@ Deno.test("el resumen manda lo que le falta", () => {
   // el otro ya tiene el primer evento de Ana, así que le falta el segundo.
   const resumen = JSON.stringify({
     t: "summary",
-    books: { [LIBRO]: { [ana.personId]: 1 } },
+    books: { [LIBRO]: { [`${ana.personId}/d1`]: 1 } },
   });
 
   // El resumen no son eventos nuevos: no devuelve nada.
@@ -304,12 +304,12 @@ Deno.test("lo que llega dos veces cuenta una", () => {
   assertEquals(primeros.length, 2);
   assertEquals(primeros.map((evento) => evento.id), [evento1.id, evento2.id]);
   assertEquals(motor.books[LIBRO].events.length, 2);
-  assertEquals(motor.books[LIBRO].versions, { [ana.personId]: 2 });
+  assertEquals(motor.books[LIBRO].versions, { [`${ana.personId}/d1`]: 2 });
 
   // La segunda vez no entra ninguno: ya están.
   assertEquals(motor.receive(mensaje), []);
   assertEquals(motor.books[LIBRO].events.length, 2);
-  assertEquals(motor.books[LIBRO].versions, { [ana.personId]: 2 });
+  assertEquals(motor.books[LIBRO].versions, { [`${ana.personId}/d1`]: 2 });
 });
 
 Deno.test("la senalizacion pasa por el canal", () => {
@@ -410,13 +410,13 @@ Deno.test("las versiones llevan todos los libros", () => {
       name: LIBRO,
       epoch: 1,
       events: [evento],
-      versions: { [ana.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 1 },
     },
     [otroLibro]: {
       name: otroLibro,
       epoch: 3,
       events: [],
-      versions: { [ana.personId]: 5 },
+      versions: { [`${ana.personId}/d1`]: 5 },
     },
   });
 
@@ -426,8 +426,8 @@ Deno.test("las versiones llevan todos los libros", () => {
   const mensaje = JSON.parse(canal.sent[0]);
   assertEquals(mensaje.t, "versions");
   assertEquals(mensaje.books, {
-    [LIBRO]: { [ana.personId]: 1 },
-    [otroLibro]: { [ana.personId]: 5 },
+    [LIBRO]: { [`${ana.personId}/d1`]: 1 },
+    [otroLibro]: { [`${ana.personId}/d1`]: 5 },
   });
 });
 
@@ -501,7 +501,7 @@ Deno.test("cerrar el motor cierra el canal", () => {
       name: LIBRO,
       epoch: 1,
       events: [evento],
-      versions: { [ana.personId]: 1 },
+      versions: { [`${ana.personId}/d1`]: 1 },
     },
   });
 
@@ -525,6 +525,7 @@ function eventoDe(persona: Person, seq: number, lamport: number, book = LIBRO): 
       v: 1,
       id: crypto.randomUUID(),
       book,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,

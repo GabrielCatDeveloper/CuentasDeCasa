@@ -30,12 +30,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -70,16 +72,35 @@ function casaConGente(conocidos: Person[] = []): {
     [carlos.personId]: carlos.signingPublicKey,
   };
   for (const persona of conocidos) claves[persona.personId] = persona.signingPublicKey;
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, claves);
+  const libro = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    claves,
+  );
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   return { ana, bea, carlos, libro };
 }
 
 /** El `code` con el que el libro ha rechazado un evento. */
 function codeDe(libro: Book, evento: Event): string | undefined {
   return libro.rejected.find((rechazo) => rechazo.event.id === evento.id)?.code;
+}
+
+/** El `code` del `noop` de un evento (si lo tuvo: no rechazado, sin efecto). */
+function noopDe(libro: Book, evento: Event): string | undefined {
+  return libro.noops.find((no) => no.event.id === evento.id)?.code;
 }
 
 Deno.test("la aportacion de Carlos la confirma el tesorero", () => {
@@ -133,11 +154,13 @@ Deno.test("la aportacion de Carlos la confirma el tesorero", () => {
   assertEquals(vistaConfirmada.decidedById, ana.personId);
   assertEquals(vistaConfirmada.decidedAt, new Date(2_000).toISOString());
 
-  // Y no se puede volver a confirmar: el evento no cuenta.
+  // Y volver a confirmar lo mismo **no tiene efecto** (L4.11): no es un
+  // rechazo, así que no sale entre los rechazados.
   const repetida = libro.append("contribution_confirmed", { contributionId: "a1" }, 3_000);
   const trasRepetir = foldContributions(libro, foldHouse(libro)).contributions["a1"];
   assertEquals(trasRepetir.status, "confirmed");
-  assertEquals(codeDe(libro, repetida), "not_pending");
+  assertEquals(codeDe(libro, repetida), undefined);
+  assertEquals(noopDe(libro, repetida), "noop");
 
   // Y la aportación de **otra** persona la da por buena quien la registra (como
   // en el servidor: el tesorero que registra la aportación de otro la da por

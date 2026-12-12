@@ -45,6 +45,7 @@ Deno.test("la firma se hace sobre el json canonico", () => {
     v: 1,
     id: "e1",
     book: "house:h1",
+    device: "d1",
     author: "a1",
     seq: 1,
     lamport: 1,
@@ -54,9 +55,10 @@ Deno.test("la firma se hace sobre el json canonico", () => {
   };
 
   // El JSON canónico: las claves ordenadas y sin espacios (también las del
-  // `data`).
+  // `data`). El `device` va dentro de lo firmado: sin él no se sabe qué
+  // aparato escribió el evento.
   const esperado =
-    '{"at":1700000000000,"author":"a1","book":"house:h1","data":{"a":1,"b":2},"id":"e1","kind":"x","lamport":1,"seq":1,"v":1}';
+    '{"at":1700000000000,"author":"a1","book":"house:h1","data":{"a":1,"b":2},"device":"d1","id":"e1","kind":"x","lamport":1,"seq":1,"v":1}';
   assertEquals(unsignedJson(evento), esperado);
 
   const ana = createPerson();
@@ -117,6 +119,7 @@ function eventoSinFirmar(
     v: 1,
     id: mas?.id ?? "e1",
     book: "house:h1",
+    device: "d1",
     author: mas?.author ?? "a1",
     seq: 1,
     lamport: mas?.lamport ?? 1,

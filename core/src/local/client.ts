@@ -12,36 +12,62 @@
 // (`now`) y el aleatorio (`random`). Sin `popdata` el cliente funciona igual,
 // pero no manda nada a los demás dispositivos.
 //
-// Lo que **no** tiene sentido en local no existe aquí: no hay `houses.quota`
-// (la cuota del mes es de L5), ni `members.setSurplus` (el modo de excedente
-// es de L5), ni `houses.remove` (la casa es un libro que se queda en los
-// dispositivos de sus miembros) ni `members.add` (quien entra, entra con su
-// **código de persona**: `members.addByPersonCode`).
+// Lo que **no** tiene sentido en local no existe aquí: no hay `houses.remove`
+// (la casa es un libro que se queda en los dispositivos de sus miembros) ni
+// `members.add` (quien entra, entra con su **código de persona**:
+// `members.addByPersonCode`).
+//
+// Lo de L5 (lo previsto y lo pagado) también está: no pagar un cargo,
+// aplazarlo, corregir el nombre de lo pagado, la cuota del mes, el modo de
+// excedente, las devoluciones, las reservas del bote y el plan de pagos.
+import { type SkipScope } from "../charges.ts";
 import { ApiError } from "../errors.ts";
 import { type ExpenseInput } from "../expenses.ts";
+import { formatCents } from "../money.ts";
 import { periodOf } from "../period.ts";
+import { type RefundInput } from "../refunds.ts";
+import {
+  type ReserveDepositInput,
+  type ReserveEmergencyInput,
+  type ReserveInput,
+} from "../reserves.ts";
 import type {
+  Account,
   Balance,
   Category,
   Charge,
+  Contact,
   Contribution,
   ContributionInput,
+  Debt,
+  DebtInput,
+  DebtStatus,
   Expense,
   ExpensePayment,
   ExpensePaymentInput,
+  ExpenseSeason,
+  ExpenseSplit,
   ExpenseStatusOut,
   Frequency,
   House,
   HouseInvite,
   HouseInviteCreated,
   Member,
+  MemberIncome,
   Month,
+  NameCorrection,
+  PaidBy,
+  PaymentPlan,
   PaymentStatus,
   PersonBalance,
   Purchase,
   PurchaseInput,
+  Quota,
+  Refund,
+  Reserve,
   Role,
   SplitMode,
+  SurplusMode,
 } from "../types.ts";
 import {
   type BalanceState,
@@ -53,16 +79,35 @@ import {
   personBalance,
 } from "./balances.ts";
 import { Book, type RejectedEvent } from "./book.ts";
-import { houseBookName, newHouseKey } from "./books.ts";
+import {
+  houseBookName,
+  meBookKey,
+  meBookName,
+  newHouseKey,
+  pairBookKey,
+  pairBookName,
+} from "./books.ts";
 import {
   chargeOut,
   type ChargeState,
   effectivePeriod,
   foldCharges,
+  type HouseCharge,
   looseChargeIdOf,
 } from "./charges.ts";
 import { contributionOut, type ContributionState, foldContributions } from "./contributions.ts";
 import { parsePeriod } from "./domain/period.ts";
+import {
+  type Cambio,
+  formaDeBorrador,
+  formaDeEvento,
+  gruposParecidos,
+  normaliza,
+  type PossibleDuplicate,
+  type SimilarDraft,
+  sonParecidos,
+} from "./duplicates.ts";
+import { versionsDe } from "./eventkey.ts";
 import { type Event } from "./events.ts";
 import {
   expenseOut,
@@ -70,15 +115,29 @@ import {
   type ExpenseState,
   foldExpenses,
 } from "./expenses.ts";
+import { openIncome, sealIncome } from "./domain/income.ts";
+import { ownOnlyAfterSplitChange, visibleTo, visibleToDecider } from "./domain/own-only.ts";
+import { installmentsTotal } from "./domain/plan-pago.ts";
+import { validateShares } from "./domain/shares.ts";
 import {
   applyDueDemotions,
   demotionDate,
   foldHouse,
   type HouseMember,
   type HouseState,
+  nombreValido,
   sealHouseKeyFor,
 } from "./house.ts";
-import { type Person } from "./identity.ts";
+import {
+  activeDevices,
+  behindAhead,
+  delivery,
+  type DeviceInfo,
+  type EventDelivery,
+  type HouseDevice,
+  knownDevices,
+} from "./devices.ts";
+import { createDeviceId, decodePersonCode, type Person } from "./identity.ts";
 import {
   addByPersonCode,
   createInvite,
@@ -87,10 +146,61 @@ import {
   revokeInvite,
 } from "./join.ts";
 import { createMailbox, type Mailbox, type MailboxBook, type MailboxBooks } from "./mailbox.ts";
-import { foldPayments, paymentOut, type PaymentState } from "./payments.ts";
+import {
+  foldNameCorrections,
+  nameCorrectionOut,
+  type NameCorrectionState,
+} from "./name-corrections.ts";
+import {
+  foldPaymentPlans,
+  type HousePaymentPlan,
+  paymentPlanOut,
+  type PaymentPlanState,
+  paymentPlanVigente,
+} from "./payment-plans.ts";
+import { foldPayments, type HousePayment, paymentOut, type PaymentState } from "./payments.ts";
+import {
+  accountOf,
+  contactOut,
+  debtOut,
+  debtsOfHouse,
+  foldMe,
+  foldPair,
+  type HouseDebt,
+  type PersonalContact,
+  type PersonalDebt,
+  type PersonalRepayment,
+  type PersonalState,
+  remainingOf,
+} from "./personal.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
+import { houseQuota } from "./quota.ts";
+import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
+import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
+
+/**
+ * Un cambio **propio** que **no ha contado**: el reductor lo rechazó.
+ *
+ * `kind` es el tipo de suceso (`"contribution_confirmed"`, `"debt_accepted"…) y `code`
+ * es el del **error de la API** (el mismo que habría dado el servidor: `"not_pending"`,
+ * `"member_not_found"`…).
+ *
+ * `message` es el **mensaje de siempre** del `ApiError`: el que se enseña.
+ */
+export interface RejectedChange {
+  /** El id del evento (el del libro). */
+  eventId: string;
+  /** El tipo de suceso del cambio. */
+  kind: string;
+  /** El `code` del error de la API (el de siempre). */
+  code: string;
+  /** El mensaje de error de siempre (el del `ApiError`). */
+  message: string;
+  /** Cuándo lo hizo el autor (ISO). */
+  at: string;
+}
 
 /** El cliente local: la API sobre el libro de la casa. */
 export interface LocalClient {
@@ -112,6 +222,193 @@ export interface LocalClient {
   readonly purchases: LocalPurchasesApi;
   /** Los saldos de una casa: el de todos, el de una persona y el resumen del mes. */
   readonly balances: LocalBalancesApi;
+  /** El historial de una casa: los cambios y hasta dónde ha llegado cada uno. */
+  readonly history: LocalHistoryApi;
+  /** Los dispositivos: los tuyos y los de la casa. */
+  readonly devices: LocalDevicesApi;
+  /** La cuota de la casa: lo que le toca poner a cada persona. */
+  readonly quota: LocalQuotaApi;
+  /** Las correcciones del nombre de lo pagado. */
+  readonly nameCorrections: LocalNameCorrectionsApi;
+  /** Las devoluciones de la casa. */
+  readonly refunds: LocalRefundsApi;
+  /** Las reservas del bote. */
+  readonly reserves: LocalReservesApi;
+  /** Los contactos de la cuenta personal: gente sin cuenta («Mamá»). */
+  readonly contacts: LocalContactsApi;
+  /** Las deudas de la cuenta personal: lo que se debe y con quién. */
+  readonly debts: LocalDebtsApi;
+  /** El resumen de la cuenta personal. */
+  readonly account: LocalAccountApi;
+  /**
+   * Descarta un grupo de posibles duplicados (los cambios **no** son
+   * repetidos).
+   *
+   * Se guarda **solo en este dispositivo** (como los rechazados que ya has
+   * visto): nadie más se entera.
+   */
+  dismissDuplicate(ids: string[]): Promise<void>;
+  /**
+   * Marca un cambio rechazado como **visto**: la interfaz no lo vuelve a
+   * enseñar.
+   *
+   * Se guarda **solo en este dispositivo** (nadie más se entera).
+   */
+  dismissRejected(eventId: string): Promise<void>;
+  /**
+   * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
+   * todas sus casas**.
+   *
+   * El nombre es de la persona: lo firma ella en cada casa (con un
+   * `member_profile`), así que en todas sus casas sale el nombre nuevo.
+   */
+  setName(name: string): Promise<void>;
+}
+
+/** Los contactos de la cuenta personal, en local. */
+export interface LocalContactsApi {
+  /** Los contactos de la cuenta personal (por nombre). */
+  list(): Promise<Contact[]>;
+  /** Crea un contacto (la gente sin cuenta). */
+  create(name: string): Promise<Contact>;
+  /** Le cambia el nombre a un contacto. */
+  rename(contactId: string, name: string): Promise<Contact>;
+  /** Borra un contacto. */
+  remove(contactId: string): Promise<void>;
+}
+
+/** Las deudas de la cuenta personal, en local. */
+export interface LocalDebtsApi {
+  /** Las deudas de la cuenta personal (con filtro). */
+  list(filter?: { status?: DebtStatus; contactId?: string; userId?: string }): Promise<Debt[]>;
+  /** Una deuda. */
+  get(debtId: string): Promise<Debt>;
+  /** Apunta una deuda (con una persona o con un contacto). */
+  create(input: DebtInput): Promise<Debt>;
+  /** Acepta la deuda (la otra parte). */
+  accept(debtId: string): Promise<Debt>;
+  /** Rechaza la deuda (la otra parte). */
+  reject(debtId: string): Promise<Debt>;
+  /** Borra la deuda. */
+  remove(debtId: string): Promise<void>;
+  /** Registra una devolución (lo que se va pagando de la deuda). */
+  repay(
+    debtId: string,
+    input: { amountCents: number; paidAt: string; note?: string },
+  ): Promise<Debt>;
+  /** Confirma una devolución pendiente (el acreedor). */
+  confirmRepayment(debtId: string, repaymentId: string): Promise<Debt>;
+  /** Rechaza una devolución pendiente (el acreedor). */
+  rejectRepayment(debtId: string, repaymentId: string): Promise<Debt>;
+}
+
+/** El resumen de la cuenta personal, en local. */
+export interface LocalAccountApi {
+  /**
+   * El resumen de la cuenta personal: lo que te deben y lo que debes.
+   *
+   * Junta **los tres sitios**: el libro propio (los contactos), los libros de
+   * pareja (las personas) y las deudas que vienen de la casa (L6.5).
+   */
+  summary(): Promise<Account>;
+  /**
+   * Los cambios **propios** de la cuenta personal que **no han contado**: los
+   * de los libros `me` y `pair` que el reductor rechazó.
+   *
+   * Los que la persona ya ha **descartado** (`dismissRejected`) **no salen**.
+   */
+  myRejected(): Promise<RejectedChange[]>;
+}
+
+/** La cuota de la casa, en local. */
+export interface LocalQuotaApi {
+  /** Lo que le toca poner a cada persona en un mes (el mes en curso, si no viene). */
+  get(houseId: string, period?: string): Promise<Quota>;
+}
+
+/** Las correcciones de nombre de lo pagado, en local. */
+export interface LocalNameCorrectionsApi {
+  /** Las correcciones de la casa (con filtro). */
+  list(
+    houseId: string,
+    filter?: { status?: "pending" | "approved" | "rejected" },
+  ): Promise<NameCorrection[]>;
+  /** La aprueba (otra persona de la casa). */
+  approve(houseId: string, correctionId: string): Promise<NameCorrection>;
+  /** La rechaza (incluso quien la pidió). */
+  reject(houseId: string, correctionId: string): Promise<NameCorrection>;
+}
+
+/** Las devoluciones de la casa, en local. */
+export interface LocalRefundsApi {
+  /** Registra una devolución (el tesorero). */
+  create(houseId: string, input: RefundInput): Promise<Refund>;
+  /** Las devoluciones de la casa (de la más reciente a la más antigua). */
+  list(houseId: string): Promise<Refund[]>;
+}
+
+/** Las reservas del bote, en local. */
+export interface LocalReservesApi {
+  /** Las reservas de la casa. */
+  list(houseId: string): Promise<Reserve[]>;
+  /** Crea una reserva. */
+  create(houseId: string, input: ReserveInput): Promise<Reserve>;
+  /** Cambia el nombre o el objetivo. */
+  update(
+    houseId: string,
+    reserveId: string,
+    patch: { name?: string; targetCents?: number },
+  ): Promise<Reserve>;
+  /** Borra la reserva (si no tiene dinero ni nada por reponer). */
+  remove(houseId: string, reserveId: string): Promise<void>;
+  /** Aparta dinero en la reserva. */
+  deposit(houseId: string, reserveId: string, input: ReserveDepositInput): Promise<Reserve>;
+  /** Saca dinero para una emergencia. */
+  emergency(houseId: string, reserveId: string, input: ReserveEmergencyInput): Promise<Reserve>;
+}
+
+/**
+ * El historial de una casa: los cambios y **hasta dónde ha llegado cada uno**.
+ */
+export interface LocalHistoryApi {
+  /**
+   * Hasta dónde ha llegado un cambio: **tus dispositivos** y **la casa**, por
+   * separado, y si ya es **definitivo** (si no puede cambiar ni contar ni
+   * estar rechazado).
+   *
+   * La consulta vale para cualquier cambio del libro (no solo los propios).
+   */
+  delivery(houseId: string, eventId: string): Promise<EventDelivery>;
+  /**
+   * Los cambios que **cuentan** y son parecidos al borrador (antes de
+   * guardar): la interfaz pregunta si se añade otro.
+   */
+  similar(houseId: string, draft: SimilarDraft): Promise<Event[]>;
+  /**
+   * Los grupos de cambios que **cuentan** y se parecen (los posibles
+   * duplicados), menos los que la persona ya ha descartado.
+   */
+  possibleDuplicates(houseId: string): Promise<PossibleDuplicate[]>;
+  /**
+   * Los cambios **propios** de esta casa que **no han contado**: los que el
+   * reductor rechazó (con su `code` y el mensaje de siempre).
+   *
+   * Los que la persona ya ha **descartado** (`dismissRejected`) **no salen**.
+   */
+  myRejected(houseId: string): Promise<RejectedChange[]>;
+}
+
+/** Los dispositivos: los tuyos y los de la casa. */
+export interface LocalDevicesApi {
+  /**
+   * Los dispositivos **activos** de quien pregunta, en todos sus libros.
+   *
+   * Este mismo dispositivo sale el primero, con `self: true`. `ahead` son los
+   * cambios que ese dispositivo tiene y a ti todavía no te han llegado.
+   */
+  mine(): Promise<DeviceInfo[]>;
+  /** Los dispositivos de las **otras personas** de la casa. */
+  house(houseId: string): Promise<HouseDevice[]>;
 }
 
 /** Las casas, en local. */
@@ -125,10 +422,20 @@ export interface LocalHousesApi {
   /** Cambia el nombre o el modo de reparto. */
   update(
     houseId: string,
-    patch: { name?: string; fixedSplit?: SplitMode; variableSplit?: SplitMode },
+    patch: {
+      name?: string;
+      fixedSplit?: SplitMode;
+      variableSplit?: SplitMode;
+      /** Los porcentajes de la casa (el modo "shares"): enteros que suman 100. */
+      shares?: { userId: string; percent: number }[];
+      /** La opción «cada uno ve solo lo suyo». */
+      ownOnly?: boolean;
+    },
   ): Promise<House>;
   /** Entra en una casa con el código de una invitación. */
   join(code: string): Promise<Member>;
+  /** Los planes de pagos de la casa (los vigentes). */
+  paymentPlans(houseId: string): Promise<PaymentPlan[]>;
 }
 
 /** Los miembros de una casa, en local. */
@@ -157,6 +464,31 @@ export interface LocalMembersApi {
   leave(houseId: string): Promise<Member | null>;
   /** Cancela la baja de admin pendiente: vuelve el miembro a su rol de antes. */
   cancelDemotion(houseId: string, userId: string): Promise<Member>;
+  /** Cambia el modo de excedente de quien llama. */
+  setSurplus(houseId: string, mode: SurplusMode): Promise<Member>;
+  /** El plan de pagos de una persona (null si no tiene). */
+  paymentPlan(houseId: string, userId: string): Promise<PaymentPlan | null>;
+  /** Pone un plan de pagos a una persona (un admin). */
+  setPaymentPlan(
+    houseId: string,
+    userId: string,
+    installments: { amountCents: number; dueOn: string }[],
+  ): Promise<PaymentPlan>;
+  /** Cancela el plan de pagos de una persona (un admin). */
+  cancelPaymentPlan(houseId: string, userId: string): Promise<void>;
+  /**
+   * Pone los ingresos de **quien llama** (cifrados con la clave de la casa).
+   *
+   * Cada persona pone los suyos: nadie puede poner los de otro.
+   */
+  setIncome(houseId: string, income: MemberIncome): Promise<Member>;
+  /**
+   * Los ingresos de **quien llama**, descifrados (solo los suyos).
+   *
+   * Con la casa en «cada uno ve solo lo suyo» (o sin ella), **nadie** ve los
+   * ingresos de otro: el `LocalClient` no los tiene en ninguna respuesta.
+   */
+  myIncome(houseId: string): Promise<MemberIncome | null>;
 }
 
 /** El catálogo de gastos de una casa, en local. */
@@ -166,7 +498,15 @@ export interface LocalExpensesApi {
   /** Un gasto. */
   get(houseId: string, expenseId: string): Promise<Expense>;
   /** Crea un gasto. */
-  create(houseId: string, input: ExpenseInput): Promise<Expense>;
+  create(
+    houseId: string,
+    input: ExpenseInput & {
+      /** Las temporadas de precios (solo las tienen los `variable`). */
+      seasons?: ExpenseSeason[];
+      /** Cómo se reparte este gasto (si no viene, el de por defecto de la casa). */
+      split?: ExpenseSplit;
+    },
+  ): Promise<Expense>;
   /** Cambia un gasto. */
   update(
     houseId: string,
@@ -180,6 +520,12 @@ export interface LocalExpensesApi {
       responsibles?: string[] | null;
       estimateMinCents?: number | null;
       estimateMaxCents?: number | null;
+      /** Las temporadas de precios: la lista sustituye la entera; `[]` las quita. */
+      seasons?: ExpenseSeason[];
+      /** Cómo se reparte este gasto. */
+      split?: ExpenseSplit;
+      /** Pedir la corrección del nombre de lo pagado (con un `name` nuevo). */
+      correctPaid?: boolean;
     },
   ): Promise<Expense>;
   /** Borra un gasto. */
@@ -223,6 +569,14 @@ export interface LocalChargesApi {
   ): Promise<Charge[]>;
   /** Un cargo. */
   get(houseId: string, chargeId: string): Promise<Charge>;
+  /** No pagar el cargo (y volver a preverlo). */
+  skip(houseId: string, chargeId: string, scope: SkipScope): Promise<Charge>;
+  /** Volver a prever un cargo. */
+  unskip(houseId: string, chargeId: string): Promise<Charge>;
+  /** Aplazar el cargo a otro mes. */
+  postpone(houseId: string, chargeId: string, toPeriod: string): Promise<Charge>;
+  /** Quitarle el aplazamiento al cargo. */
+  unpostpone(houseId: string, chargeId: string): Promise<Charge>;
 }
 
 /** Las aportaciones al bote, en local. */
@@ -312,10 +666,51 @@ export function createLocalClient(options: {
   random?: () => number;
   /** La persona de este dispositivo (si no se pasa, se lee del almacén). */
   person?: Person;
+  /**
+   * El `deviceId` de este dispositivo (si no se pasa, se lee del almacén).
+   *
+   * Es lo que va en los eventos que escribe este dispositivo (dentro de lo
+   * firmado): sin él, dos dispositivos de la misma persona no se distinguen.
+   */
+  deviceId?: string;
+  /**
+   * El nombre de este dispositivo (el que se eligió al instalarlo).
+   *
+   * Va en los resúmenes: es lo que ven los demás dispositivos ("Móvil", "PC"…).
+   */
+  deviceName?: string;
+  /**
+   * El **nombre de la persona** en su cuenta (si el dispositivo lo sabe).
+   *
+   * Es el nombre que la persona **firma en cada casa** (con un
+   * `member_profile`): sin él, el cliente no firma ningún nombre (no hay
+   * nombre que firmar).
+   */
+  accountName?: string;
 }): LocalClient {
   const store = options.store;
   const reloj = options.now ?? (() => Date.now());
   const aleatorio = options.random ?? aleatorioPorDefecto;
+  /** El `deviceId` de este dispositivo (se busca la primera vez y se guarda). */
+  let deviceId: string | null = options.deviceId ?? null;
+  /**
+   * La búsqueda del `deviceId`, si está en marcha.
+   *
+   * Se cachea **la promesa**: dos llamadas a la vez no pueden buscar el
+   * `deviceId` dos veces (y crear dos distintos, con lo que los eventos y
+   * los resúmenes llevarían ids diferentes y los demás no los contarían como
+   * el mismo dispositivo).
+   */
+  let deviceIdPromesa: Promise<string> | null = null;
+  /** El nombre de este dispositivo (el que ven los demás). */
+  const nombreDispositivo = options.deviceName ?? "Dispositivo";
+  /**
+   * El **nombre de la persona** en su cuenta (si el dispositivo lo sabe).
+   *
+   * Es el nombre que la persona firma en cada casa (con un `member_profile`):
+   * si no se sabe, el cliente no firma ningún nombre.
+   */
+  let nombreDeLaCuenta: string | null = options.accountName ?? null;
 
   /**
    * Las casas que este cliente conoce.
@@ -325,10 +720,26 @@ export function createLocalClient(options: {
    * memoria) y se llena al crear una casa, al entrar en una o al usarla.
    */
   const casasConocidas = new Set<string>();
+  /**
+   * Las personas cuyo **código de persona** le han dado a este dispositivo.
+   *
+   * De un código de persona salen las claves públicas de la persona: sin ellas
+   * no se puede firmar en el libro de pareja con ella (ni abrirlo).
+   */
+  const codigosDePersona = new Map<
+    string,
+    { signingPublicKey: string; encryptionPublicKey: string }
+  >();
   /** Los libros que lleva el buzón, por nombre. */
   const libros: MailboxBooks = {};
-  /** El buzón: solo hay si se pasó el cliente de popdata. */
-  let buzon: Mailbox | null = null;
+  /**
+   * El buzón en construcción (su promesa).
+   *
+   * Se cachea para que dos llamadas a la vez no creen **dos** buzones: el
+   * segundo dejaría al primero con un `deviceId` distinto del que firman los
+   * eventos de este dispositivo (y los demás no lo contarían como el mismo).
+   */
+  let buzonPromesa: Promise<Mailbox | null> | null = null;
 
   /**
    * El buzón del dispositivo (se crea la primera vez que hace falta).
@@ -336,18 +747,31 @@ export function createLocalClient(options: {
    * Sin cliente de popdata no hay buzón: el cliente escribe en el libro, pero
    * no manda nada a los demás dispositivos.
    */
-  function buzonDe(persona: Person): Mailbox | null {
-    if (options.popdata === undefined) return null;
-    if (buzon === null) {
-      buzon = createMailbox({
-        popdata: options.popdata,
-        store,
-        personId: persona.personId,
-        books: libros,
-        now: reloj,
-      });
-    }
-    return buzon;
+  async function buzonDe(persona: Person): Promise<Mailbox | null> {
+    const popdata = options.popdata;
+    if (popdata === undefined) return null;
+    if (buzonPromesa === null) buzonPromesa = creaElBuzon(popdata, persona);
+    return await buzonPromesa;
+  }
+
+  /** Crea el buzón del dispositivo (una sola vez). */
+  async function creaElBuzon(popdata: PopdataClient, persona: Person): Promise<Mailbox> {
+    // El `deviceId` se resuelve **antes** de crear el buzón: así el buzón
+    // lleva el mismo `deviceId` que el de los eventos que firma este
+    // dispositivo (si no, los demás no pueden contarlo como un dispositivo
+    // más, y lo que tiene no llegaría nunca a la casa).
+    const id = await deviceIdDe();
+    return createMailbox({
+      popdata,
+      store,
+      personId: persona.personId,
+      // El resumen dice de qué dispositivo es: sin esto, los demás no
+      // pueden saber hasta dónde ha llegado cada cambio.
+      deviceId: id,
+      deviceName: nombreDispositivo,
+      books: libros,
+      now: reloj,
+    });
   }
 
   /**
@@ -362,14 +786,17 @@ export function createLocalClient(options: {
     if (identidad === null) return null;
     const firma = deBase64Url(identidad.signingKey);
     if (firma === null) return null;
+    const cifrado = deBase64Url(identidad.encryptionKey);
     return {
       personId: identidad.personId,
       signingKey: firma,
       signingPublicKey: identidad.signingPublicKey,
-      // La clave de cifrado de la persona está cifrada con la contraseña en el
-      // almacén (L2.5): aquí no se puede abrir y no hace falta (nada de lo que
-      // hace el cliente la usa).
-      encryptionKey: new Uint8Array(0),
+      // La clave de cifrado de la persona: la del almacén si está **en claro**
+      // (los bytes de la clave, en base64url). Con ella salen las claves de
+      // los libros personales (`me` y `pair`).
+      // Si va cifrada con la contraseña (L2.5), aquí no se puede abrir: el
+      // dispositivo se la tiene que pasar en `person`.
+      encryptionKey: cifrado ?? new Uint8Array(0),
       encryptionPublicKey: identidad.encryptionPublicKey,
     };
   }
@@ -381,6 +808,31 @@ export function createLocalClient(options: {
     return persona;
   }
 
+  /**
+   * El `deviceId` de este dispositivo: el que va en sus eventos.
+   *
+   * Es el que se le pasó, o el del almacén (donde está la identidad del
+   * dispositivo). Sin ninguno de los dos, el dispositivo tiene uno propio
+   * (que no cambia mientras viva el cliente).
+   *
+   * La búsqueda se **cachea con su promesa**: dos llamadas a la vez no pueden
+   * buscarlo dos veces (y crear dos `deviceId` distintos, con lo que los
+   * eventos y los resúmenes llevarían ids diferentes).
+   */
+  async function deviceIdDe(): Promise<string> {
+    if (deviceId !== null) return deviceId;
+    if (deviceIdPromesa === null) deviceIdPromesa = buscaElDeviceId();
+    return await deviceIdPromesa;
+  }
+
+  /** Busca (o crea) el `deviceId` de este dispositivo. */
+  async function buscaElDeviceId(): Promise<string> {
+    const identidad = await store.loadIdentity();
+    const id = identidad !== null ? identidad.deviceId : createDeviceId();
+    deviceId = id;
+    return id;
+  }
+
   /** El libro de una casa, con los eventos que tiene el dispositivo. */
   async function libroDe(houseId: string, persona: Person): Promise<Book> {
     const nombre = houseBookName(houseId);
@@ -388,6 +840,7 @@ export function createLocalClient(options: {
     const libro = new Book(
       nombre,
       persona.personId,
+      await deviceIdDe(),
       persona.signingPublicKey,
       persona.signingKey,
       clavesPublicas(eventos),
@@ -404,7 +857,417 @@ export function createLocalClient(options: {
     // dispositivo la haya recibido por el buzón).
     casasConocidas.add(houseId);
     const libro = await libroDe(houseId, persona);
-    return { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+    const casa: Casa = {
+      houseId,
+      libro,
+      persona,
+      ...await estadoDe(houseId, libro, reloj(), store),
+    };
+    // La persona firma su nombre en la casa si allí no es el de su cuenta: así
+    // su nombre llega a todos (y solo a las casas donde ella es miembro).
+    await firmaElNombre(casa);
+    return casa;
+  }
+
+  /**
+   * Firma el **nombre de la persona** en la casa, si hace falta.
+   *
+   * Cada persona firma su nombre en cada casa: si su nombre allí no es el de
+   * su cuenta (`null` o distinto), lo firma (con un `member_profile`).
+   *
+   * Si el dispositivo no sabe el nombre de la cuenta, no firma nada: no hay
+   * nombre que firmar (y un `member_profile` que no vale no contaría).
+   */
+  async function firmaElNombre(casa: Casa): Promise<void> {
+    const nombre = nombreDeLaCuenta;
+    if (nombre === null || !nombreValido(nombre)) return;
+    // No es miembro de esta casa: aquí no firma su nombre.
+    const yo = casa.estado.members[casa.persona.personId];
+    if (yo === undefined) return;
+    // Ya está firmado con ese nombre: no hay nada que hacer (y si lo
+    // firmara otra vez, sería un `noop`).
+    if (yo.name === nombre) return;
+    await escribe(casa, reloj(), [{ kind: "member_profile", data: { name: nombre } }]);
+  }
+
+  /**
+   * El libro propio de esta persona (`me:<personId>`), con su estado plegado.
+   *
+   * La clave del libro se **deriva** la primera vez que hace falta (y se
+   * guarda en el almacén): sale de la clave de cifrado de la persona, así que
+   * es la misma en todos sus dispositivos.
+   */
+  async function libroPropio(persona: Person): Promise<{ libro: Book; estado: PersonalState }> {
+    const nombre = meBookName(persona.personId);
+    // La clave del libro sale de la clave de cifrado de la persona: sin ella
+    // no se puede derivar (y una clave vacía sería la misma para todo el
+    // mundo). El dispositivo tiene que tener la clave de su persona.
+    if (persona.encryptionKey.length === 0) throw errorDe("unauthorized");
+    // La clave del libro: solo la primera vez que hace falta.
+    if (await store.loadBookKey(nombre, EPOCA) === null) {
+      await store.saveBookKey(nombre, EPOCA, aBase64Url(meBookKey(persona)));
+    }
+    const eventos = await store.loadEvents(nombre);
+    const libro = new Book(
+      nombre,
+      persona.personId,
+      await deviceIdDe(),
+      persona.signingPublicKey,
+      persona.signingKey,
+    );
+    // El libro propio es **suyo**: sin la clave de su dueña ningún suceso
+    // ajeno entra (y no hay ninguno que deba entrar).
+    libro.merge(eventos);
+    return { libro, estado: estadoMe(libro) };
+  }
+
+  /**
+   * El libro de pareja con otra persona (`pair:<a>:<b>`), con su estado plegado.
+   *
+   * Si el libro **no** existe todavía (la otra persona es nueva), se **crea**:
+   * con la clave `pairBookKey` y con las claves públicas de la otra persona.
+   */
+  async function libroDePareja(
+    persona: Person,
+    otra: { personId: string; signingPublicKey: string; encryptionPublicKey: string },
+  ): Promise<{ libro: Book; estado: PersonalState }> {
+    const nombre = pairBookName(persona.personId, otra.personId);
+    // La clave del libro: solo la primera vez que hace falta. Es la que sale
+    // del secreto compartido de las dos personas (la misma en los dos lados).
+    if (await store.loadBookKey(nombre, EPOCA) === null) {
+      let clave: Uint8Array;
+      try {
+        clave = pairBookKey(persona, otra);
+      } catch {
+        // Sin la clave de cifrado de la persona (el dispositivo está
+        // bloqueado) el libro de pareja no se puede abrir.
+        throw errorDe("unauthorized");
+      }
+      await store.saveBookKey(nombre, EPOCA, aBase64Url(clave));
+    }
+    const eventos = await store.loadEvents(nombre);
+    const libro = new Book(
+      nombre,
+      persona.personId,
+      await deviceIdDe(),
+      persona.signingPublicKey,
+      persona.signingKey,
+      // La clave pública de la otra parte: sin ella sus sucesos no entrarían.
+      { [otra.personId]: otra.signingPublicKey },
+    );
+    libro.merge(eventos);
+    return { libro, estado: estadoPair(libro) };
+  }
+
+  /**
+   * Las personas que este cliente conoce: los miembros de las casas que sabe y
+   * las personas cuyo código le han dado.
+   *
+   * De cada una: su id, su nombre (si lo tiene) y sus claves públicas (si las
+   * trajo): sin las claves públicas no se puede firmar en su libro de pareja.
+   */
+  async function personasConocidas(persona: Person): Promise<PersonaConocida[]> {
+    const conocidos = new Map<string, PersonaConocida>();
+    // Los miembros de las casas que este cliente conoce.
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      // Las claves públicas de los miembros: el estado de la casa no las tiene
+      // todas (quien la crea no trae las suyas), así que se sacan del libro.
+      const claves = clavesDeLaCasa(await store.loadEvents(houseBookName(houseId)));
+      for (const miembro of Object.values(casa.estado.members)) {
+        if (miembro.personId === persona.personId) continue;
+        const delLibro = claves[miembro.personId];
+        // De una casa a otra puede aparecer dos veces: la que trae las claves
+        // vale (la otra no sabe nada).
+        const existente = conocidos.get(miembro.personId);
+        if (existente !== undefined && existente.signingPublicKey !== "") continue;
+        conocidos.set(miembro.personId, {
+          personId: miembro.personId,
+          name: miembro.name ?? "",
+          signingPublicKey: miembro.signingPublicKey ?? delLibro?.signingPublicKey ?? "",
+          encryptionPublicKey: miembro.encryptionPublicKey ?? delLibro?.encryptionPublicKey ?? "",
+        });
+      }
+    }
+    // Y las personas cuyo código le han dado (las que no están en una casa).
+    for (const [personId, claves] of codigosDePersona) {
+      if (personId === persona.personId) continue;
+      if (conocidos.has(personId)) continue;
+      conocidos.set(personId, {
+        personId,
+        name: "",
+        signingPublicKey: claves.signingPublicKey,
+        encryptionPublicKey: claves.encryptionPublicKey,
+      });
+    }
+    return [...conocidos.values()];
+  }
+
+  /**
+   * La otra parte de una deuda: sus claves públicas, para poder firmar en el
+   * libro de pareja con ella.
+   *
+   * Se conoce si es **housemate** (está en alguna casa de las que sé) o si le
+   * han dado su **código de persona**. `null` si no se la conoce.
+   */
+  async function otraParteDe(
+    persona: Person,
+    personId: string,
+  ): Promise<PersonaConocida | null> {
+    for (const otra of await personasConocidas(persona)) {
+      if (otra.personId !== personId) continue;
+      // Sin las dos claves públicas no se puede abrir el libro de pareja.
+      if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+      return otra;
+    }
+    return null;
+  }
+
+  /**
+   * Los nombres de las personas y de los contactos que este cliente sabe.
+   *
+   * - La otra parte de una deuda con una **persona**: el nombre que tiene en
+   *   la casa (si es housemate), o `""` si no se sabe.
+   * - La otra parte de una deuda con un **contacto**: el nombre del contacto.
+   * - Quien pregunta: el nombre de su cuenta, o `""`.
+   */
+  async function nombresDe(persona: Person): Promise<Record<string, string>> {
+    const nombres: Record<string, string> = {};
+    // Los contactos (los del libro propio).
+    const { estado } = await libroPropio(persona);
+    for (const contacto of Object.values(estado.contacts)) {
+      if (contacto.deletedAt !== null) continue;
+      nombres[contacto.contactId] = contacto.name;
+    }
+    // Las personas: los miembros de las casas que sabe y las de los códigos.
+    for (const otra of await personasConocidas(persona)) {
+      nombres[otra.personId] = otra.name;
+    }
+    // Y la que pregunta: el nombre de su cuenta.
+    nombres[persona.personId] = nombreDeLaCuenta ?? "";
+    return nombres;
+  }
+
+  /**
+   * Las deudas de los libros que el dispositivo conoce, con **aplicadas** las
+   * decisiones que ya están tomadas (los `debt_accepted` y los `debt_rejected`
+   * de los libros `pair`).
+   *
+   * Devuelve las deudas de **todas** las partes (el `me` y los `pair`) y las
+   * decisiones que ya se han tomado (por id de deuda): las decisiones las
+   * necesitan también las deudas que nacen en la casa (L6.5).
+   */
+  async function deudasDeLosLibros(
+    persona: Person,
+  ): Promise<{ deudas: PersonalDebt[]; decisiones: Map<string, "open" | "rejected"> }> {
+    const deudas: PersonalDebt[] = [];
+    /** Las decisiones ya tomadas: por id de deuda. */
+    const decisiones = new Map<string, "open" | "rejected">();
+    // El libro propio: los contactos y las deudas con un contacto (las
+    // borradas ya no están en el estado).
+    const { estado: propioEstado } = await libroPropio(persona);
+    for (const deuda of Object.values(propioEstado.debts)) deudas.push(deuda);
+    // Los libros de pareja: las deudas con otra persona.
+    for (const otra of await personasConocidas(persona)) {
+      if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+      const { libro, estado } = await libroDePareja(persona, otra);
+      // Las decisiones de este libro: una deuda pendiente de aceptación con un
+      // `debt_accepted` sale **abierta** (y con un `debt_rejected`,
+      // **rechazada**). Se miran los sucesos y no el estado plegado: el
+      // suceso puede haber llegado antes que la deuda (y entonces el reductor
+      // no lo pudo aplicar).
+      for (const evento of libro.known()) {
+        if (evento.kind !== "debt_accepted" && evento.kind !== "debt_rejected") continue;
+        const debtId = textoDe(evento.data, "debtId");
+        if (debtId === null) continue;
+        decisiones.set(debtId, evento.kind === "debt_accepted" ? "open" : "rejected");
+      }
+      for (const deuda of Object.values(estado.debts)) deudas.push(deuda);
+    }
+    // Y se aplican las decisiones a las deudas que siguen pendientes.
+    return {
+      deudas: deudas.map((deuda) => {
+        if (deuda.status !== "pending_acceptance") return deuda;
+        const decision = decisiones.get(deuda.debtId);
+        if (decision === undefined) return deuda;
+        return { ...deuda, status: decision };
+      }),
+      decisiones,
+    };
+  }
+
+  /**
+   * Las deudas que **nacen en las casas** que este cliente conoce.
+   *
+   * Se **calculan** del estado de cada casa (no se copian): por cada
+   * aportación y por cada pago con `paidBy`, nace una deuda de quien debe la
+   * parte a quien puso el dinero.
+   *
+   * - Solo la ven las **dos partes** de la deuda (la cuenta personal es
+   *   privada).
+   * - La decisión del libro de pareja (si la hay) manda: un `debt_accepted`
+   *   la deja **abierta** y un `debt_rejected`, **rechazada**.
+   */
+  async function deudasDeLasCasas(
+    persona: Person,
+    decisiones: Map<string, "open" | "rejected">,
+  ): Promise<DeudaVista[]> {
+    const deudas: DeudaVista[] = [];
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      // Las casas de las que ya no es miembro no cuentan.
+      if (casa.estado.members[persona.personId] === undefined) continue;
+      for (const deuda of debtsOfHouse(casa.estado, casa.aportaciones, casa.pagos)) {
+        // La deuda es de sus dos partes: los demás de la casa no la ven.
+        if (deuda.debtorId !== persona.personId && deuda.counterpartyId !== persona.personId) {
+          continue;
+        }
+        // La decisión del libro de pareja (si la hay) manda.
+        const decision = deuda.status === "pending_acceptance"
+          ? decisiones.get(deuda.debtId)
+          : undefined;
+        deudas.push({
+          deuda: {
+            ...deudaComoDeudaPersonal(deuda),
+            status: decision ?? deuda.status,
+          },
+          origin: deuda.origin,
+        });
+      }
+    }
+    return deudas;
+  }
+
+  /**
+   * La deuda de la casa con ese id (si la hay): la **calculada** del estado de
+   * las casas que este cliente conoce.
+   */
+  async function deudaDeLaCasa(persona: Person, debtId: string): Promise<HouseDebt | null> {
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      if (casa.estado.members[persona.personId] === undefined) continue;
+      for (const deuda of debtsOfHouse(casa.estado, casa.aportaciones, casa.pagos)) {
+        if (deuda.debtId === debtId) return deuda;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * El libro donde está una deuda: el propio (si es con un contacto) o el de
+   * pareja con la otra parte.
+   */
+  async function libroDeLaDeuda(
+    persona: Person,
+    deuda: PersonalDebt,
+  ): Promise<{
+    nombre: string;
+    libro: Book;
+    plegar: (book: Book) => PersonalState;
+    miembros: string[];
+  }> {
+    // Con un contacto: la deuda vive en el libro propio.
+    if (deuda.counterpartyKind === "contact") {
+      const { libro } = await libroPropio(persona);
+      return {
+        nombre: meBookName(persona.personId),
+        libro,
+        plegar: estadoMe,
+        miembros: [persona.personId],
+      };
+    }
+    // Con una persona: en el libro de pareja de los dos.
+    const otroId = persona.personId === deuda.createdById
+      ? deuda.counterpartyId
+      : deuda.createdById;
+    const otra = await otraParteDe(persona, otroId);
+    // La otra parte no existe para mí: su deuda tampoco.
+    if (otra === null) throw errorDe("debt_not_found");
+    const { libro } = await libroDePareja(persona, otra);
+    return {
+      nombre: pairBookName(persona.personId, otra.personId),
+      libro,
+      plegar: estadoPair,
+      miembros: [persona.personId, otra.personId],
+    };
+  }
+
+  /**
+   * Escribe sucesos en un libro personal: los pliega y, si el reductor no
+   * acepta alguno, la acción falla con su `code` (y el suceso no se guarda:
+   * en el servidor la acción tampoco habría pasado).
+   *
+   * Si valen, el libro se guarda en el almacén y se manda por el buzón.
+   *
+   * `comprobado` es un `code` de rechazo que **el cliente ya ha comprobado**
+   * (y que el reductor no conoce): el reductor rechaza el suceso por su
+   * cuenta, pero su regla no sabe de lo que el cliente sí (como la deuda
+   * borrada de un contacto, que no impide borrarlo).
+   */
+  async function escribeEnLibro(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+    plegar: (book: Book) => PersonalState,
+    eventos: { kind: string; data: Record<string, unknown> }[],
+    miembros: string[],
+    comprobado?: string,
+  ): Promise<PersonalState> {
+    const nuevos = eventos.map((evento) => libro.append(evento.kind, evento.data, reloj()));
+    const estado = plegar(libro);
+    for (const evento of nuevos) {
+      const rechazo = rechazoDe(libro.rejected, evento);
+      if (rechazo === null) continue;
+      if (rechazo === comprobado) continue;
+      throw errorDe(RECHAZOS[rechazo] ?? rechazo);
+    }
+    await store.saveEvents(nombre, libro.all());
+    await mandaElLibroPersonal(persona, nombre, libro, miembros);
+    // La fila del propio dispositivo queda al día y se manda el resumen: los
+    // demás saben que ya tiene el cambio.
+    await actualizaTuFilaPersonal(persona, nombre, libro);
+    return estado;
+  }
+
+  /** Manda un libro personal a sus miembros (y a este dispositivo), por el buzón. */
+  async function mandaElLibroPersonal(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+    miembros: string[],
+  ): Promise<void> {
+    const buzon = await buzonDe(persona);
+    if (buzon === null) return;
+    const paraMandar: MailboxBook = {
+      name: nombre,
+      epoch: EPOCA,
+      events: libro.all(),
+      versions: libro.versions(),
+      members: miembros,
+    };
+    // El buzón solo manda los libros que conoce.
+    libros[nombre] = paraMandar;
+    await buzon.publish(paraMandar);
+  }
+
+  /** Actualiza la fila del **propio dispositivo** en un libro personal. */
+  async function actualizaTuFilaPersonal(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+  ): Promise<void> {
+    const ahora = reloj();
+    await store.saveDeviceState(nombre, {
+      personId: persona.personId,
+      deviceId: await deviceIdDe(),
+      name: nombreDispositivo,
+      versions: { ...libro.versions() },
+      at: ahora,
+      receivedAt: ahora,
+    });
+    const buzon = await buzonDe(persona);
+    if (buzon === null) return;
+    await buzon.sendSummaries();
   }
 
   /**
@@ -428,25 +1291,113 @@ export function createLocalClient(options: {
    * libro en el almacén y lo manda a los miembros.
    */
   async function compruebaGuardaYManda(casa: Casa, nuevos: Event[]): Promise<void> {
-    const plegado = estadoDe(casa.libro, reloj());
+    const plegado = await estadoDe(casa.houseId, casa.libro, reloj(), store);
     for (const evento of nuevos) {
       const rechazo = rechazoDe(plegado.rechazos, evento);
       if (rechazo !== null) throw errorDe(RECHAZOS[rechazo] ?? rechazo);
     }
     casa.estado = plegado.estado;
+    casa.ingresos = plegado.ingresos;
     casa.gastos = plegado.gastos;
     casa.cargos = plegado.cargos;
     casa.aportaciones = plegado.aportaciones;
     casa.pagos = plegado.pagos;
     casa.compras = plegado.compras;
+    casa.devoluciones = plegado.devoluciones;
+    casa.reservas = plegado.reservas;
+    casa.planes = plegado.planes;
+    casa.correcciones = plegado.correcciones;
     casa.saldos = plegado.saldos;
     await store.saveEvents(casa.libro.name, casa.libro.all());
     await mandaElLibro(casa);
+    // La fila del propio dispositivo queda al día y se manda el resumen: los
+    // demás saben que ya tiene el cambio.
+    await actualizaTuFila(casa);
+  }
+
+  /**
+   * Actualiza la fila del **propio dispositivo** (lo que tiene de cada libro)
+   * y manda el resumen del libro.
+   *
+   * La fila propia está **siempre al día**: es lo que dice que este
+   * dispositivo tiene el cambio (y lo que hace que un cambio sea definitivo).
+   */
+  async function actualizaTuFila(casa: Casa): Promise<void> {
+    const versiones = casa.libro.versions();
+    const ahora = reloj();
+    await store.saveDeviceState(casa.libro.name, {
+      personId: casa.persona.personId,
+      deviceId: await deviceIdDe(),
+      name: nombreDispositivo,
+      versions: { ...versiones },
+      at: ahora,
+      receivedAt: ahora,
+    });
+    const buzon = await buzonDe(casa.persona);
+    if (buzon === null) return;
+    await buzon.sendSummaries();
+  }
+
+  /**
+   * Los cambios que **cuentan** y pueden estar repetidos: los gastos, las
+   * aportaciones, los pagos y las compras.
+   *
+   * Los que el reductor rechazó no cuentan (no están en el historial) y los
+   * que ya no están (un gasto, una aportación o un pago **borrado**) tampoco:
+   * no existen, así que no se avisa de duplicados de cosas que ya no están.
+   */
+  function cambiosQueSuman(casa: Casa): Cambio[] {
+    // Los `unknown_kind` no son rechazos: solo dicen que un reductor no
+    // conoce ese tipo de suceso (los valida otro).
+    const rechazados = new Set(
+      casa.rechazos
+        .filter((rechazo) => rechazo.code !== "unknown_kind")
+        .map((rechazo) => rechazo.event.id),
+    );
+    // Los cambios que ya no están (los borrados): sus ids.
+    const borrados = new Set([
+      ...Object.keys(casa.gastos.deleted),
+      ...Object.keys(casa.aportaciones.deleted),
+      ...Object.keys(casa.pagos.deleted),
+    ]);
+    const cambios: Cambio[] = [];
+    for (const evento of casa.libro.known()) {
+      if (rechazados.has(evento.id)) continue;
+      const forma = formaDeEvento(evento);
+      if (forma === null) continue;
+      if (estaBorrado(evento, borrados)) continue;
+      cambios.push({
+        id: evento.id,
+        forma,
+        texto: textoDe(evento.data, "name") ?? textoDe(evento.data, "note") ?? "",
+      });
+    }
+    // Las compras: las representa su cargo suelto (el `charge_created`), no su
+    // pago (si no, una compra se parecería a sí misma).
+    for (const compra of Object.values(casa.compras.purchases)) {
+      const cargo = compra.charge;
+      const evento = casa.libro.known().find((otro) =>
+        otro.kind === "charge_created" && textoDe(otro.data, "chargeId") === cargo.chargeId
+      );
+      if (evento === undefined || rechazados.has(evento.id)) continue;
+      cambios.push({
+        id: evento.id,
+        forma: {
+          tipo: "purchase",
+          cantidad: cargo.amountCents,
+          texto: normaliza(cargo.name),
+          personas: compra.payment.payers.map((pagador) => pagador.userId ?? "").sort(),
+          at: evento.at,
+        },
+        texto: cargo.name,
+      });
+    }
+    return cambios;
   }
 
   /** Manda el libro de la casa a sus miembros (y a este dispositivo), por el buzón. */
   async function mandaElLibro(casa: Casa): Promise<void> {
-    const buzon = buzonDe(casa.persona);
+    const buzon = await buzonDe(casa.persona);
     if (buzon === null) return;
     const nombre = casa.libro.name;
     const libro: MailboxBook = {
@@ -469,13 +1420,13 @@ export function createLocalClient(options: {
     eventos: Event[],
     to: string[],
   ): Promise<void> {
-    const buzon = buzonDe(persona);
+    const buzon = await buzonDe(persona);
     if (buzon === null) return;
     const libro: MailboxBook = {
       name: nombre,
       epoch,
       events: eventos,
-      versions: versionesDe(eventos),
+      versions: versionsDe(eventos),
       members: to,
     };
     // El buzón solo manda los libros que conoce: si el libro ya estaba (con
@@ -559,8 +1510,8 @@ export function createLocalClient(options: {
         ? null
         : { to: baja.to, effectiveAt: new Date(baja.effectiveAt).toISOString() },
       demotionRequestedBy: baja === null ? null : quienPidioLaBaja(estado, baja.requestedBy),
-      // El modo de excedente es de L5: en local es el de por defecto.
-      surplus: "carry",
+      // El modo de excedente es de cada persona (lo elige ella).
+      surplus: miembro.surplus,
     };
   }
 
@@ -623,6 +1574,7 @@ export function createLocalClient(options: {
       const libro = new Book(
         nombre,
         persona.personId,
+        await deviceIdDe(),
         persona.signingPublicKey,
         persona.signingKey,
       );
@@ -633,10 +1585,23 @@ export function createLocalClient(options: {
         signingPublicKey: persona.signingPublicKey,
         encryptionPublicKey: persona.encryptionPublicKey,
       }, reloj());
+      // Y la persona firma su nombre en la casa, **justo después** de crearla
+      // (en el mismo envío): así el nombre llega a todos sin que nadie tenga
+      // que hacer nada.
+      if (nombreDeLaCuenta !== null && nombreValido(nombreDeLaCuenta)) {
+        libro.append("member_profile", { name: nombreDeLaCuenta }, reloj());
+      }
       await store.saveEvents(nombre, libro.all());
       casasConocidas.add(houseId);
-      const casa: Casa = { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+      const casa: Casa = {
+        houseId,
+        libro,
+        persona,
+        ...await estadoDe(houseId, libro, reloj(), store),
+      };
       await mandaElLibro(casa);
+      // Y el resumen: para que los demás sepan que este dispositivo existe.
+      await actualizaTuFila(casa);
       return casaDeSalida(casa);
     },
     get: async (houseId) => {
@@ -658,6 +1623,20 @@ export function createLocalClient(options: {
         if (patch.fixedSplit !== undefined) data.fixedSplit = patch.fixedSplit;
         if (patch.variableSplit !== undefined) data.variableSplit = patch.variableSplit;
         eventos.push({ kind: "house_split_changed", data });
+      }
+      // Los porcentajes de la casa: se comprueban antes de escribir (los que no
+      // valen no se guardan).
+      if (patch.shares !== undefined) {
+        eventos.push({
+          kind: "house_shares_changed",
+          data: { shares: porcentajesDe(casa, patch.shares) },
+        });
+      }
+      // La opción «cada uno ve solo lo suyo»: manda lo que puso el admin; si no
+      // dijo nada, se enciende con el reparto por ingresos.
+      const ownOnly = valorDeOwnOnly(patch, casa.estado.ownOnly);
+      if (ownOnly !== null) {
+        eventos.push({ kind: "house_own_only_changed", data: { ownOnly } });
       }
       if (eventos.length === 0) {
         throw errorDe("validation", [{ field: "", message: "no hay nada que cambiar" }]);
@@ -689,7 +1668,12 @@ export function createLocalClient(options: {
         throw error;
       }
       // El `invite_used` queda en el libro de la casa (y se manda al admin).
-      const casa: Casa = { houseId, libro, persona, ...estadoDe(libro, reloj()) };
+      const casa: Casa = {
+        houseId,
+        libro,
+        persona,
+        ...await estadoDe(houseId, libro, reloj(), store),
+      };
       await compruebaGuardaYManda(casa, []);
       casasConocidas.add(houseId);
       // El miembro **pendiente**: el que tendrá cuando le acepten.
@@ -705,6 +1689,19 @@ export function createLocalClient(options: {
         demotionRequestedBy: null,
         surplus: "carry",
       };
+    },
+    paymentPlans: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // Los planes **vigentes**: los que no están cancelados ni cubiertos
+      // enteros (como en el servidor).
+      const planes = Object.values(casa.planes.plans)
+        .filter((plan) => plan.cancelledAt === null && loPuestoDe(casa, plan) < plan.totalCents)
+        // Del más antiguo al más reciente (como el servidor).
+        .sort((a, b) => a.createdAt - b.createdAt);
+      const hoy = diaDeLaCasa(reloj());
+      return planes.map((plan) => paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), hoy));
     },
   };
 
@@ -736,6 +1733,16 @@ export function createLocalClient(options: {
       const personaId = textoDe(evento.data, "personId");
       const miembro = personaId === null ? undefined : casa.estado.members[personaId];
       if (miembro === undefined) throw errorDe("member_not_found");
+      // Del código de persona salen las claves públicas de la persona: con
+      // ellas se puede firmar en el libro de pareja con ella (aunque luego no
+      // viva en ninguna casa).
+      const codigo = decodePersonCode(code);
+      if (codigo !== null) {
+        codigosDePersona.set(codigo.personId, {
+          signingPublicKey: codigo.signingPublicKey,
+          encryptionPublicKey: codigo.encryptionPublicKey,
+        });
+      }
       // Al miembro nuevo le llega la clave de casa (sellada para él) y el
       // libro entero (el buzón lo manda a todos los miembros).
       await mandaLaClave(casa, miembro);
@@ -864,6 +1871,117 @@ export function createLocalClient(options: {
       if (actualizado === undefined) throw errorDe("member_not_found");
       return memberOut(actualizado, casa.estado);
     },
+    setSurplus: async (houseId, mode) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // El modo de excedente es de cada persona: solo ella cambia el suyo.
+      if (mode !== "carry" && mode !== "refund") throw errorDe("validation");
+      await escribe(casa, reloj(), [{
+        kind: "member_surplus_changed",
+        data: { personId: persona.personId, mode },
+      }]);
+      const yo = casa.estado.members[persona.personId];
+      if (yo === undefined) throw errorDe("not_found");
+      return memberOut(yo, casa.estado);
+    },
+    paymentPlan: async (houseId, userId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // La persona tiene que estar en la casa: si no, su plan no existe.
+      if (casa.estado.members[userId] === undefined) throw errorDe("member_not_found");
+      const yo = casa.estado.members[persona.personId];
+      // El plan de una persona solo lo ven los admins de la casa y ella misma.
+      if (yo.role !== "admin" && persona.personId !== userId) throw errorDe("forbidden");
+      const plan = planVigenteDe(casa, userId);
+      // Sin plan vigente no hay nada que devolver (no es un error).
+      if (plan === null) return null;
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+    },
+    setPaymentPlan: async (houseId, userId, installments) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // La persona tiene que estar en la casa: si no, su plan no existe.
+      if (casa.estado.members[userId] === undefined) throw errorDe("member_not_found");
+      // Lo que tiene que poner es su cuota del mes en curso: el plan no cambia
+      // ninguna cuenta, solo dice cómo se paga esa deuda.
+      const cuota = houseQuota(
+        casa.estado,
+        casa.cargos,
+        casa.saldos,
+        periodOf(new Date(reloj())),
+        reloj(),
+      );
+      const linea = cuota.people.find((persona) => persona.userId === userId);
+      const totalCents = linea?.dueCents ?? 0;
+      if (totalCents <= 0) throw errorDe("nothing_due");
+      // Los plazos tienen que sumar lo que la persona tiene que poner.
+      if (installmentsTotal(installments) !== totalCents) {
+        throw errorDe("installments_total", undefined, totalCents);
+      }
+      const planId = uuidDe(aleatorio);
+      await escribe(casa, reloj(), [{
+        kind: "payment_plan_created",
+        data: {
+          planId,
+          userId,
+          totalCents,
+          installments: installments.map((plazo) => ({
+            amountCents: plazo.amountCents,
+            dueOn: plazo.dueOn,
+          })),
+        },
+      }]);
+      const plan = casa.planes.plans[planId];
+      if (plan === undefined) throw errorDe("payment_plan_not_found");
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+    },
+    cancelPaymentPlan: async (houseId, userId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeAdmin(casa);
+      // Sin plan vigente no se puede cancelar nada.
+      const plan = planVigenteDe(casa, userId);
+      if (plan === null) throw errorDe("payment_plan_not_found");
+      await escribe(casa, reloj(), [{
+        kind: "payment_plan_cancelled",
+        data: { planId: plan.planId },
+      }]);
+    },
+    setIncome: async (houseId, income) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // La clave de la casa: la de la **época actual** (la del libro). Sin ella
+      // no se pueden cifrar los ingresos (el dispositivo todavía no la ha
+      // recibido): sin la clave de la casa no hay ingresos que poner.
+      const nombre = casa.libro.name;
+      const epoch = await epochDe(nombre, casa.estado);
+      const guardada = await store.loadBookKey(nombre, epoch);
+      const clave = guardada === null ? null : deBase64Url(guardada);
+      if (clave === null) throw errorDe("forbidden");
+      // Los ingresos van **cifrados** con la clave de la casa: en el libro solo
+      // se ve el sobre (nadie lo puede abrir, ni los admins).
+      const sealed = sealIncome(clave, houseId, persona.personId, ingresosValidos(income));
+      await escribe(casa, reloj(), [{
+        kind: "income_updated",
+        data: { personId: persona.personId, sealed },
+      }]);
+      const yo = casa.estado.members[persona.personId];
+      if (yo === undefined) throw errorDe("member_not_found");
+      return memberOut(yo, casa.estado);
+    },
+    myIncome: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Los ingresos de quien llama: los descifrados (los que el cliente ya
+      // abrió para el reparto). `null` si no los ha puesto (o si no se pueden
+      // abrir en este dispositivo).
+      return casa.ingresos[persona.personId] ?? null;
+    },
   };
 
   const expenses: LocalExpensesApi = {
@@ -882,7 +2000,7 @@ export function createLocalClient(options: {
         ORDEN_CATEGORIAS[a.category] - ORDEN_CATEGORIAS[b.category] ||
         (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
       );
-      return gastos.map((gasto) => expenseOut(gasto, casa.estado));
+      return gastos.map((gasto) => expenseOut(gasto, casa.estado, casa.correcciones));
     },
     get: async (houseId, expenseId) => {
       const persona = await exigePersona();
@@ -890,7 +2008,7 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const gasto = casa.gastos.expenses[expenseId];
       if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      return expenseOut(gasto, casa.estado, casa.correcciones);
     },
     create: async (houseId, input) => {
       const persona = await exigePersona();
@@ -914,16 +2032,23 @@ export function createLocalClient(options: {
       if (input.responsibles !== undefined) data.responsibles = input.responsibles;
       if (input.estimateMinCents !== undefined) data.estimateMinCents = input.estimateMinCents;
       if (input.estimateMaxCents !== undefined) data.estimateMaxCents = input.estimateMaxCents;
+      // Las temporadas de precios (solo las tienen los `variable`).
+      if (input.seasons !== undefined) data.seasons = input.seasons;
+      // El reparto del gasto: el que viene o, si no, el de por defecto de la
+      // casa (los `assigned` llevan sus propios pesos, así que van por
+      // porcentajes).
+      data.split = splitDe(casa, input.category, input.split);
       await escribe(casa, reloj(), [{ kind: "expense_created", data }]);
       const gasto = casa.gastos.expenses[expenseId];
       if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      return expenseOut(gasto, casa.estado, casa.correcciones);
     },
     update: async (houseId, expenseId, patch) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
-      if (casa.gastos.expenses[expenseId] === undefined) throw errorDe("expense_not_found");
+      const gasto = casa.gastos.expenses[expenseId];
+      if (gasto === undefined) throw errorDe("expense_not_found");
       const data: Record<string, unknown> = { expenseId };
       if (patch.name !== undefined) data.name = patch.name;
       if (patch.amountCents !== undefined) data.amountCents = patch.amountCents;
@@ -933,10 +2058,40 @@ export function createLocalClient(options: {
       if (patch.responsibles !== undefined) data.responsibles = patch.responsibles;
       if (patch.estimateMinCents !== undefined) data.estimateMinCents = patch.estimateMinCents;
       if (patch.estimateMaxCents !== undefined) data.estimateMaxCents = patch.estimateMaxCents;
-      await escribe(casa, reloj(), [{ kind: "expense_updated", data }]);
-      const gasto = casa.gastos.expenses[expenseId];
-      if (gasto === undefined) throw errorDe("expense_not_found");
-      return expenseOut(gasto, casa.estado);
+      // Las temporadas: si vienen, sustituyen la lista entera (con `[]` se
+      // quitan todas); si no vienen, el gasto se queda con las que tenía.
+      if (patch.seasons !== undefined) data.seasons = patch.seasons;
+      // El reparto del gasto: si viene, cambia; si no, el gasto se queda con
+      // el que tenía.
+      if (patch.split !== undefined) data.split = splitDe(casa, gasto.category, patch.split);
+      const eventos: { kind: string; data: Record<string, unknown> }[] = [
+        { kind: "expense_updated", data },
+      ];
+      // Lo pagado no cambia su nombre solo (regla 12): si el gasto tiene cargos
+      // pagados, el nombre nuevo de esos cargos lo tiene que aprobar otra
+      // persona de la casa.
+      if (patch.correctPaid === true && patch.name !== undefined) {
+        const pagados = Object.values(casa.cargos.charges).filter((cargo) =>
+          cargo.expenseId === expenseId && cargo.status === "paid"
+        );
+        if (pagados.length > 0) {
+          eventos.push({
+            kind: "name_correction_requested",
+            data: {
+              correctionId: uuidDe(aleatorio),
+              target: "expense",
+              expenseId,
+              chargeId: null,
+              oldName: gasto.name,
+              newName: patch.name,
+            },
+          });
+        }
+      }
+      await escribe(casa, reloj(), eventos);
+      const actualizado = casa.gastos.expenses[expenseId];
+      if (actualizado === undefined) throw errorDe("expense_not_found");
+      return expenseOut(actualizado, casa.estado, casa.correcciones);
     },
     remove: async (houseId, expenseId) => {
       const persona = await exigePersona();
@@ -1057,6 +2212,9 @@ export function createLocalClient(options: {
         // no cubre ninguno.
         if (filter.status === "paid" && cargo.paymentId === null) return false;
         if (filter.status === "unpaid" && cargo.paymentId !== null) return false;
+        // Con «cada uno ve solo lo suyo»: solo los cargos en los que quien
+        // pregunta tiene parte.
+        if (!cargoVisible(casa, cargo)) return false;
         return true;
       });
       // Del mes más reciente al más antiguo y, dentro de un mes, por nombre (como
@@ -1072,7 +2230,7 @@ export function createLocalClient(options: {
           ? 1
           : 0
       );
-      return cargos.map((cargo) => chargeOut(cargo, casa.estado));
+      return cargos.map((cargo) => cargoPara(casa, cargo));
     },
     get: async (houseId, chargeId) => {
       const persona = await exigePersona();
@@ -1080,7 +2238,65 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const cargo = casa.cargos.charges[chargeId];
       if (cargo === undefined) throw errorDe("charge_not_found");
-      return chargeOut(cargo, casa.estado);
+      // Con «cada uno ve solo lo suyo»: el cargo no es de quien pregunta: no
+      // existe para ella.
+      if (!cargoVisible(casa, cargo)) throw errorDe("charge_not_found");
+      return cargoPara(casa, cargo);
+    },
+    skip: async (houseId, chargeId, scope) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_skipped",
+        data: { chargeId, scope },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    unskip: async (houseId, chargeId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_unskipped",
+        data: { chargeId },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    postpone: async (houseId, chargeId, toPeriod) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      // El mes tiene que valer: un mes que no vale no es un mes.
+      if (parsePeriod(toPeriod) === null) {
+        throw errorDe("validation", [{
+          field: "toPeriod",
+          message: "el periodo tiene que ser YYYY-MM",
+        }]);
+      }
+      await escribe(casa, reloj(), [{
+        kind: "charge_postponed",
+        data: { chargeId, toPeriod },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
+    },
+    unpostpone: async (houseId, chargeId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeEditor(casa);
+      await escribe(casa, reloj(), [{
+        kind: "charge_unpostponed",
+        data: { chargeId },
+      }]);
+      const cargo = casa.cargos.charges[chargeId];
+      if (cargo === undefined) throw errorDe("charge_not_found");
+      return chargeOut(cargo, casa.estado, casa.correcciones);
     },
   };
 
@@ -1090,13 +2306,27 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       const contributionId = uuidDe(aleatorio);
+      // Quién aporta: la que viene en el input o, si no viene, quien registra.
+      const aporta = input.userId ?? persona.personId;
       const data: Record<string, unknown> = {
         contributionId,
-        // Quién aporta: la que viene en el input o, si no viene, quien registra.
-        userId: input.userId ?? persona.personId,
+        userId: aporta,
         amountCents: input.amountCents,
       };
       if (input.note !== undefined) data.note = input.note;
+      // El `paidBy` (quién puso el dinero de verdad) es cosa de **quien
+      // aporta**: ni el tesorero que registra la aportación de otra persona
+      // puede ponerlo en su lugar.
+      if (input.paidBy !== undefined) {
+        if (aporta !== persona.personId) throw errorDe("forbidden");
+        const paidBy = paidByDe(input.paidBy);
+        // El que puso el dinero tiene que ser una persona de la casa (un
+        // `contactId` no vale: los contactos no tienen `personId`).
+        if (paidBy === null || !Object.hasOwn(casa.estado.members, paidBy.userId)) {
+          throw errorDe("validation");
+        }
+        data.paidBy = { userId: paidBy.userId };
+      }
       await escribe(casa, reloj(), [{ kind: "contribution_created", data }]);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
@@ -1109,6 +2339,9 @@ export function createLocalClient(options: {
       const aportaciones = Object.values(casa.aportaciones.contributions).filter((aportacion) => {
         if (filter.userId !== undefined && aportacion.userId !== filter.userId) return false;
         if (filter.status !== undefined && aportacion.status !== filter.status) return false;
+        // Con «cada uno ve solo lo suyo»: lo suyo siempre; lo pendiente de otro,
+        // solo quien tiene que decidirlo.
+        if (!visibleParaQuienDecide(casa, aportacion.userId, aportacion.status)) return false;
         return true;
       });
       // Más nueva primero (como el servidor).
@@ -1121,6 +2354,11 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
+      // Con «cada uno ve solo lo suyo»: la aportación no es de quien pregunta
+      // (o es de otro y ya está decidida): no existe para ella.
+      if (!visibleParaQuienDecide(casa, aportacion.userId, aportacion.status)) {
+        throw errorDe("contribution_not_found");
+      }
       return contributionOut(aportacion, casa.estado);
     },
     update: async (houseId, contributionId, patch) => {
@@ -1187,10 +2425,28 @@ export function createLocalClient(options: {
         paidAt: input.paidAt,
         chargeIds: input.chargeIds,
         // Los pagadores: una persona de la casa o el bote (el `userId: null`).
-        payers: input.payers.map((pagador) => ({
-          userId: pagador.userId,
-          amountCents: pagador.amountCents,
-        })),
+        payers: input.payers.map((pagador) => {
+          const suyo: Record<string, unknown> = {
+            userId: pagador.userId,
+            amountCents: pagador.amountCents,
+          };
+          // El `paidBy` (quién puso el dinero de verdad) es cosa de **ese
+          // pagador**: ni el tesorero que registra el pago puede ponerlo en su
+          // lugar.
+          if (pagador.paidBy !== undefined) {
+            // El bote no es una persona: no puede tener `paidBy`.
+            if (pagador.userId === null) throw errorDe("validation");
+            if (pagador.userId !== persona.personId) throw errorDe("forbidden");
+            const paidBy = paidByDe(pagador.paidBy);
+            // El que puso el dinero tiene que ser una persona de la casa (un
+            // `contactId` no vale: los contactos no tienen `personId`).
+            if (paidBy === null || !Object.hasOwn(casa.estado.members, paidBy.userId)) {
+              throw errorDe("validation");
+            }
+            suyo.paidBy = { userId: paidBy.userId };
+          }
+          return suyo;
+        }),
       };
       if (input.note !== undefined) data.note = input.note;
       await escribe(casa, reloj(), [{ kind: "payment_created", data }]);
@@ -1205,6 +2461,9 @@ export function createLocalClient(options: {
       const pagos = Object.values(casa.pagos.payments).filter((pago) => {
         if (filter.expenseId !== undefined && pago.expenseId !== filter.expenseId) return false;
         if (filter.status !== undefined && pago.status !== filter.status) return false;
+        // Con «cada uno ve solo lo suyo»: los pagos en los que quien pregunta es
+        // pagador (y los pendientes que tiene que decidir, si es tesorera).
+        if (!pagoVisible(casa, pago)) return false;
         return true;
       });
       // Del más reciente al más antiguo: el día que se pagó y, a igualdad, cuándo
@@ -1212,7 +2471,7 @@ export function createLocalClient(options: {
       pagos.sort((a, b) =>
         a.paidAt < b.paidAt ? 1 : a.paidAt > b.paidAt ? -1 : b.createdAt - a.createdAt
       );
-      return pagos.map((pago) => paymentOut(pago, casa.estado, casa.cargos));
+      return pagos.map((pago) => pagoPara(casa, pago));
     },
     get: async (houseId, paymentId) => {
       const persona = await exigePersona();
@@ -1220,7 +2479,10 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const pago = casa.pagos.payments[paymentId];
       if (pago === undefined) throw errorDe("payment_not_found");
-      return paymentOut(pago, casa.estado, casa.cargos);
+      // Con «cada uno ve solo lo suyo»: el pago no es de quien pregunta: no
+      // existe para ella.
+      if (!pagoVisible(casa, pago)) throw errorDe("payment_not_found");
+      return pagoPara(casa, pago);
     },
     remove: async (houseId, paymentId) => {
       const persona = await exigePersona();
@@ -1305,19 +2567,29 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      const balance = houseBalance(casa.saldos);
+      const balance = houseBalance(casa.saldos, casa.reservas);
+      // Con «cada uno ve solo lo suyo»: solo la línea de quien pregunta (la caja
+      // del bote la ve todo el mundo).
+      const people = balance.people
+        .filter((linea) => visibleTo(casa.estado.ownOnly, persona.personId, linea.userId))
+        .map((linea) => ({ ...linea, username: "" }));
       return {
         potCents: balance.potCents,
         potReservedCents: balance.potReservedCents,
         potFreeCents: balance.potFreeCents,
         // En local no hay nombre de usuario: la persona es su id.
-        people: balance.people.map((linea) => ({ ...linea, username: "" })),
+        people,
       };
     },
     person: async (houseId, userId) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
+      // Con «cada uno ve solo lo suyo»: el saldo de otra persona no existe (ni
+      // para los admins).
+      if (!visibleTo(casa.estado.ownOnly, persona.personId, userId)) {
+        throw errorDe("member_not_found");
+      }
       const detalle = personBalance(casa.saldos, userId);
       // Quien nunca estuvo en la casa no tiene detalle.
       if (detalle === null) throw errorDe("member_not_found");
@@ -1341,8 +2613,744 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       // Un mes que no vale es un mes que no hay (como en el servidor).
       if (parsePeriod(period) === null) throw errorDe("not_found");
-      return monthSummary(casa.saldos, casa.cargos, casa.aportaciones, casa.pagos, period);
+      const mes = monthSummary(
+        casa.saldos,
+        casa.cargos,
+        casa.aportaciones,
+        casa.pagos,
+        period,
+        casa.estado,
+        casa.devoluciones,
+      );
+      // Con «cada uno ve solo lo suyo»: las devoluciones pendientes salen solo
+      // con la entrada de quien pregunta (las demás cifras son de la casa).
+      return {
+        ...mes,
+        refundsDue: mes.refundsDue.filter((entrada) =>
+          visibleTo(casa.estado.ownOnly, persona.personId, entrada.userId)
+        ),
+      };
     },
+  };
+
+  const quota: LocalQuotaApi = {
+    get: async (houseId, period) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // El mes que no viene es el mes en curso.
+      const mes = period ?? periodOf(new Date(reloj()));
+      // Un mes que no vale es un mes que no hay (como en el servidor).
+      if (parsePeriod(mes) === null) throw errorDe("not_found");
+      // Los cargos del mes pedido: se pliegan con el reloj de ese mes (así el
+      // mes pedido tiene sus cargos, aunque todavía no haya llegado).
+      return houseQuota(casa.estado, cargosDelMes(casa, mes), casa.saldos, mes, reloj());
+    },
+  };
+
+  const nameCorrections: LocalNameCorrectionsApi = {
+    list: async (houseId, filter = {}) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const correcciones = Object.values(casa.correcciones.corrections).filter((correccion) =>
+        filter.status === undefined || correccion.status === filter.status
+      );
+      // De la más nueva a la más antigua (como en el servidor).
+      correcciones.sort((a, b) => b.createdAt - a.createdAt);
+      return correcciones.map((correccion) =>
+        nameCorrectionOut(correccion, casa.estado, casa.cargos)
+      );
+    },
+    approve: async (houseId, correctionId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      await escribe(casa, reloj(), [{
+        kind: "name_correction_approved",
+        data: { correctionId },
+      }]);
+      const correccion = casa.correcciones.corrections[correctionId];
+      if (correccion === undefined) throw errorDe("correction_not_found");
+      return nameCorrectionOut(correccion, casa.estado, casa.cargos);
+    },
+    reject: async (houseId, correctionId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      await escribe(casa, reloj(), [{
+        kind: "name_correction_rejected",
+        data: { correctionId },
+      }]);
+      const correccion = casa.correcciones.corrections[correctionId];
+      if (correccion === undefined) throw errorDe("correction_not_found");
+      return nameCorrectionOut(correccion, casa.estado, casa.cargos);
+    },
+  };
+
+  const refunds: LocalRefundsApi = {
+    create: async (houseId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Solo el tesorero devuelve dinero del bote.
+      exigeTesorero(casa);
+      // La devolución es para alguien de la casa.
+      if (casa.estado.members[input.userId] === undefined) throw errorDe("member_not_found");
+      const refundId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        refundId,
+        userId: input.userId,
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      await escribe(casa, reloj(), [{ kind: "refund_created", data }]);
+      const devolucion = casa.devoluciones.refunds[refundId];
+      if (devolucion === undefined) throw errorDe("not_found");
+      return refundOut(devolucion, casa.estado);
+    },
+    list: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const devoluciones = Object.values(casa.devoluciones.refunds);
+      // De la más nueva a la más antigua (como en el servidor).
+      devoluciones.sort((a, b) => b.createdAt - a.createdAt);
+      return devoluciones.map((devolucion) => refundOut(devolucion, casa.estado));
+    },
+  };
+
+  const reserves: LocalReservesApi = {
+    list: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const reservas = Object.values(casa.reservas.reserves);
+      // Por nombre (como en el servidor): la lista se lee como un índice de lo
+      // que se está apartando.
+      reservas.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      return reservas.map((reserva) => reserveOut(reserva, casa.estado));
+    },
+    create: async (houseId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      // Las reservas las hace el tesorero.
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = { reserveId: uuidDe(aleatorio) };
+      if (input.expenseId !== undefined) {
+        // Con gasto, el nombre y el objetivo salen de él.
+        const gasto = casa.gastos.expenses[input.expenseId];
+        if (gasto === undefined) throw errorDe("expense_not_found");
+        data.expenseId = input.expenseId;
+        data.name = gasto.name;
+        data.targetCents = gasto.amountCents;
+      } else {
+        // Sin gasto, la reserva es libre: necesita nombre e importe.
+        if (input.name === undefined || input.targetCents === undefined) {
+          throw errorDe("validation");
+        }
+        data.name = input.name;
+        data.targetCents = input.targetCents;
+      }
+      const reserveId = textoDe(data, "reserveId");
+      if (reserveId === null) throw errorDe("reserve_not_found");
+      await escribe(casa, reloj(), [{ kind: "reserve_created", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    update: async (houseId, reserveId, patch) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = { reserveId };
+      if (patch.name !== undefined) data.name = patch.name;
+      if (patch.targetCents !== undefined) data.targetCents = patch.targetCents;
+      await escribe(casa, reloj(), [{ kind: "reserve_updated", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    remove: async (houseId, reserveId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      await escribe(casa, reloj(), [{ kind: "reserve_deleted", data: { reserveId } }]);
+    },
+    deposit: async (houseId, reserveId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = {
+        reserveId,
+        movementId: uuidDe(aleatorio),
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      await escribe(casa, reloj(), [{ kind: "reserve_deposit", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+    emergency: async (houseId, reserveId, input) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      exigeTesorero(casa);
+      const data: Record<string, unknown> = {
+        reserveId,
+        movementId: uuidDe(aleatorio),
+        amountCents: input.amountCents,
+        note: input.note,
+      };
+      await escribe(casa, reloj(), [{ kind: "reserve_emergency", data }]);
+      const reserva = casa.reservas.reserves[reserveId];
+      if (reserva === undefined) throw errorDe("reserve_not_found");
+      return reserveOut(reserva, casa.estado);
+    },
+  };
+
+  const contacts: LocalContactsApi = {
+    list: async () => {
+      const persona = await exigePersona();
+      const { estado } = await libroPropio(persona);
+      // Los contactos que no están borrados, por nombre (orden de texto: el
+      // mismo en todos los dispositivos).
+      const lista = Object.values(estado.contacts).filter((contacto) =>
+        contacto.deletedAt === null
+      );
+      lista.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      return lista.map(contactOut);
+    },
+    create: async (name) => {
+      const persona = await exigePersona();
+      const { libro } = await libroPropio(persona);
+      const contactId = uuidDe(aleatorio);
+      // Las reglas las comprueba el reductor (el nombre tiene que valer y no
+      // puede estar repetido).
+      const estado = await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_created", data: { contactId, name } }],
+        [persona.personId],
+      );
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined) throw errorDe("contact_not_found");
+      return contactOut(contacto);
+    },
+    rename: async (contactId, name) => {
+      const persona = await exigePersona();
+      const { libro } = await libroPropio(persona);
+      // Las reglas las comprueba el reductor (el contacto tiene que existir, el
+      // nombre tiene que valer y no puede estar repetido).
+      const estado = await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_renamed", data: { contactId, name } }],
+        [persona.personId],
+      );
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined) throw errorDe("contact_not_found");
+      return contactOut(contacto);
+    },
+    remove: async (contactId) => {
+      const persona = await exigePersona();
+      const { libro, estado } = await libroPropio(persona);
+      // El contacto tiene que existir (y no estar borrado).
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined || contacto.deletedAt !== null) {
+        throw errorDe("contact_not_found");
+      }
+      // Con deudas no se puede borrar: las deudas se quedan sin su parte. Las
+      // deudas **borradas** no cuentan (ya no existen): el reductor del libro
+      // propio no lo sabe (no conoce el suceso `debt_deleted`), así que la
+      // regla la comprueba el cliente.
+      if (tieneDeudas(estado.debts, contactId)) throw errorDe("contact_has_debts");
+      await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_deleted", data: { contactId } }],
+        [persona.personId],
+        // El reductor rechaza el borrado si ve la deuda **borrada** (no sabe
+        // que ya no cuenta): la regla ya la ha comprobado el cliente.
+        "contact_has_debts",
+      );
+    },
+  };
+
+  const debts: LocalDebtsApi = {
+    list: async (filter = {}) => {
+      const persona = await exigePersona();
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      // Y las deudas que nacen en las casas (calculadas del estado de cada una).
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
+      const nombres = await nombresDe(persona);
+      const lista: DeudaVista[] = [
+        ...deudas.map((deuda) => ({ deuda, origin: null })),
+        ...deLasCasas,
+      ];
+      const vistas = lista.filter((vista) => {
+        const deuda = vista.deuda;
+        if (filter.status !== undefined && deuda.status !== filter.status) return false;
+        // La otra parte, tal y como la ve quien pregunta (la del autor del
+        // suceso es la contraria).
+        const otra = persona.personId === deuda.createdById
+          ? deuda.counterpartyId
+          : deuda.createdById;
+        if (filter.contactId !== undefined && otra !== filter.contactId) return false;
+        if (filter.userId !== undefined && otra !== filter.userId) return false;
+        return true;
+      });
+      // Las más nuevas primero (y, a igualdad, por id).
+      vistas.sort((a, b) =>
+        b.deuda.createdAt - a.deuda.createdAt ||
+        (a.deuda.debtId < b.deuda.debtId ? -1 : a.deuda.debtId > b.deuda.debtId ? 1 : 0)
+      );
+      return vistas.map((vista) => debtOut(vista.deuda, persona.personId, nombres, vista.origin));
+    },
+    get: async (debtId) => {
+      const persona = await exigePersona();
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
+      // La deuda que no es de quien pregunta no existe para ella.
+      const deLaCasa = deLasCasas.find((vista) => vista.deuda.debtId === debtId);
+      const deuda = deLaCasa?.deuda ?? deudas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(deuda, persona.personId, nombres, deLaCasa?.origin ?? null);
+    },
+    create: async (input) => {
+      const persona = await exigePersona();
+      if (input.contactId !== undefined) {
+        // Con un contacto: la deuda nace **abierta** (un contacto no puede
+        // aceptarla) y va al libro propio.
+        const { libro } = await libroPropio(persona);
+        const debtId = uuidDe(aleatorio);
+        const data: Record<string, unknown> = {
+          debtId,
+          counterpartyId: input.contactId,
+          direction: input.direction,
+          amountCents: input.amountCents,
+        };
+        if (input.note !== undefined) data.note = input.note;
+        // Las reglas las comprueba el reductor (el contacto tiene que ser de
+        // quien llama y el importe tiene que valer).
+        const estado = await escribeEnLibro(
+          persona,
+          meBookName(persona.personId),
+          libro,
+          estadoMe,
+          [{ kind: "debt_created", data }],
+          [persona.personId],
+        );
+        const deuda = estado.debts[debtId];
+        if (deuda === undefined) throw errorDe("debt_not_found");
+        const nombres = await nombresDe(persona);
+        return debtOut(deuda, persona.personId, nombres);
+      }
+      // Con una persona: la deuda nace **pendiente de que la acepte** la otra
+      // parte y va al libro de pareja de los dos.
+      const userId = input.userId;
+      // Una deuda consigo misma no vale.
+      if (userId === persona.personId) throw errorDe("invalid_counterparty");
+      // Y la otra parte tiene que existir (o ser housemate, o habérsele dado su
+      // código de persona): si no, no existe para mí.
+      const otra = await otraParteDe(persona, userId);
+      if (otra === null) throw errorDe("invalid_counterparty");
+      const { libro } = await libroDePareja(persona, otra);
+      const debtId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        debtId,
+        counterpartyId: userId,
+        direction: input.direction,
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      const estado = await escribeEnLibro(
+        persona,
+        pairBookName(persona.personId, otra.personId),
+        libro,
+        estadoPair,
+        [{ kind: "debt_created", data }],
+        [persona.personId, otra.personId],
+      );
+      const deuda = estado.debts[debtId];
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(deuda, persona.personId, nombres);
+    },
+    accept: async (debtId) => await decideLaDeuda(debtId, "debt_accepted"),
+    reject: async (debtId) => await decideLaDeuda(debtId, "debt_rejected"),
+    remove: async (debtId) => {
+      const persona = await exigePersona();
+      // Las deudas que nacen en la casa las escribió la casa: no se pueden
+      // borrar.
+      if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_delete_debt");
+      const { deudas } = await deudasDeLosLibros(persona);
+      const deuda = deudas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      // Solo quien la creó puede borrarla.
+      if (deuda.createdById !== persona.personId) throw errorDe("cannot_delete_debt");
+      // O sigue sin decidir, o es con un contacto y no tiene devoluciones.
+      const sinDecidir = deuda.status === "pending_acceptance";
+      const conContacto = deuda.counterpartyKind === "contact";
+      const sinDevoluciones = Object.keys(deuda.repayments).length === 0;
+      if (!sinDecidir && !(conContacto && sinDevoluciones)) {
+        throw errorDe("cannot_delete_debt");
+      }
+      const donde = await libroDeLaDeuda(persona, deuda);
+      await escribeEnLibro(
+        persona,
+        donde.nombre,
+        donde.libro,
+        donde.plegar,
+        [{ kind: "debt_deleted", data: { debtId } }],
+        donde.miembros,
+      );
+    },
+    repay: async (debtId, input) => {
+      const persona = await exigePersona();
+      // El importe: un entero de un céntimo o más (el dinero va en céntimos).
+      if (!Number.isInteger(input.amountCents) || input.amountCents < 1) {
+        throw errorDe("validation");
+      }
+      // Y el día que se devolvió: "YYYY-MM-DD" (como en el servidor).
+      if (!esFechaDePago(input.paidAt)) throw errorDe("validation");
+      // Las deudas que nacen en la casa no se pueden devolver (las escribió la
+      // casa).
+      if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_decide");
+      const { deudas } = await deudasDeLosLibros(persona);
+      const deuda = deudas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      // Solo se devuelve en una deuda **abierta**.
+      if (deuda.status !== "open") throw errorDe("debt_not_open");
+      // Y nunca más de lo que queda por pagar (solo cuenta lo confirmado).
+      if (input.amountCents > remainingOf(deuda)) throw errorDe("repayment_too_big");
+      const donde = await libroDeLaDeuda(persona, deuda);
+      const repaymentId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        repaymentId,
+        debtId,
+        amountCents: input.amountCents,
+        paidAt: input.paidAt,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      // La del acreedor cuenta al momento; la del deudor queda pendiente (lo
+      // decide el reductor: sabe quién es cada uno).
+      const estado = await escribeEnLibro(
+        persona,
+        donde.nombre,
+        donde.libro,
+        donde.plegar,
+        [{ kind: "repayment_created", data }],
+        donde.miembros,
+      );
+      const actualizada = estado.debts[debtId];
+      if (actualizada === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(actualizada, persona.personId, nombres);
+    },
+    confirmRepayment: async (debtId, repaymentId) =>
+      await decideLaDevolucion(debtId, repaymentId, "repayment_confirmed"),
+    rejectRepayment: async (debtId, repaymentId) =>
+      await decideLaDevolucion(debtId, repaymentId, "repayment_rejected"),
+  };
+
+  /**
+   * Acepta o rechaza una deuda: lo decide **la otra parte** (y solo mientras
+   * esté pendiente de aceptación).
+   */
+  async function decideLaDeuda(
+    debtId: string,
+    kind: "debt_accepted" | "debt_rejected",
+  ): Promise<Debt> {
+    const persona = await exigePersona();
+    // Las deudas que nacen en la casa no se deciden aquí: las decide la otra
+    // parte en el libro de pareja (con un suceso `debt_accepted`).
+    if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_decide");
+    const { deudas } = await deudasDeLosLibros(persona);
+    const deuda = deudas.find((otra) => otra.debtId === debtId);
+    if (deuda === undefined) throw errorDe("debt_not_found");
+    // Con un contacto no hay a quién decidirlo (un contacto no puede aceptar).
+    if (deuda.counterpartyKind === "contact") throw errorDe("cannot_decide");
+    // Solo mientras esté pendiente de que la acepte la otra parte...
+    if (deuda.status !== "pending_acceptance") throw errorDe("cannot_decide");
+    // ...y solo la otra parte (quien la creó, no).
+    if (deuda.createdById === persona.personId) throw errorDe("cannot_decide");
+    const donde = await libroDeLaDeuda(persona, deuda);
+    // Quién puede decidirlo y si todavía está pendiente: lo comprueba el
+    // reductor (sabe quién la creó).
+    const estado = await escribeEnLibro(
+      persona,
+      donde.nombre,
+      donde.libro,
+      donde.plegar,
+      [{ kind, data: { debtId } }],
+      donde.miembros,
+    );
+    const decidida = estado.debts[debtId];
+    if (decidida === undefined) throw errorDe("debt_not_found");
+    const nombres = await nombresDe(persona);
+    return debtOut(decidida, persona.personId, nombres);
+  }
+
+  /**
+   * Confirma o rechaza una devolución: lo decide **el acreedor** (y solo una
+   * devolución pendiente).
+   */
+  async function decideLaDevolucion(
+    debtId: string,
+    repaymentId: string,
+    kind: "repayment_confirmed" | "repayment_rejected",
+  ): Promise<Debt> {
+    const persona = await exigePersona();
+    const { deudas } = await deudasDeLosLibros(persona);
+    const deuda = deudas.find((otra) => otra.debtId === debtId);
+    if (deuda === undefined) throw errorDe("debt_not_found");
+    // La devolución tiene que existir (y ser de esa deuda).
+    const devolucion = deuda.repayments[repaymentId];
+    if (devolucion === undefined) throw errorDe("repayment_not_found");
+    // Solo el acreedor decide, y solo una devolución pendiente.
+    if (!esAcreedor(deuda, persona.personId)) throw errorDe("cannot_decide");
+    if (devolucion.status !== "pending") throw errorDe("cannot_decide");
+    const donde = await libroDeLaDeuda(persona, deuda);
+    // Quién puede decidirla y si sigue pendiente: lo comprueba el reductor.
+    const estado = await escribeEnLibro(
+      persona,
+      donde.nombre,
+      donde.libro,
+      donde.plegar,
+      [{ kind, data: { debtId, repaymentId } }],
+      donde.miembros,
+    );
+    const decidida = estado.debts[debtId];
+    if (decidida === undefined) throw errorDe("debt_not_found");
+    const nombres = await nombresDe(persona);
+    return debtOut(decidida, persona.personId, nombres);
+  }
+
+  const account: LocalAccountApi = {
+    summary: async () => {
+      const persona = await exigePersona();
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      // Y las deudas que nacen en las casas (calculadas del estado de cada una).
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
+      const nombres = await nombresDe(persona);
+      // Las deudas con la dirección y la otra parte **según quien pregunta**
+      // (el resumen no las invierte: lo hace quien lo llama).
+      // Las de la casa que la casa no ha rechazado cuentan en la cuenta (aun
+      // falte que la otra parte acepte la deuda).
+      const deLaCasa: PersonalDebt[] = deLasCasas.map((vista) => ({
+        ...vista.deuda,
+        status: vista.deuda.status === "rejected" ? "rejected" : "open",
+      }));
+      const vistas: PersonalDebt[] = [...deudas, ...deLaCasa].map((deuda): PersonalDebt => {
+        if (persona.personId === deuda.createdById) return deuda;
+        return {
+          ...deuda,
+          direction: deuda.direction === "i_owe" ? "owes_me" : "i_owe",
+          counterpartyId: deuda.createdById,
+        };
+      });
+      return accountOf(vistas, nombres);
+    },
+    myRejected: async () => {
+      const persona = await exigePersona();
+      const descartados = new Set(await store.loadDismissed());
+      const filas: RejectedChange[] = [];
+      // El libro propio (`me`): sus rechazos quedan en el libro al plegarlo.
+      const { libro: propio } = await libroPropio(persona);
+      filas.push(
+        ...filasDeRechazos(propio.rejected, propio.known(), persona.personId, descartados),
+      );
+      // Y los libros de pareja (`pair`), uno por cada persona que se conoce.
+      for (const otra of await personasConocidas(persona)) {
+        // Sin las dos claves públicas no se puede abrir el libro de pareja.
+        if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+        const { libro } = await libroDePareja(persona, otra);
+        filas.push(
+          ...filasDeRechazos(libro.rejected, libro.known(), persona.personId, descartados),
+        );
+      }
+      return filas;
+    },
+  };
+
+  const history: LocalHistoryApi = {
+    delivery: async (houseId, eventId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const evento = casa.libro.all().find((otro) => otro.id === eventId);
+      // El cambio no está en el libro: no hay nada que decir de él.
+      if (evento === undefined) throw errorDe("not_found");
+      // La fila del propio dispositivo está siempre al día.
+      await actualizaTuFila(casa);
+      const estados = await store.loadDeviceStates(casa.libro.name);
+      const conocidos = knownDevices(estados, casa.libro.all());
+      return delivery({
+        evento,
+        conocidos,
+        miembros: Object.keys(casa.estado.members),
+        yo: persona.personId,
+        misVersiones: casa.libro.versions(),
+        now: reloj(),
+      });
+    },
+    similar: async (houseId, draft) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const forma = formaDeBorrador(draft, reloj());
+      const parecidos = cambiosQueSuman(casa)
+        .filter((cambio) => sonParecidos(cambio.forma, forma))
+        .map((cambio) => cambio.id);
+      // Los eventos, en el orden del libro.
+      return casa.libro.known().filter((evento) => parecidos.includes(evento.id));
+    },
+    possibleDuplicates: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const descartados = new Set(await store.loadDismissed());
+      const grupos = gruposParecidos(cambiosQueSuman(casa))
+        .filter((grupo) => !grupo.some((cambio) => descartados.has(cambio.id)));
+      return grupos.map((grupo) => ({
+        eventIds: grupo.map((cambio) => cambio.id),
+        kind: grupo[0].forma.tipo,
+        amountCents: grupo[0].forma.cantidad,
+        text: grupo[0].texto,
+        at: new Date(Math.min(...grupo.map((cambio) => cambio.forma.at))).toISOString(),
+      }));
+    },
+    myRejected: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      // Quien pregunta tiene que ser de la casa. Aquí no se usa `exigeMiembro`:
+      // ese da el `not_found` de la casa (que no existe para quien no es de
+      // ella) y lo que pide el brief para esta lista es el `member_not_found`
+      // (que dice quién no es miembro).
+      if (casa.estado.members[persona.personId] === undefined) {
+        throw errorDe("member_not_found");
+      }
+      const descartados = new Set(await store.loadDismissed());
+      return filasDeRechazos(casa.rechazos, casa.libro.known(), persona.personId, descartados);
+    },
+  };
+
+  const devices: LocalDevicesApi = {
+    mine: async () => {
+      const persona = await exigePersona();
+      const mio = await deviceIdDe();
+      /** Los dispositivos, por `deviceId`. */
+      const porDispositivo = new Map<string, DeviceInfo>();
+      for (const houseId of [...casasConocidas]) {
+        const casa = await casaDe(houseId, persona);
+        // Las casas de las que ya no es miembro no cuentan.
+        if (casa.estado.members[persona.personId] === undefined) continue;
+        await actualizaTuFila(casa);
+        const estados = await store.loadDeviceStates(casa.libro.name);
+        const conocidos = knownDevices(estados, casa.libro.all());
+        const activos = activeDevices(conocidos, Object.keys(casa.estado.members), reloj());
+        const mias = casa.libro.versions();
+        for (const activo of activos) {
+          // Solo los dispositivos de quien pregunta.
+          if (activo.personId !== persona.personId) continue;
+          const { behind, ahead } = behindAhead(mias, activo.versions);
+          const existente = porDispositivo.get(activo.deviceId);
+          // El mismo dispositivo puede estar en varios libros: se suman los
+          // eventos que le faltan (los de cada libro son distintos).
+          if (existente === undefined) {
+            porDispositivo.set(activo.deviceId, {
+              deviceId: activo.deviceId,
+              name: activo.name,
+              lastSeen: new Date(activo.at).toISOString(),
+              behind,
+              ahead,
+              self: activo.deviceId === mio,
+            });
+            continue;
+          }
+          porDispositivo.set(activo.deviceId, {
+            ...existente,
+            name: existente.name === "" ? activo.name : existente.name,
+            lastSeen: activo.at > Date.parse(existente.lastSeen)
+              ? new Date(activo.at).toISOString()
+              : existente.lastSeen,
+            behind: existente.behind + behind,
+            ahead: existente.ahead + ahead,
+          });
+        }
+      }
+      const lista = [...porDispositivo.values()];
+      // Este dispositivo sale el primero.
+      lista.sort((a, b) => (a.self === b.self ? 0 : a.self ? -1 : 1));
+      return lista;
+    },
+    house: async (houseId) => {
+      const persona = await exigePersona();
+      const casa = await casaDe(houseId, persona);
+      exigeMiembro(casa);
+      const estados = await store.loadDeviceStates(casa.libro.name);
+      const conocidos = knownDevices(estados, casa.libro.all());
+      const resultado: HouseDevice[] = [];
+      for (const personaId of Object.keys(casa.estado.members)) {
+        // Solo las **otras** personas de la casa.
+        if (personaId === persona.personId) continue;
+        const suyos = conocidos.filter((conocido) => conocido.personId === personaId);
+        // Lo más reciente de cualquiera de sus dispositivos.
+        const ultimo = suyos.length === 0 ? null : Math.max(...suyos.map((suyo) => suyo.at));
+        resultado.push({
+          personId: personaId,
+          lastSeen: ultimo === null ? null : new Date(ultimo).toISOString(),
+        });
+      }
+      return resultado;
+    },
+  };
+
+  /** Descarta un grupo de posibles duplicados (solo en este dispositivo). */
+  const dismissDuplicate = async (ids: string[]): Promise<void> => {
+    await store.saveDismissed(ids);
+  };
+
+  /**
+   * Marca un cambio rechazado como **visto** (solo en este dispositivo).
+   *
+   * Comparte la lista de descartados con `dismissDuplicate`: un id es un id.
+   */
+  const dismissRejected = async (eventId: string): Promise<void> => {
+    await store.saveDismissed([eventId]);
+  };
+
+  /**
+   * Cambia el **nombre de la persona** (el de su cuenta) y lo **firma en
+   * todas sus casas**.
+   *
+   * El nombre es de la persona: lo firma ella en cada casa (con un
+   * `member_profile`), así que en todas sus casas sale el nombre nuevo.
+   */
+  const setName = async (name: string): Promise<void> => {
+    // El nombre tiene que valer (de 1 a 60 caracteres y sin espacios de
+    // sobra): si no, no se firma en ninguna casa.
+    if (!nombreValido(name)) throw errorDe("validation");
+    nombreDeLaCuenta = name;
+    const persona = await exigePersona();
+    // Y lo firma en todas las casas que conoce (en cada una, si su nombre
+    // allí no es el nuevo).
+    for (const houseId of [...casasConocidas]) {
+      await casaDe(houseId, persona);
+    }
   };
 
   return {
@@ -1355,6 +3363,18 @@ export function createLocalClient(options: {
     payments,
     purchases,
     balances,
+    history,
+    devices,
+    quota,
+    nameCorrections,
+    refunds,
+    reserves,
+    contacts,
+    debts,
+    account,
+    dismissDuplicate,
+    dismissRejected,
+    setName,
   };
 }
 
@@ -1378,10 +3398,56 @@ interface Casa {
   pagos: PaymentState;
   /** El estado de las compras puntuales. */
   compras: PurchaseState;
+  /** El estado de las devoluciones del bote. */
+  devoluciones: RefundState;
+  /** El estado de las reservas del bote. */
+  reservas: ReserveState;
+  /** El estado de los planes de pagos. */
+  planes: PaymentPlanState;
+  /** El estado de las correcciones de nombre de lo pagado. */
+  correcciones: NameCorrectionState;
   /** El estado de los saldos (se calculan, no se guardan). */
   saldos: BalanceState;
   /** Los rechazos del plegado (con el `code` de cada uno). */
   rechazos: RejectedEvent[];
+  /**
+   * Los ingresos **descifrados** de cada persona (`personId` → ingresos).
+   *
+   * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
+   */
+  ingresos: Record<string, MemberIncome>;
+}
+
+/**
+ * Una deuda de quien pregunta: la de un libro (`me` o `pair`) o la que nace
+ * en una casa.
+ *
+ * La deuda que nace en la casa lleva su `origin` (la casa de la que viene);
+ * las de los libros no tienen ninguna.
+ */
+interface DeudaVista {
+  /** La deuda (tal y como la ve el estado). */
+  deuda: PersonalDebt;
+  /** La casa de la que viene, si viene de alguna; `null` si es de un libro. */
+  origin: { kind: "contribution" | "expense_payment"; houseId: string; houseName: string } | null;
+}
+
+/**
+ * Una persona que este cliente conoce: su id, su nombre (si lo tiene) y sus
+ * claves públicas (si las trajo).
+ *
+ * Sin las claves públicas no se puede firmar en el libro de pareja con ella
+ * (ni comprobar la firma de sus sucesos).
+ */
+interface PersonaConocida {
+  /** Su id. */
+  personId: string;
+  /** Su nombre (si lo tiene). */
+  name: string;
+  /** Su clave pública de firma (si la trajo). */
+  signingPublicKey: string;
+  /** Su clave pública de cifrado (si la trajo). */
+  encryptionPublicKey: string;
 }
 
 /**
@@ -1393,16 +3459,28 @@ interface Casa {
  * El dinero va detrás: los cargos se calculan con los gastos, los pagos con los
  * cargos, las compras con los cargos y los pagos, y los saldos con todo lo
  * anterior. Cada reductor va después del que necesita.
+ *
+ * Los **ingresos** de cada persona (descifrados con la clave de la casa) se
+ * descifran aquí: los necesita el reparto por ingresos, y van **siempre** (sin
+ * ellos, el reparto por ingresos caería a partes iguales).
  */
-function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | "persona"> {
+async function estadoDe(
+  houseId: string,
+  libro: Book,
+  ahora: number,
+  store: Store,
+): Promise<Omit<Casa, "houseId" | "libro" | "persona">> {
   const crudo = foldHouse(libro);
   const rechazosCasa = libro.rejected.slice();
   const estado = applyDueDemotions(crudo, ahora);
   const gastos = foldExpenses(libro, estado);
   const rechazosGastos = libro.rejected.slice();
+  // Los ingresos descifrados de cada persona: solo los usa la app (el reparto
+  // por ingresos). Nadie los ve.
+  const ingresos = await ingresosDe(store, houseId, estado);
   // Los cargos se calculan **hasta el mes de `now`**: el mes en curso sale sin
   // que nadie los genere.
-  const cargos = foldCharges(libro, estado, gastos, ahora);
+  const cargos = foldCharges(libro, estado, gastos, ahora, ingresos);
   const rechazosCargos = libro.rejected.slice();
   const aportaciones = foldContributions(libro, estado);
   const rechazosAportaciones = libro.rejected.slice();
@@ -1410,15 +3488,32 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
   const rechazosPagos = libro.rejected.slice();
   const compras = foldPurchases(libro, estado, cargos, pagos);
   const rechazosCompras = libro.rejected.slice();
+  // Las devoluciones del bote: salen de los pagos y las aportaciones.
+  const devoluciones = foldRefunds(libro, estado, ingresos);
+  const rechazosDevoluciones = libro.rejected.slice();
+  // Las reservas del bote: lo que se aparta para los gastos anuales.
+  const reservas = foldReserves(libro, estado, gastos, ingresos);
+  const rechazosReservas = libro.rejected.slice();
+  // Los planes de pagos: lo que tiene que poner cada persona, en plazos.
+  const planes = foldPaymentPlans(libro, estado, aportaciones);
+  const rechazosPlanes = libro.rejected.slice();
+  // Las correcciones de nombre de lo pagado.
+  const correcciones = foldNameCorrections(libro, estado, gastos);
+  const rechazosCorrecciones = libro.rejected.slice();
   // Los saldos no se pliegan: se calculan con lo que ya está plegado.
-  const saldos = foldBalances(estado, cargos, aportaciones, pagos);
+  const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
   return {
     estado,
+    ingresos,
     gastos: conResponsabilidades(gastos, libro),
     cargos,
     aportaciones,
     pagos,
     compras,
+    devoluciones,
+    reservas,
+    planes,
+    correcciones,
     saldos,
     // Cada plegado vacía los rechazos del libro: se guardan los de todos.
     rechazos: [
@@ -1428,8 +3523,156 @@ function estadoDe(libro: Book, ahora: number): Omit<Casa, "houseId" | "libro" | 
       ...rechazosAportaciones,
       ...rechazosPagos,
       ...rechazosCompras,
+      ...rechazosDevoluciones,
+      ...rechazosReservas,
+      ...rechazosPlanes,
+      ...rechazosCorrecciones,
     ],
   };
+}
+
+/**
+ * Los ingresos **descifrados** de cada persona de la casa.
+ *
+ * Los ingresos viajan **cifrados** en el libro (con la clave de la casa) para
+ * que la app de cualquier dispositivo pueda calcular el reparto por ingresos:
+ * pero **nadie** los ve (ni los admins).
+ *
+ * La clave de la casa **rota cada 30 días**: por eso se prueban **todas** las
+ * claves del libro, de la más nueva a la más vieja (un sobre cifrado con una
+ * clave vieja se abre con esa clave vieja, mientras el dispositivo la conserve).
+ *
+ * Un ingreso que **no** se puede abrir (el dispositivo no tiene la clave de
+ * aquella época) es un ingreso **desconocido**: esa persona cuenta como que
+ * no trabaja y sin ingresos (su parte sale a 0 en el reparto por ingresos). No
+ * es un error: el reparto sale como puede.
+ */
+async function ingresosDe(
+  store: Store,
+  houseId: string,
+  estado: HouseState,
+): Promise<Record<string, MemberIncome>> {
+  const ingresos: Record<string, MemberIncome> = {};
+  const claves = await store.loadBookKeys(houseBookName(houseId));
+  if (claves.length === 0) return ingresos;
+  for (const miembro of Object.values(estado.members)) {
+    if (miembro.incomeSealed === null) continue;
+    const abierto = abreLosIngresos(claves, houseId, miembro.personId, miembro.incomeSealed);
+    // Un ingreso que no se abre es un ingreso desconocido: no se inventa nada.
+    if (abierto === null) continue;
+    ingresos[miembro.personId] = abierto;
+  }
+  return ingresos;
+}
+
+/**
+ * Abre un sobre de ingresos con las claves del libro, de la más nueva a la más
+ * vieja. `null` si ninguna lo abre.
+ */
+function abreLosIngresos(
+  claves: { epoch: number; key: string }[],
+  houseId: string,
+  personId: string,
+  sealed: string,
+): MemberIncome | null {
+  for (const clave of claves) {
+    const bytes = deBase64Url(clave.key);
+    if (bytes === null) continue;
+    const ingreso = openIncome(bytes, houseId, personId, sealed);
+    if (ingreso !== null) return ingreso;
+  }
+  return null;
+}
+
+/**
+ * Los ingresos que alguien pone: tienen que valer (si no, un `validation`).
+ *
+ * El dinero va en **céntimos enteros**: nunca decimales ni negativos.
+ */
+function ingresosValidos(income: MemberIncome): MemberIncome {
+  if (typeof income.works !== "boolean") throw errorDe("validation");
+  const importe = income.monthlyIncomeCents;
+  if (importe !== null && (!Number.isInteger(importe) || importe < 0)) {
+    throw errorDe("validation");
+  }
+  return { works: income.works, monthlyIncomeCents: importe };
+}
+
+/** Si quien pregunta es la tesorera de la casa. */
+function esTesorera(casa: Casa): boolean {
+  const mio = casa.estado.members[casa.persona.personId];
+  return mio !== undefined && mio.isTreasurer;
+}
+
+/**
+ * Si quien pregunta puede ver los datos de una persona (una aportación, un
+ * pago) con la opción de la casa.
+ *
+ * - Sin «cada uno ve solo lo suyo»: se ve todo.
+ * - Con ella: lo **suyo** siempre; lo **pendiente** de otro, solo quien tiene
+ *   que decidirlo (la tesorera de la casa); lo ya decidido de otro, nadie.
+ */
+function visibleParaQuienDecide(casa: Casa, ownerId: string, status: string): boolean {
+  if (!casa.estado.ownOnly) return true;
+  const mio = casa.persona.personId;
+  // Lo suyo: siempre (esté pendiente o decidido).
+  if (ownerId === mio) return true;
+  // Lo pendiente de otro: solo la tesorera (la que tiene que decidirlo).
+  if (!esTesorera(casa)) return false;
+  // Lo ya decidido de otro no lo ve nadie más.
+  return visibleToDecider(casa.estado.ownOnly, mio, ownerId, status);
+}
+
+/**
+ * Si quien pregunta puede ver un cargo.
+ *
+ * Con «cada uno ve solo lo suyo»: solo los cargos en los que tiene parte (los
+ * admins tampoco ven los de los demás).
+ */
+function cargoVisible(casa: Casa, cargo: HouseCharge): boolean {
+  if (!casa.estado.ownOnly) return true;
+  const mio = casa.persona.personId;
+  return cargo.shares.some((parte) => visibleTo(casa.estado.ownOnly, mio, parte.personId));
+}
+
+/**
+ * El cargo, tal y como lo ve quien pregunta: con la opción de la casa
+ * encendida, sus partes salen **solo con la parte de quien pregunta**.
+ */
+function cargoPara(casa: Casa, cargo: HouseCharge): Charge {
+  const salida = chargeOut(cargo, casa.estado, casa.correcciones);
+  if (!casa.estado.ownOnly) return salida;
+  const mio = casa.persona.personId;
+  return { ...salida, shares: salida.shares.filter((parte) => parte.userId === mio) };
+}
+
+/**
+ * Si quien pregunta puede ver un pago.
+ *
+ * Con «cada uno ve solo lo suyo»: los pagos en los que es pagador, y además
+ * los **pendientes** de otro si es la tesorera (los que tiene que decidir).
+ */
+function pagoVisible(casa: Casa, pago: HousePayment): boolean {
+  if (!casa.estado.ownOnly) return true;
+  for (const pagador of pago.payers) {
+    // El bote no es una persona: su línea no es de nadie.
+    if (pagador.userId === null) continue;
+    if (visibleParaQuienDecide(casa, pagador.userId, pago.status)) return true;
+  }
+  return false;
+}
+
+/**
+ * El pago, tal y como lo ve quien pregunta: con la opción de la casa
+ * encendida, sus pagadores salen **solo con su línea** (salvo que lo vea
+ * porque tiene que decidirlo: entonces sale entero, con quién y con cuánto).
+ */
+function pagoPara(casa: Casa, pago: HousePayment): ExpensePayment {
+  const salida = paymentOut(pago, casa.estado, casa.cargos);
+  if (!casa.estado.ownOnly) return salida;
+  const mio = casa.persona.personId;
+  if (!pago.payers.some((pagador) => pagador.userId === mio)) return salida;
+  return { ...salida, payers: salida.payers.filter((pagador) => pagador.userId === mio) };
 }
 
 /** Quien pregunta tiene que ser miembro de la casa (si no, para ella no existe). */
@@ -1449,6 +3692,147 @@ function exigeEditor(casa: Casa): void {
   exigeMiembro(casa);
   const rol = casa.estado.members[casa.persona.personId].role;
   if (rol === "member") throw errorDe("forbidden");
+}
+
+/** Quien pregunta tiene que ser el **tesorero** de la casa. */
+function exigeTesorero(casa: Casa): void {
+  exigeMiembro(casa);
+  if (casa.estado.members[casa.persona.personId].isTreasurer !== true) {
+    throw errorDe("not_treasurer");
+  }
+}
+
+/**
+ * Los cargos de la casa en un mes: se pliegan con el reloj de ese mes (así el
+ * mes pedido tiene sus cargos, aunque sea un mes que todavía no ha llegado).
+ */
+function cargosDelMes(casa: Casa, period: string): ChargeState {
+  const gastos = foldExpenses(casa.libro, casa.estado);
+  return foldCharges(
+    casa.libro,
+    casa.estado,
+    gastos,
+    Date.parse(`${period}-01T12:00:00Z`),
+    casa.ingresos,
+  );
+}
+
+/**
+ * El reparto de un gasto: el que viene, o el de por defecto de la casa (el de
+ * los fijos para los `fixed` y el de los variables para los `variable`).
+ *
+ * Los `assigned` llevan su propio reparto (sus pesos), así que el suyo es
+ * siempre por porcentajes.
+ */
+function splitDe(casa: Casa, category: Category, split?: ExpenseSplit): ExpenseSplit {
+  if (category === "assigned") return "shares";
+  if (split !== undefined) return split;
+  if (category === "fixed") return casa.estado.fixedSplit;
+  return casa.estado.variableSplit;
+}
+
+/**
+ * Los porcentajes de la casa: los que el admin ha puesto, comprobados y con las
+ * personas que participan ahora (las que no participan no reparten).
+ */
+function porcentajesDe(
+  casa: Casa,
+  shares: { userId: string; percent: number }[],
+): { userId: string; percent: number }[] {
+  const participantes = new Set(
+    Object.values(casa.estado.members)
+      .filter((miembro) => miembro.participates)
+      .map((miembro) => miembro.personId),
+  );
+  const motivo = validateShares(shares, [...participantes]);
+  if (motivo !== true) {
+    throw errorDe("validation", [{
+      field: "shares",
+      message: motivo === "not_integers"
+        ? "los porcentajes tienen que ser enteros entre 0 y 100"
+        : "los porcentajes tienen que sumar 100",
+    }]);
+  }
+  // Se guardan con las personas que participan en este momento: si el grupo
+  // cambia, los porcentajes vuelven a ser de partes iguales.
+  return shares
+    .filter((fila) => participantes.has(fila.userId))
+    .sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
+}
+
+/**
+ * El valor de la opción «cada uno ve solo lo suyo» después del cambio: lo que
+ * puso el admin manda; si no dijo nada, se enciende con el reparto por ingresos
+ * y, si tampoco cambió el reparto, no se toca.
+ *
+ * `actual` es el valor que tiene ahora la casa.
+ *
+ * `null` si no hay nada que escribir.
+ */
+function valorDeOwnOnly(
+  patch: { fixedSplit?: SplitMode; variableSplit?: SplitMode; ownOnly?: boolean },
+  actual: boolean,
+): boolean | null {
+  if (patch.ownOnly !== undefined) {
+    const modo = patch.fixedSplit ?? patch.variableSplit ?? "shares";
+    return ownOnlyAfterSplitChange(actual, modo, patch.ownOnly);
+  }
+  // Sin valor explícito: cada reparto nuevo dice si la opción se enciende.
+  let valor: boolean | null = null;
+  for (const modo of [patch.fixedSplit, patch.variableSplit]) {
+    if (modo === undefined) continue;
+    const nuevo = ownOnlyAfterSplitChange(actual, modo, undefined);
+    if (nuevo !== actual) valor = nuevo;
+  }
+  return valor;
+}
+
+/**
+ * El plan de pagos **vigente** de una persona: el que no está cancelado y no
+ * está cubierto entero.
+ *
+ * `null` si no tiene ninguno.
+ */
+function planVigenteDe(casa: Casa, userId: string): HousePaymentPlan | null {
+  const planes = Object.values(casa.planes.plans)
+    .filter((plan) => plan.userId === userId)
+    // Del más nuevo al más viejo: el vigente es el último que se puso.
+    .sort((a, b) => b.createdAt - a.createdAt);
+  if (planes.length === 0) return null;
+  // El módulo dice cuál es el vigente: se le dice lo que ha puesto la persona.
+  const loPuesto = loPuestoDe(casa, planes[0]);
+  return paymentPlanVigente(casa.planes, userId, loPuesto);
+}
+
+/**
+ * Lo que ha puesto una persona desde que se creó su plan: la suma de sus
+ * aportaciones **confirmadas** creadas desde entonces.
+ */
+function loPuestoDe(casa: Casa, plan: HousePaymentPlan): number {
+  let total = 0;
+  for (const aportacion of Object.values(casa.aportaciones.contributions)) {
+    if (aportacion.userId !== plan.userId) continue;
+    // Solo el dinero de la casa cuenta: una aportación pendiente no es.
+    if (aportacion.status !== "confirmed") continue;
+    // Y solo lo puesto **desde** que se creó el plan.
+    if (aportacion.createdAt < plan.createdAt) continue;
+    total += aportacion.amountCents;
+  }
+  return total;
+}
+
+/** El día de la casa ("YYYY-MM-DD") de un instante (Europe/Madrid). */
+function diaDeLaCasa(at: number): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(at));
+  const anyo = partes.find((parte) => parte.type === "year")?.value ?? "";
+  const mes = partes.find((parte) => parte.type === "month")?.value ?? "";
+  const dia = partes.find((parte) => parte.type === "day")?.value ?? "";
+  return `${anyo}-${mes}-${dia}`;
 }
 
 /**
@@ -1471,6 +3855,13 @@ const ORDEN_CATEGORIAS: Record<Category, number> = {
   variable: 1,
   assigned: 2,
 };
+
+/**
+ * La época de la clave de los libros personales (el `me` y el `pair`).
+ *
+ * Es la primera (y la única): la clave de estos libros no rota.
+ */
+const EPOCA = 1;
 
 /**
  * Los `code` de la API con su estado y su texto: los del servidor de Deno,
@@ -1528,6 +3919,45 @@ const ERRORES: Record<string, { status: number; message: string }> = {
     status: 409,
     message: "El pago de la compra no cubre el cargo de la compra",
   },
+  // Los de lo previsto y lo pagado (L5.13): los mismos `code` y los mismos
+  // textos del servidor de Deno.
+  charge_not_planned: { status: 409, message: "Ese cargo ya está pagado o saltado" },
+  charge_not_skipped: { status: 409, message: "Ese cargo no está saltado" },
+  charge_not_postponed: { status: 409, message: "Ese cargo no está aplazado" },
+  correction_pending: { status: 409, message: "Ya hay un cambio de nombre por aprobar" },
+  correction_not_pending: { status: 409, message: "Esa corrección ya está decidida" },
+  correction_not_found: { status: 404, message: "Corrección no encontrada" },
+  own_correction: { status: 403, message: "Lo tiene que aprobar otra persona de la casa" },
+  refund_too_big: { status: 409, message: "No se puede devolver más de lo que tiene a favor" },
+  reserve_not_found: { status: 404, message: "Reserva no encontrada" },
+  reserve_insufficient: { status: 409, message: "En la reserva no hay tanto dinero" },
+  pot_insufficient: { status: 409, message: "En el bote no hay tanto dinero libre" },
+  reserve_not_empty: { status: 409, message: "La reserva tiene dinero o algo por reponer" },
+  payment_plan_exists: {
+    status: 409,
+    message: "Esta persona ya tiene un plan de pagos. Quítalo antes de poner otro",
+  },
+  // El importe del mensaje lo pone quien lanza el error (los plazos de un plan
+  // de pagos tienen que sumar lo que la persona tiene que poner).
+  installments_total: { status: 409, message: "Los plazos tienen que sumar {importe}" },
+  payment_plan_not_found: { status: 404, message: "Esta persona no tiene un plan de pagos" },
+  nothing_due: { status: 409, message: "Esta persona no tiene nada por poner en el bote" },
+  seasons_only_variable: {
+    status: 409,
+    message: "Solo los gastos variables tienen precios por temporada",
+  },
+  // Los de la cuenta personal (L6.4): los mismos `code` y los mismos textos
+  // del servidor de Deno.
+  contact_not_found: { status: 404, message: "Contacto no encontrado" },
+  contact_exists: { status: 409, message: "Ya tienes un contacto con ese nombre" },
+  contact_has_debts: { status: 409, message: "Ese contacto tiene deudas: no se puede borrar" },
+  debt_not_found: { status: 404, message: "Deuda no encontrada" },
+  repayment_not_found: { status: 404, message: "Devolución no encontrada" },
+  invalid_counterparty: { status: 409, message: "No puedes tener una deuda con esa persona" },
+  cannot_decide: { status: 409, message: "No puedes aceptar ni rechazar esto" },
+  cannot_delete_debt: { status: 409, message: "Esa deuda ya no se puede borrar" },
+  debt_not_open: { status: 409, message: "Esa deuda no está abierta" },
+  repayment_too_big: { status: 409, message: "La devolución es mayor que lo que queda por pagar" },
 };
 
 /**
@@ -1563,13 +3993,105 @@ const RECHAZOS: Record<string, string> = {
   purchase_not_found: "purchase_not_found",
   purchase_mismatch: "purchase_mismatch",
   validation: "validation",
+  // Los de lo previsto y lo pagado (L5.13): cada rechazo tiene su `code` (los
+  // del servidor de Deno).
+  charge_not_planned: "charge_not_planned",
+  charge_not_skipped: "charge_not_skipped",
+  charge_not_postponed: "charge_not_postponed",
+  correction_pending: "correction_pending",
+  correction_not_pending: "correction_not_pending",
+  correction_not_found: "correction_not_found",
+  own_correction: "own_correction",
+  refund_too_big: "refund_too_big",
+  reserve_not_found: "reserve_not_found",
+  reserve_insufficient: "reserve_insufficient",
+  pot_insufficient: "pot_insufficient",
+  reserve_not_empty: "reserve_not_empty",
+  payment_plan_exists: "payment_plan_exists",
+  installments_total: "installments_total",
+  payment_plan_not_found: "payment_plan_not_found",
+  seasons_only_variable: "seasons_only_variable",
+  // Los de la cuenta personal (L6.4): cada rechazo tiene su `code` (los del
+  // servidor de Deno).
+  contact_not_found: "contact_not_found",
+  contact_exists: "contact_exists",
+  contact_has_debts: "contact_has_debts",
+  debt_not_found: "debt_not_found",
+  repayment_not_found: "repayment_not_found",
+  cannot_decide: "cannot_decide",
+  debt_not_open: "debt_not_open",
+  repayment_too_big: "repayment_too_big",
 };
 
-/** Un `ApiError` con el `code`, el estado y el texto del servidor de Deno. */
-function errorDe(code: string, details?: { field: string; message: string }[]): ApiError {
+/**
+ * Un `ApiError` con el `code`, el estado y el texto del servidor de Deno.
+ *
+ * `importeCents` es para los textos que llevan el importe (los plazos de un
+ * plan de pagos): en la tabla de errores el importe es `{importe}`.
+ */
+function errorDe(
+  code: string,
+  details?: { field: string; message: string }[],
+  importeCents?: number,
+): ApiError {
   const error = ERRORES[code];
   if (error === undefined) return new ApiError(500, "unexpected", `Error inesperado (${code})`);
-  return new ApiError(error.status, code, error.message, details);
+  const mensaje = importeCents === undefined
+    ? error.message
+    : error.message.replace("{importe}", formatCents(importeCents));
+  return new ApiError(error.status, code, mensaje, details);
+}
+
+/**
+ * Las filas de los cambios **propios** que **no han contado**.
+ *
+ * `rechazos` son los rechazos de los reductores (con el `code` del reductor) y
+ * `eventos` el orden del libro: las filas salen en ese orden (el mismo en que
+ * se pliega).
+ *
+ * - Solo los **propios**: lo de otra persona no se le enseña a esta.
+ * - El `code` es el de la **API** (el de la tabla de rechazos) y el mensaje, el
+ *   de siempre (el de la tabla de errores).
+ * - Los **descartados** (los que la interfaz ya ha visto) no salen.
+ */
+function filasDeRechazos(
+  rechazos: RejectedEvent[],
+  eventos: Event[],
+  personaId: string,
+  descartados: Set<string>,
+): RejectedChange[] {
+  const filas: RejectedChange[] = [];
+  for (const evento of eventos) {
+    // Solo los cambios propios.
+    if (evento.author !== personaId) continue;
+    // El `code` con el que el reductor rechazó el evento (si lo rechazó).
+    const code = rechazoDe(rechazos, evento);
+    if (code === null) continue;
+    // Los descartados: la interfaz ya los ha visto.
+    if (descartados.has(evento.id)) continue;
+    // El `code` de la API (el del reductor, traducido) y su mensaje de siempre.
+    const api = RECHAZOS[code] ?? code;
+    filas.push({
+      eventId: evento.id,
+      kind: evento.kind,
+      code: api,
+      message: mensajeDe(api),
+      at: new Date(evento.at).toISOString(),
+    });
+  }
+  return filas;
+}
+
+/**
+ * El mensaje de siempre de un `code` de la API.
+ *
+ * Si el `code` no está en la tabla de errores (es de la maquinaria, como
+ * `unknown_kind`), el mensaje es el `code` mismo: no se inventa un texto.
+ */
+function mensajeDe(code: string): string {
+  const error = ERRORES[code];
+  if (error === undefined) return code;
+  return error.message;
 }
 
 /**
@@ -1640,6 +4162,34 @@ function rechazoVale(evento: Event, code: string): boolean {
 }
 
 /**
+ * Las claves públicas de los miembros de una casa, por su id.
+ *
+ * El estado de la casa **no** las tiene todas: quien crea la casa no trae las
+ * suyas (las del `house_created` no se guardan en el estado). Así que se sacan
+ * del libro: el `house_created` trae las de quien crea la casa y los
+ * `member_added` (y `person_rekeyed`) las de cada quien entra.
+ */
+function clavesDeLaCasa(
+  eventos: Event[],
+): Record<string, { signingPublicKey: string; encryptionPublicKey: string }> {
+  const claves: Record<string, { signingPublicKey: string; encryptionPublicKey: string }> = {};
+  for (const evento of eventos) {
+    const firma = textoDe(evento.data, "signingPublicKey");
+    const cifrado = textoDe(evento.data, "encryptionPublicKey");
+    if (firma === null || cifrado === null) continue;
+    // El `house_created` no dice de quién es: es de quien lo escribió.
+    const persona = evento.kind === "house_created"
+      ? evento.author
+      : textoDe(evento.data, "personId");
+    if (persona === null) continue;
+    // El último que se ve de cada persona es el bueno (las claves cambian con
+    // un `person_rekeyed`).
+    claves[persona] = { signingPublicKey: firma, encryptionPublicKey: cifrado };
+  }
+  return claves;
+}
+
+/**
  * Las claves públicas de los autores de los eventos, para comprobar sus
  * firmas.
  *
@@ -1669,9 +4219,12 @@ function clavesPublicas(eventos: Event[]): Record<string, string> {
  * contestó.
  */
 function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
-  const copia: ExpenseState = { expenses: { ...gastos.expenses } };
+  const copia: ExpenseState = {
+    expenses: { ...gastos.expenses },
+    deleted: { ...gastos.deleted },
+  };
   let cambiado = false;
-  for (const evento of libro.all()) {
+  for (const evento of libro.known()) {
     if (evento.kind !== "responsibility_changed") continue;
     const expenseId = textoDe(evento.data, "expenseId");
     const personId = textoDe(evento.data, "personId");
@@ -1689,28 +4242,246 @@ function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
   return cambiado ? copia : gastos;
 }
 
-/** El último evento del libro: el que se acaba de escribir. */
-function ultimoEvento(libro: Book): Event[] {
-  const todos = libro.all();
-  return todos.length === 0 ? [] : [todos[todos.length - 1]];
+/**
+ * El estado del libro propio (`me`), con lo que el reductor todavía no
+ * conoce.
+ *
+ * El reductor del libro propio (L6.2) solo conoce los contactos y las deudas
+ * con un contacto: no conoce el suceso `debt_deleted` (la deuda borrada
+ * seguiría en su estado) ni el `repayment_created` (las devoluciones de una
+ * deuda con un contacto). Los aplico aquí, como los `responsibility_changed`
+ * de la casa.
+ */
+function estadoMe(libro: Book): PersonalState {
+  const plegado = foldMe(libro);
+  // Las devoluciones de las deudas con un contacto.
+  const conDevoluciones = conLasDevoluciones(plegado.debts, libro);
+  // Las deudas borradas: ya no existen.
+  const debts = sinLasBorradas(conDevoluciones, libro);
+  // Los contactos borrados: el reductor los rechaza si el contacto tiene
+  // deudas (y no sabe que una deuda **borrada** ya no cuenta), así que el
+  // borrado se aplica aquí.
+  const contacts = conLosContactosBorrados(plegado.contacts, debts, libro);
+  return { contacts, debts };
 }
 
+/**
+ * El estado del libro de pareja (`pair`), con lo que el reductor todavía no
+ * conoce.
+ *
+ * El reductor del libro de pareja (L6.3) no conoce el suceso `debt_deleted`:
+ * la deuda borrada seguiría en su estado.
+ */
+function estadoPair(libro: Book): PersonalState {
+  const plegado = foldPair(libro);
+  return { ...plegado, debts: sinLasBorradas(plegado.debts, libro) };
+}
+
+/**
+ * Las deudas **borradas** de un libro (los sucesos `debt_deleted`).
+ *
+ * El reductor de L6.1 todavía no conoce ese suceso, así que lo aplico yo
+ * (como los `responsibility_changed` de la casa).
+ */
+function borradasDe(libro: Book): Set<string> {
+  const borradas = new Set<string>();
+  for (const evento of libro.known()) {
+    if (evento.kind !== "debt_deleted") continue;
+    const debtId = textoDe(evento.data, "debtId");
+    if (debtId === null) continue;
+    borradas.add(debtId);
+  }
+  return borradas;
+}
+
+/** Las deudas sin las borradas: una deuda borrada ya no existe. */
+function sinLasBorradas(
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalDebt> {
+  const borradas = borradasDe(libro);
+  if (borradas.size === 0) return debts;
+  const copia = { ...debts };
+  for (const debtId of borradas) delete copia[debtId];
+  return copia;
+}
+
+/**
+ * Las deudas con sus devoluciones (los sucesos `repayment_created`).
+ *
+ * El reductor del libro propio no conoce ese suceso: las devoluciones de una
+ * deuda con un contacto se aplican aquí.
+ *
+ * Con un contacto **no hay a quién confirmar** una devolución: cuenta al
+ * momento (como en el servidor, donde el acreedor de una deuda con un contacto
+ * es el contacto).
+ */
+function conLasDevoluciones(
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalDebt> {
+  const copia = { ...debts };
+  let cambiado = false;
+  for (const evento of libro.known()) {
+    if (evento.kind !== "repayment_created") continue;
+    const debtId = textoDe(evento.data, "debtId");
+    const repaymentId = textoDe(evento.data, "repaymentId");
+    const amountCents = numeroDe(evento.data, "amountCents");
+    const paidAt = textoDe(evento.data, "paidAt");
+    if (debtId === null || repaymentId === null || paidAt === null) continue;
+    if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) continue;
+    const deuda = copia[debtId];
+    // La deuda no existe (o no está abierta): la devolución no cuenta.
+    if (deuda === undefined || deuda.status !== "open") continue;
+    // Ya aplicada: no se cuenta dos veces.
+    if (deuda.repayments[repaymentId] !== undefined) continue;
+    const devolucion: PersonalRepayment = {
+      repaymentId,
+      debtId,
+      amountCents,
+      paidAt,
+      note: textoDe(evento.data, "note"),
+      // Con un contacto no hay a quién confirmarla: cuenta al momento.
+      status: "confirmed",
+      createdById: evento.author,
+      createdAt: evento.at,
+      decidedById: evento.author,
+      decidedAt: evento.at,
+    };
+    const conLaDevolucion: PersonalDebt = {
+      ...deuda,
+      repayments: { ...deuda.repayments, [repaymentId]: devolucion },
+    };
+    // La deuda queda **saldada** si ya no queda nada por pagar (como en el
+    // servidor).
+    copia[debtId] = remainingOf(conLaDevolucion) === 0
+      ? { ...conLaDevolucion, status: "settled" }
+      : conLaDevolucion;
+    cambiado = true;
+  }
+  return cambiado ? copia : debts;
+}
+
+/**
+ * Los contactos **borrados** (los sucesos `contact_deleted`).
+ *
+ * El reductor del libro propio borra el contacto, pero **lo rechaza** si el
+ * contacto tiene deudas (y no sabe que una deuda **borrada** ya no cuenta):
+ * con sus reglas, un contacto al que se le borró su deuda no se podría borrar
+ * nunca. Aquí se aplica el borrado (como en el servidor, donde borrada la
+ * deuda el contacto sí se puede borrar).
+ */
+function conLosContactosBorrados(
+  contacts: Record<string, PersonalContact>,
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalContact> {
+  const copia = { ...contacts };
+  let cambiado = false;
+  for (const evento of libro.known()) {
+    if (evento.kind !== "contact_deleted") continue;
+    const contactId = textoDe(evento.data, "contactId");
+    if (contactId === null) continue;
+    const contacto = copia[contactId];
+    // El contacto no existe (o ya estaba borrado): no hay nada que hacer.
+    if (contacto === undefined || contacto.deletedAt !== null) continue;
+    // Con deudas (sin contar las borradas) no se borra: como en el servidor.
+    if (tieneDeudas(debts, contactId)) continue;
+    copia[contactId] = { ...contacto, deletedAt: evento.at };
+    cambiado = true;
+  }
+  return cambiado ? copia : contacts;
+}
+
+/**
+ * Si el contacto aparece en alguna deuda (la que sea): con deudas no se
+ * puede borrar (las deudas se quedan sin su parte).
+ *
+ * Las deudas **borradas** no cuentan: ya no existen.
+ */
+function tieneDeudas(debts: Record<string, PersonalDebt>, contactId: string): boolean {
+  for (const deuda of Object.values(debts)) {
+    if (deuda.counterpartyId === contactId) return true;
+  }
+  return false;
+}
+
+/**
+ * El `paidBy` de la API (quién puso el dinero de verdad): una **persona** de
+ * la casa.
+ *
+ * `null` si no vale: en local el `paidBy` solo puede ser una persona (un
+ * `contactId` no se guarda: los contactos son de L6.2 y no tienen `personId`).
+ */
+function paidByDe(paidBy: PaidBy): { userId: string } | null {
+  if ("userId" in paidBy && typeof paidBy.userId === "string") return { userId: paidBy.userId };
+  return null;
+}
+
+/**
+ * Si quien pregunta es el **acreedor** de la deuda: el que decide las
+ * devoluciones.
+ *
+ * Con un contacto no hay acreedor: nadie puede confirmar una devolución (como
+ * en el servidor, donde el acreedor de una deuda con un contacto es el
+ * contacto).
+ */
+function esAcreedor(deuda: PersonalDebt, personId: string): boolean {
+  // Con un contacto no hay a quién confirmarlo.
+  if (deuda.counterpartyKind !== "user") return false;
+  // La dirección es la del **autor** del suceso: si el que creó la deuda debe
+  // el dinero, el acreedor es la otra parte; si se lo deben, es quien la creó.
+  if (deuda.direction === "i_owe") return deuda.counterpartyId === personId;
+  return deuda.createdById === personId;
+}
+
+/**
+ * La deuda que nace en la casa, como una deuda de la cuenta personal.
+ *
+ * La dirección es la del **deudor** (el que debe el dinero) y el acreedor es
+ * la otra parte: así `debtOut` la invierte sola según quién pregunta.
+ */
+function deudaComoDeudaPersonal(deuda: HouseDebt): PersonalDebt {
+  return {
+    debtId: deuda.debtId,
+    direction: deuda.direction,
+    counterpartyId: deuda.counterpartyId,
+    counterpartyKind: deuda.counterpartyKind,
+    amountCents: deuda.amountCents,
+    note: null,
+    status: deuda.status,
+    // Quien creó la deuda es el deudor (como en el servidor).
+    createdById: deuda.debtorId,
+    createdAt: deuda.createdAt,
+    decidedById: null,
+    decidedAt: null,
+    repayments: {},
+    deletedAt: null,
+  };
+}
+
+/**
+ * Si el día que se devolvió es una fecha ("YYYY-MM-DD").
+ *
+ * Es el mismo patrón que usa `esFechaDePago` de `core/src/local/payments.ts`:
+ * cuatro dígitos, un guion, dos dígitos, un guion, dos dígitos. Que el día
+ * exista lo comprueba el servidor; aquí solo el formato.
+ */
+function esFechaDePago(fecha: string): boolean {
+  return /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha) !== null;
+}
+
+/** El último evento del libro: el que se acaba de escribir. */
+function ultimoEvento(libro: Book): Event[] {
+  const todos = libro.known();
+  return todos.length === 0 ? [] : [todos[todos.length - 1]];
+}
 /** Cuándo se creó la casa: el `at` del evento `house_created`. */
 function creadoEn(libro: Book): number {
-  for (const evento of libro.all()) {
+  for (const evento of libro.known()) {
     if (evento.kind === "house_created") return evento.at;
   }
   return 0;
-}
-
-/** Las versiones de los eventos: el último `seq` de cada autor. */
-function versionesDe(eventos: Event[]): Record<string, number> {
-  const versiones: Record<string, number> = {};
-  for (const evento of eventos) {
-    const actual = versiones[evento.author] ?? 0;
-    if (evento.seq > actual) versiones[evento.author] = evento.seq;
-  }
-  return versiones;
 }
 
 /** El texto de los datos de un evento, o `null` si no es una cadena. */
@@ -1718,6 +4489,27 @@ function textoDe(datos: unknown, campo: string): string | null {
   if (typeof datos !== "object" || datos === null) return null;
   const valor: unknown = Reflect.get(datos, campo);
   return typeof valor === "string" ? valor : null;
+}
+
+/** El número de los datos de un evento, o `null` si no es un número. */
+function numeroDe(datos: unknown, campo: string): number | null {
+  if (typeof datos !== "object" || datos === null) return null;
+  const valor: unknown = Reflect.get(datos, campo);
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
+}
+
+/**
+ * Si el cambio del evento **ya no está** (fue borrado).
+ *
+ * Un gasto, una aportación o un pago borrado no cuentan: ya no existen (y no
+ * se avisa de duplicados de cosas que no están).
+ */
+function estaBorrado(evento: Event, borrados: Set<string>): boolean {
+  for (const campo of ["expenseId", "contributionId", "paymentId"]) {
+    const id = textoDe(evento.data, campo);
+    if (id !== null && borrados.has(id)) return true;
+  }
+  return false;
 }
 
 /** Un id de gasto: un UUID v4 con el aleatorio inyectado. */

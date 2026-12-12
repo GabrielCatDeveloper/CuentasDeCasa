@@ -30,12 +30,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -89,13 +91,20 @@ function casaConGente(): {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   return { ana, bea, carlos, libro, estado: foldHouse(libro) };
 }
 
@@ -108,11 +117,13 @@ function casaDeDos(): {
 } {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  // El nombre de Bea lo firma ella misma (con un `member_profile`).
+  libro.merge([eventoDe(bea, 1, 3, 601, "member_profile", { name: "Bea" }, "d2")]);
   return { ana, bea, libro, estado: foldHouse(libro) };
 }
 
@@ -171,7 +182,7 @@ Deno.test("solo un editor o un admin toca el catalogo", () => {
   const bea = createPerson();
   const carlos = createPerson();
   const dani = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
     [dani.personId]: dani.signingPublicKey,
@@ -969,13 +980,13 @@ Deno.test("el reparto y los responsables salen ordenados por persona", () => {
   const ana = personaConId("p1");
   const bea = personaConId("p2");
   const carlos = personaConId("p3");
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
   const estado = foldHouse(libro);
 
   // El reparto y los responsables van en los eventos en desorden.
@@ -1093,11 +1104,18 @@ Deno.test("el estado vacio del catalogo es nuevo cada vez", () => {
 Deno.test("el reductor devuelve el estado y no muta el de antes", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new LibroConInicial(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const libro = new LibroConInicial(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   const estado = foldHouse(libro);
   libro.merge([
     eventoDe(bea, 1, 4, 1_000, "expense_created", {

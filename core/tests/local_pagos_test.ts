@@ -39,12 +39,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -60,11 +62,13 @@ function eventoDe(
 function casaDeDos(): { ana: Person; carlos: Person; libro: Book } {
   const ana = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 600);
+  // El nombre de Carlos lo firma él mismo (con un `member_profile`).
+  libro.merge([eventoDe(carlos, 1, 3, 601, "member_profile", { name: "Carlos" }, "d2")]);
   return { ana, carlos, libro };
 }
 
@@ -78,13 +82,20 @@ function casaConGente(): {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   return { ana, bea, carlos, libro };
 }
 
@@ -101,13 +112,18 @@ function estados(libro: Book): {
 } {
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   return { casa, cargos, pagos: foldPayments(libro, casa, cargos) };
 }
 
 /** El `code` con el que el libro ha rechazado un evento. */
 function codeDe(libro: Book, evento: Event): string | undefined {
   return libro.rejected.find((rechazo) => rechazo.event.id === evento.id)?.code;
+}
+
+/** El `code` del `noop` de un evento (si lo tuvo: no rechazado, sin efecto). */
+function noopDe(libro: Book, evento: Event): string | undefined {
+  return libro.noops.find((no) => no.event.id === evento.id)?.code;
 }
 
 Deno.test("el pago del bote nace confirmado", () => {
@@ -148,7 +164,7 @@ Deno.test("el pago del bote nace confirmado", () => {
   assertEquals(p1.paidAt, "2026-03-15");
   assertEquals(p1.note, null);
   assertEquals(p1.chargeIds, ["g1:2026-03"]);
-  assertEquals(p1.payers, [{ userId: null, amountCents: 9000 }]);
+  assertEquals(p1.payers, [{ userId: null, amountCents: 9000, paidBy: null }]);
 
   // Lo que ve quien pregunta.
   const vista = paymentOut(p1, casa, cargos);
@@ -186,7 +202,7 @@ Deno.test("el pago del bote nace confirmado", () => {
   assertEquals(marzo.paymentStatus, "confirmed");
 
   // Carlos, que no es tesorero, no puede pagar desde el bote.
-  const deCarlos = eventoDe(carlos, 1, 5, 1_000, "payment_created", {
+  const deCarlos = eventoDe(carlos, 1, 6, 1_000, "payment_created", {
     paymentId: "p2",
     chargeIds: ["g1:2026-02"],
     payers: [{ userId: null, amountCents: 9000 }],
@@ -435,7 +451,7 @@ Deno.test("el tesorero no decide un pago suyo", () => {
   assertEquals(codeDe(libro, propia), "own_needs_other_treasurer");
 
   // Bea sí puede decidirlo.
-  const deBea = eventoDe(bea, 1, 10, 1_400, "payment_confirmed", { paymentId: "p2" });
+  const deBea = eventoDe(bea, 1, 11, 1_400, "payment_confirmed", { paymentId: "p2" });
   libro.merge([deBea]);
   est = estados(libro);
   assertEquals(codeDe(libro, deBea), undefined);
@@ -444,7 +460,7 @@ Deno.test("el tesorero no decide un pago suyo", () => {
 
   // Carlos, que no es tesorera, no puede decidir nada: primero registra un
   // pago de su bolsillo (nace pendiente).
-  const deCarlos = eventoDe(carlos, 1, 11, 1_500, "payment_created", {
+  const deCarlos = eventoDe(carlos, 1, 12, 1_500, "payment_created", {
     paymentId: "p3",
     chargeIds: ["g1:2026-01"],
     payers: [{ userId: carlos.personId, amountCents: 2000 }],
@@ -453,7 +469,7 @@ Deno.test("el tesorero no decide un pago suyo", () => {
   libro.merge([deCarlos]);
   est = estados(libro);
   assertEquals(est.pagos.payments["p3"].status, "pending");
-  const decideDeCarlos = eventoDe(carlos, 2, 12, 1_600, "payment_confirmed", {
+  const decideDeCarlos = eventoDe(carlos, 2, 13, 1_600, "payment_confirmed", {
     paymentId: "p3",
   });
   libro.merge([decideDeCarlos]);
@@ -462,10 +478,10 @@ Deno.test("el tesorero no decide un pago suyo", () => {
   assertEquals(est.pagos.payments["p3"].status, "pending");
 
   // Y un pago ya confirmado no se vuelve a confirmar: el "p2", que confirmó
-  // Bea.
+  // Bea. Volver a decidir lo mismo **no tiene efecto** (L4.11).
   const repetida = libro.append("payment_confirmed", { paymentId: "p2" }, 1_700);
   est = estados(libro);
-  assertEquals(codeDe(libro, repetida), "not_pending");
+  assertEquals(codeDe(libro, repetida), undefined);
   assertEquals(est.pagos.payments["p2"].status, "confirmed");
 });
 
@@ -569,7 +585,7 @@ Deno.test("borrar y rechazar el pago", () => {
   }, 900);
 
   // Carlos, que no lo registró, no puede borrarlo.
-  const deCarlos = eventoDe(carlos, 1, 5, 1_000, "payment_deleted", { paymentId: "p1" });
+  const deCarlos = eventoDe(carlos, 1, 6, 1_000, "payment_deleted", { paymentId: "p1" });
   libro.merge([deCarlos]);
   let est = estados(libro);
   assertEquals(codeDe(libro, deCarlos), "not_creator");
@@ -587,10 +603,12 @@ Deno.test("borrar y rechazar el pago", () => {
   assertEquals(marzo.paymentId, null);
   assertEquals(marzo.paymentStatus, null);
 
-  // Y borrar un pago que no existe no cuenta.
+  // Y borrarlo otra vez (lo mismo hecho dos veces) no tiene efecto (L4.11):
+  // no cuenta y no es un rechazo.
   const deNuevo = libro.append("payment_deleted", { paymentId: "p1" }, 1_200);
   est = estados(libro);
-  assertEquals(codeDe(libro, deNuevo), "payment_not_found");
+  assertEquals(codeDe(libro, deNuevo), undefined);
+  assertEquals(noopDe(libro, deNuevo), "noop");
 
   // Ana registra otro pago y lo rechaza: sus cargos vuelven a quedar sin cubrir.
   libro.append("payment_created", {

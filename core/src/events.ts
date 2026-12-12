@@ -57,6 +57,15 @@ const TEXTOS: Record<HouseEventKind, string> = {
   house_renamed: "",
   invite_revoked: "",
   responsibility_changed: "",
+  // Los `kind` de L5 (el plan de pagos, los ingresos y los porcentajes de la
+  // casa). Los porcentajes no tienen texto: la épica no les da ninguno.
+  payment_plan_created: "{actor} puso un plan de pagos a {persona}",
+  payment_plan_cancelled: "{actor} quitó el plan de pagos de {persona}",
+  income_updated: "{persona} actualizó sus ingresos",
+  house_shares_changed: "",
+  // El nombre que cada persona firma en cada casa: el suceso **no** sale en el
+  // historial (todavía no hay texto para él; lo decide el principal).
+  member_profile: "",
 };
 
 /** Sin actor (lo hizo el servidor, o la persona ya no existe). */

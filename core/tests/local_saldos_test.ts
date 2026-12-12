@@ -5,6 +5,8 @@ import { assertEquals, assertExists } from "@std/assert";
 import {
   Book,
   createPerson,
+  emptyRefundState,
+  emptyReserveState,
   expensesStatus,
   foldBalances,
   foldCharges,
@@ -62,12 +64,14 @@ function eventoDe(
   at: number,
   kind: string,
   data: Record<string, unknown>,
+  dispositivo = "d1",
 ): Event {
   return signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: dispositivo,
       author: persona.personId,
       seq,
       lamport,
@@ -123,7 +127,7 @@ function montarEscena(opciones: Opciones = {}): Escena {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -138,8 +142,15 @@ function montarEscena(opciones: Opciones = {}): Escena {
 
   // La casa y sus miembros.
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
-  libro.append("member_added", { personId: carlos.personId, role: "member", name: "Carlos" }, 700);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
+  libro.append("member_added", { personId: carlos.personId, role: "member" }, 700);
+  // El nombre de cada persona lo firma ella misma (con un `member_profile`).
+  // Van en **otro dispositivo** (`d2`): el `d1` es el de los sucesos que la
+  // persona hace en la casa (y sus `seq` son los de ahí).
+  libro.merge([
+    eventoDe(bea, 1, 4, 601, "member_profile", { name: "Bea" }, "d2"),
+    eventoDe(carlos, 1, 4, 701, "member_profile", { name: "Carlos" }, "d2"),
+  ]);
   // Bea es tesorera también: sin ella, Ana no podría confirmar lo suyo.
   libro.append("member_treasurer_changed", { personId: bea.personId, isTreasurer: true }, 800);
 
@@ -275,16 +286,16 @@ function montarEscena(opciones: Opciones = {}): Escena {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
   return { ana, bea, carlos, libro, casa, cargos, aportaciones, pagos, saldos };
 }
 
 Deno.test("el saldo de la casa cuenta solo lo pagado", () => {
   const escena = montarEscena();
-  const saldo = houseBalance(escena.saldos);
+  const saldo = houseBalance(escena.saldos, emptyReserveState());
 
   // La caja del bote: lo recogido (2 × 10000) menos lo que pagó el bote (el
   // IBI, 60000). Queda negativa y se enseña tal cual.
@@ -360,22 +371,22 @@ Deno.test("el saldo de la casa cuenta solo lo pagado", () => {
 Deno.test("la caja del bote descuenta lo pagado", () => {
   // Sin el pago del IBI: la caja es lo recogido (2 × 10000).
   const sinIbi = montarEscena({ pagoDelIbi: false });
-  assertEquals(houseBalance(sinIbi.saldos).potCents, 20000);
+  assertEquals(houseBalance(sinIbi.saldos, emptyReserveState()).potCents, 20000);
 
   // Con el pago del IBI: la caja baja (y queda negativa).
   const conIbi = montarEscena();
-  assertEquals(houseBalance(conIbi.saldos).potCents, -40000);
+  assertEquals(houseBalance(conIbi.saldos, emptyReserveState()).potCents, -40000);
 
   // Un pago pendiente no baja la caja: solo la bajan los pagos **confirmados**
   // que **salen de la caja**.
   const pendiente = montarEscena({ pagoDelIbi: false, confirmarPagos: false });
-  assertEquals(houseBalance(pendiente.saldos).potCents, 20000);
+  assertEquals(houseBalance(pendiente.saldos, emptyReserveState()).potCents, 20000);
 
   // Y una aportación pendiente tampoco suma: solo las **confirmed**.
   const sinConfirmar = montarEscena({ confirmarAportaciones: false, pagoDelIbi: false });
-  assertEquals(houseBalance(sinConfirmar.saldos).potCents, 0);
+  assertEquals(houseBalance(sinConfirmar.saldos, emptyReserveState()).potCents, 0);
   // Lo pendiente va a su línea, no al saldo: no es dinero de la casa todavía.
-  const carlos = houseBalance(sinConfirmar.saldos).people.find(
+  const carlos = houseBalance(sinConfirmar.saldos, emptyReserveState()).people.find(
     (persona) => persona.userId === sinConfirmar.carlos.personId,
   );
   assertExists(carlos);
@@ -393,11 +404,11 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   // pendiente impide salir, aunque no deba nada.
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   // Bea aporta 10000 al bote y nadie lo confirma.
   libro.merge([
     eventoDe(bea, 1, relojDe(libro) + 1, FEBRERO, "contribution_created", {
@@ -408,11 +419,13 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   ]);
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
-  const linea = houseBalance(saldos).people.find((persona) => persona.userId === bea.personId);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
+  const linea = houseBalance(saldos, emptyReserveState()).people.find((persona) =>
+    persona.userId === bea.personId
+  );
   assertExists(linea);
   assertEquals(linea.balanceCents, 0);
   assertEquals(linea.pendingCents, 10000);
@@ -425,6 +438,7 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   const libroDelBote = new Book(
     LIBRO,
     tesorera.personId,
+    "d1",
     tesorera.signingPublicKey,
     tesorera.signingKey,
     {
@@ -435,7 +449,6 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   libroDelBote.append("member_added", {
     personId: miembro.personId,
     role: "member",
-    name: "Carlos",
   }, 600);
   libroDelBote.append("expense_created", {
     expenseId: "g1",
@@ -459,16 +472,16 @@ Deno.test("la caja del bote descuenta lo pagado", () => {
   const saldosDelBote = (): BalanceState => {
     const casa = foldHouse(libroDelBote);
     const catalogo = foldExpenses(libroDelBote, casa);
-    const cargos = foldCharges(libroDelBote, casa, catalogo, AHORA);
+    const cargos = foldCharges(libroDelBote, casa, catalogo, AHORA, {});
     const aportaciones = foldContributions(libroDelBote, casa);
     const pagos = foldPayments(libroDelBote, casa, cargos);
-    return foldBalances(casa, cargos, aportaciones, pagos);
+    return foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
   };
   // La caja: nadie ha aportado y el pago pendiente no la baja.
-  assertEquals(houseBalance(saldosDelBote()).potCents, 0);
+  assertEquals(houseBalance(saldosDelBote(), emptyReserveState()).potCents, 0);
   // Y cuando el tesorero lo confirma, la caja baja lo que salió de ella.
   libroDelBote.append("payment_confirmed", { paymentId: "p1" }, 3_000);
-  assertEquals(houseBalance(saldosDelBote()).potCents, -1000);
+  assertEquals(houseBalance(saldosDelBote(), emptyReserveState()).potCents, -1000);
 });
 
 Deno.test("el detalle de una persona reparte sus partes", () => {
@@ -663,6 +676,8 @@ Deno.test("el estado de los gastos y el resumen del mes", () => {
     escena.aportaciones,
     escena.pagos,
     "2026-03",
+    escena.casa,
+    emptyRefundState(),
   );
   assertEquals(resumenDeMarzo.period, "2026-03");
   assertEquals(resumenDeMarzo.chargedCents, 8600);
@@ -680,6 +695,8 @@ Deno.test("el estado de los gastos y el resumen del mes", () => {
     escena.aportaciones,
     escena.pagos,
     "2026-01",
+    escena.casa,
+    emptyRefundState(),
   );
   assertEquals(resumenDeEnero.chargedCents, 65600);
   assertEquals(resumenDeEnero.contributedCents, 0);
@@ -695,6 +712,8 @@ Deno.test("el estado de los gastos y el resumen del mes", () => {
     escena.aportaciones,
     escena.pagos,
     "2026-02",
+    escena.casa,
+    emptyRefundState(),
   );
   assertEquals(resumenDeFebrero.contributedCents, 20000);
   // Lo cargado de febrero: el Internet (4000) y los gatos (1600).
@@ -725,6 +744,8 @@ Deno.test("el estado de los gastos y el resumen del mes", () => {
     pendiente.aportaciones,
     pendiente.pagos,
     "2026-03",
+    pendiente.casa,
+    emptyRefundState(),
   );
   // Lo que falta es solo el Internet de marzo: los gatos y la limpieza están
   // comprados, aunque el tesorero todavía no los haya confirmado.
@@ -749,8 +770,9 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
     escena.cargos,
     escena.aportaciones,
     escena.pagos,
+    emptyRefundState(),
   );
-  const saldo = houseBalance(saldos);
+  const saldo = houseBalance(saldos, emptyReserveState());
 
   // Sale en la lista, pero ya no es miembro de la casa.
   const linea = saldo.people.find((persona) => persona.userId === escena.carlos.personId);
@@ -780,7 +802,11 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
         joinedAt: 0,
         isTreasurer: false,
         participates: true,
+        // El modo de excedente (L5.8): el de por defecto.
+        surplus: "carry",
         pendingDemotion: null,
+        // Nadie ha dicho sus ingresos todavía.
+        incomeSealed: null,
       },
     },
   };
@@ -789,8 +815,9 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
     escena.cargos,
     escena.aportaciones,
     escena.pagos,
+    emptyRefundState(),
   );
-  const deDani = houseBalance(saldosConDani).people.find((persona) =>
+  const deDani = houseBalance(saldosConDani, emptyReserveState()).people.find((persona) =>
     persona.userId === dani.personId
   );
   assertExists(deDani);
@@ -803,11 +830,11 @@ Deno.test("quien sale de la casa conserva su saldo", () => {
 Deno.test("los pagos del mismo dia se ordenan por cuando se crearon", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "editor", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "editor" }, 600);
   // Bea es tesorera también: lo de Ana lo tiene que decidir otro (regla 13).
   libro.append("member_treasurer_changed", { personId: bea.personId, isTreasurer: true }, 700);
   libro.append("expense_created", {
@@ -859,10 +886,10 @@ Deno.test("los pagos del mismo dia se ordenan por cuando se crearon", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
 
   // Los dos pagos son del mismo día: los ordena cuándo se crearon (el más
   // reciente primero), no por su id.
@@ -880,11 +907,11 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
   // rechaza (`payer_not_member`), así que no cuenta como pago.
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
   libro.append("expense_created", {
     expenseId: "g1",
     category: "variable",
@@ -902,10 +929,10 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
 
   // El pago no vale: el reductor de los pagos lo rechaza y lo apunta.
   assertEquals(pagos.payments["p1"], undefined);
@@ -933,13 +960,23 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
 
   // El saldo dice lo mismo: el cargo cuenta como comprado y lo que le toca se
   // lo han cargado (la mitad del cargo, que son 2000).
-  const linea = houseBalance(saldos).people.find((persona) => persona.userId === bea.personId);
+  const linea = houseBalance(saldos, emptyReserveState()).people.find((persona) =>
+    persona.userId === bea.personId
+  );
   assertExists(linea);
   assertEquals(linea.chargedCents, 2000);
   assertEquals(linea.balanceCents, 2000);
 
   // Y el resumen del mes tampoco lo da por pendiente.
-  const resumen = monthSummary(saldos, cargos, aportaciones, pagos, "2026-03");
+  const resumen = monthSummary(
+    saldos,
+    cargos,
+    aportaciones,
+    pagos,
+    "2026-03",
+    casa,
+    emptyRefundState(),
+  );
   assertEquals(resumen.chargedCents, 4000);
   assertEquals(resumen.unpaidChargesCents, 0);
 });
@@ -947,11 +984,11 @@ Deno.test("el estado de los gastos y el saldo no se contradicen", () => {
 Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
-  libro.append("member_added", { personId: bea.personId, role: "member", name: "Bea" }, 600);
+  libro.append("member_added", { personId: bea.personId, role: "member" }, 600);
   libro.append("expense_created", {
     expenseId: "g1",
     category: "variable",
@@ -976,10 +1013,10 @@ Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
 
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const aportaciones = foldContributions(libro, casa);
   const pagos = foldPayments(libro, casa, cargos);
-  const saldos = foldBalances(casa, cargos, aportaciones, pagos);
+  const saldos = foldBalances(casa, cargos, aportaciones, pagos, emptyRefundState());
 
   // El segundo pago no vale (el cargo ya lo cubría otro pago), así que el
   // reductor de los pagos lo rechaza y solo se queda el primero.
@@ -1001,7 +1038,9 @@ Deno.test("con dos pagos para el mismo cargo manda el cargo", () => {
 
   // Y el saldo carga el importe del pago que cubre el cargo (3000, la mitad
   // para cada uno).
-  const linea = houseBalance(saldos).people.find((persona) => persona.userId === bea.personId);
+  const linea = houseBalance(saldos, emptyReserveState()).people.find((persona) =>
+    persona.userId === bea.personId
+  );
   assertExists(linea);
   assertEquals(linea.chargedCents, 1500);
   assertEquals(linea.balanceCents, 1500);

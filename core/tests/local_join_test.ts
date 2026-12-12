@@ -13,7 +13,7 @@ import type { Event, HouseState, Person } from "../mod.ts";
 
 /** La casa "h1" de Ana: ella la crea (y queda siendo su admin). */
 function casaDeAna(ana: Person): { libro: Book; estado: HouseState } {
-  const libro = new Book("house:h1", ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book("house:h1", ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa de Ana" }, 1_700_000_000_000);
   return { libro, estado: foldHouse(libro) };
 }
@@ -27,9 +27,16 @@ function libroEnElDispositivoDe(
   ana: Person,
   libroDeAna: Book,
 ): Book {
-  const libro = new Book("house:h1", carlos.personId, carlos.signingPublicKey, carlos.signingKey, {
-    [ana.personId]: ana.signingPublicKey,
-  });
+  const libro = new Book(
+    "house:h1",
+    carlos.personId,
+    "d1",
+    carlos.signingPublicKey,
+    carlos.signingKey,
+    {
+      [ana.personId]: ana.signingPublicKey,
+    },
+  );
   libro.merge(libroDeAna.all());
   return libro;
 }

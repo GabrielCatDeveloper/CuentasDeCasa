@@ -12,10 +12,22 @@
 // se validan y se guardan los pagos.
 // El dinero va en **céntimos enteros** (nunca decimales).
 import { type ExpensePayment, type PaymentStatus } from "../types.ts";
-import { type Book, Rejected } from "./book.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
 import { type ChargeState, type HouseCharge } from "./charges.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
+
+/**
+ * Quién puso el dinero de verdad: una persona de la casa o un **contacto** de
+ * quien paga.
+ *
+ * Es el `PaidBy` de `core/src/types.ts` (`{ userId } | { contactId }`), pero
+ * **sin** el `contactId`: en la casa solo se guardan las **personas**.
+ */
+export interface HousePaidBy {
+  /** El `personId` de quien puso el dinero de verdad. */
+  userId: string;
+}
 
 /** Quién pone qué en un pago: una persona de la casa, o el bote (`userId: null`). */
 export interface HousePayer {
@@ -23,6 +35,17 @@ export interface HousePayer {
   userId: string | null;
   /** Lo que pone. */
   amountCents: number;
+  /**
+   * Quién puso el dinero **de verdad**, si no fue el pagador.
+   *
+   * Es lo que hace nacer una deuda en la cuenta personal («Ana pagó 2000 de
+   * la parte de Carlos» → Carlos debe 2000 a Ana). `null` si el pagador puso
+   * su propio dinero.
+   *
+   * Es **una persona** de la casa (un `contactId` no se guarda: los contactos
+   * son de L6.2 y no tienen `personId`).
+   */
+  paidBy: HousePaidBy | null;
 }
 
 /** Un pago de gastos, tal y como lo ve el estado plegado. */
@@ -57,6 +80,13 @@ export interface HousePayment {
 export interface PaymentState {
   /** Los pagos, por id. */
   payments: Record<string, HousePayment>;
+  /**
+   * Los pagos **borrados**: por id (y cuándo se borraron).
+   *
+   * Hace falta para saber si un borrado es lo mismo hecho dos veces (que no
+   * tiene efecto) o un pago que nunca existió (que es un rechazo).
+   */
+  deleted: Record<string, number>;
 }
 
 /**
@@ -65,7 +95,7 @@ export interface PaymentState {
  * Cada llamada da un estado **nuevo**: el de antes no se toca nunca.
  */
 export function emptyPaymentState(): PaymentState {
-  return { payments: {} };
+  return { payments: {}, deleted: {} };
 }
 
 /**
@@ -114,7 +144,14 @@ export function foldPayments(
         const pagos = { ...estado.payments };
         // El pago existe (eso lo ha comprobado `canEmitPayment`).
         if (paymentId !== null) delete pagos[paymentId];
-        return { ...estado, payments: pagos };
+        return {
+          ...estado,
+          payments: pagos,
+          deleted: paymentId === null ? estado.deleted : {
+            ...estado.deleted,
+            [paymentId]: evento.at,
+          },
+        };
       }
       case "payment_confirmed":
       case "payment_rejected": {
@@ -248,6 +285,11 @@ export function canEmitPayment(
       if (cargos === null) return "charge_not_found";
       // Y ser todos del mismo gasto (o uno suelto).
       if (!sonDelMismoGasto(cargos)) return "charges_mixed";
+      // El `paidBy` de cada pagador (quién puso el dinero de verdad): solo ese
+      // pagador puede ponerlo, y el que lo puso tiene que ser de la casa. Se
+      // mira **antes** que los pagadores: lo que no tiene forma no vale (como
+      // en el servidor, donde el cuerpo se valida antes que el permiso).
+      if (!paidByesValidos(houseState, author, data)) return "validation";
       // Los pagadores: una lista con al menos uno, cada uno de la casa (o el
       // bote) con un importe entero de un céntimo o más, y sin repetirse.
       const pagadores = pagadoresDe(houseState, data);
@@ -274,7 +316,12 @@ export function canEmitPayment(
     case "payment_deleted": {
       if (!esMiembro(houseState, author)) return "not_member";
       const pago = pagoDeLosDatos(data, paymentState);
-      if (pago === null) return "payment_not_found";
+      if (pago === null) {
+        // Borrar lo que ya está borrado no tiene efecto (lo mismo hecho dos
+        // veces). Lo que no existe, sí es un rechazo.
+        if (kind === "payment_deleted" && estaBorrado(paymentState, data)) return NOOP;
+        return "payment_not_found";
+      }
       // Solo quien lo registró puede borrarlo.
       if (pago.createdById !== author) return "not_creator";
       // Y solo mientras está pendiente (regla 12: lo decidido no se toca).
@@ -288,6 +335,12 @@ export function canEmitPayment(
       if (!esTesorero(houseState, author)) return "not_treasurer";
       const pago = pagoDeLosDatos(data, paymentState);
       if (pago === null) return "payment_not_found";
+      // El estado ya es el que quiere el evento: no tiene efecto (lo mismo
+      // hecho dos veces).
+      const quiere = kind === "payment_confirmed" ? "confirmed" : "rejected";
+      if (pago.status === quiere) return NOOP;
+      // Lo decidido en el otro sentido choca: es un rechazo (con el mismo
+      // `code` de antes).
       if (pago.status !== "pending") return "not_pending";
       // Regla 13: lo tuyo lo tiene que decidir otro tesorero.
       if (
@@ -317,6 +370,9 @@ function pagoDe(evento: Event, houseState: HouseState, chargeState: ChargeState)
   if (paidAt === null) throw new Rejected("payment_not_found");
   const cargos = cargosDe(chargeState, evento.data);
   if (cargos === null) throw new Rejected("charge_not_found");
+  // El `paidBy` de los pagadores (quién puso el dinero de verdad): eso ya lo
+  // ha comprobado `canEmitPayment`, pero aquí no se fía nadie.
+  if (!paidByesValidos(houseState, evento.author, evento.data)) throw new Rejected("validation");
   const pagadores = pagadoresDe(houseState, evento.data);
   if (pagadores === null) throw new Rejected("payer_not_member");
   // El gasto del pago: el que dice el evento o, si no dice ninguno, el de sus
@@ -340,6 +396,21 @@ function pagoDe(evento: Event, houseState: HouseState, chargeState: ChargeState)
     decidedById: soloElBote ? evento.author : null,
     decidedAt: soloElBote ? evento.at : null,
   };
+}
+
+/**
+ * Si el pago del evento **ya estaba borrado**.
+ *
+ * Sin el estado de los pagos no se puede saber: entonces no se sabe ninguno.
+ */
+function estaBorrado(
+  paymentState: PaymentState | undefined,
+  data: Record<string, unknown>,
+): boolean {
+  const paymentId = textoDe(data, "paymentId");
+  if (paymentId === null) return false;
+  if (paymentState === undefined) return false;
+  return Object.hasOwn(paymentState.deleted, paymentId);
 }
 
 /**
@@ -428,9 +499,60 @@ function pagadoresDe(houseState: HouseState, data: Record<string, unknown>): Hou
     vistos.add(userId);
     // Quien paga tiene que estar en la casa.
     if (userId !== null && !Object.hasOwn(houseState.members, userId)) return null;
-    pagadores.push({ userId, amountCents });
+    // El `paidBy` del pagador: quién puso el dinero de verdad (si no fue él).
+    const paidBy = paidByDe(entrada);
+    if (paidBy === undefined) return null;
+    pagadores.push({ userId, amountCents, paidBy });
   }
   return pagadores;
+}
+
+/**
+ * El `paidBy` de un pagador: `null` si no lo trae, y `undefined` si no vale.
+ *
+ * Lo que vale es un objeto con un `userId` (un texto): el `contactId` no se
+ * guarda (los contactos son de L6.2 y no tienen `personId`).
+ */
+function paidByDe(entrada: unknown): HousePaidBy | null | undefined {
+  if (typeof entrada !== "object" || entrada === null) return undefined;
+  if (!Object.hasOwn(entrada, "paidBy")) return null;
+  const valor: unknown = Reflect.get(entrada, "paidBy");
+  if (typeof valor !== "object" || valor === null) return undefined;
+  const userId: unknown = Reflect.get(valor, "userId");
+  if (typeof userId !== "string") return undefined;
+  return { userId };
+}
+
+/**
+ * Si los `paidBy` de los pagadores del evento valen.
+ *
+ * - El `paidBy` tiene que ser un objeto con un `userId` (un texto).
+ * - Solo **ese pagador** puede ponerlo: ni el tesorero que registra el pago
+ *   puede ponerlo en su lugar.
+ * - El que puso el dinero de verdad tiene que ser una **persona de la casa**.
+ * - El **bote** no puede tener `paidBy`: no es una persona.
+ */
+function paidByesValidos(
+  houseState: HouseState,
+  author: string,
+  data: Record<string, unknown>,
+): boolean {
+  const lista = listaDe(data, "payers");
+  if (lista === null) return false;
+  for (const entrada of lista) {
+    const paidBy = paidByDe(entrada);
+    // `undefined` es que el `paidBy` no vale (no es un objeto con un `userId`).
+    if (paidBy === undefined) return false;
+    if (paidBy === null) continue;
+    const userId = userIdDe(entrada);
+    // El bote no es una persona: no puede tener `paidBy`.
+    if (userId === null || userId === undefined) return false;
+    // Solo ese pagador puede ponerlo.
+    if (userId !== author) return false;
+    // Y el que puso el dinero de verdad tiene que ser de la casa.
+    if (!Object.hasOwn(houseState.members, paidBy.userId)) return false;
+  }
+  return true;
 }
 
 /** El `userId` de un pagador: un texto, `null` (el bote) o `undefined` si no vale. */

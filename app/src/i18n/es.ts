@@ -71,9 +71,9 @@ export const es = {
   "casa.reparto": "Reparto de los gastos nuevos",
   "casa.reparto.detalle": "Fijos {fijos} · Variables {variables}",
 
-  "reparto.equal": "por porcentajes",
+  "reparto.shares": "por porcentajes",
   "reparto.income": "equitativo",
-  "reparto.equal.opcion": "Por porcentajes",
+  "reparto.shares.opcion": "Por porcentajes",
   "reparto.income.opcion": "Equitativo (por ingresos)",
 
   "rol.admin": "Admin",

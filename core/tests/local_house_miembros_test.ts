@@ -35,6 +35,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -61,7 +62,7 @@ Deno.test("un admin baja a otro admin y la baja se programa a 24 h", () => {
   const bea = createPerson();
 
   // La casa: Ana la crea y Bea entra como admin.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -98,7 +99,7 @@ Deno.test("un admin baja a otro admin y la baja se programa a 24 h", () => {
   assertExists(miembroDe(estado, bea.personId).pendingDemotion);
 
   // Si Ana es la **única** admin, su propia baja no cuenta.
-  const solo = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const solo = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   solo.append("house_created", { name: "Casa" }, 500);
   solo.append(
     "demotion_scheduled",
@@ -117,7 +118,7 @@ Deno.test("el ultimo admin no puede salir", () => {
   const bea = createPerson();
 
   // Ana es la única admin y Bea es member.
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -134,7 +135,7 @@ Deno.test("el ultimo admin no puede salir", () => {
   assertEquals(libro.rejected[1].code, "last_admin");
 
   // Con dos admins, Ana sí puede irse de la casa.
-  const conDos = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const conDos = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   conDos.append("house_created", { name: "Casa" }, 500);
@@ -167,13 +168,27 @@ Deno.test("dos admins incompatibles acaban con el mismo", () => {
   const eventos = [casa, anadida, anaTesorera, beaTesorera];
 
   // El dispositivo de Ana y el de Bea tienen los mismos eventos.
-  const libroDeAna = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
-    [bea.personId]: bea.signingPublicKey,
-  });
+  const libroDeAna = new Book(
+    LIBRO,
+    ana.personId,
+    "d1",
+    ana.signingPublicKey,
+    ana.signingKey,
+    {
+      [bea.personId]: bea.signingPublicKey,
+    },
+  );
   libroDeAna.merge(eventos);
-  const libroDeBea = new Book(LIBRO, bea.personId, bea.signingPublicKey, bea.signingKey, {
-    [ana.personId]: ana.signingPublicKey,
-  });
+  const libroDeBea = new Book(
+    LIBRO,
+    bea.personId,
+    "d1",
+    bea.signingPublicKey,
+    bea.signingKey,
+    {
+      [ana.personId]: ana.signingPublicKey,
+    },
+  );
   libroDeBea.merge(eventos);
 
   const estadoDeAna = foldHouse(libroDeAna);
@@ -194,7 +209,7 @@ Deno.test("dos admins incompatibles acaban con el mismo", () => {
 Deno.test("quien crea la casa es su tesorero y el que entra no", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -211,14 +226,14 @@ Deno.test("quien crea la casa es su tesorero y el que entra no", () => {
   assertEquals(miembroDe(estado, bea.personId).participates, true);
   assertEquals(miembroDe(estado, bea.personId).pendingDemotion, null);
   // Y la casa empieza repartiendo a partes iguales.
-  assertEquals(estado.fixedSplit, "equal");
-  assertEquals(estado.variableSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
+  assertEquals(estado.variableSplit, "shares");
 });
 
 Deno.test("un admin cambia el rol el tesorero y la participacion", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -241,7 +256,7 @@ Deno.test("un admin cambia el rol el tesorero y la participacion", () => {
 Deno.test("un miembro que no es admin no cambia la casa", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -276,7 +291,7 @@ Deno.test("un miembro que no es admin no cambia la casa", () => {
   assertEquals(miembroDe(estado, bea.personId).role, "editor");
   assertEquals(miembroDe(estado, bea.personId).isTreasurer, false);
   assertEquals(miembroDe(estado, bea.personId).participates, true);
-  assertEquals(estado.fixedSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
   assertEquals(estado.name, "Casa");
   assertEquals(libro.rejected.length, 6);
   for (const rechazado of libro.rejected) assertEquals(rechazado.code, "not_admin");
@@ -284,7 +299,7 @@ Deno.test("un miembro que no es admin no cambia la casa", () => {
 
 Deno.test("la casa cambia de nombre y de reparto", () => {
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 500);
   libro.append("house_renamed", { name: "Casa nueva" }, 600);
   // Solo cambia el reparto de los variables: el de los fijos se queda.
@@ -294,7 +309,7 @@ Deno.test("la casa cambia de nombre y de reparto", () => {
 
   const estado = foldHouse(libro);
   assertEquals(estado.name, "Casa nueva");
-  assertEquals(estado.fixedSplit, "equal");
+  assertEquals(estado.fixedSplit, "shares");
   assertEquals(estado.variableSplit, "income");
   assertEquals(libro.rejected.length, 0);
 
@@ -307,7 +322,7 @@ Deno.test("la casa cambia de nombre y de reparto", () => {
 
 Deno.test("cambiar algo de alguien que no esta en la casa no cuenta", () => {
   const ana = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   libro.append("house_created", { name: "Casa" }, 500);
   libro.append("member_role_changed", { personId: "nadie", role: "member" }, 600);
   libro.append("member_treasurer_changed", { personId: "nadie", isTreasurer: true }, 700);
@@ -326,7 +341,7 @@ Deno.test("cambiar algo de alguien que no esta en la casa no cuenta", () => {
 Deno.test("una baja solo se programa a un admin de la casa", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -354,7 +369,7 @@ Deno.test("una baja solo se programa a un admin de la casa", () => {
 Deno.test("cancelar una baja que no hay no cuenta", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -368,15 +383,17 @@ Deno.test("cancelar una baja que no hay no cuenta", () => {
 
   const estado = foldHouse(libro);
   assertEquals(miembroDe(estado, bea.personId).pendingDemotion, null);
-  assertEquals(libro.rejected.length, 2);
+  // Cancelar una baja que no hay no tiene efecto (L4.11): no es un rechazo.
+  assertEquals(libro.noops.length, 1);
+  // Y el que no puede cancelar, sí es un rechazo.
+  assertEquals(libro.rejected.length, 1);
   assertEquals(libro.rejected[0].code, "not_member");
-  assertEquals(libro.rejected[1].code, "not_member");
 });
 
 Deno.test("cancelar una baja es cosa del admin o de la persona", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -399,7 +416,7 @@ Deno.test("cancelar la baja de otro no lo puede hacer un miembro que no es admin
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -433,7 +450,7 @@ Deno.test("cancelar la baja de otro no lo puede hacer un miembro que no es admin
 Deno.test("nadie deshace la baja que decidio la propia persona", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   // Ana crea la casa y mete a Bea como admin.
@@ -474,7 +491,7 @@ Deno.test("nadie deshace la baja que decidio la propia persona", () => {
 Deno.test("la baja que dejaria la casa sin admins se cancela", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -509,7 +526,7 @@ Deno.test("la baja que dejaria la casa sin admins se cancela", () => {
 Deno.test("una baja a removed saca a la persona de la casa", () => {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -549,6 +566,6 @@ Deno.test("la casa vacia es un estado nuevo cada vez", () => {
   assertEquals(uno.members, {});
   assertEquals(uno.epoch, 0);
   assertEquals(uno.pendingInviteId, null);
-  assertEquals(uno.fixedSplit, "equal");
-  assertEquals(uno.variableSplit, "equal");
+  assertEquals(uno.fixedSplit, "shares");
+  assertEquals(uno.variableSplit, "shares");
 });

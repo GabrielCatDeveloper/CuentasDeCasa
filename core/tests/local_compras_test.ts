@@ -52,6 +52,7 @@ function eventoDe(
       v: 1,
       id: crypto.randomUUID(),
       book: LIBRO,
+      device: "d1",
       author: persona.personId,
       seq,
       lamport,
@@ -78,7 +79,7 @@ function casaConGente(): {
   const ana = createPerson();
   const bea = createPerson();
   const carlos = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
     [carlos.personId]: carlos.signingPublicKey,
   });
@@ -95,7 +96,7 @@ function casaConGente(): {
 function casaConCompra(): { ana: Person; bea: Person; libro: Book } {
   const ana = createPerson();
   const bea = createPerson();
-  const libro = new Book(LIBRO, ana.personId, ana.signingPublicKey, ana.signingKey, {
+  const libro = new Book(LIBRO, ana.personId, "d1", ana.signingPublicKey, ana.signingKey, {
     [bea.personId]: bea.signingPublicKey,
   });
   libro.append("house_created", { name: "Casa" }, 500);
@@ -130,7 +131,7 @@ function estados(libro: Book): {
 } {
   const casa = foldHouse(libro);
   const catalogo = foldExpenses(libro, casa);
-  const cargos = foldCharges(libro, casa, catalogo, AHORA);
+  const cargos = foldCharges(libro, casa, catalogo, AHORA, {});
   const pagos = foldPayments(libro, casa, cargos);
   return { casa, cargos, pagos, compras: foldPurchases(libro, casa, cargos, pagos) };
 }
@@ -263,7 +264,7 @@ Deno.test("la compra se reparte como su categoria", () => {
   assertEquals(Object.keys(est.compras.purchases).sort(), ["p1", "p2"]);
 
   // La compra fija: sus partes son los tres de la casa a partes iguales (el
-  // modo por defecto de la casa es "equal").
+  // modo por defecto de la casa es "shares").
   const fija = purchaseOut(est.compras.purchases["p1"], est.casa, est.cargos);
   assertEquals(fija.charge.category, "fixed");
   assertEquals(fija.charge.shares.length, 3);
@@ -396,7 +397,11 @@ Deno.test("los pagadores de la compra suman el importe", () => {
   assertEquals(Object.keys(estJusto.compras.purchases), ["p1"]);
   const compra = estJusto.compras.purchases["p1"];
   assertExists(compra);
-  assertEquals(compra.payment.payers, [{ userId: justo.bea.personId, amountCents: 3000 }]);
+  assertEquals(compra.payment.payers, [{
+    userId: justo.bea.personId,
+    amountCents: 3000,
+    paidBy: null,
+  }]);
   assertEquals(compra.payment.chargeIds, ["suelto:2026-03"]);
 
   // Un pagador repetido: el evento no cuenta.

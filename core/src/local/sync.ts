@@ -7,6 +7,7 @@
 // de los paquetes es cosa del buzón.
 
 import { type PeerChannel } from "./channel.ts";
+import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 
 /** Un mensaje del motor, tal y como viaja por el canal. */
@@ -28,7 +29,7 @@ export interface SyncBook {
   epoch: number;
   /** Los eventos del libro, en orden `(lamport, author, id)`. */
   events: Event[];
-  /** El último `seq` de cada autor. */
+  /** El último `seq` de cada autor y dispositivo: `{ "<autor>/<dispositivo>": seq }`. */
   versions: Record<string, number>;
 }
 
@@ -119,7 +120,7 @@ export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
     if (tipo === "versions" || tipo === "summary") {
       // El resumen es lo mismo que las versiones (solo que va por el buzón):
       // se guarda lo que tiene el otro y se le manda lo que le falta.
-      versionesDelOtro = versionesDe(datos);
+      versionesDelOtro = versionesDelMensaje(datos);
       mandarLoQueFalta();
       return [];
     }
@@ -157,18 +158,17 @@ export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
     const nuevos: Event[] = [];
     for (const evento of eventos) {
       if (!esEvento(evento)) continue;
-      // Un evento que ya se tiene (mismo autor y `seq`) se descarta sin más:
-      // lo mismo puede llegar dos veces (o por dos caminos).
+      // Un evento que ya se tiene (mismo autor, mismo dispositivo y mismo
+      // `seq`) se descarta sin más: lo mismo puede llegar dos veces (o por dos
+      // caminos).
       if (yaEsta(libro.events, evento) || yaEsta(nuevos, evento)) continue;
       nuevos.push(evento);
     }
     if (nuevos.length === 0) return [];
     const ordenados = sortEvents(nuevos);
     libro.events = sortEvents([...libro.events, ...ordenados]);
-    for (const evento of ordenados) {
-      const suyo = libro.versions[evento.author] ?? 0;
-      if (evento.seq > suyo) libro.versions[evento.author] = evento.seq;
-    }
+    // Las versiones: el **último `seq` sin huecos** de cada autor y dispositivo.
+    libro.versions = versionsDe(libro.events);
     return ordenados;
   }
 
@@ -187,25 +187,34 @@ export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
 /**
  * Lo que le falta al otro: los eventos que hay aquí y él no tiene.
  *
- * Un autor que no está en sus versiones no es que lo tenga todo: es que no
- * tiene **nada** de ese autor (y así también le faltan sus eventos).
+ * Un autor o un dispositivo que no está en sus versiones no es que lo tenga
+ * todo: es que no tiene **nada** de ese autor o de ese dispositivo (y así
+ * también le faltan sus eventos).
  */
 function loQueFalta(eventos: Event[], suyas: Record<string, number>): Event[] {
   const faltan: Event[] = [];
   for (const evento of eventos) {
-    const suyo = suyas[evento.author] ?? 0;
+    const suyo = suyas[versionKey(evento)] ?? 0;
     if (evento.seq > suyo) faltan.push(evento);
   }
   return sortEvents(faltan);
 }
 
-/** Si ya se tiene un evento de ese autor con ese `seq`. */
+/**
+ * Si ya se tiene un evento con la misma clave (el mismo autor, el mismo
+ * dispositivo y el mismo `seq`).
+ *
+ * Es la misma regla que en el libro y en el buzón: un evento es el mismo si
+ * su clave coincide.
+ */
 function yaEsta(eventos: Event[], evento: Event): boolean {
-  return eventos.some((otro) => otro.author === evento.author && otro.seq === evento.seq);
+  return eventos.some((otro) => sameEvent(otro, evento));
 }
 
 /** Las versiones de un mensaje `versions` o `summary`, por libro. */
-function versionesDe(datos: Record<string, unknown>): Record<string, Record<string, number>> {
+function versionesDelMensaje(
+  datos: Record<string, unknown>,
+): Record<string, Record<string, number>> {
   const libros = datos.books;
   if (!esObjeto(libros)) return {};
   const versiones: Record<string, Record<string, number>> = {};

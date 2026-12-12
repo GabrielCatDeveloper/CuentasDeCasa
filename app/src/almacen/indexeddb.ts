@@ -4,13 +4,12 @@
 // añaden), las claves van por libro y época, y los pendientes de confirmar no
 // se repiten.
 //
-// Además guarda lo que el núcleo no sabe guardar: qué casas conoce este
-// dispositivo (el `Store` no sabe listar los libros, y el cliente local lleva
-// ese índice solo en memoria).
-import { type Event, sortEvents, type Store, type StoredIdentity } from "@core";
+// Además guarda qué casas conoce este dispositivo, para volver a abrirlas al
+// desbloquear, y el nombre para saludar.
+import { type Event, sortEvents, type Store, type StoredDevice, type StoredIdentity } from "@core";
 
 const NOMBRE = "cuentasdecasa";
-const VERSION = 1;
+const VERSION = 2;
 
 /** Abre (o crea) la base de datos. */
 function abrir(nombre: string): Promise<IDBDatabase> {
@@ -18,12 +17,17 @@ function abrir(nombre: string): Promise<IDBDatabase> {
     const peticion = indexedDB.open(nombre, VERSION);
     peticion.onupgradeneeded = () => {
       const db = peticion.result;
-      // Lo que va de uno en uno: la identidad, los pendientes y las casas.
-      db.createObjectStore("datos");
+      const crear = (tabla: string) => {
+        if (!db.objectStoreNames.contains(tabla)) db.createObjectStore(tabla);
+      };
+      // Lo que va de uno en uno: la identidad, los pendientes, los descartados y las casas.
+      crear("datos");
       // Las claves de los libros, por [libro, época].
-      db.createObjectStore("claves");
+      crear("claves");
       // Los eventos, por libro: el libro entero en un registro.
-      db.createObjectStore("eventos");
+      crear("eventos");
+      // Lo que se sabe de cada dispositivo de un libro, por [libro, dispositivo] (versión 2).
+      crear("dispositivos");
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error);
@@ -36,6 +40,25 @@ function hecho<T>(peticion: IDBRequest<T>): Promise<T> {
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error);
   });
+}
+
+/** Espera a que una transacción acabe bien (o falla con su error). */
+function terminada(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolver, rechazar) => {
+    tx.oncomplete = () => resolver();
+    tx.onerror = () => rechazar(tx.error);
+    tx.onabort = () => rechazar(tx.error ?? new Error("transacción abortada"));
+  });
+}
+
+/** El orden de los bytes (UTF-8): el mismo en todas partes, como el del `MemoryStore`. */
+function porBytes(a: string, b: string): number {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    if (x[i] !== y[i]) return x[i] - y[i];
+  }
+  return x.length - y.length;
 }
 
 export class IndexedDbStore implements Store {
@@ -101,6 +124,53 @@ export class IndexedDbStore implements Store {
 
   async clearEvents(book: string): Promise<void> {
     await hecho(this.tabla("eventos", "readwrite").delete(book));
+  }
+
+  async listBooks(): Promise<string[]> {
+    // Los libros con eventos y los libros con claves: un libro puede estar en uno o en los dos.
+    const [conEventos, conClaves] = await Promise.all([
+      hecho(this.tabla("eventos", "readonly").getAllKeys()),
+      hecho(this.tabla("claves", "readonly").getAllKeys()),
+    ]);
+    const nombres = new Set<string>([
+      ...conEventos.map((k) => k as string),
+      ...conClaves.map((k) => (k as [string, number])[0]),
+    ]);
+    return [...nombres].sort(porBytes);
+  }
+
+  async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {
+    // Todo en una sola transacción: o se guardan los eventos y los pendientes, o nada.
+    const tx = this.db.transaction(["eventos", "datos"], "readwrite");
+    const datos = tx.objectStore("datos");
+    const pendientes = ((await hecho(datos.get("pendientes"))) as string[] | undefined) ?? [];
+    for (const id of pendingAckIds) if (!pendientes.includes(id)) pendientes.push(id);
+    tx.objectStore("eventos").put([...events], book);
+    datos.put(pendientes, "pendientes");
+    await terminada(tx);
+  }
+
+  async saveDeviceState(book: string, device: StoredDevice): Promise<void> {
+    await this.escribir("dispositivos", [book, device.deviceId], {
+      ...device,
+      versions: { ...device.versions },
+    });
+  }
+
+  async loadDeviceStates(book: string): Promise<StoredDevice[]> {
+    // Todos los dispositivos del libro: de [libro, ""] a [libro, "\uffff"].
+    const rango = IDBKeyRange.bound([book, ""], [book, "\uffff"]);
+    return (await hecho(this.tabla("dispositivos", "readonly").getAll(rango))) as StoredDevice[];
+  }
+
+  async saveDismissed(ids: string[]): Promise<void> {
+    const descartados = await this.loadDismissed();
+    for (const id of ids) if (!descartados.includes(id)) descartados.push(id);
+    await this.escribir("datos", "descartados", descartados);
+  }
+
+  async loadDismissed(): Promise<string[]> {
+    return (await this.leer<string[]>("datos", "descartados")) ?? [];
   }
 
   async savePendingAck(ids: string[]): Promise<void> {

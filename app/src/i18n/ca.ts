@@ -70,9 +70,9 @@ export const ca: Catalogo = {
   "casa.reparto": "Repartiment de les despeses noves",
   "casa.reparto.detalle": "Fixes {fijos} · Variables {variables}",
 
-  "reparto.equal": "per percentatges",
+  "reparto.shares": "per percentatges",
   "reparto.income": "equitatiu",
-  "reparto.equal.opcion": "Per percentatges",
+  "reparto.shares.opcion": "Per percentatges",
   "reparto.income.opcion": "Equitatiu (per ingressos)",
 
   "rol.admin": "Admin",

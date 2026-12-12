@@ -177,6 +177,7 @@ function eventoDeAna(ana: Person, book: string): Event {
     v: 1,
     id: "e1",
     book,
+    device: "d1",
     author: ana.personId,
     seq: 1,
     lamport: 1,

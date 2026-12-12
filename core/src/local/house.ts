@@ -9,8 +9,8 @@
 // `at` del evento y el `now` de la consulta.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
-import { type SplitMode } from "../types.ts";
-import { type Book, Rejected } from "./book.ts";
+import { type SplitMode, type SurplusMode } from "../types.ts";
+import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type SealedBox, sealForPerson } from "./sealedbox.ts";
 
@@ -23,7 +23,12 @@ export interface HouseMember {
   personId: string;
   /** Su rol en la casa. */
   role: HouseRole;
-  /** Su nombre (si lo trajo el evento). */
+  /**
+   * Su nombre: el del **último `member_profile`** que firmó esa persona.
+   *
+   * `null` si todavía no ha llegado ninguno (el nombre de una persona lo
+   * firma ella misma, en cada casa).
+   */
   name: string | null;
   /** Su clave pública de firma (Ed25519), en base64url sin relleno (si la trajo). */
   signingPublicKey: string | null;
@@ -35,6 +40,22 @@ export interface HouseMember {
   isTreasurer: boolean;
   /** Si participa en el reparto de la casa. */
   participates: boolean;
+  /**
+   * Su modo de excedente: qué quiere hacer con lo que le sobra.
+   *
+   * `"carry"`: que se lo compensen el mes siguiente. `"refund"`: que se lo
+   * devuelvan del bote. Es de **cada persona** (lo elige ella).
+   */
+  surplus: SurplusMode;
+  /**
+   * Los ingresos de la persona, **cifrados** con la clave de la casa.
+   *
+   * Van cifrados porque la app de cualquier dispositivo tiene que poder
+   * calcular el reparto por ingresos: pero **nadie** los ve (ni los admins).
+   * El valor es el sobre, en base64url; `null` si la persona no ha dicho los
+   * suyos.
+   */
+  incomeSealed: string | null;
   /**
    * La baja de admin **programada**, si la hay: a qué rol baja y desde cuándo.
    *
@@ -56,6 +77,13 @@ export interface HouseMember {
 
 /** El estado de una casa, tal y como sale de plegar su libro. */
 export interface HouseState {
+  /**
+   * El id de la casa.
+   *
+   * Sale del nombre de su libro (`house:<houseId>`): lo necesitan las deudas
+   * que nacen en la casa (su `origin` lleva el id de la casa).
+   */
+  houseId: string;
   /** El nombre de la casa (si algún evento lo trajo). */
   name: string | null;
   /** Quién creó la casa (su `personId`), o `null` si no hay evento `house_created`. */
@@ -67,15 +95,22 @@ export interface HouseState {
   /** La **invitación** pendiente más reciente: su id, o `null`. */
   pendingInviteId: string | null;
   /**
-   * El modo de reparto de los gastos **fijos** de la casa: `"equal"` o
+   * El modo de reparto de los gastos **fijos** de la casa: `"shares"` o
    * `"income"`.
    */
   fixedSplit: SplitMode;
   /**
-   * El modo de reparto de los gastos **variables** de la casa: `"equal"` o
+   * El modo de reparto de los gastos **variables** de la casa: `"shares"` o
    * `"income"`.
    */
   variableSplit: SplitMode;
+  /**
+   * Si la casa está en modo «cada uno ve solo lo suyo».
+   *
+   * Con él, el `LocalClient` de cada persona devuelve **solo lo suyo** (sus
+   * cargos, sus pagos y su saldo) y la caja del bote, **también a los admins**.
+   */
+  ownOnly: boolean;
 }
 
 /** Los treinta días de la rotación de la clave, en milisegundos. */
@@ -97,13 +132,16 @@ const CLAVE = 32;
  */
 export function emptyHouseState(): HouseState {
   return {
+    houseId: "",
     name: null,
     createdBy: null,
     members: {},
     epoch: 0,
     pendingInviteId: null,
-    fixedSplit: "equal",
-    variableSplit: "equal",
+    fixedSplit: "shares",
+    variableSplit: "shares",
+    // Una casa nueva no esconde nada: la opción sale apagada.
+    ownOnly: false,
   };
 }
 
@@ -118,15 +156,26 @@ export function foldHouse(book: Book): HouseState {
   // la de «todavía no hay clave» (la casa es nueva) y una rotación siempre
   // significa que ya hay clave.
   let huboRotacion = false;
+  /**
+   * Las personas que han estado en la casa (aunque ya no estén).
+   *
+   * Sirve para distinguir «se va de una casa en la que nunca estuvo» (que es
+   * un rechazo) de «se va otra vez de una casa de la que ya se fue» (que no
+   * tiene efecto: lo mismo hecho dos veces).
+   */
+  const hanEstado = new Set<string>();
   const reductor = (estado: HouseState, evento: Event): HouseState => {
     switch (evento.kind) {
       case "house_created": {
         // Solo la **primera** cuenta: quien crea la casa es su admin (como en
         // el servidor) y una casa no se crea dos veces.
         if (estado.createdBy !== null) throw new Rejected("not_creator");
+        hanEstado.add(evento.author);
         const creador: HouseMember = {
           personId: evento.author,
           role: "admin",
+          // El nombre de la persona lo firma ella misma (con su
+          // `member_profile`): aquí todavía no hay ninguno.
           name: null,
           signingPublicKey: null,
           encryptionPublicKey: null,
@@ -134,7 +183,11 @@ export function foldHouse(book: Book): HouseState {
           // En el servidor, quien crea la casa es su tesorero.
           isTreasurer: true,
           participates: true,
+          // El modo de excedente de por defecto: que se lo compensen.
+          surplus: "carry",
           pendingDemotion: null,
+          // Nadie ha dicho sus ingresos todavía.
+          incomeSealed: null,
         };
         return {
           ...estado,
@@ -150,15 +203,30 @@ export function foldHouse(book: Book): HouseState {
         // buena una invitación).
         const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
         if (permiso !== true) throw new Rejected(permiso);
+        const persona = personaDe(evento.data);
+        if (persona !== null) hanEstado.add(persona);
         return conMiembro(estado, evento);
       }
       case "member_removed":
       case "member_left": {
-        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
-        if (permiso !== true) throw new Rejected(permiso);
         const persona = personaDe(evento.data);
         if (persona === null) throw new Rejected("not_member");
-        if (!Object.hasOwn(estado.members, persona)) return estado;
+        // Quien ya no está en la casa pero **estuvo** en ella: el cambio no
+        // tiene efecto (lo mismo hecho dos veces: salir dos veces, o salir
+        // después de que le quiten). Sin esto, `canEmit` lo rechazaría con
+        // `not_member`, que no es lo que pasó: la persona sí estuvo.
+        if (
+          evento.kind === "member_left" &&
+          !Object.hasOwn(estado.members, evento.author) &&
+          hanEstado.has(evento.author)
+        ) {
+          throw new Rejected(NOOP);
+        }
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        // La persona ya no está en la casa: el cambio no tiene efecto (lo
+        // mismo hecho dos veces).
+        if (!Object.hasOwn(estado.members, persona)) throw new Rejected(NOOP);
         const miembros = { ...estado.members };
         delete miembros[persona];
         return { ...estado, members: miembros };
@@ -181,6 +249,8 @@ export function foldHouse(book: Book): HouseState {
         if (permiso !== true) throw new Rejected(permiso);
         const inviteId = textoDe(evento.data, "inviteId");
         if (inviteId === null) return estado;
+        // Esa invitación ya es la pendiente: el cambio no tiene efecto.
+        if (estado.pendingInviteId === inviteId) throw new Rejected(NOOP);
         return { ...estado, pendingInviteId: inviteId };
       }
       case "invite_revoked": {
@@ -200,10 +270,16 @@ export function foldHouse(book: Book): HouseState {
         if (persona === null) throw new Rejected("not_member");
         const miembro: HouseMember | undefined = estado.members[persona];
         if (miembro === undefined) throw new Rejected("not_member");
+        const signing = textoDe(evento.data, "signingPublicKey");
+        const encryption = textoDe(evento.data, "encryptionPublicKey");
+        // Las claves ya eran esas: el cambio no tiene efecto.
+        if (miembro.signingPublicKey === signing && miembro.encryptionPublicKey === encryption) {
+          throw new Rejected(NOOP);
+        }
         const cambiado: HouseMember = {
           ...miembro,
-          signingPublicKey: textoDe(evento.data, "signingPublicKey"),
-          encryptionPublicKey: textoDe(evento.data, "encryptionPublicKey"),
+          signingPublicKey: signing,
+          encryptionPublicKey: encryption,
         };
         return { ...estado, members: { ...estado.members, [persona]: cambiado } };
       }
@@ -219,6 +295,9 @@ export function foldHouse(book: Book): HouseState {
         // Un rol que no es de los tres no cambia nada: no hay a quién
         // degradar por error.
         if (rol === null) return estado;
+        // El rol ya era ese: el cambio no tiene efecto (lo mismo hecho dos
+        // veces).
+        if (miembro.role === rol) throw new Rejected(NOOP);
         return {
           ...estado,
           members: { ...estado.members, [persona]: { ...miembro, role: rol } },
@@ -234,6 +313,8 @@ export function foldHouse(book: Book): HouseState {
         if (miembro === undefined) throw new Rejected("not_member");
         const tesorera = booleanoDe(evento.data, "isTreasurer");
         if (tesorera === null) return estado;
+        // Ya era tesorera (o no lo era): el cambio no tiene efecto.
+        if (miembro.isTreasurer === tesorera) throw new Rejected(NOOP);
         return {
           ...estado,
           members: { ...estado.members, [persona]: { ...miembro, isTreasurer: tesorera } },
@@ -249,9 +330,49 @@ export function foldHouse(book: Book): HouseState {
         if (miembro === undefined) throw new Rejected("not_member");
         const participa = booleanoDe(evento.data, "participates");
         if (participa === null) return estado;
+        // Ya participaba (o no): el cambio no tiene efecto.
+        if (miembro.participates === participa) throw new Rejected(NOOP);
         return {
           ...estado,
           members: { ...estado.members, [persona]: { ...miembro, participates: participa } },
+        };
+      }
+      case "member_surplus_changed": {
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        // El modo de excedente es de cada persona: solo ella cambia el suyo
+        // (en el servidor, la ruta es la de "quien llama": `PUT
+        // /houses/:houseId/me/surplus`).
+        if (persona !== evento.author) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        const mode = surplusDe(evento.data, "mode");
+        if (mode === null) throw new Rejected("validation");
+        // El modo ya era ese: el cambio no tiene efecto (lo mismo hecho dos
+        // veces).
+        if (miembro.surplus === mode) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, surplus: mode } },
+        };
+      }
+      case "member_profile": {
+        // Cada persona firma **su** nombre en la casa: si el autor no es
+        // miembro, el suceso no cuenta (nadie pone el nombre de otro).
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const yo: HouseMember | undefined = estado.members[evento.author];
+        if (yo === undefined) throw new Rejected("not_member");
+        // El nombre tiene que valer: de 1 a 60 caracteres y sin espacios de
+        // sobra al principio ni al final.
+        const nombre = textoDe(evento.data, "name");
+        if (nombre === null || !nombreValido(nombre)) throw new Rejected("invalid_name");
+        // El nombre ya es ese: el cambio no tiene efecto (lo mismo hecho dos
+        // veces: dos dispositivos de la misma persona firmándolo a la vez).
+        if (yo.name === nombre) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [evento.author]: { ...yo, name: nombre } },
         };
       }
       case "house_renamed": {
@@ -260,6 +381,8 @@ export function foldHouse(book: Book): HouseState {
         if (permiso !== true) throw new Rejected(permiso);
         const nombre = textoDe(evento.data, "name");
         if (nombre === null) return estado;
+        // El nombre ya era ese: el cambio no tiene efecto.
+        if (estado.name === nombre) throw new Rejected(NOOP);
         return { ...estado, name: nombre };
       }
       case "house_split_changed": {
@@ -269,10 +392,45 @@ export function foldHouse(book: Book): HouseState {
         // Solo se cambian los modos que vienen: un modo que no vale no se aplica.
         const fijo = modoDe(evento.data, "fixedSplit");
         const variable = modoDe(evento.data, "variableSplit");
+        // Los modos ya eran esos: el cambio no tiene efecto.
+        if (
+          (fijo === null || fijo === estado.fixedSplit) &&
+          (variable === null || variable === estado.variableSplit)
+        ) {
+          throw new Rejected(NOOP);
+        }
         return {
           ...estado,
           fixedSplit: fijo ?? estado.fixedSplit,
           variableSplit: variable ?? estado.variableSplit,
+        };
+      }
+      case "house_own_only_changed": {
+        // Solo un admin cambia la opción de la casa.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const ownOnly = booleanoDe(evento.data, "ownOnly");
+        // La opción tiene que ser un booleano: si no, no cambia nada.
+        if (ownOnly === null) throw new Rejected("validation");
+        // La opción ya era esa: el cambio no tiene efecto.
+        if (estado.ownOnly === ownOnly) throw new Rejected(NOOP);
+        return { ...estado, ownOnly };
+      }
+      case "income_updated": {
+        // Los ingresos son de cada persona: solo ella pone los suyos.
+        const persona = personaDe(evento.data);
+        if (persona === null) throw new Rejected("not_member");
+        if (persona !== evento.author) throw new Rejected("not_member");
+        const miembro: HouseMember | undefined = estado.members[persona];
+        if (miembro === undefined) throw new Rejected("not_member");
+        // El sobre no se puede comprobar aquí (va cifrado): solo se guarda.
+        const sealed = textoDe(evento.data, "sealed");
+        if (sealed === null) throw new Rejected("validation");
+        // Los ingresos ya son esos: el cambio no tiene efecto.
+        if (miembro.incomeSealed === sealed) throw new Rejected(NOOP);
+        return {
+          ...estado,
+          members: { ...estado.members, [persona]: { ...miembro, incomeSealed: sealed } },
         };
       }
       case "demotion_scheduled": {
@@ -290,6 +448,10 @@ export function foldHouse(book: Book): HouseState {
         if (esLaUnicaAdmin(estado, persona)) throw new Rejected("last_admin");
         const to = bajaDe(evento.data);
         if (to === null) return estado;
+        // Ya había una baja programada a ese rol: el cambio no tiene efecto.
+        if (miembro.pendingDemotion !== null && miembro.pendingDemotion.to === to) {
+          throw new Rejected(NOOP);
+        }
         const effectiveAt = numeroDe(evento.data, "effectiveAt");
         if (effectiveAt === null) return estado;
         // La persona **sigue** con su rol: la baja se aplica al vencer.
@@ -316,9 +478,9 @@ export function foldHouse(book: Book): HouseState {
         const persona = personaDe(evento.data);
         if (persona === null) throw new Rejected("not_member");
         const miembro: HouseMember | undefined = estado.members[persona];
-        if (miembro === undefined || miembro.pendingDemotion === null) {
-          throw new Rejected("not_member");
-        }
+        if (miembro === undefined) throw new Rejected("not_member");
+        // No hay ninguna baja pendiente: el cambio no tiene efecto.
+        if (miembro.pendingDemotion === null) throw new Rejected(NOOP);
         // Si la baja la decidió la propia persona, solo ella puede cancelarla:
         // nadie deshace una decisión que no es suya.
         if (miembro.pendingDemotion.requestedBy === persona && evento.author !== persona) {
@@ -338,8 +500,18 @@ export function foldHouse(book: Book): HouseState {
         throw new Rejected("unknown_kind");
     }
   };
-  const estado = book.fold(reductor, emptyHouseState());
+  const estado = book.fold(reductor, { ...emptyHouseState(), houseId: houseIdDe(book.name) });
   return huboRotacion ? { ...estado, epoch: Math.max(estado.epoch, 1) } : estado;
+}
+
+/**
+ * El id de la casa del nombre de su libro (`house:<houseId>`).
+ *
+ * El libro de una casa siempre se llama así (`houseBookName`): si el nombre no
+ * es de una casa, no hay id.
+ */
+function houseIdDe(nombre: string): string {
+  return nombre.startsWith("house:") ? nombre.slice("house:".length) : "";
 }
 
 /**
@@ -387,15 +559,34 @@ export function canEmit(
       // La casa necesita al menos un admin: el único no se puede ir.
       return esLaUnicaAdmin(state, persona) ? "last_admin" : true;
     }
+    case "member_surplus_changed": {
+      const persona = personaDe(data);
+      if (persona === null) return "not_member";
+      // El modo de excedente es de cada persona: solo ella cambia el suyo.
+      return author === persona ? true : "not_member";
+    }
     case "member_role_changed":
     case "member_treasurer_changed":
     case "member_participation_changed":
     case "house_split_changed":
     case "house_renamed":
+    case "house_own_only_changed":
     case "demotion_scheduled":
       // Los cambios de la casa (el rol, el tesorero, la participación, el
-      // reparto y el nombre) y las bajas las decide un admin.
+      // reparto, el nombre y la opción de «cada uno ve solo lo suyo») y las
+      // bajas los decide un admin.
       return esAdmin(state, author) ? true : "not_admin";
+    case "income_updated": {
+      const persona = personaDe(data);
+      if (persona === null) return "not_member";
+      // Los ingresos son de cada persona: solo ella pone los suyos.
+      return author === persona ? true : "not_member";
+    }
+    case "member_profile": {
+      // Cada persona firma **su** nombre: solo si es miembro de la casa (el
+      // nombre es del autor: nunca de otro).
+      return Object.hasOwn(state.members, author) ? true : "not_member";
+    }
     case "demotion_cancelled": {
       const persona = personaDe(data);
       if (persona === null) return "not_member";
@@ -423,6 +614,17 @@ export function canEmit(
  */
 export function demotionDate(at: number): number {
   return at + DEMOTION_HORAS * 60 * 60 * 1000;
+}
+
+/**
+ * Si un **nombre de persona** vale: de 1 a 60 caracteres y sin espacios de
+ * sobra al principio ni al final.
+ *
+ * Es la regla del suceso `member_profile` (el nombre que cada persona firma
+ * en cada casa): un nombre que no vale no cuenta.
+ */
+export function nombreValido(nombre: string): boolean {
+  return nombre.length >= 1 && nombre.length <= 60 && nombre.trim() === nombre;
 }
 
 /**
@@ -517,25 +719,50 @@ export function sealHouseKeyFor(key: Uint8Array, member: HouseMember): SealedBox
  */
 function conMiembro(estado: HouseState, evento: Event): HouseState {
   const persona = personaDe(evento.data);
-  // Sin `personId` no se puede añadir a nadie, y alguien que ya está en la
-  // casa no se añade otra vez.
+  // Sin `personId` no se puede añadir a nadie.
   if (persona === null) throw new Rejected("not_member");
-  if (Object.hasOwn(estado.members, persona)) throw new Rejected("not_member");
+  const existente = estado.members[persona];
+  if (existente !== undefined) {
+    // Alguien que **ya está** en la casa: si el cambio es **el mismo** (las
+    // mismas claves), no tiene efecto (lo mismo hecho dos veces: dos
+    // dispositivos que añaden a la misma persona sin verse). Lo que **choca**
+    // (unas claves distintas) sigue siendo un rechazo: un cambio de claves es
+    // `person_rekeyed`.
+    if (mismasClaves(existente, evento)) throw new Rejected(NOOP);
+    throw new Rejected("not_member");
+  }
   const miembro: HouseMember = {
     personId: persona,
     // En el servidor, el rol que se da al añadir es el que viene y, si no
     // viene ninguno, `member`.
     role: rolDe(evento.data) ?? "member",
-    name: textoDe(evento.data, "name"),
+    // El nombre **no** viene con el miembro: lo firma la persona en la casa
+    // (con su `member_profile`).
+    name: null,
     signingPublicKey: textoDe(evento.data, "signingPublicKey"),
     encryptionPublicKey: textoDe(evento.data, "encryptionPublicKey"),
     joinedAt: evento.at,
     // Quien entra no es la tesorera, pero sí participa en el reparto.
     isTreasurer: false,
     participates: true,
+    // El modo de excedente de por defecto: que se lo compensen.
+    surplus: "carry",
     pendingDemotion: null,
+    // Nadie ha dicho sus ingresos todavía.
+    incomeSealed: null,
   };
   return { ...estado, members: { ...estado.members, [persona]: miembro } };
+}
+
+/**
+ * Si el evento trae **las mismas claves** que ya tiene el miembro.
+ *
+ * Es lo que decide si repetir «añadir a alguien» es lo mismo hecho dos veces
+ * (y entonces no tiene efecto) o si choca (y entonces es un rechazo).
+ */
+function mismasClaves(miembro: HouseMember, evento: Event): boolean {
+  return miembro.signingPublicKey === textoDe(evento.data, "signingPublicKey") &&
+    miembro.encryptionPublicKey === textoDe(evento.data, "encryptionPublicKey");
 }
 
 /** Si la persona es admin de la casa. */
@@ -599,7 +826,19 @@ function numeroDe(data: Record<string, unknown>, campo: string): number | null {
 /** El modo de reparto de los datos de un evento, o `null` si no vale. */
 function modoDe(data: Record<string, unknown>, campo: string): SplitMode | null {
   const valor: unknown = Reflect.get(data, campo);
-  if (valor === "equal" || valor === "income") return valor;
+  if (valor === "shares" || valor === "income") return valor;
+  return null;
+}
+
+/**
+ * El modo de excedente de los datos de un evento, o `null` si no vale.
+ *
+ * Va aparte de `modoDe`: el modo de excedente (`"carry"` o `"refund"`) no es un
+ * modo de reparto.
+ */
+function surplusDe(data: Record<string, unknown>, campo: string): SurplusMode | null {
+  const valor: unknown = Reflect.get(data, campo);
+  if (valor === "carry" || valor === "refund") return valor;
   return null;
 }
 

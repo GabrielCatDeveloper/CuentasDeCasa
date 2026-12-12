@@ -369,7 +369,8 @@ function pagadoresDe(houseState: HouseState, data: Record<string, unknown>): Hou
     vistos.add(userId);
     // Quien paga tiene que estar en la casa.
     if (userId !== null && !Object.hasOwn(houseState.members, userId)) return null;
-    pagadores.push({ userId, amountCents });
+    // La compra no lleva `paidBy` (el del pago es de L6.5).
+    pagadores.push({ userId, amountCents, paidBy: null });
   }
   return pagadores;
 }
@@ -409,10 +410,10 @@ function repartoUnido(
  * El modo de reparto de la casa para una categoría: los fijos y los variables
  * usan el de su categoría; los asignados llevan sus propios pesos.
  */
-function modoDe(houseState: HouseState, category: ChargeCategory): "equal" | "income" {
+function modoDe(houseState: HouseState, category: ChargeCategory): "income" | "shares" {
   if (category === "fixed") return houseState.fixedSplit;
   if (category === "variable") return houseState.variableSplit;
-  return "equal";
+  return "shares";
 }
 
 /**

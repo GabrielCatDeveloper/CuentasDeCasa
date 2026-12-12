@@ -113,6 +113,7 @@ function evento(id: string, book: string, lamport: number): Event {
     id,
     book,
     author: "a1",
+    device: "d1",
     seq: 1,
     lamport,
     at: 1700000000000,

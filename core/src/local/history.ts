@@ -19,6 +19,14 @@ import { type ExpenseState, foldExpenses } from "./expenses.ts";
 import { foldHouse, type HouseState } from "./house.ts";
 
 /**
+ * El nombre de una persona que todavía **no ha firmado** su nombre en la casa.
+ *
+ * Es lo que dice el texto del suceso en lugar de su nombre (como en el
+ * servidor, donde el suceso lo hizo el servidor).
+ */
+const SIN_NOMBRE = "Alguien";
+
+/**
  * El historial de una casa: sus **eventos válidos**, del más nuevo al más
  * antiguo.
  *
@@ -55,6 +63,9 @@ export function history(
   // `fold` los vuelve a llenar, así que se guardan para dejar el libro como
   // estaba (los rechazos son para depurar).
   const rechazosDeQuienLlama = deps.book.rejected.slice();
+  // Los `noop` (los cambios que no tuvieron efecto) también: van aparte de
+  // los rechazos, pero tampoco cuentan.
+  const noopsDeQuienLlama = deps.book.noops.slice();
 
   // Los eventos que **no cuentan**: los que el reductor de la casa o el del
   // catálogo de gastos rechazaron **con un motivo**. Los dos reductores
@@ -65,19 +76,26 @@ export function history(
   // El reductor de la casa: el que dice qué sucesos de la casa valen.
   const estadoDeLaCasa = foldHouse(deps.book);
   anota(noCuentan, deps.book.rejected);
+  // Los `noop` de la casa tampoco cuentan: no cambiaron nada. (Cada plegado
+  // vacía los `noop` del libro, así que hay que apuntarlos en cada uno.)
+  anota(noCuentan, deps.book.noops);
   // El reductor del catálogo de gastos (necesita el estado de la casa).
   foldExpenses(deps.book, estadoDeLaCasa);
   anota(noCuentan, deps.book.rejected);
+  anota(noCuentan, deps.book.noops);
 
   // Los rechazos del libro son los que había: el plegado de aquí no borra los
   // de quien llama.
   deps.book.rejected.length = 0;
   deps.book.rejected.push(...rechazosDeQuienLlama);
+  deps.book.noops.length = 0;
+  deps.book.noops.push(...noopsDeQuienLlama);
 
   // Los sucesos: los del libro (del más antiguo al más nuevo) del revés (del
-  // más nuevo al más antiguo) y sin los que no cuentan.
+  // más nuevo al más antiguo) y sin los que no cuentan. Los que esperan a que
+  // se llene un hueco todavía no cuentan: no salen.
   const events: HouseEvent[] = [];
-  for (const evento of deps.book.all().reverse()) {
+  for (const evento of deps.book.known().reverse()) {
     if (noCuentan.has(evento.id)) continue;
     events.push(sucesoDe(evento, deps.state ?? null));
   }
@@ -110,7 +128,7 @@ function sucesoDe(evento: Event, estado: HouseState | null): HouseEvent {
     // `HouseEventKind`).
     kind: evento.kind as HouseEventKind,
     actor: actorDe(evento.author, estado),
-    data: datosDe(evento.data),
+    data: datosDe(evento.data, evento, estado),
     createdAt: new Date(evento.at).toISOString(),
   };
 }
@@ -123,7 +141,7 @@ function sucesoDe(evento: Event, estado: HouseState | null): HouseEvent {
  */
 function actorDe(autor: string, estado: HouseState | null): HouseEventActor | null {
   if (estado === null) {
-    return { userId: autor, username: "", name: "" };
+    return { userId: autor, username: "", name: SIN_NOMBRE };
   }
   const miembro = estado.members[autor];
   // El autor no es de la casa (o ya se fue de la casa): el actor es `null`
@@ -133,7 +151,9 @@ function actorDe(autor: string, estado: HouseState | null): HouseEventActor | nu
     userId: miembro.personId,
     // En local no hay nombre de usuario: la persona es su id.
     username: "",
-    name: miembro.name ?? "",
+    // El nombre que tiene la persona **ahora** en la casa: si todavía no ha
+    // firmado su nombre, el texto dice «Alguien».
+    name: nombreDeLaPersona(autor, estado),
   };
 }
 
@@ -141,8 +161,13 @@ function actorDe(autor: string, estado: HouseState | null): HouseEventActor | nu
  * Los datos del suceso: los del evento, **solo** los que el `HouseEvent`
  * admite y cada uno con su tipo (si el del evento no es del tipo esperado, no
  * se copia).
+ *
+ * Los sucesos que hablan de **una persona** llevan su nombre: el que tiene
+ * **ahora** en el estado de la casa (en local el nombre llega con el
+ * `member_profile` de cada persona, no con el suceso). Si todavía no ha
+ * firmado su nombre, el nombre es «Alguien».
  */
-function datosDe(datos: unknown): HouseEvent["data"] {
+function datosDe(datos: unknown, evento: Event, estado: HouseState | null): HouseEvent["data"] {
   const copia: HouseEvent["data"] = {};
   // El nombre: el del evento (el que no lo trae, no lo trae: nada se inventa).
   const nombre = textoDe(datos, "name");
@@ -181,7 +206,59 @@ function datosDe(datos: unknown): HouseEvent["data"] {
   if (newName !== undefined) copia.newName = newName;
   const target = targetDe(datos);
   if (target !== undefined) copia.target = target;
+  // Los sucesos que hablan de una persona: su nombre sale del **estado** de
+  // la casa (el que tiene ahora), no del suceso.
+  const persona = personaDelSuceso(evento);
+  if (persona !== null) copia.name = nombreDeLaPersona(persona, estado);
   return copia;
+}
+
+/**
+ * El nombre de la persona de un suceso: el que tiene **ahora** en el estado de
+ * la casa y, si todavía no ha llegado ninguno, «Alguien».
+ */
+function nombreDeLaPersona(persona: string, estado: HouseState | null): string {
+  const nombre = estado === null ? null : estado.members[persona]?.name ?? null;
+  return nombre ?? SIN_NOMBRE;
+}
+
+/**
+ * Los sucesos que hablan de **una persona**: de dónde sale su id.
+ *
+ * Los que no están aquí no hablan de ninguna persona (o la llevan en otro
+ * sitio: su texto no usa «{persona}»).
+ */
+const PERSONA_EN: Record<string, "personId" | "userId"> = {
+  member_added: "personId",
+  member_joined: "personId",
+  member_removed: "personId",
+  member_left: "personId",
+  demotion_scheduled: "personId",
+  demotion_cancelled: "personId",
+  member_role_changed: "personId",
+  member_treasurer_changed: "personId",
+  member_participation_changed: "personId",
+  member_surplus_changed: "personId",
+  responsibility_changed: "personId",
+  income_updated: "personId",
+  person_rekeyed: "personId",
+  contribution_created: "userId",
+  payment_plan_created: "userId",
+  payment_plan_cancelled: "userId",
+  refund_created: "userId",
+};
+
+/**
+ * La persona de la que habla un suceso, o `null` si el suceso no habla de
+ * ninguna.
+ *
+ * Los sucesos que hablan de una persona la llevan en sus datos (`personId` o
+ * `userId`, según el suceso).
+ */
+function personaDelSuceso(evento: Event): string | null {
+  const campo = PERSONA_EN[evento.kind];
+  if (campo === undefined) return null;
+  return textoDe(evento.data, campo) ?? null;
 }
 
 /**

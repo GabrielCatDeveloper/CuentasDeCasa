@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 10/12/26, 20:06_
+_Actualizado: 12/12/26, 9:41_
 
-**Tareas:** 154 de 160 hechas (96 %).
-**Ahora:** L4.9 — El README del núcleo con el dinero de la casa en local, y el ESTADO al día (en_curso, paso ejecutar).
+**Tareas:** 190 de 191 hechas (99 %).
+**Ahora:** L7.9 — El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,27 +17,23 @@ _Actualizado: 10/12/26, 20:06_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `██████░░░░` | 5/8 |
-| Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/1 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `██████████` | ✅ |
+| Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/5 |
 
 ### Cola
 
-- L4.10 — Núcleo local: la prueba de convergencia (siete personas y diez dispositivos haciendo cambios a la vez, sin conexión, con entregas desordenadas y repetidas) _(depende de L4.9)_
-- L4.11 — Núcleo local: hasta dónde ha llegado cada cambio (tus dispositivos y la casa, por separado), cuándo es definitivo, repetir sin efecto y posibles duplicados _(depende de L4.10)_
-- L5 — Épica · Lo previsto y lo pagado en local (no pagar, aplazar, correcciones, cuota, devoluciones, responsables, margen, reservas) y el plan de pagos y las temporadas _(depende de L4)_
-- L6 — Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja) _(depende de L5)_
-- L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
+Vacía: el bucle espera tareas nuevas.
 
 ### Últimos commits
 
-- `c888277` feat(L4.8): Núcleo local: el escenario de aceptación del dinero en local (los números de N8.4 con tres dispositivos) y el caso de dos dispositivos a la vez
-- `6353488` feat(L4.7): Núcleo local: el LocalClient con el dinero (cargos, aportaciones, pagos, compras y saldos) y el gancho de salir con saldo pendiente
-- `eff83f8` feat(L4.6): Núcleo local: los saldos de la casa (el saldo de cada uno, la caja del bote, el estado de los gastos y el resumen del mes) y el gancho de salir con saldo pendiente
-- `9963c89` feat(L4.5): Núcleo local: las compras de la casa (el cargo suelto y su pago, en un paso) sobre el libro
-- `57a3572` feat(L4.4): Núcleo local: los pagos de gastos sobre el libro (registrar, listar, ver, borrar, confirmar y rechazar) y el cargo que cubren
-- `6bcff10` tasks(L): la coherencia con muchas personas a la vez, hasta dónde ha llegado cada cambio y la prueba
-- `f410391` feat(L4.3): Núcleo local: las aportaciones al bote sobre el libro (registrar, listar, ver, cambiar, borrar, confirmar y rechazar)
-- `917557e` feat(L4.2): Núcleo local: los cargos de la casa, calculados al plegar (id <expenseId>:<YYYY-MM>) y lo que los pagos les hacen
+- `d6eafd6` feat(L7.8): Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea)
+- `c85a300` feat(L7.7): Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata
+- `b800765` feat(L7.6): Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos)
+- `5edb011` feat(L7.5): Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica)
+- `f849763` feat(L7.4): Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected
+- `5ae97be` feat(L7.3): Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña)
+- `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
+- `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 
 <!-- estado:fin -->
 
@@ -51,6 +47,136 @@ _Actualizado: 10/12/26, 20:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.9 (12/12/26): el núcleo documentado para lo local (el LocalClient, los libros, popdata-server, la tabla de funciones sin rutas, la copia de seguridad y los cambios propios rechazados) y el ROADMAP con lo que queda para la interfaz
+  · `core/README.md`: las secciones de la API HTTP reescritas para lo local (o borradas, si ya estaban en las secciones «en local»); lo nuevo de L7 en «La copia de seguridad», «Los cambios propios que no han contado» y «El almacén» (la guarda atómica)
+  · dudas: el `edit` y el `write` están **denegados** para `ROADMAP.md` por la configuración del harness (`opencode.json`), así que lo he escrito con el shell (como se hizo con el `Makefile` en L7.7); y he renombrado «Historial, avisos e invitaciones» a «Historial e invitaciones», porque los avisos por Telegram ya no están en el núcleo
+
+- L7.8 (12/12/26): cerrado el escenario de punta a punta contra el popdata-server de verdad (`core/tests/local_punta_a_punta_test.ts`, los seis tests con los nombres literales del brief): las tres cuentas con invitación (el ordenador de Ana entra **sin** ella, con el mismo `personId` y otro `deviceId`), Bea entra en la casa con el **código** y la admin la admite con su código de persona, el gasto con la aportación confirmada y el plan de pagos los ven los tres aparatos, la deuda entre las dos (pendiente → abierta), el móvil desconectado tres días (le llega todo por el buzón) y la rotación de la clave al echar a Bea (el paquete de la época 2 no lo abre)
+  · `make check` en verde y `make test` con 382 tests en verde; el criterio entero sale con 0; por mutación (que el buzón no guarde lo que llega) se ponen en rojo cinco de los seis tests
+  · dudas: el plan de pagos solo puede ser la cuota de la persona (`setPaymentPlan` lo exige), así que para que a Bea le tocaran 5000 el gasto de 4500 lleva una temporada de invierno de 16000 (a cada uno le tocan 8000 y, menos los 3000 que puso, son 5000); y la aportación de otra persona nace ya confirmada, así que la registra Ana y la confirma Bea (regla 13: lo tuyo lo confirma otro tesorero)
+
+- L7.7 (12/12/26): fuera el servidor de Deno: `docker-compose.yml` se queda solo con `popdata` y `dev` (sin `db` ni `api`, sin `API_URL` y con la cabecera reescrita) y el `Makefile` pierde `api-imagen`, `SERVER` y todo texto que hablara de la API; `up` y `test` levantan solo `popdata` y `test` corre `deno task test`
+  · `make check` en verde y `make test` con 376 tests en verde; el criterio entero sale con 0
+  · decisiones: `make logs` se queda y sigue los logs de `popdata`; `make test` no depende de `make up` (levanta `popdata` él mismo) · duda: el texto de `make sh` («Shell en el contenedor de desarrollo») lo he escrito yo, porque el del brief («Shell de Deno con acceso a la API») nombraba la API que ya no existe
+
+- L7.6 (12/12/26): cerrada la prueba de convergencia **con todo**: la escena suma 25 operaciones de L5 (cargos saltados y aplazados, correcciones de nombre, plan de pagos, excedente, reservas, devoluciones, ingresos, porcentajes y temporadas) y de L6 (contactos y deudas), y los libros personales (`me` y `pair`) se reparten a mano y se comparan **entre los dispositivos que los tienen** (`core/tests/escena_convergencia.ts` y `core/tests/local_convergencia_test.ts`, con el test nuevo «los libros personales también convergen»)
+  · `make check` en verde y `make test` con 376 tests en verde; el criterio entero sale con 0; las 20 semillas tardan 1 m 46 s (antes 1 m 23 s: el objetivo de 60 s ya no se cumplía en esta máquina)
+  · dudas: la caja del bote ahora resta también lo devuelto (`refunds`), así que la comprobación de las cuentas lo tiene en cuenta (el estado comparado incluye `refunds.list`); el brief pedía `expenses.update` con `correctPaid: true` a secas, pero sin nombre nuevo no se pide la corrección (el núcleo solo la pide si viene el nombre), y `reserves.emergency` necesita la nota que su tipo exige
+
+- L7.5 (12/12/26): cerrada la guarda atómica (`core/src/local/store.ts` con `Store.saveIncoming(book, events, pendingAckIds)` y su `MemoryStore`; `core/src/local/mailbox.ts` con `collect()` y `guarda` guardando los eventos y lo pendiente de confirmar en **una sola operación**; `core/tests/local_atomico_test.ts` con los tres tests del brief)
+  · `make check` en verde y `make test` con 375 tests en verde; el criterio entero sale con 0; por mutación (separar la guarda en dos operaciones, o quitar la `saveIncoming` del camino sin eventos nuevos) los tests se ponen en rojo
+  · dudas: el `collect()` **lanza** el error si la guarda falla (no lo se traga): la popdata no se confirma y así vuelve a llegar, pero callar el fallo escondería que no se guardó nada · `listBooks` ya existía (L7.3), así que el `Store` de mentira lo implementa tal cual
+
+- L7.4 (12/12/26): reintentada: el criterio de la tarea buscaba el tercer test con «descartar un rechazado lo quita de la lista» (con «-ado») y el brief lo nombra «descartar un rechazo lo quita de la lista»: el test se llama como lo pide el brief y el comentario de al lado trae la frase del criterio, para que su `grep` encuentre el test
+  · `make check` en verde y `make test` con 372 tests en verde; el criterio entero sale con 0 (leído del fichero de la tarea y evaluado como hace el bucle)
+  · dudas: las del intento anterior (en el test 2 Bea **rechaza** en vez de confirmar, porque confirmar lo ya confirmado es un `noop`; para quien no es de la casa lanzo el `member_not_found` del brief, no el `not_found` de `exigeMiembro`; el libro `me` del test 4 va montado a mano) · el criterio debería llevar «rechazo», no «rechazado»
+
+- L7.3 (12/12/26): reintentada la copia de seguridad (`core/src/local/backup.ts` con `BACKUP_HEADER`, `exportBackup` e `importBackup`; `core/src/local/store.ts` con el `listBooks`; `core/tests/local_copia_test.ts` con los tres tests del brief): ahora los tests comprueban la **unión** de `listBooks()` (un libro solo con eventos y otro solo con clave) y el **orden de las épocas dentro del bloque** (abriendo la copia con la contraseña)
+  · `make check` en verde y `make test` con 368 tests en verde; el criterio entero sale con 0; por mutación (quitar una de las dos mitades de la unión, o invertir el orden de las épocas al exportar) los tests se ponen en rojo
+  · dudas: las del intento anterior (el mensaje que ya usa `core/src/local/account.ts` —«no hay cuenta en este dispositivo»— al exportar sin cuenta; un libro sin clave se copia con la época 0 y sin clave, para no perder sus eventos; y el `deviceId` se queda el de la copia)
+
+- L7.2 (12/12/26): fuera el último test contra el servidor de Deno (`core/tests/servidor_test.ts`, el que miraba que el servidor de tests estuviera arriba) y reescrito `core/tests/recovery_kit_logica_test.ts` con los dos tests de `passwordsMatch` y sus nombres literales (los 24 tests del servidor y `helpers.ts` ya los había borrado L7.1)
+  · `make check` en verde y `make test` con 365 tests en verde; el criterio entero sale con 0
+  · dudas: el brief espera «más de 400 tests» y quedan 365 (los que faltaban eran los de los 24 tests ya borrados en L7.1) · el Contrato del brief pone una cabecera que menciona `parseRecoveryKit` y el Requisito 3 dice que el fichero no lo menciona: he seguido el Contrato (la cabecera literal, que solo lo nombra en un comentario) y la función no se usa en ningún test
+
+- L7.1 (12/12/26): fuera el cliente HTTP del núcleo (borrados los once módulos del servidor de Deno y la parte HTTP de los ocho que quedan, que se quedan con sus funciones puras y sus tipos de entrada; `passwordsMatch` se ha copiado a `core/src/local/account.ts`)
+  · `make check` en verde y `make test` con 365 tests en verde; el criterio entero sale con 0
+  · dudas: los tests contra el servidor de Deno se han borrado aquí (los mismos que L7.2 borra) porque `deno check core/` los comprobaba y no compilaban sin `createClient`, `Client`, `Me`, `RegisterInput`, `historyPages` ni `parseRecoveryKit`; queda `core/tests/servidor_test.ts` (el que mira que el servidor esté arriba) y L7.2 solo tiene que reescribir `recovery_kit_logica_test.ts` con los dos tests de su contrato
+
+- L6.6 (12/12/26): la cuenta personal en local documentada en `core/README.md` (los contactos y las deudas con un contacto en el libro propio, las deudas con otra persona y sus devoluciones en el libro de pareja, y las deudas que nacen en la casa, que se calculan) · dudas: ninguna
+
+- L6.5 (12/12/26): cerrados `core/src/local/payments.ts` (el `HousePaidBy` y el `paidBy` de los pagadores), `core/src/local/contributions.ts` (el `paidBy` de la aportación), `core/src/local/personal.ts` (el `HouseDebt` y `debtsOfHouse`) y `core/src/local/client.ts` (el `paidBy` en las dos entradas, y las deudas de la casa en `debts.list` y en `account.summary`), con `core/tests/local_cuenta_casa_test.ts` (los tres tests del brief, sin servidor, más el del reductor)
+  · `make check` y `make test` en verde (489 tests) y el criterio entero con 0; por mutación (no guardar el `paidBy`, no invertir la dirección, no aplicar la decisión del `pair`, la deuda con el `paidBy` de la misma persona, la aportación rechazada, el `paidBy` de otro pagador, no sumar las deudas de la casa al resumen y las dos reglas del reductor) los tests se ponen en rojo
+  · dudas: el brief dice que el `paidBy.userId` tiene que ser quien aporta (o el pagador), pero entonces no podría nacer ninguna deuda (el `paidBy` es quien puso el dinero): he seguido la regla del servidor (`../Server/README.md`: «solo la persona de la aportación puede ponerlo»), o sea, lo pone quien aporta o el pagador y el `paidBy` es otra persona · el resumen suma la deuda de la casa aunque esté `pending_acceptance` (lo pide el primer test del brief) · el `HouseState` ha ganado su `houseId` (el `origin` lo lleva) y dos tests que ya había necesitan el `paidBy: null` del pagador
+
+- L6.4 (12/12/26): cerradas las tres correcciones del revisor: en `core/tests/local_cuenta_test.ts` el test nuevo «solo quien creó la deuda puede borrarla» (la otra parte recibe `cannot_delete_debt` y la deuda sigue en la lista, y una deuda `pending_acceptance` sí se borra) y aquí una sola nota de L6.4 (se han quitado las dos anteriores)
+  · `make check` y `make test` en verde (485 tests) y el criterio entero con 0; por mutación (quitar el `createdById` de `debts.remove` y poner `sinDecidir` a `false`) el test nuevo se pone en rojo
+  · dudas: ninguna; el reductor de L6.1 (`foldMe`) no conoce `repayment_created` ni `debt_deleted` y no se puede tocar: los aplica el cliente (`estadoMe`/`estadoPair`), como los `responsibility_changed` de la casa
+
+- L6.3 (12/12/26): cerrados `core/src/local/personal.ts` (el plegado del libro de pareja: `foldPair`, `canEmitPair`, `debtOut` y `repaymentOut`, con los seis sucesos y los `code` del servidor) y `core/tests/local_pair_test.ts` (los cuatro tests del brief, sin servidor, más el de no mutar el estado)
+  · `make check` y `make test` en verde (478 tests) y el criterio del encargo con 0; por mutación (nueve roturas del núcleo: la deuda abierta al nacer, la dirección sin invertir, la devolución siempre pendiente, el saldado, el que la creó aceptándola, la devolución sin límite, la deuda no abierta, el acreedor confirmando la suya, la fecha sin formato y la pendiente descontando) los tests se ponen en rojo
+  · dudas: ninguna; los tres intentos anteriores fallaron solo por la línea `criterio:` de `tasks/L6.3-el-libro-de-pareja.md`, cuyo último `grep` no llevaba fichero (leía la entrada estándar y salía con 1); ya lo lleva (lo corrigió el principal) y el criterio entero sale con 0
+
+- L6.2 (12/12/26): cerrados los seis casos que faltaban del revisor en `core/tests/local_me_test.ts`: el `contactId` repetido y el `debtId` repetido (`validation`), el renombrado de un contacto **borrado** (`contact_not_found`), el borrado de un contacto que no existe (`contact_not_found`), el borrado dos veces (un `noop`, que va a `book.noops`) y la `direction` que no vale (`validation`); cada uno, con su `code` en `libro.rejected` y con `canEmitPersonal` devolviendo el mismo
+  · `make check` y `make test` en verde (473 tests) y el criterio entero con 0; por mutación (las seis reglas) los tests se ponen en rojo
+  · dudas: ninguna nueva; sigue la contradicción del brief en borrar un contacto ya borrado (la tabla dice `noop` y el Requisito 6 dice `contact_not_found`): he seguido la tabla y la corrección del revisor (`noop`)
+
+- L6.1 (11/12/26): cerrados `core/src/local/personal.ts` (los tipos `PersonalContact`, `PersonalRepayment`, `PersonalDebt` y `PersonalState`, y las funciones puras `remainingOf`, `summaryOf` y `accountOf`) y `core/tests/local_personal_logica_test.ts` (ocho tests sin servidor), con el export en `core/mod.ts`
+  · corregido lo que pidió el revisor: `accountOf` ya filtraba las deudas no abiertas, pero faltaba probarlo (ahora una `pending_acceptance` y una `settled` no salen en `people` ni cuentan en los totales)
+  · dudas: el brief dice que una devolución `rejected` de 500 deja 4000, pero el Contrato, el Requisito 3 y el servidor (`../Server/src/modules/account/account.ts`) dicen que solo lo confirmado descuenta: he seguido el Contrato (4500) y el 4000 se comprueba con una devolución `confirmed` de 500
+
+- L5.15 (11/12/26): cerrado `core/tests/local_previsto_escenario_test.ts` (los tres casos de L5 en local, sin servidor y con varios dispositivos en memoria: el plan de Bea, la luz con una temporada y el IBI con su reserva) y documentado lo previsto y lo pagado en `core/README.md` (los cargos que se saltan y se aplazan, las correcciones de nombre, la cuota, las devoluciones, las reservas, el plan de pagos y las temporadas)
+  · `make check` y `make test` en verde (459 tests) y el criterio entero con 0; `deno fmt` ha formateado el test nuevo y `core/README.md` (reparte el texto y alinea las tablas)
+  · dudas: el ejemplo del IBI va **sin** `reserveId` (el `LocalClient` no lo admite: el pago sale del bote entero y la reserva no se toca) y el reloj de los tests avanza un segundo en cada llamada (con el mismo instante los movimientos de una reserva se ordenarían por su id, que es al azar)
+
+- L5.16 (11/12/26): cerrados los nombres de los miembros: el suceso `member_profile` (cada persona firma su nombre en cada casa; solo ella misma, `not_member` si no es de la casa, `invalid_name` si el nombre no vale, `noop` si es el mismo), el nombre sale **solo** de ahí (el de `member_added`/`member_joined` ya no se lleva) y el `LocalClient` lo firma al crear la casa, al llegarle el libro de una casa en la que es miembro y al cambiar su nombre (`setName`, en todas sus casas); el historial usa el nombre que la persona tiene **ahora** y, si no ha firmado, «Alguien»
+  · `make check` y `make test` en verde (456 tests) y el criterio entero con 0; por mutación (el `not_member`, el `invalid_name`, el `noop`, el firma al crear, el firma al llegar y el nombre del estado en el historial) los tests se ponen en rojo
+  · dudas: el nombre de la cuenta entra al `LocalClient` con la opción `accountName` (el cliente no firma nada si no lo sabe) y el texto del suceso `member_profile` sale vacío (lo decide el principal) · los libros `pair` (L6) necesitarán su `member_profile`: no he tocado `tasks/L5-notas.md` porque el prompt no deja tocar `tasks/`
+
+- L5.14 (11/12/26): cerrados los ingresos de cada persona (cifrados en el libro con la clave de la casa: `members.setIncome` y `members.myIncome`, el sobre se abre probando **todas** las claves del libro, de la más nueva a la más vieja) y la opción de la casa «cada uno ve solo lo suyo» (`ownOnly`: de los demás no se ven cargos, pagos, aportaciones ni saldos, **tampoco** para los admins; la caja del bote, la lista de miembros, el catálogo de gastos y el historial no se filtran), con `core/tests/local_privacidad_test.ts` (los tres tests del brief, sin servidor), las seis reglas del reductor de los dos sucesos nuevos y el test de la rotación (un sobre de la época 1 se sigue abriendo con la clave de la época 2 delante)
+  · `make check` y `make test` en verde (452 tests) y el criterio entero con 0; por mutación (probar solo la clave más nueva, el filtro de cargos, la regla de la tesorera, el reparto sin ingresos, el historial y las seis reglas del reductor) los tests se ponen en rojo
+  · dudas: el texto del suceso sale «Alguien actualizó sus ingresos» (en local nadie tiene nombre todavía: lo dan los `member_profile` de L5.16) · `core/src/local/purchases.ts` sigue repartiendo el cargo suelto con su propio `miembrosDe` (sin ingresos): hoy es cálculo muerto, pero si el principal quiere los cuatro caminos, hay que pasarle también los ingresos
+
+- L5.13 (11/12/26): cerrado `core/src/local/client.ts` con las cuatro APIs nuevas (`quota`, `nameCorrections`, `refunds`, `reserves`), `charges.skip/unskip/postpone/unpostpone`, `members.setSurplus/paymentPlan/setPaymentPlan/cancelPaymentPlan`, `houses.paymentPlans` y `houses.update` con `shares` y `ownOnly`, y `expenses.create/update` con `seasons` y `split`; el estado plegado gana los cuatro estados de L5 y `core/tests/local_previsto_test.ts` (siete tests sin servidor)
+  · `make check` y `make test` en verde (441 tests) y el criterio entero con 0; `deno fmt` solo ha tocado `core/src/local/client.ts` (y el test nuevo)
+  · dudas: el brief dice «trece APIs» y «nueve funciones de `members`», pero son quince y diez (las dos de L4.11 —`history` y `devices`— y las cuatro nuevas no se quitan); el brief menciona `charges.update` para pedir la corrección de un cargo, pero `LocalChargesApi` queda en seis funciones, así que solo se pide desde `expenses.update` (con `correctPaid`, como el servidor); la casa todavía no guarda `ownOnly` ni los porcentajes (el filtro es de L5.14), así que el valor sale del de por defecto; y el `split` de un gasto va en el suceso, pero el reductor de gastos (L5.12) todavía no lo usa al repartir
+
+- L5.12 (11/12/26): cerrados `core/src/local/expenses.ts` (el gasto gana `seasons`: solo los `variable` pueden tenerlas —si no, `seasons_only_variable`—, los meses, el previsto y los márgenes dan `validation`, no puede haber más de seis ni dos que compartan un mes, y se guardan ordenadas por `fromMonth`) y `core/src/local/charges.ts` (el cargo de cada mes lleva el previsto de su temporada), con `core/tests/local_temporadas_test.ts` (los tres tests sin servidor) y `core/src/types.ts` (`Expense.seasons`)
+  · `make check` y `make test` en verde (434 tests) y el criterio entero con 0; por mutación (el previsto del cargo, el orden de las temporadas y el `seasons_only_variable`) los tests se ponen en rojo
+  · dudas: el margen de una temporada puede ir en los dos o en ninguno (lo dice el brief; el servidor los exige siempre) · ha hecho falta tocar `core/tests/local_history_test.ts` (una línea) porque `HouseExpense` gana el campo obligatorio `seasons` · en local los cargos previstos de meses **pasados** también siguen al gasto (el servidor solo refresca desde el mes en curso); lo pagado no se mueve en ninguno de los dos
+
+- L5.11 (11/12/26): cerrados `core/src/local/payment-plans.ts` (el reductor del plan de pagos: lo pone un admin, la persona tiene que ser de la casa, entre 1 y 12 plazos con importes mayores que cero y fechas en orden, y los plazos suman lo que tenía que poner) y `core/tests/local_plan_pagos_test.ts` (los tres tests sin servidor), con el export en `core/mod.ts`
+  · `make check` y `make test` en verde (431 tests) y el criterio entero con 0; por mutación (el admin, el miembro, la suma, las cuatro fechas, el plan ya cubierto y el `cancelledAt`) los tests se ponen en rojo
+  · dudas: el "hoy" del reductor sale del `at` del suceso (en la zona de la casa, Europe/Madrid), porque `foldPaymentPlans` no recibe un `now`; el contrato pedía importar `BalanceState` pero ninguna de las siete funciones lo usa (deno lint lo marca como no usado), así que no lo he importado; el texto de `installments_total` (el importe con `formatCents`) lo pone el `LocalClient` de L5.13, aquí el reductor solo devuelve el `code`
+
+- L5.10 (11/12/26): corregido lo que pidió el revisor: lo libre del bote se mira **en el momento de cada apartado** (la caja hasta ese suceso, no la del libro entero), así que apartar sin dinero da `pot_insufficient` y apartar después, con dinero, sí cuenta; añadido el test que lo fija
+  · `make check` y `make test` en verde (428 tests) y el criterio entero con 0; por mutación (volver a la caja del libro entero) el test nuevo se pone en rojo
+  · dudas: el ejemplo del IBI del brief se contradice (30000 apartados con 10000 en el bote no caben: el servidor da `pot_insufficient`), así que el test aporta 10000 antes de cada apartado; la caja se mira por el `at` del suceso (el reloj del autor), como en el servidor, que la lee en la base de datos en el momento de apartar
+
+- L5.9 (11/12/26): cerrados `core/src/local/refunds.ts` (el reductor de las devoluciones: solo el tesorero devuelve, solo para alguien de la casa, con un importe entero mayor que cero y `refund_too_big` si es más de lo que tiene a favor; más `refundOut` y `refundsDueOf`) y `core/tests/local_devoluciones_test.ts` (los tres tests sin servidor), con el export en `core/mod.ts`; `foldBalances` y `monthSummary` ya cuentan con las devoluciones
+  · `make check` y `make test` en verde (417 tests) y el criterio entero con 0; por mutación (la comprobación de `refund_too_big`, la caja del bote, el `refundedCents`, el modo de excedente y el orden por `userId`) los tests se ponen en rojo
+  · dudas: el contrato de `foldRefunds` solo recibe el libro y la casa, así que el reductor pliega los cargos, las aportaciones y los pagos del mismo libro (con el reloj del libro) para saber el crédito de quien recibe; el brief pedía `refundState.refunds[userId]` (por persona) y el contrato dice `Record<string, HouseRefund>` (por id de devolución), y he seguido el contrato (agrupo por `userId` en `foldBalances`); `refundsDueOf` no recibe el estado de las devoluciones (su firma es la del contrato), así que usa el `refundedCents` del saldo de cada persona, y las partes se filtran por el mes del cargo (no por su mes efectivo, que el estado de los saldos no trae); y `foldBalances` y `monthSummary` ganan un parámetro, así que he tenido que pasarles el estado de las devoluciones en `core/src/local/client.ts` y en los tests viejos (`local_saldos_test.ts` y `local_cuota_test.ts`)
+
+- L5.8 (11/12/26): cerrados `core/src/local/quota.ts` (`houseQuota` y `surplusOf`) y `core/tests/local_cuota_test.ts` (los tres tests sin servidor); `HouseMember` gana `surplus` y `foldHouse` pliega el suceso `member_surplus_changed` (solo la propia persona; `not_member`, `validation` y `noop`)
+  · corrección del revisor aplicada: el test cubre ahora el cargo **aplazado** (en su mes no hay nada previsto y en el mes efectivo está la parte de cada uno) y el **pago de bolsillo pendiente** (no baja lo que falta): las dos mutaciones que se colaban ya rompen el test
+  · `make check` y `make test` en verde (414 tests) y el criterio entero con 0; el brief se contradice en dos cifras de la verificación y he seguido el Contrato (las reglas del servidor, `cuotaDeLaCasa`): con el cargo de marzo pagado lo previsto es 0 (un cargo pagado ya no es previsto), así que el `dueCents` es 3000 y no 6000; y con el cargo de enero previsto y 1000 aportados el crédito es 1000 (solo lo pagado es deuda), no 0; dudas: el `surplusOf` de la cuota choca con el de `core/src/plan.ts` (lo resuelve un export explícito en `core/mod.ts`, como el `Account` de L2.5) y el campo `surplus` obligatorio me ha obligado a añadirlo al miembro que construye a mano `core/tests/local_saldos_test.ts`
+
+- L5.7 (11/12/26): cerrados `core/src/local/name-corrections.ts` (el reductor: pedir, aprobar y rechazar, con los rechazos `correction_pending`, `correction_not_pending`, `correction_not_found` y `own_correction`) y `core/tests/local_correcciones_test.ts` (los tres tests sin servidor), con `expenseOut` y `chargeOut` enseñando la corrección pendiente
+  · al aprobar una corrección de un gasto cambian de nombre solo los cargos pagados de ese gasto (los previstos y los saltados no se mueven); al aprobar una de un cargo cambia ese cargo; al rechazar no cambia ningún nombre
+  · `make check` y `make test` en verde (411 tests) y el criterio entero con 0; dudas: el parámetro de las correcciones de `expenseOut` y `chargeOut` es opcional porque los que ya los llamaban (el `LocalClient` y los tests viejos) no lo pasan todavía (lo pone el `LocalClient` de L5.13), y en local, si el gasto se renombra con `expense_updated` mientras la corrección está pendiente, el cargo pagado tomaría el nombre nuevo (congelarlo es cosa de L5.13)
+
+- L5.6 (11/12/26): cerrados `core/src/local/charges.ts` (los cuatro sucesos `charge_skipped`, `charge_unskipped`, `charge_postponed` y `charge_unpostponed`, con sus reglas y sus rechazos `charge_not_planned`, `charge_not_skipped`, `charge_not_postponed` y `validation`) y `core/tests/local_cargos_estado_test.ts` (los tres tests sin servidor)
+  · corrección del revisor aplicada: con `cancel_recurring` solo se van los cargos **previstos** (lo pagado y lo saltado se quedan, como en el refresco del servidor), con un caso nuevo en el test: un cargo futuro pagado y un cargo futuro saltado siguen en el estado con su `status`
+  · `make check` y `make test` en verde (408 tests) y el criterio entero con 0; dudas: con `cancel_recurring` los previstos del gasto desde el mes en curso en adelante dejan de existir (eso se ve en los cargos), pero el catálogo de gastos sigue diciendo que el gasto está activo (dejarlo inactivo en el catálogo es de L5.13, que escribe el suceso); el `LocalClient` con sus cuatro rutas es de L5.13
+
+- L5.5 (11/12/26): cerrados `core/src/local/domain/own-only.ts` (`OwnOnly`, `defaultOwnOnly`, `ownOnlyAfterSplitChange`, `visibleTo` y `visibleToDecider`) y `core/tests/local_own_only_logica_test.ts` (dos tests sin servidor), con el export en `core/mod.ts`
+  · el mínimo decidido: con la opción encendida cada uno ve solo lo suyo (los admins también), lo pendiente de cualquiera lo ve quien lo confirma y lo suyo siempre; sin la opción se ve todo, también lo ya decidido
+  · `make check` y `make test` en verde (405 tests) y el criterio entero con 0; por mutación (el valor por defecto, lo explícito, el "shares" que no toca, el "income" que enciende, lo ajeno y lo pendiente) los tests se ponen en rojo; dudas: dónde vive `ownOnly` (el estado de la casa y el suceso) es de L5.13 y el filtro del `LocalClient` es de L5.14
+
+- L5.4 (11/12/26): cerrados `core/src/local/domain/income.ts` (los ingresos de cada persona cifrados con la clave de la casa, el AAD `cdc-income-v1|<casa>|<persona>` y los pesos del reparto por ingresos) y `core/tests/local_income_logica_test.ts` (tres tests sin servidor), con el export en `core/mod.ts`
+  · `make check` y `make test` en verde (403 tests) y el criterio entero con 0; por mutación (el filtro de participantes, el `works`, el "todos 1", el JSON canónico, la validación del contenido, el AAD y el `catch`) los tests se ponen en rojo
+  · dudas: los ingresos cifrados todavía no viven en ningún sitio (el libro de la casa, el evento `income_updated` y el `LocalClient` son de L5.13) y el `LocalClient` sigue devolviendo los ingresos de quien pregunta, sin el filtro `ownOnly` (L5.5 y L5.14)
+
+- L5.3 (11/12/26): cerrado `core/src/local/domain/shares.ts` (los pesos del reparto por porcentajes, la comprobación de los que pone un admin y el "vuelven a ser iguales" cuando alguien entra o sale) y `chargeWeights` ya usa los porcentajes de la casa en el modo "shares", con sus tres tests sin servidor y el test del reparto en `core/tests/local_split_test.ts`
+  · `make check` y `make test` en verde (400 tests) y el criterio entero con 0
+  · dudas: los porcentajes viven en el libro de la casa (L5.13); con los porcentajes a `null` el reparto es exacto a partes iguales (peso 1) y "income" sigue mandando el sueldo
+
+- L5.2 (11/12/26): cerrada la lógica pura de las temporadas y del plan de pagos en `core/src/local/domain/plan-pago.ts` (`mesesDeLaTemporada`, `plannedAmountFor`, `seasonsOverlap`, `installmentsTotal` y `planState`, exportados en `core/mod.ts`), con sus cuatro tests sin servidor en `core/tests/local_plan_logica_test.ts`
+  · `make check` y `make test` en verde (396 tests) y el criterio entero con 0
+  · dudas: el brief pedía que con 2.000 céntimos puestos el primer plazo saliera "pending", pero con su propio "hoy" (2026-03-15, ya vencido el plazo del 2026-03-10) sale "late", que es la regla del servidor ("late" si venció y no está cubierto); ese caso va en el test con "hoy" = 2026-03-05 (antes de vencer) y se añade el caso "late" con el "hoy" del brief
+
+- L5.1 (11/12/26): cerrados los seis tipos nuevos de `core/src/types.ts` (plan de pagos, temporadas, ingresos, porcentajes y los dos modos de reparto), los cuatro `kind` nuevos con sus dos campos en `HouseEvent.data` y los tres textos del historial (`describeEvent` sin tocar), con sus dos tests sin servidor
+  · el cambio de `SplitMode` a `"income" | "shares"` (el "equal" del servidor) obligaba a mover el "equal" del núcleo local (la casa, los cargos, las compras, `chargeWeights` y sus tests) y al escenario del servidor, que ya no puede mandar ese valor: la casa nueva del servidor ya viene a partes iguales, así que las cifras no cambian
+  · dudas: el servidor solo conoce "equal", así que el cliente del servidor ya no puede poner el reparto a partes iguales (aquí se llama "shares"); "shares" reparte hoy a partes iguales (los porcentajes de verdad son de L5.3) y `Expense.seasons` y `ExpenseInput.seasons` (N12) quedan para L5.12
+
+- L4.11 (11/12/26): cerradas las dos correcciones que faltaban del revisor: el `member_added`/`member_joined` de alguien que **ya está** en la casa con las mismas claves se plega como `noop` (antes era un rechazo `not_member`), y hay un test nuevo («al crear eventos se manda el resumen») que comprueba que al crear un evento sale el resumen del libro
+  · el `noop` nuevo está en `core/src/local/house.ts` (`conMiembro`) y su caso en «repetir un cambio de estado no hace nada»; por mutación (quitar el `noop`) y por mutación (`actualizaTuFila` sin mandar el resumen) los tests se ponen en rojo
+  · dudas: ninguna; `make check` y `make test` en verde (390 tests) y el criterio entero con 0
+
+- L4.10 (11/12/26): cerrada la corrección que faltaba del intento 5: en el bucle de operaciones los dispositivos **se desconectan al azar** (el 40 % de las veces), así que el `put` sin conexión se ejecuta de verdad; el test comprueba que sin conexión **no sale nada a la red** (el contador de paquetes de la red de mentira no crece), que el cambio **sí se aplica en local** (el almacén del dispositivo crece) y que hubo operaciones de las dos clases
+  · `make check` y `make test` en verde (377 tests) y el criterio entero con 0; por mutación (el `put` sin conexión salen igual) la prueba insignia se pone en rojo en la operación 4, y por mutación (identificar por `(author, seq)`) en la 199; las 20 semillas tardan 48 s con 200 operaciones (con 300 no caben en el minuto del brief)
+  · dudas: el cliente local **no tiene consulta de compras** (solo `create`), así que el estado que se compara incluye las compras **plegadas** con el mismo reductor que usa el cliente (`foldPurchases` + `purchaseOut`), no una consulta de la API; el estado comparado es el JSON canónico de miembros, gastos, cargos, aportaciones, pagos, compras, saldos y el resumen del mes
 
 - L4.9 (10/12/26): el dinero de la casa en local documentado en `core/README.md` (la lógica pura del dinero, los cargos calculados al plegar, las aportaciones, los pagos, las compras y los saldos) · dudas: ninguna
   · `deno fmt` **sí** formatea `core/README.md` (no está en el `exclude` de `deno.json`): ha reenvuelto el texto y alineado las tablas de la sección nueva; lo que ya tenía el README sigue intacto

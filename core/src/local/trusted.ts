@@ -210,14 +210,20 @@ async function firmaRekey(
 ): Promise<void> {
   const nombre = houseBookName(casa.houseId);
   const existentes = await deps.store.loadEvents(nombre);
+  // El `deviceId` de este dispositivo: el que va en el evento (y en lo
+  // firmado). Es el del almacén, donde está la identidad del dispositivo.
+  const identidad = await deps.store.loadIdentity();
+  const device = identidad?.deviceId ?? "";
   const evento = signEvent(
     {
       v: 1,
       id: crypto.randomUUID(),
       book: nombre,
       author: deps.person.personId,
-      // El `seq` del firmante: el siguiente de los suyos en este libro.
-      seq: seqDe(existentes, deps.person.personId) + 1,
+      device,
+      // El `seq` del firmante: el siguiente de los suyos en este libro (los
+      // suyos son los de **este** dispositivo).
+      seq: seqDe(existentes, deps.person.personId, device) + 1,
       // El reloj lógico: uno más que el mayor de **todos** los eventos del
       // libro (así el rekey es lo último de la casa).
       lamport: lamportDe(existentes) + 1,
@@ -236,11 +242,12 @@ async function firmaRekey(
   await deps.store.saveEvents(nombre, [...existentes, evento]);
 }
 
-/** El `seq` más alto del autor en los eventos guardados (0 si no tiene ninguno). */
-function seqDe(eventos: Event[], autor: string): number {
+/** El `seq` más alto del autor y el dispositivo en los eventos guardados (0 si no tiene ninguno). */
+function seqDe(eventos: Event[], autor: string, device: string): number {
   let mayor = 0;
   for (const evento of eventos) {
-    if (evento.author === autor && evento.seq > mayor) mayor = evento.seq;
+    if (evento.author !== autor || evento.device !== device) continue;
+    if (evento.seq > mayor) mayor = evento.seq;
   }
   return mayor;
 }

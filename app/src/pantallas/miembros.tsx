@@ -115,7 +115,7 @@ function FormularioCasa(
   const [variables, setVariables] = useState(casa.variableSplit);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const opciones = (["equal", "income"] as const).map((v) => ({ valor: v, texto: t(`reparto.${v}.opcion`) }));
+  const opciones = (["shares", "income"] as const).map((v) => ({ valor: v, texto: t(`reparto.${v}.opcion`) }));
   const falta = nombre.trim() === "" ? t("crearCasa.nombre.falta") : null;
 
   async function guardar() {

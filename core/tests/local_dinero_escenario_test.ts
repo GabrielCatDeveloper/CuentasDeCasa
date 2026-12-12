@@ -640,12 +640,14 @@ async function montaElEscenario(): Promise<Escena> {
   await pasaElLibro(movil.store, deCarlos.store, casa.libro);
 
   // Paso 2: el reparto de la casa: los fijos a partes iguales y los variables
-  // por ingresos.
+  // por ingresos. La opción de «cada uno ve solo lo suyo» se apaga a propósito
+  // (este escenario mira el dinero de todos, no el filtro).
   const reparto = await movil.client.houses.update(casa.houseId, {
-    fixedSplit: "equal",
+    fixedSplit: "shares",
     variableSplit: "income",
+    ownOnly: false,
   });
-  assertEquals(reparto.fixedSplit, "equal");
+  assertEquals(reparto.fixedSplit, "shares");
   assertEquals(reparto.variableSplit, "income");
   await pasaElLibro(movil.store, deBea.store, casa.libro);
   await pasaElLibro(movil.store, deCarlos.store, casa.libro);
@@ -886,7 +888,7 @@ async function creaCasa(
   const libro = houseBookName(houseId);
   const clave = newHouseKey();
 
-  const book = new Book(libro, ana.personId, ana.signingPublicKey, ana.signingKey);
+  const book = new Book(libro, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
   book.append("house_created", {
     name: "Piso Gràcia",
     // Las claves públicas de quien crea la casa: sin ellas los demás
