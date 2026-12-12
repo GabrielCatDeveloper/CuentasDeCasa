@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 8:41_
+_Actualizado: 12/12/26, 9:14_
 
-**Tareas:** 188 de 191 hechas (98 %).
-**Ahora:** L7.7 — Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata (en_curso, paso ejecutar).
+**Tareas:** 189 de 191 hechas (99 %).
+**Ahora:** L7.8 — Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,11 +22,11 @@ _Actualizado: 12/12/26, 8:41_
 
 ### Cola
 
-- L7.8 — Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea) _(depende de L7.3 L7.4 L7.5 L7.6)_
 - L7.9 — El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz _(depende de L7.7 L7.8)_
 
 ### Últimos commits
 
+- `c85a300` feat(L7.7): Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata
 - `b800765` feat(L7.6): Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos)
 - `5edb011` feat(L7.5): Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica)
 - `f849763` feat(L7.4): Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected
@@ -34,7 +34,6 @@ _Actualizado: 12/12/26, 8:41_
 - `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
 - `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 - `ad5a6bd` plan(L7): Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO
-- `bb38066` feat(L6.6): Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día
 
 <!-- estado:fin -->
 
@@ -48,6 +47,10 @@ _Actualizado: 12/12/26, 8:41_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L7.8 (12/12/26): cerrado el escenario de punta a punta contra el popdata-server de verdad (`core/tests/local_punta_a_punta_test.ts`, los seis tests con los nombres literales del brief): las tres cuentas con invitación (el ordenador de Ana entra **sin** ella, con el mismo `personId` y otro `deviceId`), Bea entra en la casa con el **código** y la admin la admite con su código de persona, el gasto con la aportación confirmada y el plan de pagos los ven los tres aparatos, la deuda entre las dos (pendiente → abierta), el móvil desconectado tres días (le llega todo por el buzón) y la rotación de la clave al echar a Bea (el paquete de la época 2 no lo abre)
+  · `make check` en verde y `make test` con 382 tests en verde; el criterio entero sale con 0; por mutación (que el buzón no guarde lo que llega) se ponen en rojo cinco de los seis tests
+  · dudas: el plan de pagos solo puede ser la cuota de la persona (`setPaymentPlan` lo exige), así que para que a Bea le tocaran 5000 el gasto de 4500 lleva una temporada de invierno de 16000 (a cada uno le tocan 8000 y, menos los 3000 que puso, son 5000); y la aportación de otra persona nace ya confirmada, así que la registra Ana y la confirma Bea (regla 13: lo tuyo lo confirma otro tesorero)
 
 - L7.7 (12/12/26): fuera el servidor de Deno: `docker-compose.yml` se queda solo con `popdata` y `dev` (sin `db` ni `api`, sin `API_URL` y con la cabecera reescrita) y el `Makefile` pierde `api-imagen`, `SERVER` y todo texto que hablara de la API; `up` y `test` levantan solo `popdata` y `test` corre `deno task test`
   · `make check` en verde y `make test` con 376 tests en verde; el criterio entero sale con 0
