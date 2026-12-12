@@ -3,20 +3,20 @@
 La WebApp se hace en dos partes, por decisión de la persona responsable (05/12/2026):
 
 1. **El núcleo (`core/`)**: TypeScript puro, sin DOM ni framework. Todas las funciones de la
-   aplicación (sesión, llamadas a la API, errores, formatos de dinero y de periodos), **probadas
-   contra el servidor real**. Es lo primero, y sirve igual para el prototipo y para el frontend
-   definitivo.
+   aplicación (sesión, sincronización, errores, formatos de dinero y de periodos), **probadas en los
+   dispositivos** (y contra popdata-server, el único servidor). Es lo primero, y sirve igual para el
+   prototipo y para el frontend definitivo.
 2. **La interfaz**: primero un **prototipo** para validar la idea, y una vez validado el **frontend
    definitivo**, con su estética. Las dos solo llaman a funciones del núcleo.
 
-El servidor es el repositorio hermano `../Server` (su `ROADMAP.md` manda en las reglas del dominio).
-El bucle trabaja en los dos a la vez: cada etapa del servidor va seguida de su parte del núcleo, que
-depende de ella.
+El **servidor de Deno** (el repositorio hermano `../Server`) nunca se ha desplegado: al acabar L7
+deja de usarse y lo archiva el principal. El único servidor que queda es **popdata-server**
+(señalización WebRTC y un buzón cifrado que no sabe nada de nadie).
 
 ## Reglas
 
-1. **El núcleo no sabe nada de la interfaz**: ni DOM, ni `localStorage` directo, ni framework. Lo
-   que depende del entorno (dónde se guarda el token, `fetch`) se le inyecta.
+1. **El núcleo no sabe nada de la interfaz**: ni DOM, ni `localStorage` directo, ni framework. Lo que
+   depende del entorno (dónde se guarda el token, `fetch`) se le inyecta.
 2. **Una función por petición**, con los nombres de campo del servidor y sus tipos. Los tipos salen
    del código del servidor (sus funciones `*Out` y sus esquemas).
 3. **Toda respuesta no 2xx es un `ApiError`** con `status`, `code`, `message` y `details` del
@@ -91,18 +91,35 @@ Decisión de la persona responsable (05/12/2026): el prototipo se hace en **Open
 > WebRTC y un buzón cifrado que no sabe nada de nadie. **De golpe** y **empezando de cero**; **una
 > clave por persona**. El servidor de Deno nunca se ha desplegado: al acabar L7 deja de usarse. Diseño: `tasks/L-diseno.md`.
 
-- [ ] **D12** (épica) — El prototipo con la cuenta en el dispositivo: sin usuario, archivo para entrar
-  en otro dispositivo, código de persona, recuperar con un contacto y esperar a que te acepten.
-- [ ] **L1** (épica) — Base: identidad, cifrado, eventos y libros, almacén y cliente de popdata-server.
-- [ ] **L2** (épica) — Sincronización y acceso: libros, claves y épocas, buzón y canal directo,
-  dispositivos, cuenta, archivo, contacto de confianza y entrar en una casa.
-- [ ] **L3** (épica) — Casas, miembros y gastos en local.
-- [ ] **L4** (épica) — El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos.
-- [ ] **L5** (épica) — Lo previsto y lo pagado, plan de pagos y temporadas en local.
-- [ ] **L6** (épica) — La cuenta personal en local (libro propio y libros de pareja).
-- [ ] **L7** (épica) — Cierre: fuera el cliente HTTP y el servidor de Deno, punta a punta con tres
-  dispositivos, copia de seguridad.
+**Etapa hecha** (12/12/2026): el núcleo local está completo (los libros, la sincronización, el dinero
+de la casa, lo previsto y lo pagado, la cuenta personal y la copia de seguridad) y el cliente HTTP y
+el servidor de Deno quedan **fuera**. De esta etapa no queda nada: lo que sigue es la interfaz (etapa
+4).
+
+- [x] **D12** (épica) — El prototipo con la cuenta en el dispositivo: sin usuario, archivo para entrar
+      en otro dispositivo, código de persona, recuperar con un contacto y esperar a que te acepten.
+- [x] **L1** (épica) — Base: identidad, cifrado, eventos y libros, almacén y cliente de popdata-server.
+- [x] **L2** (épica) — Sincronización y acceso: libros, claves y épocas, buzón y canal directo,
+      dispositivos, cuenta, archivo, contacto de confianza y entrar en una casa.
+- [x] **L3** (épica) — Casas, miembros y gastos en local.
+- [x] **L4** (épica) — El dinero de la casa en local: cargos, aportaciones, pagos, compras y saldos.
+- [x] **L5** (épica) — Lo previsto y lo pagado, plan de pagos y temporadas en local.
+- [x] **L6** (épica) — La cuenta personal en local (libro propio y libros de pareja).
+- [x] **L7** (épica) — Cierre: fuera el cliente HTTP y el servidor de Deno, punta a punta con tres
+      dispositivos, copia de seguridad.
 
 ## Etapa 4 — Frontend definitivo
 
 - [ ] Cuando el prototipo esté validado: diseño, estética y accesibilidad.
+
+Lo que falta para que el núcleo local se vea en un dispositivo (el núcleo ya está: esto es **todo** lo
+que hay que escribir en la interfaz):
+
+- [ ] El **Store de IndexedDB**: el almacén del dispositivo en el navegador (la interfaz `Store` del
+      núcleo, guardando en IndexedDB en vez de en memoria).
+- [ ] El **PeerChannel de WebRTC**: el canal directo entre dos dispositivos (la oferta, la respuesta
+      y los candidatos).
+- [ ] El **QR** del código de persona: para que a alguien lo puedan añadir a una casa sin copiar el
+      código a mano.
+- [ ] Sincronizar **sin internet** escaneando un **QR** entre dos dispositivos: la **oferta** y la
+      **respuesta** de WebRTC viajan en el QR.

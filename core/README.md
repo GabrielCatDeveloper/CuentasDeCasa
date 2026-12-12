@@ -1,15 +1,38 @@
 # El núcleo (core/)
 
-El núcleo de la WebApp: TypeScript puro, sin DOM ni framework, que habla con la API del servidor y
-sabe lo de la sesión, los errores, el dinero y los periodos.
+El núcleo de la WebApp: TypeScript puro, sin DOM ni framework. Es todo lo que la interfaz necesita,
+sin saber de pantallas: la API sobre los libros del dispositivo, la sincronización entre
+dispositivos y la lógica sin estética (sesión, errores, formatos de dinero y de periodos).
 
 ## Cómo se usa
 
-Se crea un cliente con `createClient({ baseUrl })` y se llama a lo que tiene: `client.auth`,
-`client.me`, `client.contacts`, `client.debts`, `client.recovery`, `client.houses`,
-`client.members`, `client.expenses`, `client.charges`, `client.contributions`, `client.payments`,
-`client.purchases`, `client.balances`, `client.nameCorrections`, `client.refunds`, `client.reserves`
-y `client.invites`. La interfaz solo usa estas funciones; el núcleo no sabe de pantallas.
+El núcleo de la WebApp: TypeScript puro, sin DOM ni framework. **No hay servidor**: los datos viven
+en los dispositivos y se sincronizan entre ellos (por popdata-server, el único servidor).
+
+Se crea un cliente con `createLocalClient` y se le pasan sus opciones:
+
+```ts
+createLocalClient({ store, popdata, now, random, person, deviceId, deviceName, accountName });
+```
+
+Y se llama a lo que tiene: `client.houses`, `client.members`, `client.expenses`, `client.invites`,
+`client.charges`, `client.contributions`, `client.payments`, `client.purchases`, `client.balances`,
+`client.history`, `client.devices`, `client.quota`, `client.nameCorrections`, `client.refunds`,
+`client.reserves`, `client.contacts`, `client.debts` y `client.account`, además de
+`client.dismissDuplicate`, `client.dismissRejected` y `client.setName`.
+
+- `store` es el almacén del dispositivo (la interfaz `Store`; en los tests, `createMemoryStore()`).
+- `popdata` es el cliente de **popdata-server** (para el buzón y la señalización). Es **opcional**:
+  sin él el cliente funciona igual, pero no manda nada a los demás dispositivos.
+- `now` es el reloj (`() => Date.now()`) y `random` es el generador de números aleatorios
+  (`() => number`, entre 0 y 1): se usa para los **ids** de los gastos (para que dos dispositivos no
+  salga con el mismo).
+- `person` es la persona de este dispositivo (si no se pasa, se lee del almacén).
+- `deviceId` es el `deviceId` de este dispositivo (si no se pasa, se lee del almacén): es lo que va
+  en los eventos que escribe este dispositivo (dentro de lo firmado).
+- `deviceName` es el nombre de este dispositivo (el que ven los demás: «Móvil», «PC»…).
+- `accountName` es el nombre de la persona en su cuenta: lo **firma en cada casa** (con un
+  `member_profile`).
 
 ## La base local
 
@@ -106,9 +129,26 @@ comprometida: el que ya estaba se queda y el otro no entra (pero se apunta, no l
 
 `core/src/local/store.ts`
 
-La interfaz `Store` guarda la identidad propia, las claves por libro y época, los eventos por libro
-y las popdatas pendientes de confirmar. **Todos sus métodos son `async`**, para que más adelante el
-mismo interfaz sirva con IndexedDB. `MemoryStore` es la implementación en memoria (la de los tests).
+La interfaz `Store` guarda la identidad propia, las claves por libro y época, los eventos por libro,
+las popdatas pendientes de confirmar, lo que se sabe de cada dispositivo y los ids de los cambios
+descartados. **Todos sus métodos son `async`**, para que más adelante el mismo interfaz sirva con
+IndexedDB. `MemoryStore` es la implementación en memoria (la de los tests) y `createMemoryStore()`
+la crea.
+
+Dos métodos que la interfaz necesita:
+
+| Función                                     | Qué hace                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| `listBooks()`                               | Los nombres de **todos** los libros del dispositivo, ordenados.   |
+| `saveIncoming(book, events, pendingAckIds)` | Guarda lo que **llega** en **una sola operación**: o todo o nada. |
+
+`listBooks()` da la **unión** de los libros que tienen eventos y los que tienen clave (un libro
+puede estar en uno o en los dos, o en los dos), y los nombres no se repiten.
+
+`saveIncoming(book, events, pendingAckIds)` es la **guarda atómica**: guarda los eventos del libro
+**y** los ids de las popdatas que quedan pendientes de confirmar en **una sola operación**. Si la
+app se corta a mitad, el almacén **no** queda a medias: o están los dos, o no está ninguno (y lo que
+faltaba vuelve a llegar).
 
 ### El cliente de popdata
 
@@ -126,6 +166,31 @@ Los tests contra el servidor de verdad (en Docker) están en
 `core/tests/local_popdata_servidor_test.ts`; el helper que firma las invitaciones, en
 `core/tests/popdata.ts`.
 
+#### Qué hace popdata-server y qué no sabe
+
+Hace **dos** cosas, y ninguna más:
+
+- **Señalización** WebRTC entre los dispositivos que están **conectados**: les pasa el uno al otro
+  lo que necesitan para hablarse directamente (la oferta, la respuesta y los candidatos).
+- **Buzón**: guarda **cifrado** lo que un dispositivo deja para otro que **no** está conectado,
+  hasta que lo descargan **todos** sus dispositivos o pasan **7 días**.
+
+**Lo que no sabe**: nada de casas, gastos ni nombres. Solo ve **UUIDs y bytes cifrados**: el
+`personId` del destinatario y un `blob` que no puede abrir.
+
+El **id** con el que se entra es el `personId` y la **clave**, la de la persona: **todos los
+dispositivos de una persona entran con el mismo id**, cada uno con su **`deviceId`** (que va en el
+saludo, en el campo `device`). Por eso se manda a **personas**, no a dispositivos: nadie tiene que
+saber cuántos dispositivos tiene otra. Cada dispositivo manda también a su **propio** `personId`,
+para que sus otros dispositivos reciban lo que escribe.
+
+**Nada viaja en claro**: lo que va por el buzón va **cifrado con la clave del libro** (y el que lo
+deja tampoco lo puede abrir); el canal directo lo cifra el propio WebRTC.
+
+El **código de persona** (`encodePersonCode`, en `core/src/local/identity.ts`) es el `personId` y
+las **dos claves públicas** (la de firma y la de cifrado), en base64url: es lo que sustituye al «id»
+que se pasaba para entrar en una casa.
+
 ## La sincronización y el acceso
 
 La sincronización entre dispositivos y el acceso a la cuenta: los libros con clave (de casa, propios
@@ -139,6 +204,10 @@ cuenta con su archivo de recuperación, el contacto de confianza y entrar en una
 Los tres libros: `house:<houseId>` (una clave aleatoria de 32 bytes, con **épocas**),
 `me:<personId>` (derivada de la clave de persona con HKDF e `info` `"cdc-me-v1"`) y `pair:<a>:<b>`
 (el secreto compartido X25519 + HKDF, `info` `"cdc-pair-v1"`).
+
+Quién ve cada uno: el libro de la casa lo tienen los dispositivos de los miembros de la casa; el
+**`me` es privado** (solo lo ven los dispositivos de su dueño) y el **`pair` lo ven las dos partes**
+(y nadie más).
 
 | Función                                  | Qué hace                                                    |
 | ---------------------------------------- | ----------------------------------------------------------- |
@@ -382,14 +451,14 @@ identidad): es lo que va en sus eventos, dentro de lo firmado.
 | ---------------------------- | ----------------- |
 | `createLocalClient(options)` | El cliente local. |
 
-En local **no tienen sentido** cuatro funciones del cliente HTTP: `members.add(houseId, userId)`
-(quien entra, entra con su **código de persona**: `members.addByPersonCode(houseId, code)`, la de
-L2.7), `houses.quota(houseId, period?)` (la cuota del mes es de L5),
-`members.setSurplus(houseId, mode)` (el modo de excedente es de L5) y `houses.remove(houseId)` (en
-local la casa es un libro de sus miembros, y se queda en los dispositivos de los que están en ella).
+En local **no tienen sentido** cuatro funciones que tenía el cliente de la API:
 
-El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones **ya no lo
-usan**: en local no hay servidor de Deno, todo pasa por el libro de la casa.
+- `members.add(houseId, userId)`: quien entra, entra con su **código de persona**
+  (`members.addByPersonCode(houseId, code)`).
+- `houses.quota(houseId, period?)`: la cuota del mes va en `client.quota`.
+- `members.setSurplus(houseId, mode)`: el modo de excedente se pone con `client.members`.
+- `houses.remove(houseId)`: en local la casa es un libro de sus miembros, y se queda en los
+  dispositivos de los que están en ella.
 
 ## El dinero de la casa en local
 
@@ -513,19 +582,15 @@ identidad): es lo que va en sus eventos, dentro de lo firmado.
 | ---------------------------- | ----------------- |
 | `createLocalClient(options)` | El cliente local. |
 
-En local **no tienen sentido** las funciones de los cargos del cliente HTTP (todo eso es de **L5**):
+En local **no tienen sentido** las funciones de los cargos que tenía el cliente de la API:
 
 - `charges.generate(houseId, period)`: los cargos **se calculan** al plegar, nadie los genera.
 - `charges.create(houseId, input)`: un cargo **suelto** solo lo crea una **compra**.
 - `charges.update(houseId, chargeId, patch)`: cambiar un cargo.
 - `charges.remove(houseId, chargeId)`: borrar un cargo.
-- `charges.skip(houseId, chargeId, scope)`: no pagar un cargo.
-- `charges.unskip(houseId, chargeId)`: volver a prever un cargo.
-- `charges.postpone(houseId, chargeId)`: aplazar un cargo.
-- `charges.unpostpone(houseId, chargeId)`: devolver el cargo a su mes.
 
-Y en local `payments.create(houseId, input)` **no** tiene `reserveId`: las reservas son de L5.
-Tampoco `paidBy`: las deudas de la cuenta personal son de L6.
+Y en local `payments.create(houseId, input)` **no** tiene `reserveId`: el dinero de un pago sale del
+bote entero. Tampoco `paidBy`: las deudas de la cuenta personal se calculan.
 
 ## Lo previsto y lo pagado en local
 
@@ -618,9 +683,6 @@ y lo pagado**: `charges.skip`/`unskip`/`postpone`/`unpostpone`, `nameCorrections
 En local **no tienen sentido** `charges.generate` (los cargos se calculan al plegar) ni
 `charges.create` (un cargo suelto solo lo crea una **compra**).
 
-El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7, pero estas funciones ya no lo
-usan: en local no hay servidor de Deno, todo pasa por el libro de la casa.
-
 ## La cuenta personal en local
 
 La cuenta personal es lo que una persona debe o le deben **por fuera de la casa**: los contactos,
@@ -692,11 +754,8 @@ La **privacidad** es de la cuenta: cada persona ve **la suya** y nadie más ve l
 `core/src/local/client.ts`
 
 La API de la cuenta personal: `contacts.list/create/rename/remove`,
-`debts.list/get/create/accept/reject/remove/repay/confirmRepayment/rejectRepayment` y
-`account.summary()`.
-
-El **cliente HTTP** (`createClient`) **sigue existiendo** hasta L7: la API de la cuenta personal
-también está en `core/src/contacts.ts` y `core/src/debts.ts`, contra el servidor de Deno.
+`debts.list/get/create/accept/reject/remove/repay/confirmRepayment/rejectRepayment`,
+`account.summary()` y `account.myRejected()`.
 
 ### Lo que se recupera y lo que no
 
@@ -705,6 +764,43 @@ El libro **propio** (`me`) **solo estaba** en los dispositivos de su dueño: si 
 
 Las deudas con **otras personas** **sí** se recuperan: están en los libros de **pareja**, que
 también tienen las otras personas.
+
+Y lo que hay en **este** dispositivo se puede copiar entero: la copia de seguridad (abajo).
+
+## La copia de seguridad
+
+`core/src/local/backup.ts`
+
+La copia de seguridad es **todo** lo que tiene el dispositivo, en un texto que **solo se abre con la
+contraseña**. Es para **quien vive solo** en una casa: no tiene a nadie más con sus datos, así que
+tiene que poder guardarlos en un sitio aparte.
+
+No es lo mismo que el **archivo de recuperación** (`core/src/local/account.ts`): aquel lleva las
+claves de la persona y una foto de las casas (para entrar en un dispositivo nuevo y que los demás le
+manden lo que tienen); este lleva los **datos enteros**. Los dos usan la contraseña, pero son cosas
+distintas y no se mezclan.
+
+| Función                              | Qué hace                                                     |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `exportBackup(password, deps)`       | La copia de este dispositivo, **cifrada con la contraseña**. |
+| `importBackup(text, password, deps)` | Deja este dispositivo con **lo mismo** que había.            |
+| `BACKUP_HEADER`                      | La cabecera legible del archivo de copia.                    |
+
+La copia lleva: **todos los libros** del dispositivo (cada uno con sus **claves** de cada época y
+sus **eventos**), la **identidad** (la persona y este dispositivo), los **estados de los
+dispositivos** (lo que se sabe de cada uno) y los **descartados** (los ids de los cambios que esta
+persona ya ha descartado).
+
+El archivo tiene una cabecera legible (la fecha y cuántos libros hay) y el bloque cifrado: **lo
+único que va en claro es la cabecera**. El bloque va cifrado con la contraseña (como el archivo de
+recuperación), con PBKDF2 y el sobre v1.
+
+Importar una copia **no se aplica a medias**: primero se abre y se entiende **todo**, y solo
+entonces se escribe en el almacén. Si la contraseña no es la misma, no se cambia nada.
+
+Un dispositivo **sin cuenta** no puede hacer la copia (no hay persona que copiar), y un libro **sin
+clave** (que solo tiene eventos) se copia con la época 0 y sin clave, para que sus eventos no se
+pierdan.
 
 ## Hasta dónde ha llegado cada cambio
 
@@ -752,6 +848,25 @@ los demás no lo contarían como el mismo dispositivo (lo que tiene no llegaría
 | `client.devices.mine()`                | Tus dispositivos: lo que tienen y lo que te falta (`ahead`).          |
 | `client.devices.house(houseId)`        | Los dispositivos de las otras personas de la casa.                    |
 | `client.dismissDuplicate(ids)`         | Descarta un grupo de duplicados (se guarda solo en este dispositivo). |
+
+### Los cambios propios que no han contado
+
+Un cambio tuyo puede **no contar**: el reductor lo rechazó (alguien se adelantó, la casa cambió o la
+regla no se cumplía). El cambio **se queda en el libro**, pero no cuenta: y quien lo hizo (esta
+persona, en este dispositivo) tiene que enterarse, con el **código** del error de siempre.
+
+| Función                              | Qué hace                                                              |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `client.history.myRejected(houseId)` | Los cambios **propios** de esa casa que **no han contado**.           |
+| `client.account.myRejected()`        | Los cambios **propios** de la cuenta personal que **no han contado**. |
+| `client.dismissRejected(eventId)`    | Marca uno como **visto**: la interfaz no lo vuelve a enseñar.         |
+
+Cada uno sale con su `kind` (el tipo de suceso), su `code` (el del error de siempre) y el **mensaje
+de siempre** (el del `ApiError`). El tipo `RejectedChange` es
+`{ eventId, kind, code, message, at }`.
+
+Los que la persona ya ha **descartado** **no salen**: y el descarte se guarda **solo en este
+dispositivo** (nadie más se entera), igual que el de los duplicados.
 
 ### Los dispositivos
 
@@ -812,224 +927,188 @@ puede llegar después.
 
 ## Las funciones del cliente
 
-Todas las funciones del cliente, agrupadas como en la app, con la ruta del servidor de cada una.
-
-### La cuenta
-
-El registro, las invitaciones, la entrada y la cuenta propia: `client.auth` y `client.me`.
-
-| Función                                           | Qué hace                                                        | Ruta del servidor          |
-| ------------------------------------------------- | --------------------------------------------------------------- | -------------------------- |
-| `auth.registration()`                             | Cómo se registra la cuenta: con invitación o abierto.           | `GET /auth/registration`   |
-| `auth.checkInvite(token)`                         | Si una invitación vale, y si no, por qué no.                    | `GET /auth/invites/:token` |
-| `auth.register(input)`                            | Crea la cuenta y deja la sesión hecha.                          | `POST /auth/register`      |
-| `auth.login(username, password)`                  | Entra y deja la sesión hecha.                                   | `POST /auth/login`         |
-| `me.get()`                                        | La cuenta propia.                                               | `GET /me`                  |
-| `me.update(patch)`                                | Cambia el perfil y devuelve la cuenta con los cambios.          | `PATCH /me`                |
-| `me.changePassword(currentPassword, newPassword)` | Cambia la contraseña y deja la sesión hecha con el token nuevo. | `PATCH /me/password`       |
-| `me.logoutAll()`                                  | Cierra las sesiones de todos los dispositivos.                  | `POST /me/logout-all`      |
-
-Y la lógica pura, que no toca la red: `parseRecoveryKit(text)` lee el archivo de recuperación y
-devuelve el usuario y el código (o `null` si el archivo no es de recuperación), y
-`passwordsMatch(password, repeated)` dice si la contraseña repetida es la misma.
-
-### Recuperar la cuenta
-
-Con un contacto de confianza o con el archivo de recuperación: `client.recovery`.
-
-| Función                                                 | Qué hace                                                               | Ruta del servidor                    |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------ |
-| `recovery.housemates()`                                 | La gente con la que se comparte casa.                                  | `GET /me/housemates`                 |
-| `recovery.setTrustedContact(userId)`                    | Elige el contacto de confianza.                                        | `PUT /me/trusted-contact`            |
-| `recovery.clearTrustedContact()`                        | Quita el contacto de confianza.                                        | `DELETE /me/trusted-contact`         |
-| `recovery.trustedBy()`                                  | Quién te ha elegido como contacto de confianza.                        | `GET /me/trusted-by`                 |
-| `recovery.createResetLink(userId)`                      | El enlace de un solo uso para restablecer la contraseña de esa cuenta. | `POST /users/:userId/password-reset` |
-| `recovery.checkResetToken(token)`                       | Si el enlace de restablecimiento vale.                                 | `GET /auth/password-reset/:token`    |
-| `recovery.resetPassword(token, password)`               | Contraseña nueva con el enlace, y deja la sesión hecha.                | `POST /auth/password-reset`          |
-| `recovery.downloadKit(password)`                        | Descarga el archivo de recuperación.                                   | `POST /me/recovery-kit`              |
-| `recovery.recover(username, recoveryCode, newPassword)` | Contraseña nueva con el código del archivo, y deja la sesión hecha.    | `POST /auth/recover`                 |
+Todas las funciones del cliente local, agrupadas como en la app. Cada una va **al libro** de la casa
+(o al libro propio o al de pareja): no hay peticiones a ningún servidor, solo la escritura de un
+suceso firmado y la lectura del libro plegado.
 
 ### Las casas
 
-Crearlas, verlas, cambiarlas y borrarlas, ver su historial y entrar en ellas con un código:
-`client.houses`.
-
-| Función                            | Qué hace                                                       | Ruta del servidor              |
-| ---------------------------------- | -------------------------------------------------------------- | ------------------------------ |
-| `houses.list()`                    | Las casas de las que soy miembro.                              | `GET /houses`                  |
-| `houses.create(name)`              | Crea la casa; quien la crea queda `admin`.                     | `POST /houses`                 |
-| `houses.get(houseId)`              | La casa.                                                       | `GET /houses/:houseId`         |
-| `houses.update(houseId, patch)`    | Cambia el nombre o el modo de reparto.                         | `PATCH /houses/:houseId`       |
-| `houses.remove(houseId)`           | Borra la casa.                                                 | `DELETE /houses/:houseId`      |
-| `houses.quota(houseId, period?)`   | Lo que le toca poner a cada persona este mes.                  | `GET /houses/:houseId/quota`   |
-| `houses.history(houseId, filter?)` | Una página de sucesos de la casa. Filtros: `before` y `limit`. | `GET /houses/:houseId/history` |
-| `houses.join(code)`                | Entra en una casa con el código de una invitación.             | `POST /houses/join`            |
-
-### Las invitaciones con código
-
-Los códigos con los que se entra en una casa: `client.invites`.
-
-| Función                             | Qué hace                                               | Ruta del servidor                           |
-| ----------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| `invites.create(houseId, input?)`   | Crea una invitación. Aquí sale el código, y solo aquí. | `POST /houses/:houseId/invites`             |
-| `invites.list(houseId)`             | Las invitaciones vigentes de la casa.                  | `GET /houses/:houseId/invites`              |
-| `invites.revoke(houseId, inviteId)` | Revoca una invitación (no la borra).                   | `DELETE /houses/:houseId/invites/:inviteId` |
+| Función                         | Qué hace                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `houses.list()`                 | Las casas de las que soy miembro.                                              |
+| `houses.create(name)`           | Crea la casa; quien la crea queda `admin` y tesorero.                          |
+| `houses.get(houseId)`           | La casa.                                                                       |
+| `houses.update(houseId, patch)` | Cambia el nombre, el reparto, los porcentajes o el «cada uno ve solo lo suyo». |
+| `houses.join(code)`             | Entra en una casa con el código de una invitación.                             |
+| `houses.paymentPlans(houseId)`  | Los planes de pagos de la casa (los vigentes).                                 |
 
 ### Los miembros
 
-Quién está en la casa, con qué rol y quién es tesorero: `client.members`.
-
-| Función                                   | Qué hace                                                         | Ruta del servidor                                          |
-| ----------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| `members.list(houseId)`                   | Los miembros de la casa.                                         | `GET /houses/:houseId/members`                             |
-| `members.add(houseId, userId, role?)`     | Añade a alguien ya registrado.                                   | `POST /houses/:houseId/members`                            |
-| `members.update(houseId, userId, patch)`  | Cambia el rol, el cargo de tesorero o si participa.              | `PATCH /houses/:houseId/members/:userId`                   |
-| `members.remove(houseId, userId)`         | Quita a alguien de la casa (si es `admin`, la baja se programa). | `DELETE /houses/:houseId/members/:userId`                  |
-| `members.leave(houseId)`                  | Sale de la casa.                                                 | `POST /houses/:houseId/leave`                              |
-| `members.cancelDemotion(houseId, userId)` | Cancela la baja de `admin` pendiente.                            | `DELETE /houses/:houseId/members/:userId/pending-demotion` |
-| `members.setSurplus(houseId, mode)`       | Cambia el modo de excedente de quien llama: `carry` o `refund`.  | `PUT /houses/:houseId/me/surplus`                          |
+| Función                                      | Qué hace                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| `members.list(houseId)`                      | Los miembros de la casa.                                         |
+| `members.addByPersonCode(houseId, code)`     | Añade a alguien con su **código de persona**.                    |
+| `members.update(houseId, userId, patch)`     | Cambia el rol, el cargo de tesorero o si participa.              |
+| `members.remove(houseId, userId)`            | Quita a alguien de la casa (si es `admin`, la baja se programa). |
+| `members.leave(houseId)`                     | Sale de la casa.                                                 |
+| `members.cancelDemotion(houseId, userId)`    | Cancela la baja de `admin` pendiente.                            |
+| `members.setSurplus(houseId, mode)`          | Cambia el modo de excedente de quien llama: `carry` o `refund`.  |
+| `members.paymentPlan(houseId, userId)`       | El plan de pagos de una persona (null si no tiene).              |
+| `members.setPaymentPlan(houseId, userId, …)` | Pone un plan de pagos a una persona (un admin).                  |
+| `members.cancelPaymentPlan(houseId, userId)` | Cancela el plan de pagos de una persona (un admin).              |
+| `members.setIncome(houseId, income)`         | Pone los ingresos de **quien llama** (cifrados).                 |
+| `members.myIncome(houseId)`                  | Los ingresos de **quien llama**, descifrados.                    |
 
 ### Los gastos
 
-El catálogo de gastos de la casa y el reparto de los asignados: `client.expenses`.
+| Función                                          | Qué hace                                               |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| `expenses.list(houseId, filter?)`                | Los gastos de la casa. Filtros: `category` y `active`. |
+| `expenses.get(houseId, expenseId)`               | Un gasto.                                              |
+| `expenses.create(houseId, input)`                | Crea un gasto.                                         |
+| `expenses.update(houseId, expenseId, patch)`     | Cambia un gasto.                                       |
+| `expenses.remove(houseId, expenseId)`            | Borra un gasto.                                        |
+| `expenses.setAllocations(houseId, expenseId, …)` | Cambia el reparto del gasto.                           |
+| `expenses.accept(houseId, expenseId)`            | Aceptar ser responsable del gasto.                     |
+| `expenses.reject(houseId, expenseId)`            | Rechazar ser responsable del gasto.                    |
 
-| Función                                                    | Qué hace                                               | Ruta del servidor                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ |
-| `expenses.list(houseId, filter?)`                          | Los gastos de la casa. Filtros: `category` y `active`. | `GET /houses/:houseId/expenses`                        |
-| `expenses.get(houseId, expenseId)`                         | Un gasto.                                              | `GET /houses/:houseId/expenses/:expenseId`             |
-| `expenses.create(houseId, input)`                          | Crea un gasto.                                         | `POST /houses/:houseId/expenses`                       |
-| `expenses.update(houseId, expenseId, patch)`               | Cambia un gasto.                                       | `PATCH /houses/:houseId/expenses/:expenseId`           |
-| `expenses.remove(houseId, expenseId)`                      | Borra un gasto.                                        | `DELETE /houses/:houseId/expenses/:expenseId`          |
-| `expenses.setAllocations(houseId, expenseId, allocations)` | Cambia el reparto del gasto.                           | `PUT /houses/:houseId/expenses/:expenseId/allocations` |
-| `expenses.accept(houseId, expenseId)`                      | Aceptar ser responsable del gasto.                     | `POST /houses/:houseId/expenses/:expenseId/accept`     |
-| `expenses.reject(houseId, expenseId)`                      | Rechazar ser responsable del gasto.                    | `POST /houses/:houseId/expenses/:expenseId/reject`     |
+### Las invitaciones con código
+
+| Función                             | Qué hace                                               |
+| ----------------------------------- | ------------------------------------------------------ |
+| `invites.create(houseId, input?)`   | Crea una invitación. Aquí sale el código, y solo aquí. |
+| `invites.list(houseId)`             | Las invitaciones vigentes de la casa.                  |
+| `invites.revoke(houseId, inviteId)` | Revoca una invitación (no la borra).                   |
 
 ### Los cargos
 
-Lo que se debe cada mes en una casa: `client.charges`.
+| Función                                         | Qué hace                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| `charges.list(houseId, filter?)`                | Los cargos de la casa. Filtros: `period`, `expenseId` y `status`. |
+| `charges.get(houseId, chargeId)`                | Un cargo.                                                         |
+| `charges.skip(houseId, chargeId, scope)`        | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`.  |
+| `charges.unskip(houseId, chargeId)`             | Volver a prever un cargo.                                         |
+| `charges.postpone(houseId, chargeId, toPeriod)` | Aplazar el cargo a otro mes.                                      |
+| `charges.unpostpone(houseId, chargeId)`         | Quitarle el aplazamiento al cargo.                                |
 
-| Función                                    | Qué hace                                                          | Ruta del servidor                                    |
-| ------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period`, `expenseId` y `status`. | `GET /houses/:houseId/charges`                       |
-| `charges.get(houseId, chargeId)`           | Un cargo.                                                         | `GET /houses/:houseId/charges/:chargeId`             |
-| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.                       | `POST /houses/:houseId/charges/generate`             |
-| `charges.create(houseId, input)`           | Crea un cargo suelto.                                             | `POST /houses/:houseId/charges`                      |
-| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.                        | `PATCH /houses/:houseId/charges/:chargeId`           |
-| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                                   | `DELETE /houses/:houseId/charges/:chargeId`          |
-| `charges.skip(houseId, chargeId, scope)`   | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`.  | `POST /houses/:houseId/charges/:chargeId/skip`       |
-| `charges.unskip(houseId, chargeId)`        | Volver a prever un cargo.                                         | `POST /houses/:houseId/charges/:chargeId/unskip`     |
-| `charges.postpone(houseId, chargeId)`      | Aplazar un cargo al mes siguiente.                                | `POST /houses/:houseId/charges/:chargeId/postpone`   |
-| `charges.unpostpone(houseId, chargeId)`    | Devolver el cargo a su mes.                                       | `POST /houses/:houseId/charges/:chargeId/unpostpone` |
+Los cargos **se calculan al plegar** el libro: no hay quien los genere, ni los cree, ni los borre.
 
 ### El bote, los pagos y las compras
 
-El dinero común de la casa: `client.contributions`, `client.payments` y `client.purchases`.
-
-| Función                                                | Qué hace                                                    | Ruta del servidor                                             |
-| ------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| `contributions.create(houseId, input)`                 | Registra una aportación al bote.                            | `POST /houses/:houseId/contributions`                         |
-| `contributions.list(houseId, filter?)`                 | Las aportaciones de la casa. Filtros: `userId` y `status`.  | `GET /houses/:houseId/contributions`                          |
-| `contributions.get(houseId, contributionId)`           | Una aportación.                                             | `GET /houses/:houseId/contributions/:contributionId`          |
-| `contributions.update(houseId, contributionId, patch)` | Cambia el importe o la nota de una aportación.              | `PATCH /houses/:houseId/contributions/:contributionId`        |
-| `contributions.remove(houseId, contributionId)`        | Borra una aportación.                                       | `DELETE /houses/:houseId/contributions/:contributionId`       |
-| `contributions.confirm(houseId, contributionId)`       | Confirma una aportación (tesorero).                         | `POST /houses/:houseId/contributions/:contributionId/confirm` |
-| `contributions.reject(houseId, contributionId)`        | Rechaza una aportación (tesorero).                          | `POST /houses/:houseId/contributions/:contributionId/reject`  |
-| `payments.create(houseId, input)`                      | Registra un pago: lo que se pagó de verdad por unos cargos. | `POST /houses/:houseId/expense-payments`                      |
-| `payments.list(houseId, filter?)`                      | Los pagos de la casa. Filtros: `expenseId` y `status`.      | `GET /houses/:houseId/expense-payments`                       |
-| `payments.get(houseId, paymentId)`                     | Un pago.                                                    | `GET /houses/:houseId/expense-payments/:paymentId`            |
-| `payments.remove(houseId, paymentId)`                  | Borra un pago.                                              | `DELETE /houses/:houseId/expense-payments/:paymentId`         |
-| `payments.confirm(houseId, paymentId)`                 | Confirma un pago (tesorero).                                | `POST /houses/:houseId/expense-payments/:paymentId/confirm`   |
-| `payments.reject(houseId, paymentId)`                  | Rechaza un pago (tesorero).                                 | `POST /houses/:houseId/expense-payments/:paymentId/reject`    |
-| `purchases.create(houseId, input)`                     | Registra una compra: crea el cargo y su pago en un paso.    | `POST /houses/:houseId/purchases`                             |
-
-### La cuenta personal
-
-Lo que se debe por fuera de la casa: `client.contacts` y `client.debts`. Y los avisos por Telegram
-de la cuenta propia: `client.me`.
-
-| Función                                       | Qué hace                                                                     | Ruta del servidor                                        |
-| --------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `contacts.list()`                             | Los contactos de la cuenta personal (gente sin cuenta).                      | `GET /me/contacts`                                       |
-| `contacts.create(name)`                       | Crea un contacto.                                                            | `POST /me/contacts`                                      |
-| `contacts.rename(contactId, name)`            | Le cambia el nombre a un contacto.                                           | `PATCH /me/contacts/:contactId`                          |
-| `contacts.remove(contactId)`                  | Borra un contacto.                                                           | `DELETE /me/contacts/:contactId`                         |
-| `debts.list(filter?)`                         | Las deudas de la cuenta personal. Filtros: `status`, `contactId` y `userId`. | `GET /me/debts`                                          |
-| `debts.get(debtId)`                           | Una deuda.                                                                   | `GET /me/debts/:debtId`                                  |
-| `debts.create(input)`                         | Apunta una deuda: con una persona o con un contacto.                         | `POST /me/debts`                                         |
-| `debts.accept(debtId)`                        | Acepta la deuda (la otra parte).                                             | `POST /me/debts/:debtId/accept`                          |
-| `debts.reject(debtId)`                        | Rechaza la deuda (la otra parte).                                            | `POST /me/debts/:debtId/reject`                          |
-| `debts.remove(debtId)`                        | Borra la deuda.                                                              | `DELETE /me/debts/:debtId`                               |
-| `debts.repay(debtId, input)`                  | Registra una devolución: lo que se va pagando de la deuda.                   | `POST /me/debts/:debtId/repayments`                      |
-| `debts.confirmRepayment(debtId, repaymentId)` | Confirma una devolución pendiente (el acreedor).                             | `POST /me/debts/:debtId/repayments/:repaymentId/confirm` |
-| `debts.rejectRepayment(debtId, repaymentId)`  | Rechaza una devolución pendiente (el acreedor).                              | `POST /me/debts/:debtId/repayments/:repaymentId/reject`  |
-| `me.account()`                                | El resumen de la cuenta personal: lo que te deben y lo que debes.            | `GET /me/account`                                        |
-| `me.responsibilities(status?)`                | Lo que esta persona tiene por aceptar.                                       | `GET /me/responsibilities`                               |
-| `me.telegramLinkCode()`                       | Pide el código de 6 cifras para enlazar Telegram.                            | `POST /me/telegram/link-code`                            |
-| `me.unlinkTelegram()`                         | Quita el Telegram enlazado.                                                  | `DELETE /me/telegram`                                    |
+| Función                                            | Qué hace                                                    |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| `contributions.create(houseId, input)`             | Registra una aportación al bote.                            |
+| `contributions.list(houseId, filter?)`             | Las aportaciones de la casa. Filtros: `userId` y `status`.  |
+| `contributions.get(houseId, contributionId)`       | Una aportación.                                             |
+| `contributions.update(houseId, contributionId, …)` | Cambia el importe o la nota de una aportación.              |
+| `contributions.remove(houseId, contributionId)`    | Borra una aportación.                                       |
+| `contributions.confirm(houseId, contributionId)`   | Confirma una aportación (tesorero).                         |
+| `contributions.reject(houseId, contributionId)`    | Rechaza una aportación (tesorero).                          |
+| `payments.create(houseId, input)`                  | Registra un pago: lo que se pagó de verdad por unos cargos. |
+| `payments.list(houseId, filter?)`                  | Los pagos de la casa. Filtros: `expenseId` y `status`.      |
+| `payments.get(houseId, paymentId)`                 | Un pago.                                                    |
+| `payments.remove(houseId, paymentId)`              | Borra un pago.                                              |
+| `payments.confirm(houseId, paymentId)`             | Confirma un pago (tesorero).                                |
+| `payments.reject(houseId, paymentId)`              | Rechaza un pago (tesorero).                                 |
+| `purchases.create(houseId, input)`                 | Registra una compra: crea el cargo y su pago en un paso.    |
 
 ### Los saldos
 
-Lo que debe cada persona de la casa, lo que hay en el bote y el estado de los gastos:
-`client.balances`.
+| Función                                     | Qué hace                                              |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `balances.house(houseId)`                   | El saldo de toda la casa y la caja del bote.          |
+| `balances.person(houseId, userId)`          | El detalle del saldo de una persona.                  |
+| `balances.expensesStatus(houseId, period?)` | El estado de los gastos de la casa. Filtro: `period`. |
+| `balances.month(houseId, period)`           | El resumen de la casa en un mes.                      |
 
-| Función                                     | Qué hace                                              | Ruta del servidor                      |
-| ------------------------------------------- | ----------------------------------------------------- | -------------------------------------- |
-| `balances.house(houseId)`                   | El saldo de toda la casa y la caja del bote.          | `GET /houses/:houseId/balance`         |
-| `balances.person(houseId, userId)`          | El detalle del saldo de una persona.                  | `GET /houses/:houseId/balance/:userId` |
-| `balances.expensesStatus(houseId, period?)` | El estado de los gastos de la casa. Filtro: `period`. | `GET /houses/:houseId/expenses-status` |
-| `balances.month(houseId, period)`           | El resumen de la casa en un mes.                      | `GET /houses/:houseId/months/:period`  |
+### El historial
 
-### Las correcciones del nombre
+| Función                               | Qué hace                                                        |
+| ------------------------------------- | --------------------------------------------------------------- |
+| `history.delivery(houseId, eventId)`  | Hasta dónde ha llegado un cambio (y si ya es definitivo).       |
+| `history.similar(houseId, draft)`     | Los cambios parecidos al borrador (antes de guardar otro).      |
+| `history.possibleDuplicates(houseId)` | Los grupos de cambios que se parecen (los posibles duplicados). |
+| `history.myRejected(houseId)`         | Los cambios **propios** de esa casa que **no han contado**.     |
 
-Lo que alguien pidió cambiar del nombre de lo pagado y que decide la casa: `client.nameCorrections`.
+### Los dispositivos
 
-| Función                                          | Qué hace                                                 | Ruta del servidor                                              |
-| ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `nameCorrections.list(houseId, filter?)`         | Las correcciones de nombre de la casa. Filtro: `status`. | `GET /houses/:houseId/name-corrections`                        |
-| `nameCorrections.approve(houseId, correctionId)` | Aprueba una corrección (otra persona de la casa).        | `POST /houses/:houseId/name-corrections/:correctionId/approve` |
-| `nameCorrections.reject(houseId, correctionId)`  | Rechaza una corrección.                                  | `POST /houses/:houseId/name-corrections/:correctionId/reject`  |
+| Función                  | Qué hace                                                     |
+| ------------------------ | ------------------------------------------------------------ |
+| `devices.mine()`         | Tus dispositivos: lo que tienen y lo que te falta (`ahead`). |
+| `devices.house(houseId)` | Los dispositivos de las otras personas de la casa.           |
 
-### Las devoluciones
+### La cuota, las correcciones, las devoluciones y las reservas
 
-Lo que el bote le devuelve a alguien porque ha puesto de más: `client.refunds`.
+| Función                                          | Qué hace                                                 |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| `quota.get(houseId, period?)`                    | Lo que le toca poner a cada persona este mes.            |
+| `nameCorrections.list(houseId, filter?)`         | Las correcciones de nombre de la casa. Filtro: `status`. |
+| `nameCorrections.approve(houseId, correctionId)` | Aprueba una corrección (otra persona de la casa).        |
+| `nameCorrections.reject(houseId, correctionId)`  | Rechaza una corrección.                                  |
+| `refunds.create(houseId, input)`                 | Registra una devolución (tesorero).                      |
+| `refunds.list(houseId)`                          | Las devoluciones de la casa.                             |
+| `reserves.list(houseId)`                         | Las reservas del bote.                                   |
+| `reserves.create(houseId, input)`                | Crea una reserva.                                        |
+| `reserves.update(houseId, reserveId, patch)`     | Cambia el nombre o el objetivo de una reserva.           |
+| `reserves.remove(houseId, reserveId)`            | Borra una reserva (solo si está vacía).                  |
+| `reserves.deposit(houseId, reserveId, input)`    | Apartar dinero del bote en una reserva.                  |
+| `reserves.emergency(houseId, reserveId, input)`  | Sacar dinero de una reserva para una emergencia.         |
 
-| Función                          | Qué hace                            | Ruta del servidor               |
-| -------------------------------- | ----------------------------------- | ------------------------------- |
-| `refunds.create(houseId, input)` | Registra una devolución (tesorero). | `POST /houses/:houseId/refunds` |
-| `refunds.list(houseId)`          | Las devoluciones de la casa.        | `GET /houses/:houseId/refunds`  |
+### La cuenta personal
 
-### Las reservas del bote
+| Función                                       | Qué hace                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `contacts.list()`                             | Los contactos de la cuenta personal (gente sin cuenta).                      |
+| `contacts.create(name)`                       | Crea un contacto.                                                            |
+| `contacts.rename(contactId, name)`            | Le cambia el nombre a un contacto.                                           |
+| `contacts.remove(contactId)`                  | Borra un contacto.                                                           |
+| `debts.list(filter?)`                         | Las deudas de la cuenta personal. Filtros: `status`, `contactId` y `userId`. |
+| `debts.get(debtId)`                           | Una deuda.                                                                   |
+| `debts.create(input)`                         | Apunta una deuda: con una persona o con un contacto.                         |
+| `debts.accept(debtId)`                        | Acepta la deuda (la otra parte).                                             |
+| `debts.reject(debtId)`                        | Rechaza la deuda (la otra parte).                                            |
+| `debts.remove(debtId)`                        | Borra la deuda.                                                              |
+| `debts.repay(debtId, input)`                  | Registra una devolución: lo que se va pagando de la deuda.                   |
+| `debts.confirmRepayment(debtId, repaymentId)` | Confirma una devolución pendiente (el acreedor).                             |
+| `debts.rejectRepayment(debtId, repaymentId)`  | Rechaza una devolución pendiente (el acreedor).                              |
+| `account.summary()`                           | El resumen de la cuenta personal: lo que te deben y lo que debes.            |
+| `account.myRejected()`                        | Los cambios **propios** de la cuenta personal que **no han contado**.        |
 
-Lo que se aparta del bote para los gastos anuales: `client.reserves`.
+### Lo que se decide en el dispositivo
 
-| Función                                         | Qué hace                                         | Ruta del servidor                                       |
-| ----------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------- |
-| `reserves.list(houseId)`                        | Las reservas del bote.                           | `GET /houses/:houseId/reserves`                         |
-| `reserves.create(houseId, input)`               | Crea una reserva.                                | `POST /houses/:houseId/reserves`                        |
-| `reserves.update(houseId, reserveId, patch)`    | Cambia el nombre o el objetivo de una reserva.   | `PATCH /houses/:houseId/reserves/:reserveId`            |
-| `reserves.remove(houseId, reserveId)`           | Borra una reserva (solo si está vacía).          | `DELETE /houses/:houseId/reserves/:reserveId`           |
-| `reserves.deposit(houseId, reserveId, input)`   | Apartar dinero del bote en una reserva.          | `POST /houses/:houseId/reserves/:reserveId/deposits`    |
-| `reserves.emergency(houseId, reserveId, input)` | Sacar dinero de una reserva para una emergencia. | `POST /houses/:houseId/reserves/:reserveId/emergencies` |
+| Función                    | Qué hace                                                              |
+| -------------------------- | --------------------------------------------------------------------- |
+| `dismissDuplicate(ids)`    | Descarta un grupo de duplicados (se guarda solo en este dispositivo). |
+| `dismissRejected(eventId)` | Marca un cambio rechazado como **visto** (solo en este dispositivo).  |
+| `setName(name)`            | Cambia el nombre de la persona y lo **firma en todas sus casas**.     |
+
+### Los errores
+
+Un cambio que no vale **no se pierde**: se queda en el libro y sale con su `code`, que es el del
+error de siempre (el del `ApiError` de `core/src/errors.ts`). El cliente local lanza ese mismo
+`ApiError`, con su `code` y su mensaje, para que la interfaz no cambie al pasar a local.
 
 ## Cargos
 
 Los cargos son lo que se debe cada mes en una casa: qué gasto los genera, cuánto es y qué parte le
 toca a cada persona.
 
-| Función                                    | Qué hace                                                         |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `charges.list(houseId, filter?)`           | Los cargos de la casa. Filtros: `period` y `expenseId`.          |
-| `charges.get(houseId, chargeId)`           | Un cargo.                                                        |
-| `charges.generate(houseId, period)`        | Genera los cargos que tocan en ese periodo.                      |
-| `charges.create(houseId, input)`           | Crea un cargo suelto.                                            |
-| `charges.update(houseId, chargeId, patch)` | Cambia el nombre o el importe de un cargo.                       |
-| `charges.remove(houseId, chargeId)`        | Borra un cargo.                                                  |
-| `charges.skip(houseId, chargeId, scope)`   | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`. |
-| `charges.unskip(houseId, chargeId)`        | Volver a prever un cargo.                                        |
-| `charges.postpone(houseId, chargeId)`      | Aplazar un cargo al mes siguiente.                               |
-| `charges.unpostpone(houseId, chargeId)`    | Devolver el cargo a su mes.                                      |
+En local **no se generan**: se **calculan al plegar** el libro de la casa, uno por cada mes que
+toca, con el id **`<expenseId>:<YYYY-MM>`** (determinista: todos los dispositivos hablan del mismo
+cargo). Los cargos **sueltos** (los de una compra) tienen el id `suelto:<YYYY-MM>`. Y lo que un pago
+les hace (pasar a `paid` con el importe real y el reparto congelado) también se calcula.
 
-Y la lógica pura, que no toca la red:
+Cada cargo tiene un **estado**: `planned` (previsto), `paid` (pagado) o `skipped` (saltado). El
+**mes efectivo** de un cargo es el mes al que está aplazado (`postponedTo`), o el suyo.
+
+**Lo pagado no se deshace**: un cargo que ya cubre un pago no se puede cambiar ni borrar. Lo único
+que se puede cambiar es el **nombre**, y para eso hace falta que otra persona de la casa lo apruebe.
+
+Ver los cargos puede cualquiera de la casa. Lo que se puede hacer con ellos es **no pagarlos**
+(`skip`), **volver a preverlos** (`unskip`), **aplazarlos** (`postpone`) y **quitarles el
+aplazamiento** (`unpostpone`).
+
+Y la lógica pura, que no toca la red (`core/src/charges.ts` y `core/src/plan.ts`):
 
 | Función                              | Qué hace                                                    |
 | ------------------------------------ | ----------------------------------------------------------- |
@@ -1038,14 +1117,7 @@ Y la lógica pura, que no toca la red:
 | `monthTotals(charges)`               | Lo previsto, lo pagado y lo saltado de un mes.              |
 | `surplusOf(plannedCents, paidCents)` | Lo que sobra de un variable (nunca negativo).               |
 
-Ver los cargos puede cualquiera de la casa; generarlos, crearlos, cambiarlos y borrarlos es de los
-`editor` y los `admin`.
-
-Los tipos de los cargos son `Charge`, `ChargeShare`, `ChargeInput` y `GenerateResult`, y están en
-`core/src/types.ts`.
-
-Toda respuesta no 2xx llega como `ApiError`, con el `status`, el `code` y el `message` del servidor:
-el núcleo no los traduce.
+Los tipos de los cargos son `Charge`, `ChargeShare` y `ChargeInput`, y están en `core/src/types.ts`.
 
 ## Bote, pagos y compras
 
@@ -1058,42 +1130,10 @@ Quien pone dinero en un pago es un **pagador**: una persona de la casa o el bote
 con `userId: null` (el dinero recogido de todos).
 
 Ver las aportaciones y los pagos puede cualquiera de la casa; registrarlos es de cualquiera;
-cambiarlos y borrarlos es de quien los registró; confirmarlos y rechazarlos es de un tesorero.
+cambiarlos y borrarlos es de quien los registró; confirmarlos y rechazarlos es de un tesorero. Y lo
+tuyo lo decide **otro** tesorero si hay más de uno.
 
-Los tipos que salen son `PaymentStatus`, `Contribution`, `ContributionInput`, `Payer`,
-`ExpensePayment`, `ExpensePaymentInput`, `Purchase` y `PurchaseInput`, y están en
-`core/src/types.ts`.
-
-### Aportaciones
-
-| Función                                                | Qué hace                                                   |
-| ------------------------------------------------------ | ---------------------------------------------------------- |
-| `contributions.create(houseId, input)`                 | Registra una aportación al bote.                           |
-| `contributions.list(houseId, filter?)`                 | Las aportaciones de la casa. Filtros: `userId` y `status`. |
-| `contributions.get(houseId, contributionId)`           | Una aportación.                                            |
-| `contributions.update(houseId, contributionId, patch)` | Cambia el importe o la nota de una aportación.             |
-| `contributions.remove(houseId, contributionId)`        | Borra una aportación.                                      |
-| `contributions.confirm(houseId, contributionId)`       | Confirma una aportación (tesorero).                        |
-| `contributions.reject(houseId, contributionId)`        | Rechaza una aportación (tesorero).                         |
-
-### Pagos de gastos
-
-| Función                                | Qué hace                                                    |
-| -------------------------------------- | ----------------------------------------------------------- |
-| `payments.create(houseId, input)`      | Registra un pago: lo que se pagó de verdad por unos cargos. |
-| `payments.list(houseId, filter?)`      | Los pagos de la casa. Filtros: `expenseId` y `status`.      |
-| `payments.get(houseId, paymentId)`     | Un pago.                                                    |
-| `payments.remove(houseId, paymentId)`  | Borra un pago.                                              |
-| `payments.confirm(houseId, paymentId)` | Confirma un pago (tesorero).                                |
-| `payments.reject(houseId, paymentId)`  | Rechaza un pago (tesorero).                                 |
-
-### Compras
-
-| Función                            | Qué hace                                                 |
-| ---------------------------------- | -------------------------------------------------------- |
-| `purchases.create(houseId, input)` | Registra una compra: crea el cargo y su pago en un paso. |
-
-### La lógica pura
+Y la lógica pura, que no toca la red (`core/src/payments.ts`):
 
 | Función                             | Qué hace                                                   |
 | ----------------------------------- | ---------------------------------------------------------- |
@@ -1101,12 +1141,16 @@ Los tipos que salen son `PaymentStatus`, `Contribution`, `ContributionInput`, `P
 | `splitEvenly(amountCents, userIds)` | Reparte un importe a partes iguales entre varias personas. |
 | `unpaidCharges(charges)`            | Los cargos que ningún pago cubre.                          |
 
+Los tipos que salen son `PaymentStatus`, `Contribution`, `ContributionInput`, `Payer`,
+`ExpensePayment`, `ExpensePaymentInput`, `Purchase` y `PurchaseInput`, y están en
+`core/src/types.ts`.
+
 ## Cuenta personal
 
 La cuenta personal es lo que una persona debe o le deben **por fuera de la casa**: lo que se debe
 con otras personas y con los contactos.
 
-Es **privada**: cada persona ve la suya y nadie más ve la de otra.
+Es **privada**: cada persona ve **la suya** y nadie más ve la de otra.
 
 Un **contacto** es alguien **sin cuenta** («Mamá») que solo existe en la cuenta personal de quien lo
 crea.
@@ -1119,41 +1163,7 @@ Las **devoluciones** van por partes: si las registra el acreedor cuentan al mome
 registra el deudor quedan **pendientes** hasta que el acreedor las confirme. Cuando lo que queda
 llega a cero, la deuda queda **saldada**.
 
-### Contactos
-
-| Función                            | Qué hace                                |
-| ---------------------------------- | --------------------------------------- |
-| `contacts.list()`                  | Los contactos de la cuenta personal.    |
-| `contacts.create(name)`            | Crea un contacto (la gente sin cuenta). |
-| `contacts.rename(contactId, name)` | Le cambia el nombre a un contacto.      |
-| `contacts.remove(contactId)`       | Borra un contacto.                      |
-
-### Deudas
-
-| Función                | Qué hace                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `debts.list(filter?)`  | Las deudas de la cuenta personal. Filtros: `status`, `contactId` y `userId`. |
-| `debts.get(debtId)`    | Una deuda.                                                                   |
-| `debts.create(input)`  | Apunta una deuda: con una persona o con un contacto.                         |
-| `debts.accept(debtId)` | Acepta la deuda (la otra parte).                                             |
-| `debts.reject(debtId)` | Rechaza la deuda (la otra parte).                                            |
-| `debts.remove(debtId)` | Borra la deuda.                                                              |
-
-### Devoluciones
-
-| Función                                       | Qué hace                                                   |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| `debts.repay(debtId, input)`                  | Registra una devolución: lo que se va pagando de la deuda. |
-| `debts.confirmRepayment(debtId, repaymentId)` | Confirma una devolución pendiente (el acreedor).           |
-| `debts.rejectRepayment(debtId, repaymentId)`  | Rechaza una devolución pendiente (el acreedor).            |
-
-### El resumen
-
-| Función        | Qué hace                                                          |
-| -------------- | ----------------------------------------------------------------- |
-| `me.account()` | El resumen de la cuenta personal: lo que te deben y lo que debes. |
-
-### La lógica pura
+Y la lógica pura, que no toca la red (`core/src/debts.ts`):
 
 | Función           | Qué hace                                                 |
 | ----------------- | -------------------------------------------------------- |
@@ -1195,69 +1205,30 @@ su `expenseId` a `null`.
 El **resumen de un mes** dice lo cargado, lo aportado, lo pagado y lo que falta, y a quién hay que
 devolverle dinero (`refundsDue`).
 
-Los tipos que salen son `ShareStatus`, `PersonLine`, `Balance`, `ShareOut`, `PersonPayment`,
-`PersonBalance`, `ChargeStatusOut`, `ExpenseStatusOut` y `Month`, y están en `core/src/types.ts`.
-
-### El saldo de la casa y el de una persona
-
-| Función                            | Qué hace                                     |
-| ---------------------------------- | -------------------------------------------- |
-| `balances.house(houseId)`          | El saldo de toda la casa y la caja del bote. |
-| `balances.person(houseId, userId)` | El detalle del saldo de una persona.         |
-
 Cada parte de cargo de una persona lleva su estado (`ShareStatus`): `paid`, `partial` o `pending`.
 
-### El estado de los gastos y el resumen del mes
-
-| Función                                     | Qué hace                                              |
-| ------------------------------------------- | ----------------------------------------------------- |
-| `balances.expensesStatus(houseId, period?)` | El estado de los gastos de la casa. Filtro: `period`. |
-| `balances.month(houseId, period)`           | El resumen de la casa en un mes.                      |
-
-### La lógica pura
+Y la lógica pura, que no toca la red (`core/src/balances.ts`):
 
 | Función              | Qué hace                                         |
 | -------------------- | ------------------------------------------------ |
 | `balanceOf(persona)` | El saldo de una persona.                         |
 | `pendingOf(persona)` | Lo que una persona tiene pendiente de confirmar. |
 
+Los tipos que salen son `ShareStatus`, `PersonLine`, `Balance`, `ShareOut`, `PersonPayment`,
+`PersonBalance`, `ChargeStatusOut`, `ExpenseStatusOut` y `Month`, y están en `core/src/types.ts`.
+
 ## Lo previsto y lo pagado
 
 Lo que la casa ha decidido sobre cada cargo: lo que se paga, lo que no se paga, lo que se aplaza y
 lo que se corrige.
 
-Cada cargo tiene un **estado**: `planned` (previsto), `paid` (pagado) o `skipped` (saltado). El
-**mes efectivo** de un cargo es el mes al que está aplazado (`postponedTo`), o el suyo.
+**No pagar un cargo** (`skip`) lo deja saltado; `unskip` vuelve a preverlo. **Aplazarlo**
+(`postpone`) lo pasa al mes siguiente; `unpostpone` lo devuelve a su mes. Un cargo pagado no se
+mueve: lo pagado se congela.
 
-**Lo pagado no se deshace**: un cargo que ya cubre un pago no se puede cambiar ni borrar. Lo único
-que se puede cambiar es el **nombre**, y para eso hace falta que otra persona de la casa lo apruebe.
-
-### No pagar un cargo
-
-| Función                                  | Qué hace                                                         |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| `charges.skip(houseId, chargeId, scope)` | No pagar un cargo. `scope` es `this_month` o `cancel_recurring`. |
-| `charges.unskip(houseId, chargeId)`      | Volver a prever un cargo.                                        |
-
-### Aplazar un cargo
-
-| Función                                 | Qué hace                           |
-| --------------------------------------- | ---------------------------------- |
-| `charges.postpone(houseId, chargeId)`   | Aplazar un cargo al mes siguiente. |
-| `charges.unpostpone(houseId, chargeId)` | Devolver el cargo a su mes.        |
-
-### Corregir el nombre de lo pagado
-
-La corrección la pide alguien y la aprueba **otra persona de la casa**: quien pidió la corrección
-**no puede aprobarla**, sí puede rechazarla.
-
-| Función                                          | Qué hace                                                 |
-| ------------------------------------------------ | -------------------------------------------------------- |
-| `nameCorrections.list(houseId, filter?)`         | Las correcciones de nombre de la casa. Filtro: `status`. |
-| `nameCorrections.approve(houseId, correctionId)` | Aprueba una corrección (otra persona de la casa).        |
-| `nameCorrections.reject(houseId, correctionId)`  | Rechaza una corrección.                                  |
-
-### La cuota del mes y las devoluciones
+La **corrección del nombre** la pide alguien y la aprueba **otra persona de la casa**: quien pidió
+la corrección **no puede aprobarla**, sí puede rechazarla. Y lo que ya está pagado no se cambia:
+solo el **nombre**.
 
 La **cuota del mes** dice lo previsto, lo pagado, lo que tenía a favor y lo que le queda por poner a
 cada persona. Un cargo **saltado** no cuenta: no es deuda de nadie.
@@ -1266,25 +1237,14 @@ El **modo de excedente** decide qué pasa con lo que sobra: con `carry` se compe
 y con `refund` se devuelve del bote. Las **devoluciones** las registra el tesorero y **nacen
 hechas**: no hay que confirmarlas.
 
-| Función                             | Qué hace                                                        |
-| ----------------------------------- | --------------------------------------------------------------- |
-| `houses.quota(houseId, period?)`    | Lo que le toca poner a cada persona este mes.                   |
-| `members.setSurplus(houseId, mode)` | Cambia el modo de excedente de quien llama: `carry` o `refund`. |
-| `refunds.create(houseId, input)`    | Registra una devolución (tesorero).                             |
-| `refunds.list(houseId)`             | Las devoluciones de la casa.                                    |
+Los **responsables de un gasto** son `all` (todos los que participan) o `chosen` (los elegidos).
+Mientras no aceptan, **ya cuentan**: están en el reparto. Quien rechaza **sale del reparto.
 
-### Los responsables de un gasto
+El **plan de pagos** dice lo que alguien tiene que poner, repartido en plazos: lo pone un admin y lo
+ven el admin o la propia persona. El plan **no cambia ninguna cuenta**: solo dice cuánto y para
+cuándo.
 
-Los responsables de un gasto son `all` (todos los que participan) o `chosen` (los elegidos).
-Mientras no aceptan, **ya cuentan**: están en el reparto. Quien rechaza **sale** del reparto.
-
-| Función                               | Qué hace                               |
-| ------------------------------------- | -------------------------------------- |
-| `expenses.accept(houseId, expenseId)` | Aceptar ser responsable del gasto.     |
-| `expenses.reject(houseId, expenseId)` | Rechazar ser responsable del gasto.    |
-| `me.responsibilities(status?)`        | Lo que esta persona tiene por aceptar. |
-
-### La lógica pura
+Y la lógica pura, que no toca la red (`core/src/plan.ts`):
 
 | Función                              | Qué hace                                       |
 | ------------------------------------ | ---------------------------------------------- |
@@ -1302,82 +1262,52 @@ que va guardando dinero para lo que toca a final de año.
 Cada reserva tiene **tres cifras**: `reservedCents` (lo apartado), `toReplenishCents` (lo que hay
 que reponer) y `missingCents` (lo que falta para el objetivo).
 
-Los movimientos de una reserva son de **tres tipos**: `deposit` (apartar), `use` (pagar con ella) y
+Los movimientos de una reserva son **de tres tipos**: `deposit` (apartar), `use` (pagar con ella) y
 `emergency` (sacar para una emergencia).
 
 **Apartar dinero no baja la caja del bote**: el dinero sigue en el bote, pero deja de estar
 **libre** (`potFreeCents`).
 
-| Función                                         | Qué hace                                         |
-| ----------------------------------------------- | ------------------------------------------------ |
-| `reserves.list(houseId)`                        | Las reservas del bote.                           |
-| `reserves.create(houseId, input)`               | Crea una reserva.                                |
-| `reserves.update(houseId, reserveId, patch)`    | Cambia el nombre o el objetivo de una reserva.   |
-| `reserves.remove(houseId, reserveId)`           | Borra una reserva (solo si está vacía).          |
-| `reserves.deposit(houseId, reserveId, input)`   | Apartar dinero del bote en una reserva.          |
-| `reserves.emergency(houseId, reserveId, input)` | Sacar dinero de una reserva para una emergencia. |
+Y la lógica pura, que no toca la red (`core/src/local/domain/reserve-totals.ts`):
 
-Y el pago que puede usar una de esas reservas:
-
-| Función                           | Qué hace                                                                                                   |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `payments.create(houseId, input)` | Registra un pago: lo que se pagó de verdad por unos cargos. Con `reserveId` el dinero sale de una reserva. |
-
-Un pago puede **usar una reserva** (`reserveId`), pero **solo si paga desde el bote**. Al
-confirmarse, de la reserva sale `min(reservedCents, lo que pagó el bote)`.
+| Función            | Qué hace                        |
+| ------------------ | ------------------------------- |
+| `reserveTotals(…)` | Las tres cifras de una reserva. |
 
 Los tipos que salen son `Reserve` y `ReserveMovement`, y están en `core/src/types.ts`.
 
-## Historial, avisos e invitaciones
+## Historial e invitaciones
 
-Lo que ha pasado en la casa, los avisos por Telegram y las invitaciones con código.
+Lo que ha pasado en la casa y los códigos con los que se entra en ella.
 
 ### El historial de la casa
 
-El historial son los sucesos de la casa: lo que ha pasado en ella. **Lo ve cualquiera de la casa** y
-los sucesos salen **del más nuevo al más antiguo**.
+El historial es el **libro**: sus **eventos válidos** (los que cuentan), del más nuevo al más
+antiguo. Los textos son los mismos que da `describeEvent`, más los de la maquinaria local
+(`member_joined`, `person_rekeyed`).
 
-La página se pide con `before` (el `next` de la página anterior) y con `limit`. Cuando ya no hay más
-páginas, `next` es `null`.
+Lo ve cualquiera de la casa. En local **no hay páginas**: el historial es el libro entero (el
+`history(houseId, deps)` de `core/src/local/history.ts`).
 
-| Función                            | Qué hace                                                       |
-| ---------------------------------- | -------------------------------------------------------------- |
-| `houses.history(houseId, filter?)` | Una página de sucesos de la casa. Filtros: `before` y `limit`. |
-| `historyPages(client, houseId)`    | Todos los sucesos, uno a uno, del más nuevo al más antiguo.    |
-
-`historyPages` va pidiendo páginas hasta que no hay más. Y el texto de cada suceso sale de una
-función pura:
-
-| Función                | Qué hace                                   |
-| ---------------------- | ------------------------------------------ |
-| `describeEvent(event)` | El texto corto de un suceso del historial. |
+| Función                     | Qué hace                                                     |
+| --------------------------- | ------------------------------------------------------------ |
+| `history(houseId, deps)`    | Los sucesos válidos del libro, del más nuevo al más antiguo. |
+| `describeHouseEvent(event)` | El texto corto de un suceso del historial.                   |
+| `describeEvent(event)`      | El texto corto de un suceso (el del `core/src/events.ts`).   |
 
 `describeEvent` da **un texto corto** por suceso: a quién, qué y con qué importe. El mes va dicho de
 otra manera («diciembre de 2026») y los importes en euros.
 
-Un suceso que hizo **el servidor** (los cargos que se generan solos) **no tiene actor**: el texto
-pone entonces «Alguien».
-
-### Los avisos por Telegram
-
-Los avisos por Telegram son los que llegan al chat de la persona: para recibirlos, su cuenta se
-enlaza con el bot.
-
-El código de enlace son **6 cifras** y caduca a los **10 minutos**. Se manda al bot con
-`/enlazar 123456`. Y **desenlazar no es un error** aunque no esté enlazado.
-
-| Función                 | Qué hace                                          |
-| ----------------------- | ------------------------------------------------- |
-| `me.telegramLinkCode()` | Pide el código de 6 cifras para enlazar Telegram. |
-| `me.unlinkTelegram()`   | Quita el Telegram enlazado.                       |
+Un suceso que **no cuenta** (el reductor lo rechazó) **no sale** del historial: va a
+`client.history.myRejected(houseId)`, con su `code` y el mensaje de siempre.
 
 ### Las invitaciones con código
 
 Las invitaciones con código son los códigos con los que se entra en una casa.
 
 El código son **10 caracteres** y sale **una sola vez**: en la respuesta que lo crea. Se acepta **en
-minúsculas** y **con espacios o guiones**. Las tres rutas de invitación son **de los admins** de la
-casa.
+minúsculas** y **con espacios o guiones**. Las tres funciones de las invitaciones son **de los
+admins** de la casa.
 
 **Revocar no es borrar**: la invitación se queda con la hora de la revocación. Y un código
 **gastado** ya no vale.
@@ -1389,7 +1319,7 @@ casa.
 | `invites.revoke(houseId, inviteId)` | Revoca una invitación (no la borra).                   |
 | `houses.join(code)`                 | Entra en una casa con el código de una invitación.     |
 
-Y el código, antes de mandarlo:
+Y el código, antes de mandarlo (`core/src/invites.ts`):
 
 | Función                     | Qué hace                                                                 |
 | --------------------------- | ------------------------------------------------------------------------ |
@@ -1398,14 +1328,22 @@ Y el código, antes de mandarlo:
 Un código que no vale sale como cadena vacía. Y su alfabeto no tiene `0`, `O`, `1`, `I` ni `L`, que
 se confunden con otros.
 
-Los tipos que salen son `HouseEventKind`, `HouseEvent`, `HistoryPage`, `HouseInvite`,
-`HouseInviteCreated` y `TelegramLinkCode`, y están en `core/src/types.ts`.
+Los tipos que salen son `HouseEventKind`, `HouseEvent`, `HouseInvite` y `HouseInviteCreated`, y
+están en `core/src/types.ts`.
 
 ## Los tipos
 
-Los tipos que devuelve la API están en `core/src/types.ts`, copiados campo por campo de las formas
-del servidor: `Charge`, `ChargeShare`, `ChargeInput` y `GenerateResult` son los de los cargos.
+Los tipos que devuelve el cliente local están en `core/src/types.ts`: `House`, `Member`,
+`HouseShare`, `PendingDemotion`, `MemberIncome`, `Expense`, `ExpenseSeason`, `ExpenseSplit`,
+`Allocation`, `Charge`, `ChargeShare`, `ChargeInput`, `Contribution`, `ContributionInput`,
+`ExpensePayment`, `ExpensePaymentInput`, `Purchase`, `PurchaseInput`, `Debt`, `DebtInput`,
+`Repayment`, `Contact`, `Party`, `Account`, `AccountParty`, `PaidBy`, `Balance`, `ShareOut`,
+`PersonLine`, `PersonPayment`, `PersonBalance`, `ChargeStatusOut`, `ExpenseStatusOut`, `Month`,
+`Quota`, `QuotaPersonLine`, `Refund`, `Reserve`, `ReserveMovement`, `NameCorrection`,
+`Responsibility`, `PaymentPlan`, `PaymentPlanInstallment`, `HouseEvent`, `HouseEventKind`,
+`HouseEventActor`, `HouseInvite` y `HouseInviteCreated`.
 
-Y del historial, los avisos por Telegram y las invitaciones con código son `HouseEventKind`,
-`HouseEvent`, `HistoryPage`, `HouseInvite`, `HouseInviteCreated` y `TelegramLinkCode`, que también
-están en `core/src/types.ts`.
+Y los del núcleo local, en sus propios ficheros: el `RejectedChange` (un cambio propio que no ha
+contado) en `core/src/local/client.ts`, el `Event` (un suceso firmado) y el `Book` (el registro de
+sucesos) en `core/src/local/events.ts` y `core/src/local/book.ts`, y el `Store` (el almacén del
+dispositivo) en `core/src/local/store.ts`.
