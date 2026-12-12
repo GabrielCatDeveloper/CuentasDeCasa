@@ -77,6 +77,13 @@ export interface HouseMember {
 
 /** El estado de una casa, tal y como sale de plegar su libro. */
 export interface HouseState {
+  /**
+   * El id de la casa.
+   *
+   * Sale del nombre de su libro (`house:<houseId>`): lo necesitan las deudas
+   * que nacen en la casa (su `origin` lleva el id de la casa).
+   */
+  houseId: string;
   /** El nombre de la casa (si algún evento lo trajo). */
   name: string | null;
   /** Quién creó la casa (su `personId`), o `null` si no hay evento `house_created`. */
@@ -125,6 +132,7 @@ const CLAVE = 32;
  */
 export function emptyHouseState(): HouseState {
   return {
+    houseId: "",
     name: null,
     createdBy: null,
     members: {},
@@ -492,8 +500,18 @@ export function foldHouse(book: Book): HouseState {
         throw new Rejected("unknown_kind");
     }
   };
-  const estado = book.fold(reductor, emptyHouseState());
+  const estado = book.fold(reductor, { ...emptyHouseState(), houseId: houseIdDe(book.name) });
   return huboRotacion ? { ...estado, epoch: Math.max(estado.epoch, 1) } : estado;
+}
+
+/**
+ * El id de la casa del nombre de su libro (`house:<houseId>`).
+ *
+ * El libro de una casa siempre se llama así (`houseBookName`): si el nombre no
+ * es de una casa, no hay id.
+ */
+function houseIdDe(nombre: string): string {
+  return nombre.startsWith("house:") ? nombre.slice("house:".length) : "";
 }
 
 /**

@@ -56,6 +56,7 @@ import type {
   MemberIncome,
   Month,
   NameCorrection,
+  PaidBy,
   PaymentPlan,
   PaymentStatus,
   PersonBalance,
@@ -162,8 +163,10 @@ import {
   accountOf,
   contactOut,
   debtOut,
+  debtsOfHouse,
   foldMe,
   foldPair,
+  type HouseDebt,
   type PersonalContact,
   type PersonalDebt,
   type PersonalRepayment,
@@ -1007,9 +1010,13 @@ export function createLocalClient(options: {
    * decisiones que ya están tomadas (los `debt_accepted` y los `debt_rejected`
    * de los libros `pair`).
    *
-   * Devuelve las deudas de **todas** las partes (el `me` y los `pair`).
+   * Devuelve las deudas de **todas** las partes (el `me` y los `pair`) y las
+   * decisiones que ya se han tomado (por id de deuda): las decisiones las
+   * necesitan también las deudas que nacen en la casa (L6.5).
    */
-  async function deudasDeLosLibros(persona: Person): Promise<PersonalDebt[]> {
+  async function deudasDeLosLibros(
+    persona: Person,
+  ): Promise<{ deudas: PersonalDebt[]; decisiones: Map<string, "open" | "rejected"> }> {
     const deudas: PersonalDebt[] = [];
     /** Las decisiones ya tomadas: por id de deuda. */
     const decisiones = new Map<string, "open" | "rejected">();
@@ -1035,12 +1042,72 @@ export function createLocalClient(options: {
       for (const deuda of Object.values(estado.debts)) deudas.push(deuda);
     }
     // Y se aplican las decisiones a las deudas que siguen pendientes.
-    return deudas.map((deuda) => {
-      if (deuda.status !== "pending_acceptance") return deuda;
-      const decision = decisiones.get(deuda.debtId);
-      if (decision === undefined) return deuda;
-      return { ...deuda, status: decision };
-    });
+    return {
+      deudas: deudas.map((deuda) => {
+        if (deuda.status !== "pending_acceptance") return deuda;
+        const decision = decisiones.get(deuda.debtId);
+        if (decision === undefined) return deuda;
+        return { ...deuda, status: decision };
+      }),
+      decisiones,
+    };
+  }
+
+  /**
+   * Las deudas que **nacen en las casas** que este cliente conoce.
+   *
+   * Se **calculan** del estado de cada casa (no se copian): por cada
+   * aportación y por cada pago con `paidBy`, nace una deuda de quien debe la
+   * parte a quien puso el dinero.
+   *
+   * - Solo la ven las **dos partes** de la deuda (la cuenta personal es
+   *   privada).
+   * - La decisión del libro de pareja (si la hay) manda: un `debt_accepted`
+   *   la deja **abierta** y un `debt_rejected`, **rechazada**.
+   */
+  async function deudasDeLasCasas(
+    persona: Person,
+    decisiones: Map<string, "open" | "rejected">,
+  ): Promise<DeudaVista[]> {
+    const deudas: DeudaVista[] = [];
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      // Las casas de las que ya no es miembro no cuentan.
+      if (casa.estado.members[persona.personId] === undefined) continue;
+      for (const deuda of debtsOfHouse(casa.estado, casa.aportaciones, casa.pagos)) {
+        // La deuda es de sus dos partes: los demás de la casa no la ven.
+        if (deuda.debtorId !== persona.personId && deuda.counterpartyId !== persona.personId) {
+          continue;
+        }
+        // La decisión del libro de pareja (si la hay) manda.
+        const decision = deuda.status === "pending_acceptance"
+          ? decisiones.get(deuda.debtId)
+          : undefined;
+        deudas.push({
+          deuda: {
+            ...deudaComoDeudaPersonal(deuda),
+            status: decision ?? deuda.status,
+          },
+          origin: deuda.origin,
+        });
+      }
+    }
+    return deudas;
+  }
+
+  /**
+   * La deuda de la casa con ese id (si la hay): la **calculada** del estado de
+   * las casas que este cliente conoce.
+   */
+  async function deudaDeLaCasa(persona: Person, debtId: string): Promise<HouseDebt | null> {
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      if (casa.estado.members[persona.personId] === undefined) continue;
+      for (const deuda of debtsOfHouse(casa.estado, casa.aportaciones, casa.pagos)) {
+        if (deuda.debtId === debtId) return deuda;
+      }
+    }
+    return null;
   }
 
   /**
@@ -2196,13 +2263,27 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       const contributionId = uuidDe(aleatorio);
+      // Quién aporta: la que viene en el input o, si no viene, quien registra.
+      const aporta = input.userId ?? persona.personId;
       const data: Record<string, unknown> = {
         contributionId,
-        // Quién aporta: la que viene en el input o, si no viene, quien registra.
-        userId: input.userId ?? persona.personId,
+        userId: aporta,
         amountCents: input.amountCents,
       };
       if (input.note !== undefined) data.note = input.note;
+      // El `paidBy` (quién puso el dinero de verdad) es cosa de **quien
+      // aporta**: ni el tesorero que registra la aportación de otra persona
+      // puede ponerlo en su lugar.
+      if (input.paidBy !== undefined) {
+        if (aporta !== persona.personId) throw errorDe("forbidden");
+        const paidBy = paidByDe(input.paidBy);
+        // El que puso el dinero tiene que ser una persona de la casa (un
+        // `contactId` no vale: los contactos no tienen `personId`).
+        if (paidBy === null || !Object.hasOwn(casa.estado.members, paidBy.userId)) {
+          throw errorDe("validation");
+        }
+        data.paidBy = { userId: paidBy.userId };
+      }
       await escribe(casa, reloj(), [{ kind: "contribution_created", data }]);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
@@ -2301,10 +2382,28 @@ export function createLocalClient(options: {
         paidAt: input.paidAt,
         chargeIds: input.chargeIds,
         // Los pagadores: una persona de la casa o el bote (el `userId: null`).
-        payers: input.payers.map((pagador) => ({
-          userId: pagador.userId,
-          amountCents: pagador.amountCents,
-        })),
+        payers: input.payers.map((pagador) => {
+          const suyo: Record<string, unknown> = {
+            userId: pagador.userId,
+            amountCents: pagador.amountCents,
+          };
+          // El `paidBy` (quién puso el dinero de verdad) es cosa de **ese
+          // pagador**: ni el tesorero que registra el pago puede ponerlo en su
+          // lugar.
+          if (pagador.paidBy !== undefined) {
+            // El bote no es una persona: no puede tener `paidBy`.
+            if (pagador.userId === null) throw errorDe("validation");
+            if (pagador.userId !== persona.personId) throw errorDe("forbidden");
+            const paidBy = paidByDe(pagador.paidBy);
+            // El que puso el dinero tiene que ser una persona de la casa (un
+            // `contactId` no vale: los contactos no tienen `personId`).
+            if (paidBy === null || !Object.hasOwn(casa.estado.members, paidBy.userId)) {
+              throw errorDe("validation");
+            }
+            suyo.paidBy = { userId: paidBy.userId };
+          }
+          return suyo;
+        }),
       };
       if (input.note !== undefined) data.note = input.note;
       await escribe(casa, reloj(), [{ kind: "payment_created", data }]);
@@ -2749,9 +2848,16 @@ export function createLocalClient(options: {
   const debts: LocalDebtsApi = {
     list: async (filter = {}) => {
       const persona = await exigePersona();
-      const todas = await deudasDeLosLibros(persona);
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      // Y las deudas que nacen en las casas (calculadas del estado de cada una).
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
       const nombres = await nombresDe(persona);
-      const lista = todas.filter((deuda) => {
+      const lista: DeudaVista[] = [
+        ...deudas.map((deuda) => ({ deuda, origin: null })),
+        ...deLasCasas,
+      ];
+      const vistas = lista.filter((vista) => {
+        const deuda = vista.deuda;
         if (filter.status !== undefined && deuda.status !== filter.status) return false;
         // La otra parte, tal y como la ve quien pregunta (la del autor del
         // suceso es la contraria).
@@ -2763,19 +2869,22 @@ export function createLocalClient(options: {
         return true;
       });
       // Las más nuevas primero (y, a igualdad, por id).
-      lista.sort((a, b) =>
-        b.createdAt - a.createdAt || (a.debtId < b.debtId ? -1 : a.debtId > b.debtId ? 1 : 0)
+      vistas.sort((a, b) =>
+        b.deuda.createdAt - a.deuda.createdAt ||
+        (a.deuda.debtId < b.deuda.debtId ? -1 : a.deuda.debtId > b.deuda.debtId ? 1 : 0)
       );
-      return lista.map((deuda) => debtOut(deuda, persona.personId, nombres));
+      return vistas.map((vista) => debtOut(vista.deuda, persona.personId, nombres, vista.origin));
     },
     get: async (debtId) => {
       const persona = await exigePersona();
-      const todas = await deudasDeLosLibros(persona);
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
       // La deuda que no es de quien pregunta no existe para ella.
-      const deuda = todas.find((otra) => otra.debtId === debtId);
+      const deLaCasa = deLasCasas.find((vista) => vista.deuda.debtId === debtId);
+      const deuda = deLaCasa?.deuda ?? deudas.find((otra) => otra.debtId === debtId);
       if (deuda === undefined) throw errorDe("debt_not_found");
       const nombres = await nombresDe(persona);
-      return debtOut(deuda, persona.personId, nombres);
+      return debtOut(deuda, persona.personId, nombres, deLaCasa?.origin ?? null);
     },
     create: async (input) => {
       const persona = await exigePersona();
@@ -2841,13 +2950,15 @@ export function createLocalClient(options: {
     reject: async (debtId) => await decideLaDeuda(debtId, "debt_rejected"),
     remove: async (debtId) => {
       const persona = await exigePersona();
-      const todas = await deudasDeLosLibros(persona);
-      const deuda = todas.find((otra) => otra.debtId === debtId);
+      // Las deudas que nacen en la casa las escribió la casa: no se pueden
+      // borrar.
+      if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_delete_debt");
+      const { deudas } = await deudasDeLosLibros(persona);
+      const deuda = deudas.find((otra) => otra.debtId === debtId);
       if (deuda === undefined) throw errorDe("debt_not_found");
       // Solo quien la creó puede borrarla.
       if (deuda.createdById !== persona.personId) throw errorDe("cannot_delete_debt");
       // O sigue sin decidir, o es con un contacto y no tiene devoluciones.
-      // (Las deudas que vienen de la casa nunca se borran: son de L6.5.)
       const sinDecidir = deuda.status === "pending_acceptance";
       const conContacto = deuda.counterpartyKind === "contact";
       const sinDevoluciones = Object.keys(deuda.repayments).length === 0;
@@ -2872,8 +2983,11 @@ export function createLocalClient(options: {
       }
       // Y el día que se devolvió: "YYYY-MM-DD" (como en el servidor).
       if (!esFechaDePago(input.paidAt)) throw errorDe("validation");
-      const todas = await deudasDeLosLibros(persona);
-      const deuda = todas.find((otra) => otra.debtId === debtId);
+      // Las deudas que nacen en la casa no se pueden devolver (las escribió la
+      // casa).
+      if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_decide");
+      const { deudas } = await deudasDeLosLibros(persona);
+      const deuda = deudas.find((otra) => otra.debtId === debtId);
       if (deuda === undefined) throw errorDe("debt_not_found");
       // Solo se devuelve en una deuda **abierta**.
       if (deuda.status !== "open") throw errorDe("debt_not_open");
@@ -2918,8 +3032,11 @@ export function createLocalClient(options: {
     kind: "debt_accepted" | "debt_rejected",
   ): Promise<Debt> {
     const persona = await exigePersona();
-    const todas = await deudasDeLosLibros(persona);
-    const deuda = todas.find((otra) => otra.debtId === debtId);
+    // Las deudas que nacen en la casa no se deciden aquí: las decide la otra
+    // parte en el libro de pareja (con un suceso `debt_accepted`).
+    if (await deudaDeLaCasa(persona, debtId) !== null) throw errorDe("cannot_decide");
+    const { deudas } = await deudasDeLosLibros(persona);
+    const deuda = deudas.find((otra) => otra.debtId === debtId);
     if (deuda === undefined) throw errorDe("debt_not_found");
     // Con un contacto no hay a quién decidirlo (un contacto no puede aceptar).
     if (deuda.counterpartyKind === "contact") throw errorDe("cannot_decide");
@@ -2954,8 +3071,8 @@ export function createLocalClient(options: {
     kind: "repayment_confirmed" | "repayment_rejected",
   ): Promise<Debt> {
     const persona = await exigePersona();
-    const todas = await deudasDeLosLibros(persona);
-    const deuda = todas.find((otra) => otra.debtId === debtId);
+    const { deudas } = await deudasDeLosLibros(persona);
+    const deuda = deudas.find((otra) => otra.debtId === debtId);
     if (deuda === undefined) throw errorDe("debt_not_found");
     // La devolución tiene que existir (y ser de esa deuda).
     const devolucion = deuda.repayments[repaymentId];
@@ -2982,11 +3099,19 @@ export function createLocalClient(options: {
   const account: LocalAccountApi = {
     summary: async () => {
       const persona = await exigePersona();
-      const todas = await deudasDeLosLibros(persona);
+      const { deudas, decisiones } = await deudasDeLosLibros(persona);
+      // Y las deudas que nacen en las casas (calculadas del estado de cada una).
+      const deLasCasas = await deudasDeLasCasas(persona, decisiones);
       const nombres = await nombresDe(persona);
       // Las deudas con la dirección y la otra parte **según quien pregunta**
       // (el resumen no las invierte: lo hace quien lo llama).
-      const vistas: PersonalDebt[] = todas.map((deuda): PersonalDebt => {
+      // Las de la casa que la casa no ha rechazado cuentan en la cuenta (aun
+      // falte que la otra parte acepte la deuda).
+      const deLaCasa: PersonalDebt[] = deLasCasas.map((vista) => ({
+        ...vista.deuda,
+        status: vista.deuda.status === "rejected" ? "rejected" : "open",
+      }));
+      const vistas: PersonalDebt[] = [...deudas, ...deLaCasa].map((deuda): PersonalDebt => {
         if (persona.personId === deuda.createdById) return deuda;
         return {
           ...deuda,
@@ -3205,6 +3330,20 @@ interface Casa {
    * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
    */
   ingresos: Record<string, MemberIncome>;
+}
+
+/**
+ * Una deuda de quien pregunta: la de un libro (`me` o `pair`) o la que nace
+ * en una casa.
+ *
+ * La deuda que nace en la casa lleva su `origin` (la casa de la que viene);
+ * las de los libros no tienen ninguna.
+ */
+interface DeudaVista {
+  /** La deuda (tal y como la ve el estado). */
+  deuda: PersonalDebt;
+  /** La casa de la que viene, si viene de alguna; `null` si es de un libro. */
+  origin: { kind: "contribution" | "expense_payment"; houseId: string; houseName: string } | null;
 }
 
 /**
@@ -4130,6 +4269,18 @@ function tieneDeudas(debts: Record<string, PersonalDebt>, contactId: string): bo
 }
 
 /**
+ * El `paidBy` de la API (quién puso el dinero de verdad): una **persona** de
+ * la casa.
+ *
+ * `null` si no vale: en local el `paidBy` solo puede ser una persona (un
+ * `contactId` no se guarda: los contactos son de L6.2 y no tienen `personId`).
+ */
+function paidByDe(paidBy: PaidBy): { userId: string } | null {
+  if ("userId" in paidBy && typeof paidBy.userId === "string") return { userId: paidBy.userId };
+  return null;
+}
+
+/**
  * Si quien pregunta es el **acreedor** de la deuda: el que decide las
  * devoluciones.
  *
@@ -4144,6 +4295,31 @@ function esAcreedor(deuda: PersonalDebt, personId: string): boolean {
   // el dinero, el acreedor es la otra parte; si se lo deben, es quien la creó.
   if (deuda.direction === "i_owe") return deuda.counterpartyId === personId;
   return deuda.createdById === personId;
+}
+
+/**
+ * La deuda que nace en la casa, como una deuda de la cuenta personal.
+ *
+ * La dirección es la del **deudor** (el que debe el dinero) y el acreedor es
+ * la otra parte: así `debtOut` la invierte sola según quién pregunta.
+ */
+function deudaComoDeudaPersonal(deuda: HouseDebt): PersonalDebt {
+  return {
+    debtId: deuda.debtId,
+    direction: deuda.direction,
+    counterpartyId: deuda.counterpartyId,
+    counterpartyKind: deuda.counterpartyKind,
+    amountCents: deuda.amountCents,
+    note: null,
+    status: deuda.status,
+    // Quien creó la deuda es el deudor (como en el servidor).
+    createdById: deuda.debtorId,
+    createdAt: deuda.createdAt,
+    decidedById: null,
+    decidedAt: null,
+    repayments: {},
+    deletedAt: null,
+  };
 }
 
 /**

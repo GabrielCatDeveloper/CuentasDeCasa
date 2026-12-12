@@ -369,7 +369,8 @@ function pagadoresDe(houseState: HouseState, data: Record<string, unknown>): Hou
     vistos.add(userId);
     // Quien paga tiene que estar en la casa.
     if (userId !== null && !Object.hasOwn(houseState.members, userId)) return null;
-    pagadores.push({ userId, amountCents });
+    // La compra no lleva `paidBy` (el del pago es de L6.5).
+    pagadores.push({ userId, amountCents, paidBy: null });
   }
   return pagadores;
 }

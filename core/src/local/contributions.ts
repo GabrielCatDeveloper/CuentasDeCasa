@@ -10,6 +10,7 @@ import { type Contribution, type PaymentStatus } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
+import { type HousePaidBy } from "./payments.ts";
 
 /** Una aportación de la casa, tal y como lo ve el estado plegado. */
 export interface HouseContribution {
@@ -23,6 +24,15 @@ export interface HouseContribution {
   note: string | null;
   /** Su estado. */
   status: PaymentStatus;
+  /**
+   * Quién puso el dinero **de verdad**, si no fue quien aporta.
+   *
+   * Es lo que hace nacer una deuda en la cuenta personal. `null` si quien
+   * aporta puso su propio dinero.
+   *
+   * Es **una persona** de la casa (un `contactId` no se guarda).
+   */
+  paidBy: HousePaidBy | null;
   /** El `personId` de **quien la registró**. */
   createdById: string;
   /** Cuándo se creó (el `at` del evento), en milisegundos desde 1970. */
@@ -211,7 +221,12 @@ export function canEmitContribution(
     case "contribution_created": {
       // Cualquiera de la casa registra una aportación (un `member`, un `editor`
       // o un `admin`).
-      return esMiembro(houseState, author) ? true : "not_member";
+      if (!esMiembro(houseState, author)) return "not_member";
+      // El `paidBy` (quién puso el dinero de verdad) es cosa de **quien
+      // aporta**: ni el tesorero que registra la aportación de otra persona
+      // puede ponerlo en su lugar.
+      if (!paidByValido(houseState, author, data)) return "validation";
+      return true;
     }
     case "contribution_updated":
     case "contribution_deleted": {
@@ -302,6 +317,11 @@ function creacionDe(
     note = valor;
   }
 
+  // El `paidBy`: quién puso el dinero de verdad (si no fue quien aporta). Eso
+  // ya lo ha comprobado `canEmitContribution`, pero aquí no se fía nadie.
+  if (!paidByValido(houseState, evento.author, evento.data)) throw new Rejected("validation");
+  const paidBy = paidByDe(evento.data) ?? null;
+
   // El estado con el que nace: la aportación de **otra** persona la da por
   // buena quien la registra (como en el servidor: el tesorero que registra la
   // aportación de otro la da por buena).
@@ -311,12 +331,52 @@ function creacionDe(
     userId,
     amountCents,
     note,
+    paidBy,
     status: esPropia ? "pending" : "confirmed",
     createdById: evento.author,
     createdAt: evento.at,
     decidedById: esPropia ? null : evento.author,
     decidedAt: esPropia ? null : evento.at,
   };
+}
+
+/**
+ * El `paidBy` de una aportación: quién puso el dinero de verdad.
+ *
+ * `null` si no viene; `undefined` si no vale (no es un objeto con un `userId`
+ * que sea un texto).
+ */
+function paidByDe(data: Record<string, unknown>): HousePaidBy | null | undefined {
+  if (!trae(data, "paidBy")) return null;
+  const valor: unknown = Reflect.get(data, "paidBy");
+  if (typeof valor !== "object" || valor === null) return undefined;
+  const userId: unknown = Reflect.get(valor, "userId");
+  if (typeof userId !== "string") return undefined;
+  return { userId };
+}
+
+/**
+ * Si el `paidBy` de una aportación vale.
+ *
+ * - Tiene que ser un objeto con un `userId` (un texto).
+ * - Solo **quien aporta** puede ponerlo: ni el tesorero que registra la
+ *   aportación de otra persona puede ponerlo en su lugar.
+ * - El que puso el dinero de verdad tiene que ser una **persona de la casa**.
+ */
+function paidByValido(
+  houseState: HouseState,
+  author: string,
+  data: Record<string, unknown>,
+): boolean {
+  const paidBy = paidByDe(data);
+  // `undefined` es que el `paidBy` no vale (no es un objeto con un `userId`).
+  if (paidBy === undefined) return false;
+  if (paidBy === null) return true;
+  // Quién aporta: la que dice el evento o, si no dice ninguna, quien registra.
+  const aporta = textoDe(data, "userId") ?? author;
+  if (aporta !== author) return false;
+  // Y el que puso el dinero de verdad tiene que ser de la casa.
+  return Object.hasOwn(houseState.members, paidBy.userId);
 }
 
 /**

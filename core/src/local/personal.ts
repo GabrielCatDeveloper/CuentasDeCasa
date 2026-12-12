@@ -33,7 +33,10 @@ import type {
   RepaymentStatus,
 } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
+import { type ContributionState } from "./contributions.ts";
 import { type Event } from "./events.ts";
+import { type HouseState } from "./house.ts";
+import { type PaymentState } from "./payments.ts";
 
 /** Un contacto de la cuenta personal, tal y como lo ve el estado plegado. */
 export interface PersonalContact {
@@ -119,6 +122,45 @@ export interface PersonalState {
   contacts: Record<string, PersonalContact>;
   /** Las deudas, por id. */
   debts: Record<string, PersonalDebt>;
+}
+
+/**
+ * Una deuda que nace en la casa.
+ */
+export interface HouseDebt {
+  /** El id de la deuda (un id determinista: el del origen). */
+  debtId: string;
+  /**
+   * La dirección **desde el deudor**: `"i_owe"` (debe el dinero).
+   *
+   * El `LocalClient` la invierte para el acreedor (eso es de L6.4).
+   */
+  direction: "i_owe" | "owes_me";
+  /** La otra parte de la deuda: su `personId`. */
+  counterpartyId: string;
+  /**
+   * El **deudor**: la persona a la que la parte se le estaba pagando (quien
+   * puso el dinero es el acreedor).
+   *
+   * El `LocalClient` lo necesita para saber **quién** pregunta y **invertir**
+   * la dirección (eso es de L6.4).
+   */
+  debtorId: string;
+  /**
+   * Si la otra parte es un **contacto** o una **persona**.
+   *
+   * En local, la deuda de la casa **siempre** es con una **persona** (el
+   * `paidBy` de un contacto no se guarda: es el punto 4 de las notas).
+   */
+  counterpartyKind: "user" | "contact";
+  /** Su importe, en céntimos. */
+  amountCents: number;
+  /** Su estado. */
+  status: DebtStatus;
+  /** Cuándo se creó (el `at` del evento del origen), en milisegundos desde 1970. */
+  createdAt: number;
+  /** La casa de la que viene. */
+  origin: { kind: "contribution" | "expense_payment"; houseId: string; houseName: string };
 }
 
 /**
@@ -460,11 +502,16 @@ export function contactOut(contact: PersonalContact): Contact {
  *
  * `names` son los nombres de las personas, por `personId`: los que no están,
  * son `""`.
+ *
+ * `origin` es la casa de la que viene la deuda (la que nace en la casa): si no
+ * viene, la deuda sale con su `origin` en `null` (las de los libros `me` y
+ * `pair`).
  */
 export function debtOut(
   debt: PersonalDebt,
   viewerId: string,
   names: Record<string, string>,
+  origin?: { kind: "contribution" | "expense_payment"; houseId: string; houseName: string } | null,
 ): Debt {
   // La dirección depende de **quién pregunta**: la del suceso es la de quien la
   // creó; la del otro es la contraria.
@@ -500,8 +547,9 @@ export function debtOut(
     createdById: debt.createdById,
     createdAt: new Date(debt.createdAt).toISOString(),
     decidedAt: debt.decidedAt === null ? null : new Date(debt.decidedAt).toISOString(),
-    // Una deuda del libro de pareja no viene de la casa (eso es de L6.5).
-    origin: null,
+    // La casa de la que viene la deuda (si viene de alguna): las de los libros
+    // `me` y `pair` no vienen de ninguna (eso es de L6.5).
+    origin: origin ?? null,
     // Las devoluciones, de más antigua a más reciente.
     repayments: Object.values(debt.repayments).sort(porFechaDeDevolucion).map(repaymentOut),
   };
@@ -629,6 +677,88 @@ export function accountOf(
     netCents: owedToMe - iOwe,
     people,
   };
+}
+
+/**
+ * Las deudas que **nacen en la casa**: alguien pagó la parte de otro.
+ *
+ * Se **calculan** del estado de la casa (no se copian): por cada aportación y
+ * por cada pago con `paidBy`, nace una deuda de quien debe la parte a quien
+ * puso el dinero.
+ *
+ * - Con un `paidBy` de **persona**: la deuda nace **`pending_acceptance`** (la
+ *   otra parte la tiene que aceptar).
+ * - Si en la casa se **rechaza** el pago (o la aportación), la deuda sale
+ *   **`rejected`**.
+ * - Una aportación **sin decidir** todavía no es deuda: solo las
+ *   **confirmadas** (y las rechazadas, que salen rechazadas) lo son.
+ * - Si el `paidBy` es **la misma persona** que debía la parte: **no** nace
+ *   ninguna deuda (el `paidBy` no aporta nada).
+ *
+ * La `direction` de cada deuda es **desde el deudor**: `"i_owe"` (debe el
+ * dinero). El `LocalClient` la **invierte** para el acreedor (eso es de L6.4).
+ *
+ * `houseState` es el estado de la casa (para los nombres) y `contributions` y
+ * `payments` los estados ya plegados.
+ */
+export function debtsOfHouse(
+  houseState: HouseState,
+  contributions: ContributionState,
+  payments: PaymentState,
+): HouseDebt[] {
+  const houseId = houseState.houseId;
+  const houseName = houseState.name ?? "";
+  const deudas: HouseDebt[] = [];
+  // Las aportaciones: por cada una con `paidBy`, una deuda de quien aporta a
+  // quien puso el dinero de verdad.
+  for (const aportacion of Object.values(contributions.contributions)) {
+    const paidBy = aportacion.paidBy;
+    // Sin `paidBy` no hay deuda: cada uno puso su propio dinero.
+    if (paidBy === null) continue;
+    // Si quien puso el dinero es quien debía la parte, el `paidBy` no aporta
+    // nada: no hay deuda.
+    if (paidBy.userId === aportacion.userId) continue;
+    // Una aportación sin decidir todavía no es deuda; una rechazada, sí (lo
+    // que se rechaza en la casa es una deuda rechazada).
+    if (aportacion.status === "pending") continue;
+    deudas.push({
+      debtId: `c:${aportacion.contributionId}`,
+      direction: "i_owe",
+      counterpartyId: paidBy.userId,
+      debtorId: aportacion.userId,
+      counterpartyKind: "user",
+      amountCents: aportacion.amountCents,
+      status: aportacion.status === "rejected" ? "rejected" : "pending_acceptance",
+      createdAt: aportacion.createdAt,
+      origin: { kind: "contribution", houseId, houseName },
+    });
+  }
+  // Los pagos: por cada pagador con `paidBy`, una deuda de ese pagador a quien
+  // puso el dinero de verdad.
+  for (const pago of Object.values(payments.payments)) {
+    for (const pagador of pago.payers) {
+      const paidBy = pagador.paidBy;
+      if (paidBy === null) continue;
+      // El bote no es una persona: no puede tener `paidBy`.
+      if (pagador.userId === null) continue;
+      // Si quien puso el dinero es quien debía la parte: no hay deuda.
+      if (paidBy.userId === pagador.userId) continue;
+      deudas.push({
+        debtId: `p:${pago.paymentId}:${pagador.userId}`,
+        direction: "i_owe",
+        counterpartyId: paidBy.userId,
+        debtorId: pagador.userId,
+        counterpartyKind: "user",
+        amountCents: pagador.amountCents,
+        // Un pago rechazado se lleva su deuda; los demás la tienen pendiente de
+        // que la acepte la otra parte.
+        status: pago.status === "rejected" ? "rejected" : "pending_acceptance",
+        createdAt: pago.createdAt,
+        origin: { kind: "expense_payment", houseId, houseName },
+      });
+    }
+  }
+  return deudas;
 }
 
 /** Una fila del desglose por contraparte, mientras se calcula. */

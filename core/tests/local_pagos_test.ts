@@ -164,7 +164,7 @@ Deno.test("el pago del bote nace confirmado", () => {
   assertEquals(p1.paidAt, "2026-03-15");
   assertEquals(p1.note, null);
   assertEquals(p1.chargeIds, ["g1:2026-03"]);
-  assertEquals(p1.payers, [{ userId: null, amountCents: 9000 }]);
+  assertEquals(p1.payers, [{ userId: null, amountCents: 9000, paidBy: null }]);
 
   // Lo que ve quien pregunta.
   const vista = paymentOut(p1, casa, cargos);

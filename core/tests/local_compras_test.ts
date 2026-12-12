@@ -397,7 +397,11 @@ Deno.test("los pagadores de la compra suman el importe", () => {
   assertEquals(Object.keys(estJusto.compras.purchases), ["p1"]);
   const compra = estJusto.compras.purchases["p1"];
   assertExists(compra);
-  assertEquals(compra.payment.payers, [{ userId: justo.bea.personId, amountCents: 3000 }]);
+  assertEquals(compra.payment.payers, [{
+    userId: justo.bea.personId,
+    amountCents: 3000,
+    paidBy: null,
+  }]);
   assertEquals(compra.payment.chargeIds, ["suelto:2026-03"]);
 
   // Un pagador repetido: el evento no cuenta.
