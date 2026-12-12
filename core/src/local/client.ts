@@ -32,11 +32,16 @@ import {
   type ReserveInput,
 } from "../reserves.ts";
 import type {
+  Account,
   Balance,
   Category,
   Charge,
+  Contact,
   Contribution,
   ContributionInput,
+  Debt,
+  DebtInput,
+  DebtStatus,
   Expense,
   ExpensePayment,
   ExpensePaymentInput,
@@ -73,7 +78,14 @@ import {
   personBalance,
 } from "./balances.ts";
 import { Book, type RejectedEvent } from "./book.ts";
-import { houseBookName, newHouseKey } from "./books.ts";
+import {
+  houseBookName,
+  meBookKey,
+  meBookName,
+  newHouseKey,
+  pairBookKey,
+  pairBookName,
+} from "./books.ts";
 import {
   chargeOut,
   type ChargeState,
@@ -124,7 +136,7 @@ import {
   type HouseDevice,
   knownDevices,
 } from "./devices.ts";
-import { createDeviceId, type Person } from "./identity.ts";
+import { createDeviceId, decodePersonCode, type Person } from "./identity.ts";
 import {
   addByPersonCode,
   createInvite,
@@ -146,6 +158,18 @@ import {
   paymentPlanVigente,
 } from "./payment-plans.ts";
 import { foldPayments, type HousePayment, paymentOut, type PaymentState } from "./payments.ts";
+import {
+  accountOf,
+  contactOut,
+  debtOut,
+  foldMe,
+  foldPair,
+  type PersonalContact,
+  type PersonalDebt,
+  type PersonalRepayment,
+  type PersonalState,
+  remainingOf,
+} from "./personal.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { houseQuota } from "./quota.ts";
@@ -185,6 +209,12 @@ export interface LocalClient {
   readonly refunds: LocalRefundsApi;
   /** Las reservas del bote. */
   readonly reserves: LocalReservesApi;
+  /** Los contactos de la cuenta personal: gente sin cuenta («Mamá»). */
+  readonly contacts: LocalContactsApi;
+  /** Las deudas de la cuenta personal: lo que se debe y con quién. */
+  readonly debts: LocalDebtsApi;
+  /** El resumen de la cuenta personal. */
+  readonly account: LocalAccountApi;
   /**
    * Descarta un grupo de posibles duplicados (los cambios **no** son
    * repetidos).
@@ -201,6 +231,54 @@ export interface LocalClient {
    * `member_profile`), así que en todas sus casas sale el nombre nuevo.
    */
   setName(name: string): Promise<void>;
+}
+
+/** Los contactos de la cuenta personal, en local. */
+export interface LocalContactsApi {
+  /** Los contactos de la cuenta personal (por nombre). */
+  list(): Promise<Contact[]>;
+  /** Crea un contacto (la gente sin cuenta). */
+  create(name: string): Promise<Contact>;
+  /** Le cambia el nombre a un contacto. */
+  rename(contactId: string, name: string): Promise<Contact>;
+  /** Borra un contacto. */
+  remove(contactId: string): Promise<void>;
+}
+
+/** Las deudas de la cuenta personal, en local. */
+export interface LocalDebtsApi {
+  /** Las deudas de la cuenta personal (con filtro). */
+  list(filter?: { status?: DebtStatus; contactId?: string; userId?: string }): Promise<Debt[]>;
+  /** Una deuda. */
+  get(debtId: string): Promise<Debt>;
+  /** Apunta una deuda (con una persona o con un contacto). */
+  create(input: DebtInput): Promise<Debt>;
+  /** Acepta la deuda (la otra parte). */
+  accept(debtId: string): Promise<Debt>;
+  /** Rechaza la deuda (la otra parte). */
+  reject(debtId: string): Promise<Debt>;
+  /** Borra la deuda. */
+  remove(debtId: string): Promise<void>;
+  /** Registra una devolución (lo que se va pagando de la deuda). */
+  repay(
+    debtId: string,
+    input: { amountCents: number; paidAt: string; note?: string },
+  ): Promise<Debt>;
+  /** Confirma una devolución pendiente (el acreedor). */
+  confirmRepayment(debtId: string, repaymentId: string): Promise<Debt>;
+  /** Rechaza una devolución pendiente (el acreedor). */
+  rejectRepayment(debtId: string, repaymentId: string): Promise<Debt>;
+}
+
+/** El resumen de la cuenta personal, en local. */
+export interface LocalAccountApi {
+  /**
+   * El resumen de la cuenta personal: lo que te deben y lo que debes.
+   *
+   * Junta **los tres sitios**: el libro propio (los contactos), los libros de
+   * pareja (las personas) y las deudas que vienen de la casa (L6.5).
+   */
+  summary(): Promise<Account>;
 }
 
 /** La cuota de la casa, en local. */
@@ -596,6 +674,16 @@ export function createLocalClient(options: {
    * memoria) y se llena al crear una casa, al entrar en una o al usarla.
    */
   const casasConocidas = new Set<string>();
+  /**
+   * Las personas cuyo **código de persona** le han dado a este dispositivo.
+   *
+   * De un código de persona salen las claves públicas de la persona: sin ellas
+   * no se puede firmar en el libro de pareja con ella (ni abrirlo).
+   */
+  const codigosDePersona = new Map<
+    string,
+    { signingPublicKey: string; encryptionPublicKey: string }
+  >();
   /** Los libros que lleva el buzón, por nombre. */
   const libros: MailboxBooks = {};
   /**
@@ -652,14 +740,17 @@ export function createLocalClient(options: {
     if (identidad === null) return null;
     const firma = deBase64Url(identidad.signingKey);
     if (firma === null) return null;
+    const cifrado = deBase64Url(identidad.encryptionKey);
     return {
       personId: identidad.personId,
       signingKey: firma,
       signingPublicKey: identidad.signingPublicKey,
-      // La clave de cifrado de la persona está cifrada con la contraseña en el
-      // almacén (L2.5): aquí no se puede abrir y no hace falta (nada de lo que
-      // hace el cliente la usa).
-      encryptionKey: new Uint8Array(0),
+      // La clave de cifrado de la persona: la del almacén si está **en claro**
+      // (los bytes de la clave, en base64url). Con ella salen las claves de
+      // los libros personales (`me` y `pair`).
+      // Si va cifrada con la contraseña (L2.5), aquí no se puede abrir: el
+      // dispositivo se la tiene que pasar en `person`.
+      encryptionKey: cifrado ?? new Uint8Array(0),
       encryptionPublicKey: identidad.encryptionPublicKey,
     };
   }
@@ -751,6 +842,322 @@ export function createLocalClient(options: {
     // firmara otra vez, sería un `noop`).
     if (yo.name === nombre) return;
     await escribe(casa, reloj(), [{ kind: "member_profile", data: { name: nombre } }]);
+  }
+
+  /**
+   * El libro propio de esta persona (`me:<personId>`), con su estado plegado.
+   *
+   * La clave del libro se **deriva** la primera vez que hace falta (y se
+   * guarda en el almacén): sale de la clave de cifrado de la persona, así que
+   * es la misma en todos sus dispositivos.
+   */
+  async function libroPropio(persona: Person): Promise<{ libro: Book; estado: PersonalState }> {
+    const nombre = meBookName(persona.personId);
+    // La clave del libro sale de la clave de cifrado de la persona: sin ella
+    // no se puede derivar (y una clave vacía sería la misma para todo el
+    // mundo). El dispositivo tiene que tener la clave de su persona.
+    if (persona.encryptionKey.length === 0) throw errorDe("unauthorized");
+    // La clave del libro: solo la primera vez que hace falta.
+    if (await store.loadBookKey(nombre, EPOCA) === null) {
+      await store.saveBookKey(nombre, EPOCA, aBase64Url(meBookKey(persona)));
+    }
+    const eventos = await store.loadEvents(nombre);
+    const libro = new Book(
+      nombre,
+      persona.personId,
+      await deviceIdDe(),
+      persona.signingPublicKey,
+      persona.signingKey,
+    );
+    // El libro propio es **suyo**: sin la clave de su dueña ningún suceso
+    // ajeno entra (y no hay ninguno que deba entrar).
+    libro.merge(eventos);
+    return { libro, estado: estadoMe(libro) };
+  }
+
+  /**
+   * El libro de pareja con otra persona (`pair:<a>:<b>`), con su estado plegado.
+   *
+   * Si el libro **no** existe todavía (la otra persona es nueva), se **crea**:
+   * con la clave `pairBookKey` y con las claves públicas de la otra persona.
+   */
+  async function libroDePareja(
+    persona: Person,
+    otra: { personId: string; signingPublicKey: string; encryptionPublicKey: string },
+  ): Promise<{ libro: Book; estado: PersonalState }> {
+    const nombre = pairBookName(persona.personId, otra.personId);
+    // La clave del libro: solo la primera vez que hace falta. Es la que sale
+    // del secreto compartido de las dos personas (la misma en los dos lados).
+    if (await store.loadBookKey(nombre, EPOCA) === null) {
+      let clave: Uint8Array;
+      try {
+        clave = pairBookKey(persona, otra);
+      } catch {
+        // Sin la clave de cifrado de la persona (el dispositivo está
+        // bloqueado) el libro de pareja no se puede abrir.
+        throw errorDe("unauthorized");
+      }
+      await store.saveBookKey(nombre, EPOCA, aBase64Url(clave));
+    }
+    const eventos = await store.loadEvents(nombre);
+    const libro = new Book(
+      nombre,
+      persona.personId,
+      await deviceIdDe(),
+      persona.signingPublicKey,
+      persona.signingKey,
+      // La clave pública de la otra parte: sin ella sus sucesos no entrarían.
+      { [otra.personId]: otra.signingPublicKey },
+    );
+    libro.merge(eventos);
+    return { libro, estado: estadoPair(libro) };
+  }
+
+  /**
+   * Las personas que este cliente conoce: los miembros de las casas que sabe y
+   * las personas cuyo código le han dado.
+   *
+   * De cada una: su id, su nombre (si lo tiene) y sus claves públicas (si las
+   * trajo): sin las claves públicas no se puede firmar en su libro de pareja.
+   */
+  async function personasConocidas(persona: Person): Promise<PersonaConocida[]> {
+    const conocidos = new Map<string, PersonaConocida>();
+    // Los miembros de las casas que este cliente conoce.
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      // Las claves públicas de los miembros: el estado de la casa no las tiene
+      // todas (quien la crea no trae las suyas), así que se sacan del libro.
+      const claves = clavesDeLaCasa(await store.loadEvents(houseBookName(houseId)));
+      for (const miembro of Object.values(casa.estado.members)) {
+        if (miembro.personId === persona.personId) continue;
+        const delLibro = claves[miembro.personId];
+        // De una casa a otra puede aparecer dos veces: la que trae las claves
+        // vale (la otra no sabe nada).
+        const existente = conocidos.get(miembro.personId);
+        if (existente !== undefined && existente.signingPublicKey !== "") continue;
+        conocidos.set(miembro.personId, {
+          personId: miembro.personId,
+          name: miembro.name ?? "",
+          signingPublicKey: miembro.signingPublicKey ?? delLibro?.signingPublicKey ?? "",
+          encryptionPublicKey: miembro.encryptionPublicKey ?? delLibro?.encryptionPublicKey ?? "",
+        });
+      }
+    }
+    // Y las personas cuyo código le han dado (las que no están en una casa).
+    for (const [personId, claves] of codigosDePersona) {
+      if (personId === persona.personId) continue;
+      if (conocidos.has(personId)) continue;
+      conocidos.set(personId, {
+        personId,
+        name: "",
+        signingPublicKey: claves.signingPublicKey,
+        encryptionPublicKey: claves.encryptionPublicKey,
+      });
+    }
+    return [...conocidos.values()];
+  }
+
+  /**
+   * La otra parte de una deuda: sus claves públicas, para poder firmar en el
+   * libro de pareja con ella.
+   *
+   * Se conoce si es **housemate** (está en alguna casa de las que sé) o si le
+   * han dado su **código de persona**. `null` si no se la conoce.
+   */
+  async function otraParteDe(
+    persona: Person,
+    personId: string,
+  ): Promise<PersonaConocida | null> {
+    for (const otra of await personasConocidas(persona)) {
+      if (otra.personId !== personId) continue;
+      // Sin las dos claves públicas no se puede abrir el libro de pareja.
+      if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+      return otra;
+    }
+    return null;
+  }
+
+  /**
+   * Los nombres de las personas y de los contactos que este cliente sabe.
+   *
+   * - La otra parte de una deuda con una **persona**: el nombre que tiene en
+   *   la casa (si es housemate), o `""` si no se sabe.
+   * - La otra parte de una deuda con un **contacto**: el nombre del contacto.
+   * - Quien pregunta: el nombre de su cuenta, o `""`.
+   */
+  async function nombresDe(persona: Person): Promise<Record<string, string>> {
+    const nombres: Record<string, string> = {};
+    // Los contactos (los del libro propio).
+    const { estado } = await libroPropio(persona);
+    for (const contacto of Object.values(estado.contacts)) {
+      if (contacto.deletedAt !== null) continue;
+      nombres[contacto.contactId] = contacto.name;
+    }
+    // Las personas: los miembros de las casas que sabe y las de los códigos.
+    for (const otra of await personasConocidas(persona)) {
+      nombres[otra.personId] = otra.name;
+    }
+    // Y la que pregunta: el nombre de su cuenta.
+    nombres[persona.personId] = nombreDeLaCuenta ?? "";
+    return nombres;
+  }
+
+  /**
+   * Las deudas de los libros que el dispositivo conoce, con **aplicadas** las
+   * decisiones que ya están tomadas (los `debt_accepted` y los `debt_rejected`
+   * de los libros `pair`).
+   *
+   * Devuelve las deudas de **todas** las partes (el `me` y los `pair`).
+   */
+  async function deudasDeLosLibros(persona: Person): Promise<PersonalDebt[]> {
+    const deudas: PersonalDebt[] = [];
+    /** Las decisiones ya tomadas: por id de deuda. */
+    const decisiones = new Map<string, "open" | "rejected">();
+    // El libro propio: los contactos y las deudas con un contacto (las
+    // borradas ya no están en el estado).
+    const { estado: propioEstado } = await libroPropio(persona);
+    for (const deuda of Object.values(propioEstado.debts)) deudas.push(deuda);
+    // Los libros de pareja: las deudas con otra persona.
+    for (const otra of await personasConocidas(persona)) {
+      if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+      const { libro, estado } = await libroDePareja(persona, otra);
+      // Las decisiones de este libro: una deuda pendiente de aceptación con un
+      // `debt_accepted` sale **abierta** (y con un `debt_rejected`,
+      // **rechazada**). Se miran los sucesos y no el estado plegado: el
+      // suceso puede haber llegado antes que la deuda (y entonces el reductor
+      // no lo pudo aplicar).
+      for (const evento of libro.known()) {
+        if (evento.kind !== "debt_accepted" && evento.kind !== "debt_rejected") continue;
+        const debtId = textoDe(evento.data, "debtId");
+        if (debtId === null) continue;
+        decisiones.set(debtId, evento.kind === "debt_accepted" ? "open" : "rejected");
+      }
+      for (const deuda of Object.values(estado.debts)) deudas.push(deuda);
+    }
+    // Y se aplican las decisiones a las deudas que siguen pendientes.
+    return deudas.map((deuda) => {
+      if (deuda.status !== "pending_acceptance") return deuda;
+      const decision = decisiones.get(deuda.debtId);
+      if (decision === undefined) return deuda;
+      return { ...deuda, status: decision };
+    });
+  }
+
+  /**
+   * El libro donde está una deuda: el propio (si es con un contacto) o el de
+   * pareja con la otra parte.
+   */
+  async function libroDeLaDeuda(
+    persona: Person,
+    deuda: PersonalDebt,
+  ): Promise<{
+    nombre: string;
+    libro: Book;
+    plegar: (book: Book) => PersonalState;
+    miembros: string[];
+  }> {
+    // Con un contacto: la deuda vive en el libro propio.
+    if (deuda.counterpartyKind === "contact") {
+      const { libro } = await libroPropio(persona);
+      return {
+        nombre: meBookName(persona.personId),
+        libro,
+        plegar: estadoMe,
+        miembros: [persona.personId],
+      };
+    }
+    // Con una persona: en el libro de pareja de los dos.
+    const otroId = persona.personId === deuda.createdById
+      ? deuda.counterpartyId
+      : deuda.createdById;
+    const otra = await otraParteDe(persona, otroId);
+    // La otra parte no existe para mí: su deuda tampoco.
+    if (otra === null) throw errorDe("debt_not_found");
+    const { libro } = await libroDePareja(persona, otra);
+    return {
+      nombre: pairBookName(persona.personId, otra.personId),
+      libro,
+      plegar: estadoPair,
+      miembros: [persona.personId, otra.personId],
+    };
+  }
+
+  /**
+   * Escribe sucesos en un libro personal: los pliega y, si el reductor no
+   * acepta alguno, la acción falla con su `code` (y el suceso no se guarda:
+   * en el servidor la acción tampoco habría pasado).
+   *
+   * Si valen, el libro se guarda en el almacén y se manda por el buzón.
+   *
+   * `comprobado` es un `code` de rechazo que **el cliente ya ha comprobado**
+   * (y que el reductor no conoce): el reductor rechaza el suceso por su
+   * cuenta, pero su regla no sabe de lo que el cliente sí (como la deuda
+   * borrada de un contacto, que no impide borrarlo).
+   */
+  async function escribeEnLibro(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+    plegar: (book: Book) => PersonalState,
+    eventos: { kind: string; data: Record<string, unknown> }[],
+    miembros: string[],
+    comprobado?: string,
+  ): Promise<PersonalState> {
+    const nuevos = eventos.map((evento) => libro.append(evento.kind, evento.data, reloj()));
+    const estado = plegar(libro);
+    for (const evento of nuevos) {
+      const rechazo = rechazoDe(libro.rejected, evento);
+      if (rechazo === null) continue;
+      if (rechazo === comprobado) continue;
+      throw errorDe(RECHAZOS[rechazo] ?? rechazo);
+    }
+    await store.saveEvents(nombre, libro.all());
+    await mandaElLibroPersonal(persona, nombre, libro, miembros);
+    // La fila del propio dispositivo queda al día y se manda el resumen: los
+    // demás saben que ya tiene el cambio.
+    await actualizaTuFilaPersonal(persona, nombre, libro);
+    return estado;
+  }
+
+  /** Manda un libro personal a sus miembros (y a este dispositivo), por el buzón. */
+  async function mandaElLibroPersonal(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+    miembros: string[],
+  ): Promise<void> {
+    const buzon = await buzonDe(persona);
+    if (buzon === null) return;
+    const paraMandar: MailboxBook = {
+      name: nombre,
+      epoch: EPOCA,
+      events: libro.all(),
+      versions: libro.versions(),
+      members: miembros,
+    };
+    // El buzón solo manda los libros que conoce.
+    libros[nombre] = paraMandar;
+    await buzon.publish(paraMandar);
+  }
+
+  /** Actualiza la fila del **propio dispositivo** en un libro personal. */
+  async function actualizaTuFilaPersonal(
+    persona: Person,
+    nombre: string,
+    libro: Book,
+  ): Promise<void> {
+    const ahora = reloj();
+    await store.saveDeviceState(nombre, {
+      personId: persona.personId,
+      deviceId: await deviceIdDe(),
+      name: nombreDispositivo,
+      versions: { ...libro.versions() },
+      at: ahora,
+      receivedAt: ahora,
+    });
+    const buzon = await buzonDe(persona);
+    if (buzon === null) return;
+    await buzon.sendSummaries();
   }
 
   /**
@@ -1216,6 +1623,16 @@ export function createLocalClient(options: {
       const personaId = textoDe(evento.data, "personId");
       const miembro = personaId === null ? undefined : casa.estado.members[personaId];
       if (miembro === undefined) throw errorDe("member_not_found");
+      // Del código de persona salen las claves públicas de la persona: con
+      // ellas se puede firmar en el libro de pareja con ella (aunque luego no
+      // viva en ninguna casa).
+      const codigo = decodePersonCode(code);
+      if (codigo !== null) {
+        codigosDePersona.set(codigo.personId, {
+          signingPublicKey: codigo.signingPublicKey,
+          encryptionPublicKey: codigo.encryptionPublicKey,
+        });
+      }
       // Al miembro nuevo le llega la clave de casa (sellada para él) y el
       // libro entero (el buzón lo manda a todos los miembros).
       await mandaLaClave(casa, miembro);
@@ -2255,6 +2672,332 @@ export function createLocalClient(options: {
     },
   };
 
+  const contacts: LocalContactsApi = {
+    list: async () => {
+      const persona = await exigePersona();
+      const { estado } = await libroPropio(persona);
+      // Los contactos que no están borrados, por nombre (orden de texto: el
+      // mismo en todos los dispositivos).
+      const lista = Object.values(estado.contacts).filter((contacto) =>
+        contacto.deletedAt === null
+      );
+      lista.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      return lista.map(contactOut);
+    },
+    create: async (name) => {
+      const persona = await exigePersona();
+      const { libro } = await libroPropio(persona);
+      const contactId = uuidDe(aleatorio);
+      // Las reglas las comprueba el reductor (el nombre tiene que valer y no
+      // puede estar repetido).
+      const estado = await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_created", data: { contactId, name } }],
+        [persona.personId],
+      );
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined) throw errorDe("contact_not_found");
+      return contactOut(contacto);
+    },
+    rename: async (contactId, name) => {
+      const persona = await exigePersona();
+      const { libro } = await libroPropio(persona);
+      // Las reglas las comprueba el reductor (el contacto tiene que existir, el
+      // nombre tiene que valer y no puede estar repetido).
+      const estado = await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_renamed", data: { contactId, name } }],
+        [persona.personId],
+      );
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined) throw errorDe("contact_not_found");
+      return contactOut(contacto);
+    },
+    remove: async (contactId) => {
+      const persona = await exigePersona();
+      const { libro, estado } = await libroPropio(persona);
+      // El contacto tiene que existir (y no estar borrado).
+      const contacto = estado.contacts[contactId];
+      if (contacto === undefined || contacto.deletedAt !== null) {
+        throw errorDe("contact_not_found");
+      }
+      // Con deudas no se puede borrar: las deudas se quedan sin su parte. Las
+      // deudas **borradas** no cuentan (ya no existen): el reductor del libro
+      // propio no lo sabe (no conoce el suceso `debt_deleted`), así que la
+      // regla la comprueba el cliente.
+      if (tieneDeudas(estado.debts, contactId)) throw errorDe("contact_has_debts");
+      await escribeEnLibro(
+        persona,
+        meBookName(persona.personId),
+        libro,
+        estadoMe,
+        [{ kind: "contact_deleted", data: { contactId } }],
+        [persona.personId],
+        // El reductor rechaza el borrado si ve la deuda **borrada** (no sabe
+        // que ya no cuenta): la regla ya la ha comprobado el cliente.
+        "contact_has_debts",
+      );
+    },
+  };
+
+  const debts: LocalDebtsApi = {
+    list: async (filter = {}) => {
+      const persona = await exigePersona();
+      const todas = await deudasDeLosLibros(persona);
+      const nombres = await nombresDe(persona);
+      const lista = todas.filter((deuda) => {
+        if (filter.status !== undefined && deuda.status !== filter.status) return false;
+        // La otra parte, tal y como la ve quien pregunta (la del autor del
+        // suceso es la contraria).
+        const otra = persona.personId === deuda.createdById
+          ? deuda.counterpartyId
+          : deuda.createdById;
+        if (filter.contactId !== undefined && otra !== filter.contactId) return false;
+        if (filter.userId !== undefined && otra !== filter.userId) return false;
+        return true;
+      });
+      // Las más nuevas primero (y, a igualdad, por id).
+      lista.sort((a, b) =>
+        b.createdAt - a.createdAt || (a.debtId < b.debtId ? -1 : a.debtId > b.debtId ? 1 : 0)
+      );
+      return lista.map((deuda) => debtOut(deuda, persona.personId, nombres));
+    },
+    get: async (debtId) => {
+      const persona = await exigePersona();
+      const todas = await deudasDeLosLibros(persona);
+      // La deuda que no es de quien pregunta no existe para ella.
+      const deuda = todas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(deuda, persona.personId, nombres);
+    },
+    create: async (input) => {
+      const persona = await exigePersona();
+      if (input.contactId !== undefined) {
+        // Con un contacto: la deuda nace **abierta** (un contacto no puede
+        // aceptarla) y va al libro propio.
+        const { libro } = await libroPropio(persona);
+        const debtId = uuidDe(aleatorio);
+        const data: Record<string, unknown> = {
+          debtId,
+          counterpartyId: input.contactId,
+          direction: input.direction,
+          amountCents: input.amountCents,
+        };
+        if (input.note !== undefined) data.note = input.note;
+        // Las reglas las comprueba el reductor (el contacto tiene que ser de
+        // quien llama y el importe tiene que valer).
+        const estado = await escribeEnLibro(
+          persona,
+          meBookName(persona.personId),
+          libro,
+          estadoMe,
+          [{ kind: "debt_created", data }],
+          [persona.personId],
+        );
+        const deuda = estado.debts[debtId];
+        if (deuda === undefined) throw errorDe("debt_not_found");
+        const nombres = await nombresDe(persona);
+        return debtOut(deuda, persona.personId, nombres);
+      }
+      // Con una persona: la deuda nace **pendiente de que la acepte** la otra
+      // parte y va al libro de pareja de los dos.
+      const userId = input.userId;
+      // Una deuda consigo misma no vale.
+      if (userId === persona.personId) throw errorDe("invalid_counterparty");
+      // Y la otra parte tiene que existir (o ser housemate, o habérsele dado su
+      // código de persona): si no, no existe para mí.
+      const otra = await otraParteDe(persona, userId);
+      if (otra === null) throw errorDe("invalid_counterparty");
+      const { libro } = await libroDePareja(persona, otra);
+      const debtId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        debtId,
+        counterpartyId: userId,
+        direction: input.direction,
+        amountCents: input.amountCents,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      const estado = await escribeEnLibro(
+        persona,
+        pairBookName(persona.personId, otra.personId),
+        libro,
+        estadoPair,
+        [{ kind: "debt_created", data }],
+        [persona.personId, otra.personId],
+      );
+      const deuda = estado.debts[debtId];
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(deuda, persona.personId, nombres);
+    },
+    accept: async (debtId) => await decideLaDeuda(debtId, "debt_accepted"),
+    reject: async (debtId) => await decideLaDeuda(debtId, "debt_rejected"),
+    remove: async (debtId) => {
+      const persona = await exigePersona();
+      const todas = await deudasDeLosLibros(persona);
+      const deuda = todas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      // Solo quien la creó puede borrarla.
+      if (deuda.createdById !== persona.personId) throw errorDe("cannot_delete_debt");
+      // O sigue sin decidir, o es con un contacto y no tiene devoluciones.
+      // (Las deudas que vienen de la casa nunca se borran: son de L6.5.)
+      const sinDecidir = deuda.status === "pending_acceptance";
+      const conContacto = deuda.counterpartyKind === "contact";
+      const sinDevoluciones = Object.keys(deuda.repayments).length === 0;
+      if (!sinDecidir && !(conContacto && sinDevoluciones)) {
+        throw errorDe("cannot_delete_debt");
+      }
+      const donde = await libroDeLaDeuda(persona, deuda);
+      await escribeEnLibro(
+        persona,
+        donde.nombre,
+        donde.libro,
+        donde.plegar,
+        [{ kind: "debt_deleted", data: { debtId } }],
+        donde.miembros,
+      );
+    },
+    repay: async (debtId, input) => {
+      const persona = await exigePersona();
+      // El importe: un entero de un céntimo o más (el dinero va en céntimos).
+      if (!Number.isInteger(input.amountCents) || input.amountCents < 1) {
+        throw errorDe("validation");
+      }
+      // Y el día que se devolvió: "YYYY-MM-DD" (como en el servidor).
+      if (!esFechaDePago(input.paidAt)) throw errorDe("validation");
+      const todas = await deudasDeLosLibros(persona);
+      const deuda = todas.find((otra) => otra.debtId === debtId);
+      if (deuda === undefined) throw errorDe("debt_not_found");
+      // Solo se devuelve en una deuda **abierta**.
+      if (deuda.status !== "open") throw errorDe("debt_not_open");
+      // Y nunca más de lo que queda por pagar (solo cuenta lo confirmado).
+      if (input.amountCents > remainingOf(deuda)) throw errorDe("repayment_too_big");
+      const donde = await libroDeLaDeuda(persona, deuda);
+      const repaymentId = uuidDe(aleatorio);
+      const data: Record<string, unknown> = {
+        repaymentId,
+        debtId,
+        amountCents: input.amountCents,
+        paidAt: input.paidAt,
+      };
+      if (input.note !== undefined) data.note = input.note;
+      // La del acreedor cuenta al momento; la del deudor queda pendiente (lo
+      // decide el reductor: sabe quién es cada uno).
+      const estado = await escribeEnLibro(
+        persona,
+        donde.nombre,
+        donde.libro,
+        donde.plegar,
+        [{ kind: "repayment_created", data }],
+        donde.miembros,
+      );
+      const actualizada = estado.debts[debtId];
+      if (actualizada === undefined) throw errorDe("debt_not_found");
+      const nombres = await nombresDe(persona);
+      return debtOut(actualizada, persona.personId, nombres);
+    },
+    confirmRepayment: async (debtId, repaymentId) =>
+      await decideLaDevolucion(debtId, repaymentId, "repayment_confirmed"),
+    rejectRepayment: async (debtId, repaymentId) =>
+      await decideLaDevolucion(debtId, repaymentId, "repayment_rejected"),
+  };
+
+  /**
+   * Acepta o rechaza una deuda: lo decide **la otra parte** (y solo mientras
+   * esté pendiente de aceptación).
+   */
+  async function decideLaDeuda(
+    debtId: string,
+    kind: "debt_accepted" | "debt_rejected",
+  ): Promise<Debt> {
+    const persona = await exigePersona();
+    const todas = await deudasDeLosLibros(persona);
+    const deuda = todas.find((otra) => otra.debtId === debtId);
+    if (deuda === undefined) throw errorDe("debt_not_found");
+    // Con un contacto no hay a quién decidirlo (un contacto no puede aceptar).
+    if (deuda.counterpartyKind === "contact") throw errorDe("cannot_decide");
+    // Solo mientras esté pendiente de que la acepte la otra parte...
+    if (deuda.status !== "pending_acceptance") throw errorDe("cannot_decide");
+    // ...y solo la otra parte (quien la creó, no).
+    if (deuda.createdById === persona.personId) throw errorDe("cannot_decide");
+    const donde = await libroDeLaDeuda(persona, deuda);
+    // Quién puede decidirlo y si todavía está pendiente: lo comprueba el
+    // reductor (sabe quién la creó).
+    const estado = await escribeEnLibro(
+      persona,
+      donde.nombre,
+      donde.libro,
+      donde.plegar,
+      [{ kind, data: { debtId } }],
+      donde.miembros,
+    );
+    const decidida = estado.debts[debtId];
+    if (decidida === undefined) throw errorDe("debt_not_found");
+    const nombres = await nombresDe(persona);
+    return debtOut(decidida, persona.personId, nombres);
+  }
+
+  /**
+   * Confirma o rechaza una devolución: lo decide **el acreedor** (y solo una
+   * devolución pendiente).
+   */
+  async function decideLaDevolucion(
+    debtId: string,
+    repaymentId: string,
+    kind: "repayment_confirmed" | "repayment_rejected",
+  ): Promise<Debt> {
+    const persona = await exigePersona();
+    const todas = await deudasDeLosLibros(persona);
+    const deuda = todas.find((otra) => otra.debtId === debtId);
+    if (deuda === undefined) throw errorDe("debt_not_found");
+    // La devolución tiene que existir (y ser de esa deuda).
+    const devolucion = deuda.repayments[repaymentId];
+    if (devolucion === undefined) throw errorDe("repayment_not_found");
+    // Solo el acreedor decide, y solo una devolución pendiente.
+    if (!esAcreedor(deuda, persona.personId)) throw errorDe("cannot_decide");
+    if (devolucion.status !== "pending") throw errorDe("cannot_decide");
+    const donde = await libroDeLaDeuda(persona, deuda);
+    // Quién puede decidirla y si sigue pendiente: lo comprueba el reductor.
+    const estado = await escribeEnLibro(
+      persona,
+      donde.nombre,
+      donde.libro,
+      donde.plegar,
+      [{ kind, data: { debtId, repaymentId } }],
+      donde.miembros,
+    );
+    const decidida = estado.debts[debtId];
+    if (decidida === undefined) throw errorDe("debt_not_found");
+    const nombres = await nombresDe(persona);
+    return debtOut(decidida, persona.personId, nombres);
+  }
+
+  const account: LocalAccountApi = {
+    summary: async () => {
+      const persona = await exigePersona();
+      const todas = await deudasDeLosLibros(persona);
+      const nombres = await nombresDe(persona);
+      // Las deudas con la dirección y la otra parte **según quien pregunta**
+      // (el resumen no las invierte: lo hace quien lo llama).
+      const vistas: PersonalDebt[] = todas.map((deuda): PersonalDebt => {
+        if (persona.personId === deuda.createdById) return deuda;
+        return {
+          ...deuda,
+          direction: deuda.direction === "i_owe" ? "owes_me" : "i_owe",
+          counterpartyId: deuda.createdById,
+        };
+      });
+      return accountOf(vistas, nombres);
+    },
+  };
+
   const history: LocalHistoryApi = {
     delivery: async (houseId, eventId) => {
       const persona = await exigePersona();
@@ -2416,6 +3159,9 @@ export function createLocalClient(options: {
     nameCorrections,
     refunds,
     reserves,
+    contacts,
+    debts,
+    account,
     dismissDuplicate,
     setName,
   };
@@ -2459,6 +3205,24 @@ interface Casa {
    * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
    */
   ingresos: Record<string, MemberIncome>;
+}
+
+/**
+ * Una persona que este cliente conoce: su id, su nombre (si lo tiene) y sus
+ * claves públicas (si las trajo).
+ *
+ * Sin las claves públicas no se puede firmar en el libro de pareja con ella
+ * (ni comprobar la firma de sus sucesos).
+ */
+interface PersonaConocida {
+  /** Su id. */
+  personId: string;
+  /** Su nombre (si lo tiene). */
+  name: string;
+  /** Su clave pública de firma (si la trajo). */
+  signingPublicKey: string;
+  /** Su clave pública de cifrado (si la trajo). */
+  encryptionPublicKey: string;
 }
 
 /**
@@ -2868,6 +3632,13 @@ const ORDEN_CATEGORIAS: Record<Category, number> = {
 };
 
 /**
+ * La época de la clave de los libros personales (el `me` y el `pair`).
+ *
+ * Es la primera (y la única): la clave de estos libros no rota.
+ */
+const EPOCA = 1;
+
+/**
  * Los `code` de la API con su estado y su texto: los del servidor de Deno,
  * **letra por letra** (los que la interfaz enseña).
  */
@@ -2950,6 +3721,18 @@ const ERRORES: Record<string, { status: number; message: string }> = {
     status: 409,
     message: "Solo los gastos variables tienen precios por temporada",
   },
+  // Los de la cuenta personal (L6.4): los mismos `code` y los mismos textos
+  // del servidor de Deno.
+  contact_not_found: { status: 404, message: "Contacto no encontrado" },
+  contact_exists: { status: 409, message: "Ya tienes un contacto con ese nombre" },
+  contact_has_debts: { status: 409, message: "Ese contacto tiene deudas: no se puede borrar" },
+  debt_not_found: { status: 404, message: "Deuda no encontrada" },
+  repayment_not_found: { status: 404, message: "Devolución no encontrada" },
+  invalid_counterparty: { status: 409, message: "No puedes tener una deuda con esa persona" },
+  cannot_decide: { status: 409, message: "No puedes aceptar ni rechazar esto" },
+  cannot_delete_debt: { status: 409, message: "Esa deuda ya no se puede borrar" },
+  debt_not_open: { status: 409, message: "Esa deuda no está abierta" },
+  repayment_too_big: { status: 409, message: "La devolución es mayor que lo que queda por pagar" },
 };
 
 /**
@@ -3003,6 +3786,16 @@ const RECHAZOS: Record<string, string> = {
   installments_total: "installments_total",
   payment_plan_not_found: "payment_plan_not_found",
   seasons_only_variable: "seasons_only_variable",
+  // Los de la cuenta personal (L6.4): cada rechazo tiene su `code` (los del
+  // servidor de Deno).
+  contact_not_found: "contact_not_found",
+  contact_exists: "contact_exists",
+  contact_has_debts: "contact_has_debts",
+  debt_not_found: "debt_not_found",
+  repayment_not_found: "repayment_not_found",
+  cannot_decide: "cannot_decide",
+  debt_not_open: "debt_not_open",
+  repayment_too_big: "repayment_too_big",
 };
 
 /**
@@ -3092,6 +3885,34 @@ function rechazoVale(evento: Event, code: string): boolean {
 }
 
 /**
+ * Las claves públicas de los miembros de una casa, por su id.
+ *
+ * El estado de la casa **no** las tiene todas: quien crea la casa no trae las
+ * suyas (las del `house_created` no se guardan en el estado). Así que se sacan
+ * del libro: el `house_created` trae las de quien crea la casa y los
+ * `member_added` (y `person_rekeyed`) las de cada quien entra.
+ */
+function clavesDeLaCasa(
+  eventos: Event[],
+): Record<string, { signingPublicKey: string; encryptionPublicKey: string }> {
+  const claves: Record<string, { signingPublicKey: string; encryptionPublicKey: string }> = {};
+  for (const evento of eventos) {
+    const firma = textoDe(evento.data, "signingPublicKey");
+    const cifrado = textoDe(evento.data, "encryptionPublicKey");
+    if (firma === null || cifrado === null) continue;
+    // El `house_created` no dice de quién es: es de quien lo escribió.
+    const persona = evento.kind === "house_created"
+      ? evento.author
+      : textoDe(evento.data, "personId");
+    if (persona === null) continue;
+    // El último que se ve de cada persona es el bueno (las claves cambian con
+    // un `person_rekeyed`).
+    claves[persona] = { signingPublicKey: firma, encryptionPublicKey: cifrado };
+  }
+  return claves;
+}
+
+/**
  * Las claves públicas de los autores de los eventos, para comprobar sus
  * firmas.
  *
@@ -3144,12 +3965,203 @@ function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
   return cambiado ? copia : gastos;
 }
 
+/**
+ * El estado del libro propio (`me`), con lo que el reductor todavía no
+ * conoce.
+ *
+ * El reductor del libro propio (L6.2) solo conoce los contactos y las deudas
+ * con un contacto: no conoce el suceso `debt_deleted` (la deuda borrada
+ * seguiría en su estado) ni el `repayment_created` (las devoluciones de una
+ * deuda con un contacto). Los aplico aquí, como los `responsibility_changed`
+ * de la casa.
+ */
+function estadoMe(libro: Book): PersonalState {
+  const plegado = foldMe(libro);
+  // Las devoluciones de las deudas con un contacto.
+  const conDevoluciones = conLasDevoluciones(plegado.debts, libro);
+  // Las deudas borradas: ya no existen.
+  const debts = sinLasBorradas(conDevoluciones, libro);
+  // Los contactos borrados: el reductor los rechaza si el contacto tiene
+  // deudas (y no sabe que una deuda **borrada** ya no cuenta), así que el
+  // borrado se aplica aquí.
+  const contacts = conLosContactosBorrados(plegado.contacts, debts, libro);
+  return { contacts, debts };
+}
+
+/**
+ * El estado del libro de pareja (`pair`), con lo que el reductor todavía no
+ * conoce.
+ *
+ * El reductor del libro de pareja (L6.3) no conoce el suceso `debt_deleted`:
+ * la deuda borrada seguiría en su estado.
+ */
+function estadoPair(libro: Book): PersonalState {
+  const plegado = foldPair(libro);
+  return { ...plegado, debts: sinLasBorradas(plegado.debts, libro) };
+}
+
+/**
+ * Las deudas **borradas** de un libro (los sucesos `debt_deleted`).
+ *
+ * El reductor de L6.1 todavía no conoce ese suceso, así que lo aplico yo
+ * (como los `responsibility_changed` de la casa).
+ */
+function borradasDe(libro: Book): Set<string> {
+  const borradas = new Set<string>();
+  for (const evento of libro.known()) {
+    if (evento.kind !== "debt_deleted") continue;
+    const debtId = textoDe(evento.data, "debtId");
+    if (debtId === null) continue;
+    borradas.add(debtId);
+  }
+  return borradas;
+}
+
+/** Las deudas sin las borradas: una deuda borrada ya no existe. */
+function sinLasBorradas(
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalDebt> {
+  const borradas = borradasDe(libro);
+  if (borradas.size === 0) return debts;
+  const copia = { ...debts };
+  for (const debtId of borradas) delete copia[debtId];
+  return copia;
+}
+
+/**
+ * Las deudas con sus devoluciones (los sucesos `repayment_created`).
+ *
+ * El reductor del libro propio no conoce ese suceso: las devoluciones de una
+ * deuda con un contacto se aplican aquí.
+ *
+ * Con un contacto **no hay a quién confirmar** una devolución: cuenta al
+ * momento (como en el servidor, donde el acreedor de una deuda con un contacto
+ * es el contacto).
+ */
+function conLasDevoluciones(
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalDebt> {
+  const copia = { ...debts };
+  let cambiado = false;
+  for (const evento of libro.known()) {
+    if (evento.kind !== "repayment_created") continue;
+    const debtId = textoDe(evento.data, "debtId");
+    const repaymentId = textoDe(evento.data, "repaymentId");
+    const amountCents = numeroDe(evento.data, "amountCents");
+    const paidAt = textoDe(evento.data, "paidAt");
+    if (debtId === null || repaymentId === null || paidAt === null) continue;
+    if (amountCents === null || !Number.isInteger(amountCents) || amountCents < 1) continue;
+    const deuda = copia[debtId];
+    // La deuda no existe (o no está abierta): la devolución no cuenta.
+    if (deuda === undefined || deuda.status !== "open") continue;
+    // Ya aplicada: no se cuenta dos veces.
+    if (deuda.repayments[repaymentId] !== undefined) continue;
+    const devolucion: PersonalRepayment = {
+      repaymentId,
+      debtId,
+      amountCents,
+      paidAt,
+      note: textoDe(evento.data, "note"),
+      // Con un contacto no hay a quién confirmarla: cuenta al momento.
+      status: "confirmed",
+      createdById: evento.author,
+      createdAt: evento.at,
+      decidedById: evento.author,
+      decidedAt: evento.at,
+    };
+    const conLaDevolucion: PersonalDebt = {
+      ...deuda,
+      repayments: { ...deuda.repayments, [repaymentId]: devolucion },
+    };
+    // La deuda queda **saldada** si ya no queda nada por pagar (como en el
+    // servidor).
+    copia[debtId] = remainingOf(conLaDevolucion) === 0
+      ? { ...conLaDevolucion, status: "settled" }
+      : conLaDevolucion;
+    cambiado = true;
+  }
+  return cambiado ? copia : debts;
+}
+
+/**
+ * Los contactos **borrados** (los sucesos `contact_deleted`).
+ *
+ * El reductor del libro propio borra el contacto, pero **lo rechaza** si el
+ * contacto tiene deudas (y no sabe que una deuda **borrada** ya no cuenta):
+ * con sus reglas, un contacto al que se le borró su deuda no se podría borrar
+ * nunca. Aquí se aplica el borrado (como en el servidor, donde borrada la
+ * deuda el contacto sí se puede borrar).
+ */
+function conLosContactosBorrados(
+  contacts: Record<string, PersonalContact>,
+  debts: Record<string, PersonalDebt>,
+  libro: Book,
+): Record<string, PersonalContact> {
+  const copia = { ...contacts };
+  let cambiado = false;
+  for (const evento of libro.known()) {
+    if (evento.kind !== "contact_deleted") continue;
+    const contactId = textoDe(evento.data, "contactId");
+    if (contactId === null) continue;
+    const contacto = copia[contactId];
+    // El contacto no existe (o ya estaba borrado): no hay nada que hacer.
+    if (contacto === undefined || contacto.deletedAt !== null) continue;
+    // Con deudas (sin contar las borradas) no se borra: como en el servidor.
+    if (tieneDeudas(debts, contactId)) continue;
+    copia[contactId] = { ...contacto, deletedAt: evento.at };
+    cambiado = true;
+  }
+  return cambiado ? copia : contacts;
+}
+
+/**
+ * Si el contacto aparece en alguna deuda (la que sea): con deudas no se
+ * puede borrar (las deudas se quedan sin su parte).
+ *
+ * Las deudas **borradas** no cuentan: ya no existen.
+ */
+function tieneDeudas(debts: Record<string, PersonalDebt>, contactId: string): boolean {
+  for (const deuda of Object.values(debts)) {
+    if (deuda.counterpartyId === contactId) return true;
+  }
+  return false;
+}
+
+/**
+ * Si quien pregunta es el **acreedor** de la deuda: el que decide las
+ * devoluciones.
+ *
+ * Con un contacto no hay acreedor: nadie puede confirmar una devolución (como
+ * en el servidor, donde el acreedor de una deuda con un contacto es el
+ * contacto).
+ */
+function esAcreedor(deuda: PersonalDebt, personId: string): boolean {
+  // Con un contacto no hay a quién confirmarlo.
+  if (deuda.counterpartyKind !== "user") return false;
+  // La dirección es la del **autor** del suceso: si el que creó la deuda debe
+  // el dinero, el acreedor es la otra parte; si se lo deben, es quien la creó.
+  if (deuda.direction === "i_owe") return deuda.counterpartyId === personId;
+  return deuda.createdById === personId;
+}
+
+/**
+ * Si el día que se devolvió es una fecha ("YYYY-MM-DD").
+ *
+ * Es el mismo patrón que usa `esFechaDePago` de `core/src/local/payments.ts`:
+ * cuatro dígitos, un guion, dos dígitos, un guion, dos dígitos. Que el día
+ * exista lo comprueba el servidor; aquí solo el formato.
+ */
+function esFechaDePago(fecha: string): boolean {
+  return /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha) !== null;
+}
+
 /** El último evento del libro: el que se acaba de escribir. */
 function ultimoEvento(libro: Book): Event[] {
   const todos = libro.known();
   return todos.length === 0 ? [] : [todos[todos.length - 1]];
 }
-
 /** Cuándo se creó la casa: el `at` del evento `house_created`. */
 function creadoEn(libro: Book): number {
   for (const evento of libro.known()) {
@@ -3163,6 +4175,13 @@ function textoDe(datos: unknown, campo: string): string | null {
   if (typeof datos !== "object" || datos === null) return null;
   const valor: unknown = Reflect.get(datos, campo);
   return typeof valor === "string" ? valor : null;
+}
+
+/** El número de los datos de un evento, o `null` si no es un número. */
+function numeroDe(datos: unknown, campo: string): number | null {
+  if (typeof datos !== "object" || datos === null) return null;
+  const valor: unknown = Reflect.get(datos, campo);
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
 }
 
 /**

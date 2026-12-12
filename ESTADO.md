@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 1:50_
+_Actualizado: 12/12/26, 3:23_
 
-**Tareas:** 177 de 182 hechas (97 %).
-**Ahora:** L6.3 — Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones (en_curso, paso ejecutar).
+**Tareas:** 178 de 182 hechas (98 %).
+**Ahora:** L6.4 — Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,13 +22,13 @@ _Actualizado: 12/12/26, 1:50_
 
 ### Cola
 
-- L6.4 — Núcleo local: el LocalClient con la cuenta personal (contactos, deudas, devoluciones y el resumen) _(depende de L6.2 L6.3)_
 - L6.5 — Núcleo local: el paidBy en la casa y las deudas que vienen de la casa (se calculan del estado de la casa) _(depende de L6.1 L6.4)_
 - L6.6 — Núcleo local: el escenario de la cuenta personal (Ana presta a Bea, Bea lo acepta, y lo que vuelve al recuperar) y el README y el ESTADO al día _(depende de L6.5)_
 - L7 — Épica · Cierre: fuera el cliente HTTP y el servidor de Deno de la WebApp, punta a punta con tres dispositivos, README y ESTADO _(depende de L6)_
 
 ### Últimos commits
 
+- `d731f5b` feat(L6.3): Núcleo local: el plegado del libro de pareja (pair) — las deudas con otra persona y sus devoluciones
 - `e5c64a9` feat(L6.2): Núcleo local: el plegado del libro propio (me) — los contactos y las deudas con un contacto
 - `0ba51d4` feat(L6.1): Núcleo local: los tipos de la cuenta personal en local y la lógica pura (lo que queda y el resumen)
 - `7b75230` plan(L6): Épica · La cuenta personal en local: contactos, deudas y devoluciones (libro propio y libros de pareja)
@@ -36,7 +36,6 @@ _Actualizado: 12/12/26, 1:50_
 - `ecb815b` feat(L5.16): Núcleo local: los nombres de los miembros (cada persona firma su nombre en cada casa, y llega a todos)
 - `f3d85e4` feat(L5.14): Núcleo local: los ingresos de cada persona en la casa (cifrados) y el filtro "cada uno ve solo lo suyo" del LocalClient
 - `ca5943e` tasks(L5): los nombres de los miembros (L5.16) y lo que decide el principal sobre L5.14
-- `09c0c5f` feat(L5.13): Núcleo local: el LocalClient con lo previsto y lo pagado (cargos, correcciones, cuota, devoluciones, reservas y plan de pagos) y el reparto por porcentajes de la casa
 
 <!-- estado:fin -->
 
@@ -50,6 +49,10 @@ _Actualizado: 12/12/26, 1:50_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- L6.4 (12/12/26): cerradas las tres correcciones del revisor: en `core/tests/local_cuenta_test.ts` el test nuevo «solo quien creó la deuda puede borrarla» (la otra parte recibe `cannot_delete_debt` y la deuda sigue en la lista, y una deuda `pending_acceptance` sí se borra) y aquí una sola nota de L6.4 (se han quitado las dos anteriores)
+  · `make check` y `make test` en verde (485 tests) y el criterio entero con 0; por mutación (quitar el `createdById` de `debts.remove` y poner `sinDecidir` a `false`) el test nuevo se pone en rojo
+  · dudas: ninguna; el reductor de L6.1 (`foldMe`) no conoce `repayment_created` ni `debt_deleted` y no se puede tocar: los aplica el cliente (`estadoMe`/`estadoPair`), como los `responsibility_changed` de la casa
 
 - L6.3 (12/12/26): cerrados `core/src/local/personal.ts` (el plegado del libro de pareja: `foldPair`, `canEmitPair`, `debtOut` y `repaymentOut`, con los seis sucesos y los `code` del servidor) y `core/tests/local_pair_test.ts` (los cuatro tests del brief, sin servidor, más el de no mutar el estado)
   · `make check` y `make test` en verde (478 tests) y el criterio del encargo con 0; por mutación (nueve roturas del núcleo: la deuda abierta al nacer, la dirección sin invertir, la devolución siempre pendiente, el saldado, el que la creó aceptándola, la devolución sin límite, la deuda no abierta, el acreedor confirmando la suya, la fecha sin formato y la pendiente descontando) los tests se ponen en rojo
