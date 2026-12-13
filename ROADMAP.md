@@ -128,6 +128,9 @@ Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con
       todo en el dispositivo (la foto no sale de él):
       - Leer el ticket con un OCR local en el navegador (Tesseract.js; si falla mucho con el papel
         térmico, PaddleOCR con ONNX). Se descarga solo la primera vez que alguien pulsa «Leer ticket».
+      - También **tickets en PDF** (los digitales): con pdf.js se saca el texto directamente, sin
+        OCR y sin errores de lectura; si el PDF es una foto escaneada (sin texto), se pasa la página
+        a imagen y va por el OCR. Lo mismo para una foto o un PDF: después todo sigue igual.
       - Sacar con reglas (sin IA) la tienda, la fecha, el total y **cada producto con su precio**
         (cantidades «2 x 0,95», descuentos en negativo). Lo que no cuadre con el total se avisa.
       - **Ticket mixto:** cada producto se pone en una casa (o en «Lo mío», la cuenta personal, o
