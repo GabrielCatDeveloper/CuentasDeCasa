@@ -5,8 +5,9 @@ description: Cómo se construye la interfaz de la WebApp de CuentasDeCasa sobre 
 
 # El frontend
 
-La pila (framework, router, estilos) **la fija el brief** cuando llegue la Etapa 4; esto son las
-reglas que valen con cualquiera. El prototipo validado (`design/ui.fig`, `design/vistas/`) es
+**Lo que manda ahora es `tasks/UI-diseno.md`** (la app es local: habla con el `LocalClient` del
+núcleo, no con un servidor; donde esta skill dice «servidor» o `createClient`, léelo como el núcleo
+local y `useSesion()`). Lo demás de aquí sigue valiendo. El prototipo validado (`design/ui.fig`, `design/vistas/`) es
 el plano: pantallas, textos, componentes y estados salen de él.
 
 ## La frontera con el núcleo

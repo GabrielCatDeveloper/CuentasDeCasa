@@ -11,6 +11,10 @@ description: Cómo van los textos que ve una persona en CuentasDeCasa (mensajes 
 del brief o de la épica: mayúsculas, tildes, comillas «», puntos finales, espacios y emojis
 incluidos. No se reescriben, no se «mejoran», no se traducen, no se inventan.
 
+En la app (`app/`), los textos van en `app/src/i18n/es.ts` y salen del **prototipo** o de la épica.
+El catalán y el inglés (`ca.ts`, `en.ts`) los escribe solo el principal, por tandas: Flash y M3 no
+los tocan (lo que falta sale en castellano; `make app-textos` lo cuenta). Ver `tasks/UI-diseno.md`.
+
 - ¿Falta un texto que el código necesita? En el servidor, el mensaje por defecto del helper
   (`notFound()`, `forbidden()`); en el prototipo, nada: no dibujes ese elemento. Y en los dos
   casos, dilo en el informe (Flash) o en `tasks/<ÉPICA>-notas.md` (planificador).

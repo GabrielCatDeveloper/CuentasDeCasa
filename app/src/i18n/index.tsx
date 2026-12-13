@@ -1,5 +1,7 @@
-// Los idiomas de la app. El castellano es la referencia (sus claves mandan) y
-// cada idioma tiene que tenerlas todas: si falta una, no compila.
+// Los idiomas de la app. El castellano es la referencia (sus claves mandan).
+// El catalán y el inglés pueden ir por detrás: lo que aún no está traducido
+// sale en castellano, y `make app-textos` dice qué falta (lo traduce el
+// principal por tandas). Una clave que no está en `es.ts` no compila.
 //
 // Lo que se formatea (importes, plurales) va con el `Intl` del idioma.
 import { ApiError } from "@core";
@@ -10,8 +12,10 @@ import { es } from "./es.ts";
 
 export type Clave = keyof typeof es;
 export type Catalogo = Record<Clave, string>;
+/** Un idioma que no es el de referencia: puede faltarle alguna clave todavía. */
+export type Traduccion = Partial<Catalogo>;
 
-export const IDIOMAS = { es, ca, en } as const;
+export const IDIOMAS: Record<"es" | "ca" | "en", Traduccion> = { es, ca, en };
 export type Idioma = keyof typeof IDIOMAS;
 
 const LOCALE: Record<Idioma, string> = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
@@ -52,7 +56,7 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
   }, [idioma]);
 
   const traductor = useMemo<Traductor>(() => {
-    const catalogo: Catalogo = IDIOMAS[idioma];
+    const catalogo: Traduccion = IDIOMAS[idioma];
     const locale = LOCALE[idioma];
     const plurales = new Intl.PluralRules(locale);
     const moneda = new Intl.NumberFormat(locale, {
@@ -74,14 +78,14 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
       t,
       tn(base, n) {
         const forma = plurales.select(n);
-        const clave = (`${base}.${forma}` in catalogo ? `${base}.${forma}` : `${base}.other`) as Clave;
+        const clave = (`${base}.${forma}` in es ? `${base}.${forma}` : `${base}.other`) as Clave;
         return t(clave, { n: new Intl.NumberFormat(locale).format(n) });
       },
       euros: (centimos) => moneda.format(centimos / 100).replace(/[  ]/g, " "),
       error(e) {
         if (e instanceof ApiError) {
           const clave = `error.${e.code}` as Clave;
-          if (clave in catalogo) return t(clave);
+          if (clave in es) return t(clave);
           if (e.details[0]?.message === "ese codigo no es un codigo de persona") {
             return t("anadir.codigo.malo");
           }

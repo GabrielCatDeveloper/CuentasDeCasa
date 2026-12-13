@@ -7,7 +7,7 @@ RUN := $(DC) run --rm --no-deps -T dev
 export UID_GID := $(HOST_UID):$(HOST_GID)
 NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
 
-.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build help up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build app-e2e app-textos help up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -66,6 +66,23 @@ app-test: ## Pruebas de la lógica pura de la interfaz (p. ej. los porcentajes)
 
 app-build: ## La interfaz lista para publicar, en app/dist
 	$(NODE) node:22-alpine npm run build
+
+PLAYWRIGHT := docker run --rm --ipc=host -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app mcr.microsoft.com/playwright:v1.66.0-noble
+
+# Con E2E_POPDATA=1, la app se construye contra el popdata de docker-compose.yml
+# (dos dispositivos que se sincronizan de verdad) y el navegador corre en su red.
+app-e2e: ## El recorrido en el navegador con axe (WCAG 2.2 AA): es, ca y en, claro y oscuro
+ifeq ($(E2E_POPDATA),1)
+	$(DC) up -d --build popdata
+	$(NODE) -e VITE_POPDATA_URL=ws://popdata:8080/ws node:22-alpine npm run build
+	$(subst docker run,docker run --network cuentasdecasa-webapp_default,$(PLAYWRIGHT)) npx playwright test -c e2e $(E2E)
+else
+	$(NODE) node:22-alpine npm run build
+	$(PLAYWRIGHT) npx playwright test -c e2e $(E2E)
+endif
+
+app-textos: ## Qué textos de la app faltan por traducir al catalán y al inglés
+	$(RUN) deno run --allow-read --no-config scripts/textos.ts
 
 legal: ## Los textos legales: mismos apartados en es, ca y en; cuenta lo pendiente
 	$(RUN) deno run --allow-read scripts/legal.ts

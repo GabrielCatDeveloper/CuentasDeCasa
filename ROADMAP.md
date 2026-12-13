@@ -107,11 +107,19 @@ el servidor de Deno quedan **fuera**. De esta etapa no queda nada: lo que sigue 
 - [x] **L6** (épica) — La cuenta personal en local (libro propio y libros de pareja).
 - [x] **L7** (épica) — Cierre: fuera el cliente HTTP y el servidor de Deno, punta a punta con tres
       dispositivos, copia de seguridad.
+- [ ] **L8** (épica) — Los tickets: los productos de una compra y los nombres que cada persona pone
+      a lo que dice el ticket (en su libro personal). Para UI7.
 
 ## Etapa 4 — Frontend definitivo
 
 Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con el núcleo, y es
 **multiidioma** (castellano, catalán, inglés) y **accesible** (WCAG 2.2 AA). En `app/` (su README).
+
+Desde el 13/12/2026 las hace **el bucle**, una épica detrás de otra (UI2 → UI3 → UI4 → UI5 → UI6 →
+L8 → UI7, en `tasks/`), con la guía `tasks/UI-diseno.md`. Flash pone los textos solo en castellano
+(del prototipo o de la épica); el catalán y el inglés los traduce el principal por tandas
+(`make app-textos` dice qué falta). Cada pantalla pasa por `make app-e2e` (axe, 3 idiomas, claro y
+oscuro).
 
 - [x] **UI1** — Base: Vite + React + TS sobre el núcleo local, almacén en IndexedDB, componentes y
       ventanas del prototipo, idiomas y accesibilidad; acceso (crear la cuenta, el archivo,

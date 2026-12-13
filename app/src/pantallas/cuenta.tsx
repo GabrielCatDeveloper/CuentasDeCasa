@@ -95,7 +95,7 @@ export function TuCuenta() {
         valor={idioma}
         opciones={(Object.keys(IDIOMAS) as Idioma[]).map((i) => ({
           valor: i,
-          texto: IDIOMAS[i]["idioma.nombre"],
+          texto: IDIOMAS[i]["idioma.nombre"] ?? i,
         }))}
         onCambio={setIdioma}
       />

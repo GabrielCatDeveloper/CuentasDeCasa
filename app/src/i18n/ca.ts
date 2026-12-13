@@ -1,6 +1,6 @@
-import type { Catalogo } from "./index.tsx";
+import type { Traduccion } from "./index.tsx";
 
-export const ca: Catalogo = {
+export const ca: Traduccion = {
   "idioma.nombre": "Català",
 
   "comun.volver": "Tornar",

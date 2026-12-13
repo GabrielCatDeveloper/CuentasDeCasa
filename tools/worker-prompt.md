@@ -8,11 +8,14 @@ el diff** contra el brief y puede devolverte la tarea con correcciones.
 
 La WebApp de CuentasDeCasa se divide en dos partes:
 
-- **`core/` (el núcleo)**: TypeScript puro, **sin DOM ni framework**. Es el
-  cliente de la API del servidor y la lógica sin estética (sesión, errores,
-  formatos de dinero y de periodos). Es lo que haces ahora.
-- La interfaz (prototipo y frontend definitivo) llegará después y solo
-  llamará a las funciones del núcleo.
+- **`core/` (el núcleo)**: TypeScript puro, **sin DOM ni framework**. La app
+  local: libros de eventos cifrados, el cliente local y la sincronización por
+  popdata (ver `tasks/L-diseno.md`).
+- **`app/` (la interfaz)**: Vite + React sobre el núcleo. Si tu tarea es de
+  `app/` (épicas UI), **`tasks/UI-diseno.md` manda**: cómo van las pantallas,
+  los textos (solo en `es.ts`, nunca en `ca.ts` ni `en.ts`) y las
+  comprobaciones (`make app-check`, `make app-test`, `make app-textos`,
+  `make app-e2e`).
 
 El servidor está en el repositorio hermano **`../Server`**: puedes **leerlo**
 (rutas en `../Server/src/modules/**`, formas de JSON en sus funciones

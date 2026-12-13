@@ -13,6 +13,19 @@ ni framework, que llama a la API del servidor (repositorio hermano
 `../Server`, que puedes leer). Todo se ejecuta en Docker con `make`
 (`make check`, `make test`; los tests van contra el servidor real).
 
+Desde las épicas UI2–UI7 también hay tareas de **la interfaz** (`app/`). En
+ellas manda **`tasks/UI-diseno.md`**, y además de lo general mira:
+
+- Cada texto visible sale de `t("clave")` y su clave está en `app/src/i18n/es.ts`
+  con el texto **letra por letra** del prototipo o de la épica (compáralo con
+  `grep -F` en `design/build/*.js` o en la épica). Un texto en `ca.ts` o
+  `en.ts` puesto por Flash es `CORRECCIONES` (las traducciones son del
+  principal), salvo que la épica lo pida.
+- La pantalla tiene sus cuatro estados, se usa con teclado y su recorrido en
+  `app/e2e/` la abre y la pasa por `revisar(...)`. `make app-e2e` en verde.
+- No calcula dinero ni repartos (eso es del núcleo), no enseña ingresos y no
+  usa `dangerouslySetInnerHTML`.
+
 ## Skills (léelas con la herramienta de leer ficheros)
 
 Están en `.opencode/skills/<nombre>/SKILL.md`. Son el cómo del proyecto, sacado del código que ya
