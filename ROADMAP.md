@@ -124,6 +124,21 @@ Decisión de la persona responsable (11/12/2026): se empieza ya, en paralelo con
       dispositivos se conectan directamente, sin popdata para encontrarse). **Los términos de uso ya
       lo prometen** con un `[[PENDIENTE`: no se publican hasta que esto esté. Si algún día solo se
       sincroniza así, el responsable no guardaría ningún dato (cambia la privacidad).
+- [ ] **UI7** (al final, decisión de la persona responsable del 13/12/2026) — **Escanear tickets**,
+      todo en el dispositivo (la foto no sale de él):
+      - Leer el ticket con un OCR local en el navegador (Tesseract.js; si falla mucho con el papel
+        térmico, PaddleOCR con ONNX). Se descarga solo la primera vez que alguien pulsa «Leer ticket».
+      - Sacar con reglas (sin IA) la tienda, la fecha, el total y **cada producto con su precio**
+        (cantidades «2 x 0,95», descuentos en negativo). Lo que no cuadre con el total se avisa.
+      - **Ticket mixto:** cada producto se pone en una casa (o en «Lo mío», la cuenta personal, o
+        «Fuera»). Al guardar, cada casa recibe **una compra** con la suma de sus productos y solo sus
+        productos: ninguna casa ve lo que se puso en otra.
+      - **Nombres acortados:** la persona puede decir qué es cada producto («LECHE ENT 1L» → «Leche
+        entera 1 L»). Se recuerda **en su libro personal** (cifrado, en todos sus dispositivos, nunca
+        en las casas), por tienda y texto del ticket, junto con la última casa elegida. Al volver a
+        escanearlo sale el nombre que puso y esa casa ya propuesta; se puede cambiar.
+      - Todo se revisa antes de guardar. Hace falta en el núcleo: los productos en la compra y el
+        diccionario en el libro personal (una task de núcleo antes de la pantalla).
 
 Lo que falta para que el núcleo local se vea en un dispositivo (el núcleo ya está: esto es **todo** lo
 que hay que escribir en la interfaz):
