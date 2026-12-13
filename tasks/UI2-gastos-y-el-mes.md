@@ -1,7 +1,7 @@
 ---
 id: UI2
 titulo: Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
-estado: pendiente
+estado: hecha
 quien: m3
 depende:
 intentos: 0
