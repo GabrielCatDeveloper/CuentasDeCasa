@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 12/12/26, 9:41_
+_Actualizado: 14/12/26, 0:41_
 
-**Tareas:** 190 de 191 hechas (99 %).
-**Ahora:** L7.9 — El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz (en_curso, paso ejecutar).
+**Tareas:** 192 de 215 hechas (89 %).
+**Ahora:** UI2.1 — Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -17,23 +17,44 @@ _Actualizado: 12/12/26, 9:41_
 | Etapa 1 — Núcleo de lo que ya hay en el servidor | `██████████` | ✅ |
 | Etapa 2 — Núcleo de lo que va llegando al servidor | `██████████` | ✅ |
 | Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo) | `█████████░` | 13/14 |
-| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `██████████` | ✅ |
-| Etapa 4 — Frontend definitivo | `░░░░░░░░░░` | 0/5 |
+| Etapa 3b — La app vive en los dispositivos (09/12/2026) | `█████████░` | 8/9 |
+| Etapa 4 — Frontend definitivo | `█████░░░░░` | 5/11 |
 
 ### Cola
 
-Vacía: el bucle espera tareas nuevas.
+- L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
+- UI2.2 — Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta _(depende de UI2.1)_
+- UI2.3 — Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
+- UI2.4 — La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo») _(depende de UI2.1 UI2.3)_
+- UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío _(depende de UI2.3)_
+- UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) _(depende de UI2.3)_
+- UI2.7 — La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto» _(depende de UI2.2 UI2.3 UI2.5)_
+- UI2.8 — Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar _(depende de UI2.2 UI2.3 UI2.7)_
+- UI2.9 — Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado _(depende de UI2.2 UI2.3 UI2.7)_
+- UI2.10 — El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo _(depende de UI2.3 UI2.6)_
+- UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra _(depende de UI2.3 UI2.6 UI2.10)_
+- UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» _(depende de UI2.3 UI2.6)_
+- UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba _(depende de UI2.3 UI2.9)_
+- UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo _(depende de UI2.3 UI2.9)_
+- UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
+- UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
+- UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
+- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UI2)_
+- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
+- UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
+- UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
+- UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
 
 ### Últimos commits
 
+- `6603780` plan(UI2): Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
+- `6a76459` La interfaz pasa al bucle: épicas UI2–UI7 y L8, guía UI-diseno, recorrido en el navegador con axe (make app-e2e) y textos en ca/en por tandas (make app-textos)
+- `a5aa98c` El revisor del bucle pasa a MiniMax-M4; UI7 también lee tickets en PDF
+- `1d08585` ROADMAP: UI7, escanear tickets (mixtos por casa, nombres recordados en el libro personal)
+- `c393558` Merge main en ui: la app con el núcleo de L5–L7 (Store nuevo en IndexedDB, reparto «shares»)
+- `de933e6` feat(L7.9): El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz
 - `d6eafd6` feat(L7.8): Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea)
 - `c85a300` feat(L7.7): Docker: fuera los servicios db y api (el servidor de Deno) y make api-imagen; los tests usan solo popdata
-- `b800765` feat(L7.6): Núcleo local: la prueba de convergencia con todo (también lo de L5 y lo de L6: plan de pagos, temporadas, reservas, deudas y contactos)
-- `5edb011` feat(L7.5): Núcleo local: guardar es todo o nada (el Store guarda los eventos y lo pendiente de ack en una sola operación atómica)
-- `f849763` feat(L7.4): Núcleo local: los cambios propios que no han contado (history.myRejected y account.myRejected) y dismissRejected
-- `5ae97be` feat(L7.3): Núcleo local: la copia de seguridad (exportBackup e importBackup: todos los libros del dispositivo, cifrados con la contraseña)
-- `a5092e1` feat(L7.2): Núcleo local: fuera los tests contra el servidor de Deno (el cliente HTTP ya no existe) y el helper que los montaba
-- `206d027` feat(L7.1): Núcleo local: fuera el cliente HTTP y los módulos del servidor de Deno (http, auth, me, recovery y sus APIs)
 
 <!-- estado:fin -->
 
@@ -47,6 +68,10 @@ Vacía: el bucle espera tareas nuevas.
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.1 (14/12/26): la casa ya enseña su opción «cada uno ve solo lo suyo» y sus porcentajes (`House` gana `ownOnly` y `shares`): el suceso `house_shares_changed` se pliega (los porcentajes se guardan de verdad y el reparto de los cargos sale por ellos) y vuelven a ser iguales cuando alguien entra o sale
+  · `make check` en verde y `make test` con 385 tests en verde; el criterio entero sale con 0
+  · dudas: el brief decía que `canEmit` ya autorizaba `house_shares_changed` y que no había que tocarlo, pero no era así (el `kind` no estaba en su lista de admins): lo he añadido para que solo un admin pueda cambiar los porcentajes; y solo se reinician al entrar o salir alguien, no cuando alguien deja de participar (eso no lo pedía el brief)
 
 - L7.9 (12/12/26): el núcleo documentado para lo local (el LocalClient, los libros, popdata-server, la tabla de funciones sin rutas, la copia de seguridad y los cambios propios rechazados) y el ROADMAP con lo que queda para la interfaz
   · `core/README.md`: las secciones de la API HTTP reescritas para lo local (o borradas, si ya estaban en las secciones «en local»); lo nuevo de L7 en «La copia de seguridad», «Los cambios propios que no han contado» y «El almacén» (la guarda atómica)

@@ -513,6 +513,7 @@ function pesosDe(
         status: responsable.status,
       })),
     },
+    houseState.shares,
   );
 }
 

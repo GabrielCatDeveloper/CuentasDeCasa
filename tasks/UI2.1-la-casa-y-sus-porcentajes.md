@@ -1,11 +1,11 @@
 ---
 id: UI2.1
 titulo: Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende:
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make test && test -f core/tests/local_casa_shares_test.ts && grep -qF 'ownOnly: boolean;' core/src/types.ts && grep -qF 'shares: HouseShare[] | null;' core/src/types.ts && grep -qF 'house_shares_changed' core/src/local/house.ts && grep -qF 'shares: HouseShare[] | null;' core/src/local/house.ts && grep -q 'los porcentajes de la casa se guardan y se ven' core/tests/local_casa_shares_test.ts && grep -q 'la casa dice si cada uno ve solo lo suyo' core/tests/local_casa_shares_test.ts && grep -q 'si entra o sale alguien los porcentajes vuelven a ser iguales' core/tests/local_casa_shares_test.ts
 ---

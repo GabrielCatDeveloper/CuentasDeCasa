@@ -1482,6 +1482,10 @@ export function createLocalClient(options: {
       memberCount: Object.keys(casa.estado.members).length,
       myRole: mio?.role ?? "member",
       isTreasurer: mio?.isTreasurer ?? false,
+      // La opción de «cada uno ve solo lo suyo» y los porcentajes de la casa:
+      // lo que la interfaz necesita saber de la casa.
+      ownOnly: casa.estado.ownOnly,
+      shares: casa.estado.shares,
     };
   }
 

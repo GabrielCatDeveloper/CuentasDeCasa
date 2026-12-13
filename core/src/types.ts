@@ -31,6 +31,18 @@ export interface House {
   myRole: Role;
   /** Si quien pregunta es el tesorero de la casa. */
   isTreasurer: boolean;
+  /**
+   * Si la casa está en modo «cada uno ve solo lo suyo».
+   *
+   * Con él, el `LocalClient` de cada persona devuelve **solo lo suyo** (sus
+   * cargos, sus pagos y su saldo) y la caja del bote, **también a los admins**.
+   */
+  ownOnly: boolean;
+  /**
+   * Los porcentajes de la casa **si alguien los ha cambiado**; `null` mientras
+   * sean iguales para todos (el reparto exacto a partes iguales).
+   */
+  shares: HouseShare[] | null;
 }
 
 // El porcentaje de una persona en el reparto por porcentajes de la casa.

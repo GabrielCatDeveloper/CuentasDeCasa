@@ -9,8 +9,9 @@
 // `at` del evento y el `now` de la consulta.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
-import { type SplitMode, type SurplusMode } from "../types.ts";
+import { type HouseShare, type SplitMode, type SurplusMode } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
+import { sharesOfMembers, validateShares } from "./domain/shares.ts";
 import { type Event } from "./events.ts";
 import { type SealedBox, sealForPerson } from "./sealedbox.ts";
 
@@ -111,6 +112,13 @@ export interface HouseState {
    * cargos, sus pagos y su saldo) y la caja del bote, **también a los admins**.
    */
   ownOnly: boolean;
+  /**
+   * Los porcentajes de la casa: `null` mientras sean iguales para todos.
+   *
+   * Si alguien entra o sale de la casa, vuelven a ser `null` (el reparto
+   * exacto a partes iguales) hasta que un admin los vuelva a poner.
+   */
+  shares: HouseShare[] | null;
 }
 
 /** Los treinta días de la rotación de la clave, en milisegundos. */
@@ -142,6 +150,8 @@ export function emptyHouseState(): HouseState {
     variableSplit: "shares",
     // Una casa nueva no esconde nada: la opción sale apagada.
     ownOnly: false,
+    // Y sus porcentajes son los de siempre: a partes iguales.
+    shares: null,
   };
 }
 
@@ -205,7 +215,13 @@ export function foldHouse(book: Book): HouseState {
         if (permiso !== true) throw new Rejected(permiso);
         const persona = personaDe(evento.data);
         if (persona !== null) hanEstado.add(persona);
-        return conMiembro(estado, evento);
+        const estadoNuevo = conMiembro(estado, evento);
+        // Si entra alguien, los porcentajes vuelven a ser iguales: el reparto
+        // exacto a partes iguales, hasta que un admin los vuelva a poner.
+        return {
+          ...estadoNuevo,
+          shares: sharesOfMembers(estadoNuevo.shares, participantesDe(estadoNuevo)),
+        };
       }
       case "member_removed":
       case "member_left": {
@@ -229,7 +245,13 @@ export function foldHouse(book: Book): HouseState {
         if (!Object.hasOwn(estado.members, persona)) throw new Rejected(NOOP);
         const miembros = { ...estado.members };
         delete miembros[persona];
-        return { ...estado, members: miembros };
+        const estadoNuevo: HouseState = { ...estado, members: miembros };
+        // Si alguien sale, los porcentajes vuelven a ser iguales (lo mismo que
+        // cuando entra alguien).
+        return {
+          ...estadoNuevo,
+          shares: sharesOfMembers(estadoNuevo.shares, participantesDe(estadoNuevo)),
+        };
       }
       case "key_rotated": {
         // Solo un admin rota la clave de la casa.
@@ -416,6 +438,23 @@ export function foldHouse(book: Book): HouseState {
         if (estado.ownOnly === ownOnly) throw new Rejected(NOOP);
         return { ...estado, ownOnly };
       }
+      case "house_shares_changed": {
+        // Solo un admin cambia los porcentajes de la casa.
+        const permiso = canEmit(estado, evento.kind, evento.author, evento.data);
+        if (permiso !== true) throw new Rejected(permiso);
+        const porcentajes = porcentajesDe(evento.data);
+        // Los porcentajes tienen que ser una lista.
+        if (porcentajes === null) throw new Rejected("validation");
+        // Cada porcentaje tiene que ser un entero entre 0 y 100 y tienen que
+        // sumar 100 entre los que participan en el reparto de la casa (los que
+        // no participan no cuentan).
+        const motivo = validateShares(porcentajes, participantesDe(estado));
+        if (motivo !== true) throw new Rejected("validation");
+        // Los porcentajes ya son esos: el cambio no tiene efecto (lo mismo
+        // hecho dos veces).
+        if (mismosShares(estado.shares, porcentajes)) throw new Rejected(NOOP);
+        return { ...estado, shares: porcentajes };
+      }
       case "income_updated": {
         // Los ingresos son de cada persona: solo ella pone los suyos.
         const persona = personaDe(evento.data);
@@ -571,10 +610,11 @@ export function canEmit(
     case "house_split_changed":
     case "house_renamed":
     case "house_own_only_changed":
+    case "house_shares_changed":
     case "demotion_scheduled":
       // Los cambios de la casa (el rol, el tesorero, la participación, el
-      // reparto, el nombre y la opción de «cada uno ve solo lo suyo») y las
-      // bajas los decide un admin.
+      // reparto, el nombre, la opción de «cada uno ve solo lo suyo» y los
+      // porcentajes) y las bajas los decide un admin.
       return esAdmin(state, author) ? true : "not_admin";
     case "income_updated": {
       const persona = personaDe(data);
@@ -769,6 +809,57 @@ function mismasClaves(miembro: HouseMember, evento: Event): boolean {
 function esAdmin(estado: HouseState, personId: string): boolean {
   const miembro: HouseMember | undefined = estado.members[personId];
   return miembro !== undefined && miembro.role === "admin";
+}
+
+/**
+ * Los `personId` de los miembros que participan en el reparto de la casa.
+ *
+ * Los que no participan no reparten: sus porcentajes (si los tienen) no
+ * cuentan para la suma de los 100.
+ */
+function participantesDe(estado: HouseState): string[] {
+  const participantes: string[] = [];
+  for (const persona of Object.keys(estado.members)) {
+    if (estado.members[persona].participates) participantes.push(persona);
+  }
+  return participantes;
+}
+
+/**
+ * Los porcentajes de los datos de un evento, o `null` si no valen.
+ *
+ * `null` si no son una lista, o si alguna fila no trae un `userId` (cadena) y
+ * un `percent` (número): un suceso con otra cosa no cuenta.
+ */
+function porcentajesDe(data: Record<string, unknown>): HouseShare[] | null {
+  const bruto: unknown = Reflect.get(data, "shares");
+  if (!Array.isArray(bruto)) return null;
+  const porcentajes: HouseShare[] = [];
+  for (const fila of bruto) {
+    if (typeof fila !== "object" || fila === null) return null;
+    const userId: unknown = Reflect.get(fila, "userId");
+    const percent: unknown = Reflect.get(fila, "percent");
+    if (typeof userId !== "string" || typeof percent !== "number") return null;
+    porcentajes.push({ userId, percent });
+  }
+  return porcentajes;
+}
+
+/**
+ * Si las dos listas de porcentajes son las mismas (el orden no importa).
+ *
+ * Solo miran **quiénes** son: los porcentajes son los mismos si tienen las
+ * mismas filas, aunque vengan en otro orden.
+ */
+function mismosShares(unos: HouseShare[] | null, otros: HouseShare[]): boolean {
+  // Sin porcentajes todavía, no son los mismos.
+  if (unos === null) return false;
+  if (unos.length !== otros.length) return false;
+  const ordenar = (filas: HouseShare[]): HouseShare[] =>
+    [...filas].sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
+  const a = ordenar(unos);
+  const b = ordenar(otros);
+  return a.every((fila, i) => fila.userId === b[i].userId && fila.percent === b[i].percent);
 }
 
 /** Si la persona es la **única** admin de la casa. */
