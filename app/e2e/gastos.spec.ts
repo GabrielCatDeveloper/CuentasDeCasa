@@ -228,3 +228,90 @@ test("se eligen los responsables de un gasto", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.9: cambiar un gasto (su detalle, su edición y el
+// diálogo de dejarlo).
+
+/** El mes en curso, tal y como lo pone la app («diciembre de 2026»). */
+function mesEnCurso(locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" })
+    .format(new Date())
+    .toLocaleLowerCase();
+}
+
+test("se cambia un gasto", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // Se crea un gasto fijo (como en UI2.7).
+  await page.goto(`/#/casa/${id}/gastos`);
+  await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
+  await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
+  await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+
+  // Se pulsa su fila: sale el detalle del gasto (el resumen, los responsables
+  // y los meses).
+  await page.getByRole("link", { name: /Jabón/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+$`));
+  await expect(page.getByRole("heading", { name: "Jabón" })).toBeVisible();
+  await expect(
+    page.getByText(
+      `${euros(300, locale)} · ${t["gastos.frecuencia.monthly"]} · ${t["gastos.nuevo.tipo.fijo"]}`,
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(t["gasto.seccion.responsables"])).toBeVisible();
+  await expect(page.getByText(t["gasto.seccion.meses"])).toBeVisible();
+  await expect(page.getByText(mesEnCurso(locale))).toBeVisible();
+  await revisar(page, "Gasto");
+
+  // Se pulsa «Editar»: sale el formulario con el aviso de arriba (lo que va a
+  // cambiar).
+  await page.getByRole("button", { name: t["gasto.editar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+/editar$`));
+  await expect(page.getByText(t["gasto.editar.aviso.soloPagado"])).toBeVisible();
+  await revisar(page, "Editar gasto");
+
+  // Se cambia el importe: el aviso dice lo que va a cambiar.
+  await page.getByLabel(t["gastos.nuevo.importe"]).fill("4,50");
+  await expect(
+    page.getByText(
+      t["gasto.editar.aviso"]
+        .replace("{mes}", mesEnCurso(locale))
+        .replace("{importe}", euros(450, locale)),
+    ),
+  ).toBeVisible();
+
+  // Se guarda: se vuelve al detalle y el importe ha cambiado.
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+$`));
+  await expect(
+    page.getByText(
+      `${euros(450, locale)} · ${t["gastos.frecuencia.monthly"]} · ${t["gastos.nuevo.tipo.fijo"]}`,
+    ),
+  ).toBeVisible();
+  await revisar(page, "Gasto (cambiado)");
+
+  // Se pulsa «Dejar el gasto»: sale el diálogo con su mensaje; se cancela y el
+  // gasto sigue ahí.
+  await page.getByRole("button", { name: t["gasto.dejar"] }).click();
+  await expect(page.getByText(t["gasto.dejar.mensaje"])).toBeVisible();
+  await revisar(page, "Dejar el gasto");
+  await page.getByRole("button", { name: t["comun.cancelar"] }).click();
+  await expect(page.getByText(t["gasto.dejar.mensaje"])).toBeHidden();
+
+  // Se vuelve a abrir y se deja: se vuelve a la lista y el gasto ya no sale
+  // (está inactivo).
+  await page.getByRole("button", { name: t["gasto.dejar"] }).click();
+  await page.getByRole("button", { name: t["gasto.dejar.confirmar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+  await expect(page.getByText("Jabón")).toHaveCount(0);
+  await revisar(page, "Gastos (sin el gasto dejado)");
+
+  sinErrores(errores);
+});

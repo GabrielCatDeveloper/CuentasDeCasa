@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 3:53_
+_Actualizado: 14/12/26, 6:04_
 
-**Tareas:** 199 de 215 hechas (93 %).
-**Ahora:** UI2.8 — Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar (en_curso, paso ejecutar).
+**Tareas:** 200 de 215 hechas (93 %).
+**Ahora:** UI2.9 — Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 3:53_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.9 — Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado _(depende de UI2.2 UI2.3 UI2.7)_
 - UI2.10 — El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo _(depende de UI2.3 UI2.6)_
 - UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra _(depende de UI2.3 UI2.6 UI2.10)_
 - UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» _(depende de UI2.3 UI2.6)_
@@ -40,6 +39,7 @@ _Actualizado: 14/12/26, 3:53_
 
 ### Últimos commits
 
+- `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
 - `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
 - `0ef7c7b` feat(UI2.6): La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
 - `8754b39` feat(UI2.5): La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
@@ -47,7 +47,6 @@ _Actualizado: 14/12/26, 3:53_
 - `a96038c` feat(UI2.3): Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
 - `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
 - `938f6bb` feat(UI2.1): Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
-- `6603780` plan(UI2): Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 14/12/26, 3:53_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.9 (14/12/26): las tres pantallas de «cambiar un gasto» (`Gasto`, `EditarGasto` y `GastoPagado`) en `app/src/pantallas/gasto.tsx` (nuevo) con sus rutas en `app/src/App.tsx`; «Gasto por aceptar» (de UI2.8) delega en «Gasto», así que el detalle del gasto no está en dos ficheros; las 13 claves `gasto.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «se cambia un gasto» en `app/e2e/gastos.spec.ts`
+  · corregido (intento 2): la lista de gastos solo enseña los gastos activos (uno dejado ya no previene nada) y al dejar un gasto se va a la lista con `ir` (con `volver` se volvía al propio gasto que se acababa de dejar); fuera el `Clave` que sobraba en `responsables.tsx` (el `tsc` fallaba)
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (24 pruebas) · dudas: en «Editar gasto» el campo «Importe» y el «Se prevé» escriben el mismo valor (de un variable el núcleo solo guarda un importe) y el aviso de arriba dice desde el primer mes sin pagar; la pantalla «Gasto pagado» no se recorre en el navegador (registrar un pago es cosa de UI2.10/UI2.11) y el estado vacío de los responsables usa el texto de «Responsables y reparto» (el brief no da otro)
 
 - UI2.8 (14/12/26): las tres pantallas de los responsables (la de «Responsables y reparto», la del «Gasto por aceptar» y la de «Te toca aceptar» con su diálogo de rechazar) en `app/src/pantallas/responsables.tsx` (nuevo), con las rutas en `app/src/App.tsx` y el reparto y los responsables en el `localStorage` (`cuentasdecasa.reparto`) que «Nuevo gasto» (en `app/src/pantallas/nuevo-gasto.tsx`) lee y borra al crear el gasto; la fila del gasto lleva a su detalle (`app/src/pantallas/gastos.tsx`); el recorrido «se eligen los responsables de un gasto» en `app/e2e/gastos.spec.ts`
   · corregido (intento 2): la tarjeta «Te tocaría» solo se pinta si quien mira tiene el gasto pendiente de aceptar; «Nuevo gasto» guarda el reparto del `localStorage` en su estado (lo que se ve es lo que se manda al crear el gasto) y el recorrido busca el distintivo con `t["gastos.pendiente"]` en vez de un texto fijo en castellano

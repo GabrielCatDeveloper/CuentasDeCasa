@@ -5,10 +5,10 @@
 //
 // El reparto se elige **antes** de que el gasto exista: se guarda en el
 // `localStorage` y «Nuevo gasto» lo lee cuando guarda el gasto.
-import { type Category, type Expense, type ExpenseSplit, type Member, periodOf } from "@core";
+import { type ExpenseSplit, type Member, periodOf } from "@core";
 import { useState } from "react";
 import { useCarga } from "../carga.ts";
-import { type Clave, useT } from "../i18n/index.tsx";
+import { useT } from "../i18n/index.tsx";
 import { volver } from "../rutas.tsx";
 import { useAbierta } from "../sesion.tsx";
 import {
@@ -26,19 +26,10 @@ import {
 } from "../ui/componentes.tsx";
 import { IconoCheck, IconoPendiente } from "../ui/iconos.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
+import { Gasto, nombreDeResponsable, resumen } from "./gasto.tsx";
 
 /** La clave del `localStorage` donde se guarda el reparto que se ha elegido. */
 const CLAVE_REPARTO = "cuentasdecasa.reparto";
-
-/**
- * El tipo del gasto, con el texto que le pone el prototipo («Fijo», «Variable»
- * o «Puntual»).
- */
-const CATEGORIAS: Record<Category, Clave> = {
-  fixed: "gastos.nuevo.tipo.fijo",
-  variable: "gastos.nuevo.tipo.variable",
-  assigned: "gastos.nuevo.tipo.puntual",
-};
 
 /** El reparto elegido: cómo se reparte el gasto y quién responde de él. */
 export interface RepartoElegido {
@@ -214,70 +205,11 @@ export function RepartoDelGasto({ id }: { id: string }) {
 /**
  * «Gasto por aceptar»: el gasto que ya cuenta y quién falta por aceptarlo.
  *
- * Los botones de «Editar» y «Dejar el gasto» son de UI2.9: hasta que esa
- * pantalla exista no llevan a ningún sitio.
+ * El detalle del gasto es el de la pantalla «Gasto» (de UI2.9): aquí solo se
+ * delega en ella, para que el contenido del gasto no esté en dos ficheros.
  */
 export function GastoPorAceptar({ id, expenseId }: { id: string; expenseId: string }) {
-  const { cliente, cuenta } = useAbierta();
-  const { t, euros } = useT();
-  const [carga, recargar] = useCarga(
-    async () => ({
-      gasto: await cliente.expenses.get(id, expenseId),
-      cargos: await cliente.charges.list(id, { expenseId }),
-    }),
-    [cliente, id, expenseId],
-  );
-
-  const barra = (
-    <BarraConVolver
-      titulo={carga.estado === "lista" ? carga.datos.gasto.name : t("comun.cargando")}
-      atras={rutaGastos(id)}
-    />
-  );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
-  if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
-  }
-
-  const { gasto } = carga.datos;
-  const yo = cuenta.person.personId;
-  // El primero que falta por aceptar (si lo hay): es quien puede rechazarlo.
-  const pendiente = gasto.responsibles.find((responsable) => responsable.status === "pending");
-
-  return (
-    <Ventana barra={barra}>
-      <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
-        {resumen(gasto, t, euros)}
-      </p>
-
-      <h2 className="t-titulo-seccion seccion">{t("responsables.seccion")}</h2>
-      {gasto.responsibles.length === 0
-        ? (
-          <div className="vacio">
-            <p className="t-cuerpo t-secundario">{t("responsables.explicacion")}</p>
-          </div>
-        )
-        : gasto.responsibles.map((responsable) => (
-          <FilaResponsable
-            key={responsable.userId}
-            nombre={nombreDeResponsable(responsable, yo, cuenta, t)}
-            status={responsable.status}
-          />
-        ))}
-
-      {pendiente !== undefined && (
-        <p className="t-pequeno t-secundario" style={{ margin: 0 }}>
-          {t("responsables.aviso", { nombre: nombreDeResponsable(pendiente, yo, cuenta, t) })}
-        </p>
-      )}
-
-      <div style={{ display: "flex", gap: "var(--space-2)" }}>
-        {/* Los dos botones son de UI2.9: mientras no exista esa pantalla no hacen nada. */}
-        <Boton tipo="secundario" ancho>{t("gasto.editar")}</Boton>
-        <Boton tipo="fantasma" ancho>{t("gasto.dejar")}</Boton>
-      </div>
-    </Ventana>
-  );
+  return <Gasto id={id} expenseId={expenseId} />;
 }
 
 /**
@@ -461,19 +393,6 @@ function DistintivoResponsable({ status }: { status: "pending" | "accepted" | "r
   );
 }
 
-/** El resumen del gasto: el importe, cada cuánto se paga y de qué tipo es. */
-function resumen(
-  gasto: Expense,
-  t: ReturnType<typeof useT>["t"],
-  euros: ReturnType<typeof useT>["euros"],
-): string {
-  return [
-    euros(gasto.amountCents),
-    t(`gastos.frecuencia.${gasto.frequency}`),
-    t(CATEGORIAS[gasto.category]),
-  ].join(" · ");
-}
-
 /**
  * El nombre de una persona de la casa.
  *
@@ -488,20 +407,4 @@ function nombreDe(
 ): string {
   if (miembro.name) return miembro.name;
   return miembro.userId === yo ? miNombre : t("comun.sinNombre");
-}
-
-/**
- * El nombre de un responsable.
- *
- * En local la casa todavía no guarda el nombre de quien la crea: el mío lo sé
- * yo (como en «Miembros»).
- */
-function nombreDeResponsable(
-  responsable: { userId: string; name: string },
-  yo: string,
-  cuenta: { person: { personId: string }; name: string },
-  t: ReturnType<typeof useT>["t"],
-): string {
-  if (responsable.name) return responsable.name;
-  return responsable.userId === yo ? cuenta.name : t("comun.sinNombre");
 }

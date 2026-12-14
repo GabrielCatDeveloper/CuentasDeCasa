@@ -29,7 +29,9 @@ export function Gastos({ id }: { id?: string }) {
   const [carga, recargar] = useCarga(async () => {
     // Sin casa no hay nada que pedirle al núcleo.
     if (casaId === null) return null;
-    return await cliente.expenses.list(casaId);
+    // Solo los gastos que siguen vivos: los que se han dejado ya no previenen
+    // nada, así que no salen en la lista.
+    return await cliente.expenses.list(casaId, { active: true });
   }, [cliente, casaId]);
 
   const barra = <BarraPrincipal titulo={t("pestanas.gastos")} />;

@@ -5,13 +5,14 @@ import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { Cargando } from "./pantallas/estados.tsx";
+import { EditarGasto, Gasto, GastoPagado } from "./pantallas/gasto.tsx";
 import { Gastos } from "./pantallas/gastos.tsx";
 import { EsteMes } from "./pantallas/mes.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { NuevoGasto } from "./pantallas/nuevo-gasto.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
-import { GastoPorAceptar, RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
+import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 
@@ -69,8 +70,16 @@ function Dentro() {
   if ((p = encaja("/casa/:id/gasto/:expenseId/aceptar", ruta))) {
     return <TeTocaAceptar id={p.id} expenseId={p.expenseId} />;
   }
+  // Las pantallas de cambiar un gasto: su edición y su mes ya pagado van antes
+  // que el detalle (tienen más partes en la ruta).
+  if ((p = encaja("/casa/:id/gasto/:expenseId/editar", ruta))) {
+    return <EditarGasto id={p.id} expenseId={p.expenseId} />;
+  }
+  if ((p = encaja("/casa/:id/gasto/:expenseId/pagado/:periodo", ruta))) {
+    return <GastoPagado id={p.id} expenseId={p.expenseId} periodo={p.periodo} />;
+  }
   if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
-    return <GastoPorAceptar id={p.id} expenseId={p.expenseId} />;
+    return <Gasto id={p.id} expenseId={p.expenseId} />;
   }
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;

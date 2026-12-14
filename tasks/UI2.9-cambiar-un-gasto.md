@@ -1,11 +1,11 @@
 ---
 id: UI2.9
 titulo: Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.2 UI2.3 UI2.7
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/gasto.tsx && grep -qF 'export function Gasto' app/src/pantallas/gasto.tsx && grep -qF 'export function EditarGasto' app/src/pantallas/gasto.tsx && grep -qF 'export function GastoPagado' app/src/pantallas/gasto.tsx && grep -qF 'gasto.editar' app/src/i18n/es.ts && grep -qF 'gasto.dejar' app/src/i18n/es.ts && grep -q 'se cambia un gasto' app/e2e/gastos.spec.ts
 ---
