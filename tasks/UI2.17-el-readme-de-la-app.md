@@ -1,11 +1,11 @@
 ---
 id: UI2.17
 titulo: El README de la app al día: qué pantallas hay y qué falta
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && grep -qF 'Las pantallas que hay' app/README.md && grep -qF 'La lista de gastos' app/README.md && grep -qF 'El mes de la casa' app/README.md && grep -qF 'Los porcentajes' app/README.md && grep -qF 'Lo que falta' app/README.md && grep -q 'e2e/gastos.spec.ts' app/README.md && grep -q 'e2e/mes.spec.ts' app/README.md && grep -q 'e2e/porcentajes.spec.ts' app/README.md && ! grep -qF 'pronto' app/README.md
 ---

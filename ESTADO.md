@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 12:20_
+_Actualizado: 14/12/26, 12:44_
 
-**Tareas:** 207 de 217 hechas (95 %).
-**Ahora:** UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido (en_curso, paso ejecutar).
+**Tareas:** 208 de 217 hechas (96 %).
+**Ahora:** UI2.17 — El README de la app al día: qué pantallas hay y qué falta (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 12:20_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
@@ -34,6 +33,7 @@ _Actualizado: 14/12/26, 12:20_
 
 ### Últimos commits
 
+- `2f06fa5` feat(UI2.16): «Te han añadido»: el aviso de la casa en la que te han añadido
 - `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
 - `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
@@ -41,7 +41,6 @@ _Actualizado: 14/12/26, 12:20_
 - `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
 - `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
-- `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
 
 <!-- estado:fin -->
 
@@ -55,6 +54,9 @@ _Actualizado: 14/12/26, 12:20_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.17 (14/12/26): el README de la app al día en `app/README.md`: el apartado nuevo «Las pantallas que hay» (la tabla de los recorridos 1–6, 7, 8, 9, 10, 10b, 18, 19 y el de los porcentajes, ajustada a lo que hay en `app/src/pantallas/` y en las rutas de `app/src/App.tsx`), el apartado «Los porcentajes» (lo pone un admin de la casa, cada gasto puede cambiar el reparto, el equitativo mientras nadie los cambie, la lógica pura en `app/src/reparto/` y el «Cada uno ve solo lo suyo»), el de accesibilidad con los tres recorridos nuevos (`app/e2e/gastos.spec.ts`, `app/e2e/mes.spec.ts` y `app/e2e/porcentajes.spec.ts`) y el de «Lo que falta» reescrito (lo que queda es de UI3 y UI4)
+  · `make check`, `make app-check` y el criterio del brief en verde · dudas: en la tabla no están «cambiar la contraseña» ni «entrar con el archivo» (son de UI4, no hay pantalla) ni «marcar como pagado» (en la app es la misma pantalla que «¿De dónde ha salido el dinero?», como dice el comentario de `app/src/App.tsx`); «Legal» sí está, aunque no es una pantalla del prototipo; los dos apuntes viejos de «Lo que falta» (el nombre del miembro que crea la casa y la edad del registro) se han quitado porque el brief no los lista, y los dos siguen faltando: el nombre no se guarda en la casa (el cliente local se abre sin `accountName`, así que nadie firma un `member_profile`) y el registro de la app sigue pidiendo la edad, que el prototipo no tiene; en «Lo legal» se ha corregido «14 años» por «18 años (o 16 si estás emancipado o emancipada)», que es lo que dice el código (`MAYORIA_DE_EDAD`) y el texto de la app
 
 - UI2.16 (14/12/26): la pantalla «Te han añadido» en `app/src/pantallas/te-han-anadido.tsx` (nuevo): el aviso (`Aviso` de tipo `info`, que se anuncia) con el nombre de la casa y el de su admin, la fila de esa casa (avatar, número de personas y el distintivo «Miembro») que lleva a `/casa/<id>`, el botón de cambiar de casa en la barra y los cuatro estados; la ruta `/te-han-anadido/:id` en `app/src/App.tsx`, las tres claves `teHanAnadido.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el aviso de que te han anadido» en `app/e2e/mes.spec.ts`
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (36 pruebas) · dudas: en local la casa no guarda el nombre de quien la crea (la persona no lo firma en la casa: `createLocalClient` no recibe `accountName`), así que el nombre del admin llega vacío y el aviso dice «Sin nombre te ha añadido a «…».»; el brief no da texto para el estado vacío y se ha reutilizado el de «Sin casas» (la casa sin nombre); y la app todavía no salta sola a esta pantalla (eso es UI4)
