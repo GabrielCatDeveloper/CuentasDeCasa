@@ -1,7 +1,7 @@
 ---
 id: UI2.3
 titulo: Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende:

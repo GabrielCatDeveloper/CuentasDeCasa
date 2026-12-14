@@ -3,19 +3,26 @@
 import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type KeyboardEvent,
   type ReactNode,
   useEffect,
   useId,
   useRef,
+  useState,
 } from "react";
 import { type Clave, useT } from "../i18n/index.tsx";
 import { Enlace, useRuta, volver } from "../rutas.tsx";
 import {
+  IconoAbajo,
   IconoCasa,
+  IconoCerrar,
+  IconoCheck,
   IconoChevron,
   IconoCuenta,
   IconoError,
   IconoGastos,
+  IconoParcial,
+  IconoPendiente,
   IconoReloj,
   IconoVolver,
 } from "./iconos.tsx";
@@ -405,6 +412,379 @@ export function VentanaLectura({ barra, children }: { barra: ReactNode; children
       <Saltar />
       {barra}
       <main id="contenido" tabIndex={-1} className="ventana__contenido">{children}</main>
+    </div>
+  );
+}
+
+/* ---------- Distintivo de estado ---------- */
+
+type EstadoDistintivo = "pagado" | "parcial" | "pendiente" | "aplazado" | "noSePaga";
+
+/* Cada estado con su color, su icono y su texto: el icono va con el texto
+ * para que el estado no se diga solo con el color (cdc-accesibilidad). */
+const DISTINTIVOS: Record<
+  EstadoDistintivo,
+  { clase: string; texto: Clave; Icono: (props: { tam?: number }) => ReactNode }
+> = {
+  pagado: { clase: "pagado", texto: "estado.pagado", Icono: IconoCheck },
+  parcial: { clase: "parcial", texto: "estado.parcial", Icono: IconoParcial },
+  pendiente: { clase: "pendiente", texto: "estado.pendiente", Icono: IconoPendiente },
+  aplazado: { clase: "aplazado", texto: "estado.aplazado", Icono: IconoChevron },
+  noSePaga: { clase: "no-se-paga", texto: "estado.noSePaga", Icono: IconoCerrar },
+};
+
+/** El estado de un cargo, un mes o un pago: con su icono y su texto. */
+export function DistintivoEstado({ estado }: { estado: EstadoDistintivo }) {
+  const { t } = useT();
+  const d = DISTINTIVOS[estado];
+  return (
+    <span className={`distintivo distintivo--${d.clase}`}>
+      <d.Icono />
+      {t(d.texto)}
+    </span>
+  );
+}
+
+/* ---------- Filas de gasto, de mes y de persona ---------- */
+
+/** La fila de un gasto: su nombre, cada cuánto se paga y su importe. */
+export function FilaGasto(
+  { titulo, detalle, importe, estado }: {
+    titulo: string;
+    detalle?: string;
+    importe: string;
+    /** El estado (con su distintivo debajo del importe); si no, la fila no lo lleva. */
+    estado?: ReactNode;
+  },
+) {
+  return (
+    <div className="fila-gasto">
+      <span className="fila-gasto__texto">
+        <span className="fila-gasto__titulo">{titulo}</span>
+        {detalle && <span className="fila-gasto__detalle">{detalle}</span>}
+      </span>
+      <span className="fila-gasto__derecha">
+        <span className="fila-gasto__importe">{importe}</span>
+        {estado && <span className="fila-gasto__estado">{estado}</span>}
+      </span>
+    </div>
+  );
+}
+
+/** La fila de un mes de un gasto: el mes, lo que se prevé y su estado. */
+export function FilaMes(
+  { mes, importe, estado }: {
+    mes: string;
+    importe: string;
+    /** El estado (con su distintivo). */
+    estado: ReactNode;
+  },
+) {
+  return (
+    <div className="fila-mes">
+      <span className="fila-mes__texto">
+        <span className="fila-mes__titulo">{mes}</span>
+        <span className="fila-mes__importe">{importe}</span>
+      </span>
+      <span className="fila-mes__estado">{estado}</span>
+    </div>
+  );
+}
+
+/** La fila de una persona: su avatar, su nombre y lo que lleva a la derecha. */
+export function FilaPersona(
+  { nombre, estado, casilla, marcada, onCambio }: {
+    nombre: string;
+    /** El texto de la derecha (como «Tú»); si no, no se ve. */
+    estado?: string;
+    /** Si lleva casilla (para marcar responsables). */
+    casilla?: boolean;
+    /** Si la casilla está marcada. */
+    marcada?: boolean;
+    /** Qué hacer al cambiar la casilla (solo si lleva casilla). */
+    onCambio?: (marcada: boolean) => void;
+  },
+) {
+  const letra = nombre.trim()[0]?.toLocaleUpperCase() ?? "?";
+  return (
+    <div className="fila-persona">
+      <Avatar letra={letra} />
+      <span className="fila-persona__texto">
+        <span className="fila-persona__nombre">{nombre}</span>
+      </span>
+      <span className="fila-persona__derecha">
+        {estado && <span className="fila-persona__estado">{estado}</span>}
+        {casilla && (
+          /* Sin `onCambio` la casilla no hace nada: quien la use así solo la
+           * pinta (el prototipo también la tiene sin acción). */
+          <Casilla
+            marcada={marcada ?? false}
+            onCambio={onCambio ?? (() => {})}
+            etiqueta={nombre}
+          />
+        )}
+      </span>
+    </div>
+  );
+}
+
+/** La casilla de la fila de persona. */
+export function Casilla(
+  { marcada, onCambio, etiqueta }: {
+    marcada: boolean;
+    onCambio: (marcada: boolean) => void;
+    /** El nombre accesible (la etiqueta). */
+    etiqueta: string;
+  },
+) {
+  const id = useId();
+  return (
+    <span className={`casilla${marcada ? " casilla--marcada" : ""}`}>
+      <input
+        id={id}
+        type="checkbox"
+        className="casilla__entrada"
+        checked={marcada}
+        onChange={(e) => onCambio(e.target.checked)}
+      />
+      <span className="casilla__marca" aria-hidden="true"><IconoCheck /></span>
+      <label htmlFor={id} className="solo-lector">{etiqueta}</label>
+    </span>
+  );
+}
+
+/* ---------- Selector de opciones ---------- */
+
+/** El desplegable: el valor elegido y, si está abierto, las opciones. */
+export function SelectorOpciones(
+  { valor, opciones, abierto, onCambio, etiqueta }: {
+    /** El valor elegido (el texto que se ve). */
+    valor: string;
+    /** Las opciones: cada una, su texto y su valor. */
+    opciones: { valor: string; texto: string }[];
+    /** Si el desplegable está abierto (se ven las opciones). */
+    abierto?: boolean;
+    /** Qué hacer al elegir una opción. */
+    onCambio?: (valor: string) => void;
+    /** El nombre accesible del control. */
+    etiqueta: string;
+  },
+) {
+  const [abierta, setAbierta] = useState(false);
+  const [resaltada, setResaltada] = useState(0);
+  const idLista = useId();
+  const idEtiqueta = `${idLista}-etiqueta`;
+  const idValor = `${idLista}-valor`;
+  const refBoton = useRef<HTMLButtonElement>(null);
+  const refLista = useRef<HTMLDivElement>(null);
+
+  /* La opción elegida es la que dice el texto que se ve; si no, la que tiene
+   * ese valor. */
+  const elegida = opciones.findIndex((o) => o.texto === valor);
+  const indice = elegida >= 0 ? elegida : opciones.findIndex((o) => o.valor === valor);
+
+  /* Si quien lo usa controla el desplegable, su `abierto` manda. */
+  useEffect(() => {
+    if (abierto !== undefined) setAbierta(abierto);
+  }, [abierto]);
+
+  /* Al abrirse, el foco va a la lista: así las flechas y la Intro funcionan. */
+  useEffect(() => {
+    if (abierta) refLista.current?.focus();
+  }, [abierta]);
+
+  function abrir() {
+    setResaltada(indice >= 0 ? indice : 0);
+    setAbierta(true);
+  }
+
+  function elegir(v: string) {
+    onCambio?.(v);
+    setAbierta(false);
+    refBoton.current?.focus();
+  }
+
+  function tecladoBoton(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      abrir();
+      if (e.key === "ArrowUp") setResaltada(Math.max(0, opciones.length - 1));
+    }
+  }
+
+  function tecladoLista(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setResaltada((i) => Math.min(opciones.length - 1, i + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setResaltada((i) => Math.max(0, i - 1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setResaltada(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setResaltada(Math.max(0, opciones.length - 1));
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const o = opciones[resaltada];
+      if (o) elegir(o.valor);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setAbierta(false);
+      refBoton.current?.focus();
+    } else if (e.key === "Tab") {
+      setAbierta(false);
+    }
+  }
+
+  return (
+    <div className="selector-opciones">
+      {/* El nombre del control: su etiqueta y el valor que se ve (el texto
+       * visible tiene que estar en el nombre accesible: WCAG 2.5.3). */}
+      <span id={idEtiqueta} className="solo-lector">{etiqueta}</span>
+      <button
+        ref={refBoton}
+        type="button"
+        className="selector-opciones__campo"
+        aria-haspopup="listbox"
+        aria-expanded={abierta}
+        aria-controls={abierta ? idLista : undefined}
+        aria-labelledby={`${idEtiqueta} ${idValor}`}
+        onClick={() => (abierta ? setAbierta(false) : abrir())}
+        onKeyDown={tecladoBoton}
+      >
+        <span id={idValor} className="selector-opciones__valor">{valor}</span>
+        <span className="selector-opciones__flecha" aria-hidden="true"><IconoAbajo /></span>
+      </button>
+      {abierta && (
+        <div
+          ref={refLista}
+          id={idLista}
+          role="listbox"
+          tabIndex={-1}
+          className="selector-opciones__opciones"
+          aria-label={etiqueta}
+          aria-activedescendant={opciones.length > 0 ? `${idLista}-${resaltada}` : undefined}
+          onKeyDown={tecladoLista}
+        >
+          {opciones.map((o, i) => (
+            <div
+              key={o.valor}
+              id={`${idLista}-${i}`}
+              role="option"
+              aria-selected={i === indice}
+              className={
+                `selector-opciones__opcion${i === indice ? " selector-opciones__opcion--elegida" : ""}` +
+                `${i === resaltada ? " selector-opciones__opcion--resaltada" : ""}`
+              }
+              onClick={() => elegir(o.valor)}
+            >
+              {o.texto}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Contador ---------- */
+
+/** El contador: el «−», el número y el «+». */
+export function Contador(
+  { valor, onCambio, etiqueta, min = 0, max = 100 }: {
+    valor: number;
+    /** Qué hacer al cambiar el número. */
+    onCambio: (valor: number) => void;
+    /** El nombre accesible del control (el nombre de la persona). */
+    etiqueta: string;
+    min?: number;
+    max?: number;
+  },
+) {
+  const id = useId();
+  const { t } = useT();
+  const [texto, setTexto] = useState(String(valor));
+
+  /* El número se puede escribir: mientras se escribe manda el campo; cuando
+   * el valor cambia (de los botones o de quien lo usa), el campo se pone al día. */
+  useEffect(() => {
+    setTexto(String(valor));
+  }, [valor]);
+
+  function limita(n: number) {
+    return Math.min(max, Math.max(min, n));
+  }
+
+  return (
+    <div className="contador">
+      <Boton
+        tipo="secundario"
+        className="contador__boton"
+        aria-label={t("contador.quitar", { nombre: etiqueta })}
+        onClick={() => onCambio(limita(valor - 1))}
+        disabled={valor <= min}
+      >
+        −
+      </Boton>
+      <label htmlFor={id} className="solo-lector">{etiqueta}</label>
+      <input
+        id={id}
+        className="contador__valor"
+        type="number"
+        inputMode="numeric"
+        value={texto}
+        min={min}
+        max={max}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          const n = Number(e.target.value);
+          if (e.target.value !== "" && !Number.isNaN(n)) onCambio(limita(n));
+        }}
+        onBlur={() => setTexto(String(valor))}
+      />
+      <Boton
+        tipo="secundario"
+        className="contador__boton"
+        aria-label={t("contador.añadir", { nombre: etiqueta })}
+        onClick={() => onCambio(limita(valor + 1))}
+        disabled={valor >= max}
+      >
+        +
+      </Boton>
+    </div>
+  );
+}
+
+/* ---------- Tarjeta de importe ---------- */
+
+/** La tarjeta con un importe: la etiqueta, el importe y el apoyo. */
+export function TarjetaImporte(
+  { etiqueta, importe, apoyo, tono = "neutro", tamano = "normal" }: {
+    etiqueta: string;
+    importe: string;
+    /** El texto de apoyo (pequeño, gris); si no, no se ve. */
+    apoyo?: string;
+    /** El tono: `neutro`, `aFavor` o `debe`. */
+    tono?: "neutro" | "aFavor" | "debe";
+    /** El tamaño: `normal` (importe grande) o `pequeno` (importe pequeño). */
+    tamano?: "normal" | "pequeno";
+  },
+) {
+  const clases = [
+    "tarjeta-importe",
+    tamano === "pequeno" ? "tarjeta-importe--pequeno" : "",
+    tono === "debe" ? "tarjeta-importe--debe" : "",
+    tono === "aFavor" ? "tarjeta-importe--a-favor" : "",
+  ].join(" ");
+  return (
+    <div className={clases.trim()}>
+      <span className="tarjeta-importe__etiqueta">{etiqueta}</span>
+      <span className="tarjeta-importe__importe">{importe}</span>
+      {apoyo && <span className="tarjeta-importe__apoyo">{apoyo}</span>}
     </div>
   );
 }

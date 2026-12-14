@@ -48,6 +48,23 @@ export const IconoCuenta = () => (
 export const IconoCheck = ({ tam = 16 }: { tam?: number }) => (
   <Svg tam={tam}><path d="M5 12l5 5 9-10" /></Svg>
 );
+/** El reloj: el icono del estado «Pendiente». */
+export const IconoPendiente = ({ tam = 16 }: { tam?: number }) => (
+  <Svg tam={tam}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v4l3 2" />
+  </Svg>
+);
+/** La cruz: el icono del estado «No se paga». */
+export const IconoCerrar = ({ tam = 16 }: { tam?: number }) => (
+  <Svg tam={tam}><path d="M6 6l12 12M18 6L6 18" /></Svg>
+);
+/** El medio disco: el icono del estado «Parcial» (la forma, no solo el color). */
+export const IconoParcial = ({ tam = 16 }: { tam?: number }) => (
+  <Svg tam={tam}>
+    <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />
+  </Svg>
+);
 export const IconoError = ({ tam = 16 }: { tam?: number }) => (
   <Svg tam={tam}>
     <circle cx="12" cy="12" r="9" />

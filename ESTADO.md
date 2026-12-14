@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 1:04_
+_Actualizado: 14/12/26, 1:22_
 
-**Tareas:** 193 de 215 hechas (90 %).
-**Ahora:** UI2.2 — Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta (en_curso, paso ejecutar).
+**Tareas:** 194 de 215 hechas (90 %).
+**Ahora:** UI2.3 — Los componentes del prototipo que faltan para los gastos y el mes, con su CSS (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 1:04_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.3 — Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
 - UI2.4 — La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo») _(depende de UI2.1 UI2.3)_
 - UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío _(depende de UI2.3)_
 - UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) _(depende de UI2.3)_
@@ -46,6 +45,7 @@ _Actualizado: 14/12/26, 1:04_
 
 ### Últimos commits
 
+- `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
 - `938f6bb` feat(UI2.1): Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
 - `6603780` plan(UI2): Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
 - `6a76459` La interfaz pasa al bucle: épicas UI2–UI7 y L8, guía UI-diseno, recorrido en el navegador con axe (make app-e2e) y textos en ca/en por tandas (make app-textos)
@@ -53,7 +53,6 @@ _Actualizado: 14/12/26, 1:04_
 - `1d08585` ROADMAP: UI7, escanear tickets (mixtos por casa, nombres recordados en el libro personal)
 - `c393558` Merge main en ui: la app con el núcleo de L5–L7 (Store nuevo en IndexedDB, reparto «shares»)
 - `de933e6` feat(L7.9): El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz
-- `d6eafd6` feat(L7.8): Núcleo local: el escenario de punta a punta contra popdata-server de verdad (Ana con móvil y ordenador, y Bea)
 
 <!-- estado:fin -->
 
@@ -67,6 +66,10 @@ _Actualizado: 14/12/26, 1:04_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.3 (14/12/26): los ocho componentes que faltaban, con su CSS y sus iconos: `DistintivoEstado` (los cinco estados, con icono y texto), `FilaGasto`, `FilaMes`, `FilaPersona`, `Casilla`, `SelectorOpciones`, `Contador` y `TarjetaImporte`
+  · en `app/src/ui/componentes.tsx`, `app/src/estilos/componentes.css` (solo tokens), `app/src/ui/iconos.tsx` (`IconoPendiente`, `IconoCerrar` y `IconoParcial`) y `app/src/i18n/es.ts` (las siete claves `estado.*` y `contador.*`); `ca.ts` y `en.ts` sin tocar
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=acceso-y-casas` en verde (6 pruebas) y el criterio entero con 0 · dudas: el «Parcial» necesitaba su icono (el medio disco del prototipo), que el brief no nombraba; y el `SelectorOpciones` no tiene `onAbrir` en el contrato, así que el desplegable lo abre y lo cierra el propio componente
 
 - UI2.2 (14/12/26): cada gasto guarda su reparto (`Expense` y `HouseExpense` ganan `split: ExpenseSplit`) y el reparto de sus cargos usa el del gasto, no el de la casa; los `assigned` salen siempre con `"shares"` (y se reparten por sus pesos)
   · `make check` en verde y `make test` con 388 tests en verde; el criterio entero sale con 0

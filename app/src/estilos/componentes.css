@@ -338,6 +338,184 @@ a.fila, button.fila { cursor: pointer; }
 
 .codigo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px; word-break: break-all; }
 
+/* ---------- Filas de gasto, de mes y de persona ---------- */
+
+/* Las tres filas son como la «Fila» de lista, pero con el importe o el
+ * estado a la derecha y el detalle debajo del título. */
+.fila-gasto, .fila-mes, .fila-persona {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+
+.fila-gasto__texto, .fila-mes__texto, .fila-persona__texto {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1);
+}
+.fila-gasto__titulo, .fila-mes__titulo, .fila-persona__nombre {
+  font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fila-gasto__detalle { color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+
+/* El importe y, debajo, el distintivo: el estado es largo y al lado del
+ * importe la fila se saldría de ancho. */
+.fila-gasto__derecha {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1);
+}
+.fila-gasto__importe, .fila-mes__importe {
+  font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.fila-mes__estado { flex: none; }
+
+.fila-persona__derecha { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.fila-persona__estado { color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+
+/* ---------- Distintivo de estado ---------- */
+
+/* El icono va con el texto: el estado no se dice solo con el color. */
+.distintivo svg { width: var(--space-4); height: var(--space-4); flex: none; }
+.distintivo--pagado { background: var(--paid-soft); }
+.distintivo--pagado svg { color: var(--paid); }
+.distintivo--parcial { background: var(--partial-soft); }
+.distintivo--parcial svg { color: var(--partial); }
+.distintivo--pendiente { background: var(--pending-soft); }
+.distintivo--pendiente svg { color: var(--pending); }
+.distintivo--aplazado { background: var(--pending-soft); }
+.distintivo--aplazado svg { color: var(--pending); }
+.distintivo--no-se-paga { background: var(--bg-inset); }
+.distintivo--no-se-paga svg { color: var(--text-secondary); }
+
+/* ---------- Casilla ---------- */
+
+/* El cuadrado es de 24 px (como en el prototipo), pero el área que se puede
+ * pulsar es de 44 px: el campo invisible es más grande que el cuadrado. */
+.casilla {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-on-accent);
+}
+.casilla--marcada { background: var(--accent); border-color: var(--accent); }
+.casilla__marca { display: grid; place-items: center; width: 100%; height: 100%; }
+.casilla__marca svg { opacity: 0; }
+.casilla--marcada .casilla__marca svg { opacity: 1; }
+.casilla__entrada {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--alto-boton);
+  height: var(--alto-boton);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.casilla__entrada:focus-visible + .casilla__marca {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+
+/* ---------- Selector de opciones ---------- */
+
+.selector-opciones { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.selector-opciones__campo {
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.selector-opciones__valor { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-opciones__flecha { flex: none; display: flex; color: var(--text-secondary); }
+/* La flecha gira al abrirse: la forma dice si el desplegable está abierto. */
+.selector-opciones__campo[aria-expanded="true"] .selector-opciones__flecha { transform: rotate(180deg); }
+
+.selector-opciones__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+}
+.selector-opciones__opcion {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.selector-opciones__opcion--elegida {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+/* La opción que está bajo el cursor del teclado. */
+.selector-opciones__opcion--resaltada { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- Contador ---------- */
+
+.contador { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Los dos botones miden 44 × 44: el área pulsable mínima. */
+.contador__boton { width: var(--alto-boton); height: var(--alto-boton); min-height: var(--alto-boton); padding: 0; }
+/* El número tiene ancho fijo: así los botones no bailan cuando cambian las cifras. */
+.contador__valor {
+  width: var(--space-7);
+  height: var(--alto-boton);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.contador__valor::-webkit-outer-spin-button,
+.contador__valor::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* ---------- Tarjeta de importe ---------- */
+
+.tarjeta-importe {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tarjeta-importe__etiqueta { color: var(--text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; }
+.tarjeta-importe__importe { font-size: 32px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tarjeta-importe__apoyo { color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+.tarjeta-importe--pequeno { padding: var(--space-2); }
+.tarjeta-importe--pequeno .tarjeta-importe__importe { font-size: 16px; line-height: 24px; font-weight: 600; }
+.tarjeta-importe--debe .tarjeta-importe__importe { color: var(--danger); }
+.tarjeta-importe--a-favor .tarjeta-importe__importe { color: var(--paid); }
+
 /* ---------- Accesibilidad ---------- */
 
 /* «Saltar al contenido»: escondido hasta que recibe el foco. */
@@ -357,8 +535,12 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; box-shadow: 
 
 /* Alto contraste del sistema (Windows): los bordes que el diseño hace con fondo se ven igual. */
 @media (forced-colors: active) {
-  .boton, .fila, .tarjeta, .distintivo, .segmentos__opcion span, .boton-flotante { border: 1px solid CanvasText; }
+  .boton, .fila, .tarjeta, .distintivo, .segmentos__opcion span, .boton-flotante,
+  .fila-gasto, .fila-mes, .fila-persona, .casilla, .selector-opciones__campo {
+    border: 1px solid CanvasText;
+  }
   .segmentos__opcion input:checked + span { outline: 2px solid Highlight; }
+  .casilla--marcada { outline: 2px solid Highlight; }
 }
 
 /* ---------- Textos legales ---------- */

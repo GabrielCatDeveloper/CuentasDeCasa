@@ -81,6 +81,15 @@ export const es = {
   "rol.member": "Miembro",
   "rol.tesorero": "Tesorero",
 
+  "estado.pagado": "Pagado",
+  "estado.parcial": "Parcial",
+  "estado.pendiente": "Pendiente",
+  "estado.aplazado": "Aplazado",
+  "estado.noSePaga": "No se paga",
+
+  "contador.quitar": "Quitar a {nombre}",
+  "contador.añadir": "Añadir a {nombre}",
+
   "miembros.titulo": "Miembros",
   "miembros.editar": "Editar la casa",
   "miembros.bajaAdmin.propia": "Deja de ser admin en 24 h (lo ha decidido {quien})",
