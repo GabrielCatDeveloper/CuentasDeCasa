@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 6:04_
+_Actualizado: 14/12/26, 6:36_
 
-**Tareas:** 200 de 215 hechas (93 %).
-**Ahora:** UI2.9 — Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado (en_curso, paso ejecutar).
+**Tareas:** 201 de 217 hechas (93 %).
+**Ahora:** UI2.10 — El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,8 +22,8 @@ _Actualizado: 14/12/26, 6:04_
 
 ### Cola
 
+- D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.10 — El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo _(depende de UI2.3 UI2.6)_
 - UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra _(depende de UI2.3 UI2.6 UI2.10)_
 - UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» _(depende de UI2.3 UI2.6)_
 - UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba _(depende de UI2.3 UI2.9)_
@@ -31,22 +31,23 @@ _Actualizado: 14/12/26, 6:04_
 - UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
 - UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
 - UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
-- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UI2)_
+- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
+- UIX — Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa _(depende de D13)_
 
 ### Últimos commits
 
+- `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
+- `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
+- `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
 - `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
 - `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
 - `0ef7c7b` feat(UI2.6): La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
 - `8754b39` feat(UI2.5): La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
 - `967ffea` feat(UI2.4): La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo»)
-- `a96038c` feat(UI2.3): Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
-- `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
-- `938f6bb` feat(UI2.1): Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
 
 <!-- estado:fin -->
 
@@ -60,6 +61,10 @@ _Actualizado: 14/12/26, 6:04_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.10 (14/12/26): las cuatro pantallas de un cargo del mes en `app/src/pantallas/pago.tsx` (nuevo): «Qué hacemos con este pago» (las tres filas: pagado, aplazar y eliminar), «Marcar como pagado» (el importe y la fecha) y los dos diálogos de confirmar (aplazar y eliminar, con sus dos maneras de eliminar); las filas de «Por pagar» del mes llevan al cargo (`app/src/pantallas/mes.tsx`), las rutas en `app/src/App.tsx` y las 21 claves `pago.*` en `app/src/i18n/es.ts` (solo en castellano)
+  · corregido (intento 2): el comentario de «Eliminar el pago» en castellano («Hay dos maneras de confirmar…»); el resto del código, sin cambios
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (12 pruebas) · dudas: el brief no da texto para el estado vacío (el cargo ya pagado o el que no se paga), así que enseña solo su distintivo; el que no es tesorero no ve el formulario (le sale «No tienes permiso para esto», un texto que ya había)
 
 - UI2.9 (14/12/26): las tres pantallas de «cambiar un gasto» (`Gasto`, `EditarGasto` y `GastoPagado`) en `app/src/pantallas/gasto.tsx` (nuevo) con sus rutas en `app/src/App.tsx`; «Gasto por aceptar» (de UI2.8) delega en «Gasto», así que el detalle del gasto no está en dos ficheros; las 13 claves `gasto.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «se cambia un gasto» en `app/e2e/gastos.spec.ts`
   · corregido (intento 2): la lista de gastos solo enseña los gastos activos (uno dejado ya no previene nada) y al dejar un gasto se va a la lista con `ir` (con `volver` se volvía al propio gasto que se acababa de dejar); fuera el `Clave` que sobraba en `responsables.tsx` (el `tsc` fallaba)

@@ -1,11 +1,11 @@
 ---
 id: UI2.10
 titulo: El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3 UI2.6
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/pago.tsx && grep -qF 'export function QueHacemosConElPago' app/src/pantallas/pago.tsx && grep -qF 'export function MarcarComoPagado' app/src/pantallas/pago.tsx && grep -qF 'export function AplazarElPago' app/src/pantallas/pago.tsx && grep -qF 'export function EliminarElPago' app/src/pantallas/pago.tsx && grep -qF 'pago.previsto' app/src/i18n/es.ts && grep -q 'se marca un cargo como pagado' app/e2e/mes.spec.ts
 ---

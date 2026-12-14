@@ -11,6 +11,7 @@ import { EsteMes } from "./pantallas/mes.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { NuevoGasto } from "./pantallas/nuevo-gasto.tsx";
+import { MarcarComoPagado, QueHacemosConElPago } from "./pantallas/pago.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
@@ -80,6 +81,14 @@ function Dentro() {
   }
   if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
     return <Gasto id={p.id} expenseId={p.expenseId} />;
+  }
+  // Las pantallas del cargo: «marcar como pagado» va antes que el cargo (tiene
+  // más partes en la ruta).
+  if ((p = encaja("/casa/:id/cargo/:chargeId/pagar", ruta))) {
+    return <MarcarComoPagado id={p.id} chargeId={p.chargeId} />;
+  }
+  if ((p = encaja("/casa/:id/cargo/:chargeId", ruta))) {
+    return <QueHacemosConElPago id={p.id} chargeId={p.chargeId} />;
   }
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;

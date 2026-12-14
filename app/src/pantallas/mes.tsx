@@ -5,6 +5,7 @@ import { type Charge, type ExpensePayment, type Month, addMonths, parsePeriod, p
 import { type ReactNode, useId, useState } from "react";
 import { useCarga } from "../carga.ts";
 import { type Idioma, useT } from "../i18n/index.tsx";
+import { Enlace } from "../rutas.tsx";
 import { useAbierta } from "../sesion.tsx";
 import {
   BarraPrincipal,
@@ -117,11 +118,20 @@ export function EsteMes() {
             <ul className="lista">
               {porPagar.map((cargo) => (
                 <li key={cargo.id}>
-                  <FilaGasto
-                    titulo={cargo.name}
-                    importe={euros(cargo.amountCents)}
-                    estado={distintivoDe(cargo, datos.pagos, locale, t)}
-                  />
+                  {/* La fila lleva al cargo: es como se llega a «qué hacemos con
+                   * este pago». El enlace no se pinta (si no, el color y el
+                   * subrayado los pondría el navegador): la fila se ve igual que
+                   * las de los otros meses. */}
+                  <Enlace
+                    a={`/casa/${encodeURIComponent(casaId)}/cargo/${encodeURIComponent(cargo.id)}`}
+                    style={{ display: "block", color: "inherit", textDecoration: "none" }}
+                  >
+                    <FilaGasto
+                      titulo={cargo.name}
+                      importe={euros(cargo.amountCents)}
+                      estado={distintivoDe(cargo, datos.pagos, locale, t)}
+                    />
+                  </Enlace>
                 </li>
               ))}
             </ul>
