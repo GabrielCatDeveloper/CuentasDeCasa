@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 17:20_
+_Actualizado: 14/12/26, 21:31_
 
-**Tareas:** 214 de 225 hechas (95 %).
-**Ahora:** D13.5 — Prototipo: el botón del formulario dice lo que hace (en_curso, paso ejecutar).
+**Tareas:** 215 de 226 hechas (95 %).
+**Ahora:** D13.6 — Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,11 +22,11 @@ _Actualizado: 14/12/26, 17:20_
 
 ### Cola
 
-- D13.6 — Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás _(depende de D13.1 D13.2 D13.3 D13.4 D13.5)_
+- C1 — Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados _(depende de UIX)_
 - D13.7 — Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6)_
 - D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6 D13.7)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
+- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
@@ -35,14 +35,14 @@ _Actualizado: 14/12/26, 17:20_
 
 ### Últimos commits
 
+- `bd66c4b` Criterio visual para MiniMax: seis habilidades taste-* (jerarquía, espaciado, color, tipografía, acabado y auditoría visual), de Dragoon0x/taste-skills (MIT)
+- `745a797` Cuidar la cuota de M4: el revisor no regenera el prototipo y mira como mucho 6 PNG; el ejecutor genera una vez por paso
+- `5cadbfe` C1: las actualizaciones necesarias para que cuadren las cuentas (book_requires de cuentas y version.json con required)
+- `90dc784` C1: los datos que necesitan una versión más nueva obligan a actualizar (book_requires)
+- `0d55487` Preparado para crecer: épica C1 (antes de la beta), el diseño de lo que viene (E-diseno) y las fases para publicar por etapas
+- `918d688` feat(D13.5): Prototipo: el botón del formulario dice lo que hace
 - `a25c46b` feat(D13.4): Prototipo: el control segmentado en las casas, las deudas y los pagos
 - `a681c89` feat(D13.3): Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto
-- `ae1439e` feat(D13.2): Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas
-- `7829416` feat(D13.1): Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote
-- `9376344` plan(D13): Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa)
-- `7666159` feat(UI2.17): El README de la app al día: qué pantallas hay y qué falta
-- `2f06fa5` feat(UI2.16): «Te han añadido»: el aviso de la casa en la que te han añadido
-- `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
 
 <!-- estado:fin -->
 
@@ -56,6 +56,9 @@ _Actualizado: 14/12/26, 17:20_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.6 (14/12/26): los ocho botones de «decir que no» pasan a `Peligro secundario` (el pequeño de `Mis deudas` también), los cuatro avisos se quedan con un solo «Entendido» primario y los tres importes que no son un error van en `text/primary`; los cuatro destructivos siguen en `Peligro` y los verdes no se tocan
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: el criterio exige que «Botón · Quitar de la casa» sea hijo directo del contenido, así que va separado 24 px con un `Quitar · Separado` vacío (el envoltorio del brief daba 36 px); y cuenta los botones escondidos, así que el «Cancelar» de los cuatro avisos se queda sin texto (no se puede quitar de la tarjeta)
 
 - D13.5 (14/12/26): los 22 botones primarios de la barra de acciones de los formularios que hacen algo ya dicen lo que hacen (cada uno en su `design/build/4x-*.js`, con `page.findAll` y `ponerTextoDeBoton`); los 8 de editar siguen con «Guardar» y la ventana no se toca
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: `Pagar desde el bote sin ser tesorero` no sale en ningún recorrido de `design/flujos.json`; «Marcar como pagado» y «Apuntar la devolución» caben justos en el botón de 175 px (164 y 168 px de texto, sin cortarse)

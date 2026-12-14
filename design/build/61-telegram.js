@@ -85,7 +85,7 @@ function contenidoCodigoDeTelegram() {
 function contenidoTelegramEnlazado() {
   return contenido('Contenido · Telegram enlazado', ANCHO_FORMULARIO, (c) => {
     avisoEn(c, 'Aviso · Éxito', 'Éxito', 'Telegram enlazado: te avisaremos allí.');
-    botonEn(c, 'Botón · Dejar de avisarme', 'Peligro', 'Dejar de avisarme')
+    botonEn(c, 'Botón · Dejar de avisarme', 'Peligro secundario', 'Dejar de avisarme')
       .layoutSizingHorizontal = 'FILL';
   });
 }

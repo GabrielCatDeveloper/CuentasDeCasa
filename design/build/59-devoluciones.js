@@ -94,7 +94,7 @@ function contenidoDevolucionPorConfirmar() {
      * un formulario, así que no lleva la barra de «Cancelar» y «Guardar». */
     const botones = filaDeBotones(c, 'Botones · Confirmar');
     botonEn(botones, 'Botón · Confirmar', 'Primario', 'Confirmar').layoutSizingHorizontal = 'FILL';
-    botonEn(botones, 'Botón · No lo he recibido', 'Peligro', 'No lo he recibido')
+    botonEn(botones, 'Botón · No lo he recibido', 'Peligro secundario', 'No lo he recibido')
       .layoutSizingHorizontal = 'FILL';
   });
 }

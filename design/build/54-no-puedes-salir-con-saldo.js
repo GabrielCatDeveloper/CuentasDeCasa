@@ -75,16 +75,26 @@ function buildNoPuedesSalirConSaldo(page) {
   if (apoyo) apoyo.visible = false;
 
   /* El diálogo solo lleva un botón: el de cancelar se tapa y el de confirmar
-   * se renombra para que diga «Entendido». El tipo no cambia: salir de la casa
-   * con saldo es justo lo que la casa impide. */
+   * se renombra para que diga «Entendido». Pasa a ser primario: el aviso solo
+   * informa de por qué no se puede salir, no destruye nada (el rojo se queda
+   * para el error y para lo que no tiene vuelta atrás). */
   const cancelar = instancia.findOne(
     (nodo) => nodo.type === 'INSTANCE' && nodo.name === 'Botón · Cancelar',
   );
-  if (cancelar) cancelar.visible = false;
+  /* Dentro de una instancia no se puede quitar una capa: el botón se queda
+   * escondido y sin texto, para que en el diálogo no quede ningún
+   * «Cancelar». */
+  if (cancelar) {
+    cancelar.visible = false;
+    ponerTextoDeBoton(cancelar, '');
+  }
   const entendido = instancia.findOne(
     (nodo) => nodo.type === 'INSTANCE' && nodo.name === 'Botón · Confirmar',
   );
   if (entendido) {
+    /* Al cambiar el componente se pierde lo que se le había cambiado: el
+     * nombre de la capa y el texto hay que ponerlos otra vez. */
+    entendido.swapComponent(variante('Botón', { Tipo: 'Primario', Estado: 'Normal' }));
     entendido.name = 'Botón · Entendido';
     ponerTextoDeBoton(entendido, 'Entendido');
   }

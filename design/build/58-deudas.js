@@ -106,7 +106,7 @@ function contenidoDeudaPorAceptar() {
 
     const botones = filaDeBotones(c, 'Botones · Aceptar');
     botonEn(botones, 'Botón · Aceptar', 'Primario', 'Aceptar').layoutSizingHorizontal = 'FILL';
-    botonEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar').layoutSizingHorizontal = 'FILL';
+    botonEn(botones, 'Botón · Rechazar', 'Peligro secundario', 'Rechazar').layoutSizingHorizontal = 'FILL';
 
     /* ---------- lo que pasa al aceptar ---------- */
 

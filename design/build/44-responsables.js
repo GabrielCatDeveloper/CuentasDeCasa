@@ -175,7 +175,7 @@ function contenidoTeTocaAceptar() {
     if (apoyo) apoyo.characters = 'Al mes, de 12,99 €';
     const botones = filaDeBotones(c, 'Botones · Aceptar');
     botonEn(botones, 'Botón · Aceptar', 'Primario', 'Aceptar').layoutSizingHorizontal = 'FILL';
-    botonEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar').layoutSizingHorizontal = 'FILL';
+    botonEn(botones, 'Botón · Rechazar', 'Peligro secundario', 'Rechazar').layoutSizingHorizontal = 'FILL';
   });
 }
 

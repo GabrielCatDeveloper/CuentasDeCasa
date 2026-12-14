@@ -120,7 +120,10 @@ function contenidoMisDeudas() {
       apoyoTeDeben.visible = true;
     }
 
-    const debes = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Pequeño' })
+    /* El «Debes» va en el tono neutro: lo dice la etiqueta, y el rojo se queda
+     * para el error y para lo que no tiene vuelta atrás (deber no es un
+     * error). El «Te deben» de arriba sigue en verde, con su «+». */
+    const debes = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Pequeño' })
       .createInstance();
     debes.name = 'Tarjeta · Debes';
     tarjetas.appendChild(debes);
@@ -199,7 +202,7 @@ function contenidoMisDeudas() {
     botones.counterAxisSizingMode = 'AUTO';
     botones.layoutSizingHorizontal = 'FILL';
     botonPequenoEn(botones, 'Botón · Aceptar', 'Primario', 'Aceptar');
-    botonPequenoEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar');
+    botonPequenoEn(botones, 'Botón · Rechazar', 'Peligro secundario', 'Rechazar');
 
     /* ---------- las deudas abiertas ---------- */
 

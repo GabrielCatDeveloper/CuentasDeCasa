@@ -69,7 +69,7 @@ function contenidoPlanDePagos() {
  */
 function contenidoCasaConPlanDePagos() {
   return contenido('Contenido · Casa con plan de pagos', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta de lo que falta: el importe va en rojo (tono «Debe») y la
+    /* La tarjeta de lo que falta: el importe va en el color del texto y la
      * etiqueta «Aún tienes que poner en el bote» lo dice con palabras, para
      * que no dependa del color.
      *
@@ -118,8 +118,11 @@ function contenidoCasaConPlanDePagos() {
       ranura.itemSpacing = ESPACIO_1;
       /* El ancho de dentro de la tarjeta: la menos sus rellenos. */
       const ancho = ANCHO_FORMULARIO - ESPACIO_4 * 2;
+      /* El importe va en el color del texto: la etiqueta de arriba ya dice que
+       * es lo que falta por poner, y el rojo se queda para el error y para lo
+       * que no tiene vuelta atrás. */
       parrafo(ranura, 'Texto · Importe', '90,00 €', 'Importe/Grande', {
-        color: 'danger',
+        color: 'text/primary',
         width: ancho,
       }).layoutSizingHorizontal = 'FILL';
       parrafo(ranura, 'Texto · Plazo 1', '40,00 € antes del 10 de diciembre', 'Pequeño', {

@@ -65,7 +65,7 @@ function contenidoAportacionPorConfirmar() {
      * formulario, así que no lleva la barra de «Cancelar» y «Guardar». */
     const botones = filaDeBotones(c, 'Botones · Aportación');
     botonEn(botones, 'Botón · Confirmar', 'Primario', 'Confirmar').layoutSizingHorizontal = 'FILL';
-    botonEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar').layoutSizingHorizontal = 'FILL';
+    botonEn(botones, 'Botón · Rechazar', 'Peligro secundario', 'Rechazar').layoutSizingHorizontal = 'FILL';
   });
 }
 

@@ -145,7 +145,7 @@ function contenidoCorreccionPorAprobar() {
     const botones = filaDeBotones(tarjeta, 'Botones · Aprobar');
     botones.layoutSizingHorizontal = 'FILL';
     botonEn(botones, 'Botón · Aprobar', 'Primario', 'Aprobar').layoutSizingHorizontal = 'FILL';
-    botonEn(botones, 'Botón · Rechazar', 'Peligro', 'Rechazar').layoutSizingHorizontal = 'FILL';
+    botonEn(botones, 'Botón · Rechazar', 'Peligro secundario', 'Rechazar').layoutSizingHorizontal = 'FILL';
   });
 }
 

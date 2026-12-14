@@ -334,10 +334,11 @@ function contenidoCrearUnaCasa() {
 /** «Casa»: lo que queda por poner en el bote y las tres secciones de la casa. */
 function contenidoCasa() {
   return contenido('Contenido · Casa', ANCHO_FORMULARIO, (c) => {
-    /* La tarjeta de lo que falta: el importe va en rojo (tono «Debe») y la
-     * etiqueta «Aún tienes que poner en el bote» lo dice con palabras, para
-     * que no dependa del color. */
-    const debe = variante('Tarjeta de importe', { Tono: 'Debe', Tamaño: 'Normal' }).createInstance();
+    /* La tarjeta de lo que falta: el importe va en el color del texto (tono
+     * «Neutro») y la etiqueta «Aún tienes que poner en el bote» lo dice con
+     * palabras. El rojo se queda para el error y para lo que no tiene vuelta
+     * atrás: deber dinero no es un error, y el color era redundante. */
+    const debe = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Normal' }).createInstance();
     debe.name = 'Tarjeta · Aún tienes que poner';
     c.appendChild(debe);
     debe.layoutSizingHorizontal = 'FILL';
@@ -557,7 +558,14 @@ function contenidoMiembro() {
      * Ana le parte lo que debe en plazos. */
     const plan = filaEn(c, 'Fila · Plan de pagos', 'Simple', 'Plan de pagos', 'Sin plan');
     sinAvatar(plan);
-    botonEn(c, 'Botón · Quitar de la casa', 'Peligro', 'Quitar de la casa')
+    /* Quitar a alguien de la casa va al final y con 24 px de aire encima: es
+     * lo que no tiene vuelta atrás y no puede ir pegado a las filas de arriba.
+     * El contenido separa sus hijos con 12, así que el aire sale de un
+     * separador vacío entre la fila y el botón (12 + 0 + 12 = 24) y el botón
+     * se queda como último hijo del contenido. Y es un «Peligro secundario»:
+     * dice lo mismo sin gritar. */
+    stack(c, { name: 'Quitar · Separado', height: 0, fills: [] });
+    botonEn(c, 'Botón · Quitar de la casa', 'Peligro secundario', 'Quitar de la casa')
       .layoutSizingHorizontal = 'FILL';
   });
 }
@@ -729,24 +737,34 @@ function buildCasas(page) {
     if (apoyo) apoyo.visible = false;
   });
 
-  /* El diálogo de dejar de ser admin solo lleva un botón: «Entendido». El de
-   * cancelar se esconde y el de confirmar dice eso. */
-  const soloEntendido = page.children.find(
-    (nodo) => nodo.name === 'Pantalla · No puedes dejar de ser admin',
-  );
-  if (soloEntendido) {
+  /* Los diálogos que solo informan llevan un botón: «Entendido». El de
+   * cancelar se esconde y el de confirmar dice eso. Es primario, no de
+   * peligro: aquí no se destruye nada, solo se informa de por qué no se puede
+   * (el rojo se queda para el error y para lo que no tiene vuelta atrás). */
+  ['No puedes dejar de ser admin', 'No puedes salir'].forEach((nombre) => {
+    const soloEntendido = page.children.find((nodo) => nodo.name === 'Pantalla · ' + nombre);
+    if (!soloEntendido) return;
     const cancelar = soloEntendido.findOne(
       (x) => x.type === 'INSTANCE' && x.name === 'Botón · Cancelar',
     );
-    if (cancelar) cancelar.visible = false;
+    /* Dentro de una instancia no se puede quitar una capa: el botón se queda
+     * escondido y sin texto, para que en el diálogo no quede ningún
+     * «Cancelar». */
+    if (cancelar) {
+      cancelar.visible = false;
+      ponerTextoDeBoton(cancelar, '');
+    }
     const entendido = soloEntendido.findOne(
       (x) => x.type === 'INSTANCE' && x.name === 'Botón · Confirmar',
     );
     if (entendido) {
+      /* Al cambiar el componente se pierde lo que se le había cambiado: el
+       * nombre de la capa y el texto hay que ponerlos otra vez. */
+      entendido.swapComponent(variante('Botón', { Tipo: 'Primario', Estado: 'Normal' }));
       entendido.name = 'Botón · Entendido';
       ponerTextoDeBoton(entendido, 'Entendido');
     }
-  }
+  });
 
   /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
    * una pantalla que crea algo. */
