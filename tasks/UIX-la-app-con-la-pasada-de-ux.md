@@ -67,6 +67,46 @@ skill `cdc-ux`.
      elemento con texto y `overflow` distinto de `visible` tiene `scrollHeight > clientHeight`) y
      que los botones siguen visibles y se pueden pulsar.
 
+9. **La app es usable siempre.** Lo decide el principal (14/12/2026), a petición de la persona
+   responsable: «si un cambio hace que no pueda entrar en un menú o acabar de leer algo, sería un
+   problema». Nunca puede haber una pantalla a la que no se llega, un texto que no se termina de
+   leer, un botón tapado ni un callejón sin salida.
+   - **Una red de seguridad** (error boundary de React):
+     - una alrededor de **cada pantalla** y otra alrededor de **toda la app**;
+     - si algo falla al pintar, no se queda en blanco: sale un aviso con salida;
+     - el error se apunta en la consola.
+
+     Textos:
+     - es: `Algo ha fallado al mostrar esta pantalla. Tus datos están bien.` y el botón
+       `Volver al inicio`;
+     - ca: `Alguna cosa ha fallat en mostrar aquesta pantalla. Les teves dades estan bé.` y
+       `Tornar a l'inici`;
+     - en: `Something went wrong showing this screen. Your data is safe.` y `Back to home`.
+
+     Si falla el inicio mismo, el botón es `Recargar` (ca `Tornar a carregar`, en `Reload`).
+   - **Todo se puede leer hasta el final**: las pantallas y los diálogos se desplazan cuando no
+     caben. El pie fijo (los botones del formulario) y la barra de pestañas **reservan su sitio**:
+     nunca tapan el final del contenido. Los diálogos tienen un alto máximo con desplazamiento por
+     dentro, y sus botones siempre a la vista.
+   - **Siempre hay salida**: cada pantalla que no es de primer nivel tiene «atrás». Cada diálogo
+     se cierra con su botón y con Escape. Ningún estado de carga se queda para siempre: a los
+     15 s sale un aviso con «Reintentar».
+   - **El e2e de alcance** (`app/e2e/alcance.spec.ts`):
+     - **Condiciones**: las mismas que el de estrés (punto 8) y, además, **640×360 en horizontal**.
+     - **Cómo llega**: desde el inicio, **solo pulsando** (sin ir a una URL), llega a **cada
+       pantalla** que existe y a **cada diálogo**.
+     - **Qué comprueba en cada uno**:
+       - que se puede desplazar hasta su **último elemento**;
+       - que su acción principal **se puede pulsar de verdad**: `elementFromPoint` en su centro es
+         el propio botón, no un pie ni una barra que lo tape;
+       - que con el **teclado** (Tab) se llega a todos sus controles;
+       - que se puede volver.
+
+     La lista de pantallas sale de `rutas.tsx`: **una pantalla nueva sin recorrido hace fallar el
+     test**.
+   - Un e2e que fuerza un error al pintar una pantalla: sale el aviso y «Volver al inicio»
+     funciona.
+
 Cada cambio, con su prueba en `app/e2e` (el recorrido que ya pasa por esa pantalla comprueba el
 texto nuevo del botón, que no hay barra de pestañas en un formulario y que el control segmentado
 se maneja con flechas). axe sin fallos en claro y oscuro, en los tres idiomas.
@@ -77,4 +117,6 @@ se maneja con flechas). axe sin fallos en claro y oscuro, en los tres idiomas.
 pestañas (3). 4. Botones y rojo (4). 5. El inicio de la casa, «Tú» y el registro (5, 6, 7).
 6. Textos que crecen: tokens y escalas, todo `font-size` desde un token, sin altos fijos con texto (8).
 7. El e2e de estrés visual (8), arreglando lo que falle.
-8. `app/README.md` al día (con las escalas y el test de estrés).
+8. La red de seguridad, leer hasta el final, salida siempre y la espera de 15 s (9).
+9. El e2e de alcance (9), arreglando lo que falle.
+10. `app/README.md` al día (las escalas, el test de estrés y el de alcance).

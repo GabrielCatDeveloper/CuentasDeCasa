@@ -119,6 +119,18 @@ reorganizar cuanto haga falta; **los datos no**.
     - El e2e de estrés (200 %, escalas a 1,5, 320 px, claro y oscuro) pasa en **cada pantalla
       nueva**.
 
+14. **La app es usable siempre** (lo pide la persona responsable, 14/12/2026). Nunca puede haber:
+    - una pantalla a la que no se llega;
+    - un texto que no se termina de leer;
+    - un botón tapado;
+    - un callejón sin salida;
+    - una pantalla en blanco.
+
+    Lo vigilan la red de seguridad de cada pantalla y **el e2e de alcance**, que llega a todo solo
+    pulsando, también con letra grande y en pantallas pequeñas. Una pantalla nueva sin recorrido
+    hace fallar el test. Un ajuste visual futuro tendrá además un **«Restablecer ajustes»** que
+    siempre se alcanza, aunque el ajuste lo haya estropeado todo.
+
 ### Cada módulo nuevo, con esta lista
 
 1. Sus tipos de evento y campos, que valen para siempre (reglas 1 a 6).
@@ -129,7 +141,7 @@ reorganizar cuanto haga falta; **los datos no**.
 6. Sus libros de ejemplo congelados.
 7. Su prototipo (M4 con cdc-ux).
 8. Su pantalla.
-9. Sus textos en es, ca y en, y el e2e de estrés visual pasando en sus pantallas.
+9. Sus textos en es, ca y en, y los e2e de estrés visual y de alcance pasando en sus pantallas.
 10. **Revisar los textos legales** si guarda o envía algo nuevo.
 11. Su e2e.
 

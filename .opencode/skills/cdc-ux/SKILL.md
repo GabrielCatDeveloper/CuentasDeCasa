@@ -79,6 +79,24 @@ necesita un texto que no existe, se apunta en las notas, no se inventa.
 - Privacidad: «Cada uno ve solo lo suyo» manda sobre todo. Nunca enseñes lo que pagan otros ni un
   dato del que se puedan deducir ingresos.
 
+## Usable siempre (lo primero de todo)
+
+Lo exige la persona responsable: si un cambio impide entrar en un menú o acabar de leer algo, es un
+fallo grave, por bonito que quede.
+
+- **Se llega a todo**: cada pantalla y cada diálogo, pulsando desde el inicio.
+- **Se lee todo hasta el final**: con desplazamiento. Nada fijo (pie, barra o cabecera) tapa el
+  final del contenido.
+- **La acción principal se puede pulsar**: está a la vista o se llega desplazando, y nunca queda
+  debajo de otra cosa.
+- **Siempre hay salida**: atrás, cerrar o Escape. Ninguna carga es eterna.
+- **Aguanta**: la letra al 200 %, 320 px de ancho, el móvil en horizontal, claro y oscuro, y los
+  textos largos en catalán e inglés.
+- **Un fallo nunca deja la pantalla en blanco**: está la red de seguridad.
+
+En el prototipo: dibuja el caso extremo (el texto más largo, la lista larga), no solo el bonito. En
+la app: los e2e de estrés y de alcance tienen que pasar.
+
 ## La pasada de UX antes de entregar
 
 Mira cada pantalla que has hecho (`design/vistas/pantallas/<Pantalla>.png`, o la app en el
@@ -95,6 +113,9 @@ Apunta en el informe lo que hayas visto y arreglado. Lo que no puedas arreglar p
 un texto nuevo o una decisión, va a `tasks/<ÉPICA>-notas.md`.
 
 ## Revisor
+
+Lo de «Usable siempre» **siempre es `CORRECCIONES`**, nunca una nota.
+
 
 Mira las imágenes (prototipo) o recorre la pantalla (frontend) con la pasada de arriba. Son
 `CORRECCIONES`: dos primarios, un estado que falta, un vacío sin acción, un error sin arreglo,

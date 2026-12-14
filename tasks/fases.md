@@ -199,7 +199,9 @@ Lo quiere la persona responsable (14/12/2026), sin fecha todavía:
 - todo `font-size` desde un token;
 - el e2e de estrés visual en cada pantalla.
 
-Esta fase solo añade la pantalla de ajustes, guarda lo elegido en el libro `me` (vale en todos tus
+Esta fase añade un **«Restablecer ajustes»** que siempre se alcanza: en los ajustes, y también
+abriendo la app con `?restablecer`, por si un ajuste lo deja todo inservible. Además añade la
+pantalla de ajustes, guarda lo elegido en el libro `me` (vale en todos tus
 dispositivos) y amplía el e2e de estrés a los valores extremos de cada ajuste.
 
 Puede ir en cualquier momento después de la fase 1: no depende de las demás.
