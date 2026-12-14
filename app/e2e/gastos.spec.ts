@@ -315,3 +315,70 @@ test("se cambia un gasto", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.13: corregir el nombre de algo ya pagado (el formulario
+// y lo que ve quien pidió la corrección). Lo que ve la otra persona de la casa
+// (que aprueba o rechaza) es de UI4: aquí no se comprueba.
+
+test("se corrige el nombre de lo pagado", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // Se crea un gasto (como en UI2.7): de él sale un cargo en el mes.
+  await page.goto(`/#/casa/${id}/gastos`);
+  await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
+  await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
+  await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+
+  // Se le paga un mes (desde el mes, como en UI2.10).
+  const pestanas = page.getByRole("navigation", { name: t["pestanas.etiqueta"] });
+  await pestanas.getByRole("link", { name: t["pestanas.pagos"] }).click();
+  await page.getByRole("link", { name: /Jabón/ }).click();
+  await page.getByRole("link", { name: new RegExp(t["pago.pagado"]) }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/origen$`));
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(/#\/pagos$/);
+
+  // Se entra en el gasto y se pulsa «Editar»: el interruptor de «Corregirlo
+  // también en lo pagado» está.
+  await page.goto(`/#/casa/${id}/gastos`);
+  await page.getByRole("link", { name: /Jabón/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+$`));
+  await page.getByRole("button", { name: t["gasto.editar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+/editar$`));
+  const interruptor = page.getByRole("switch", { name: t["corregir.nombre.enLoPagado"] });
+  await expect(interruptor).toBeVisible();
+
+  // Se pulsa el interruptor: se llega a «Corregir el nombre», con el aviso de
+  // los meses ya pagados.
+  await interruptor.click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+/corregir-nombre$`));
+  // El aviso es lo que dice que se ha llegado a la pantalla nueva (las dos
+  // tienen el mismo título).
+  const aviso = page.getByText(
+    t["corregir.nombre.aviso"].replace("{nombre}", "Jabón").replace("{n}", "1"),
+  );
+  await expect(aviso).toBeVisible();
+  await revisar(page, "Corregir el nombre");
+
+  // Se escribe el nombre nuevo y se guarda: se llega a «Corrección pendiente»,
+  // con el distintivo y el texto de lo que falta por aprobar.
+  await page.getByLabel(t["corregir.nombre"]).fill("Jabón de manos");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+/corregir-nombre/pendiente$`));
+  // El gasto ya se llama como se pidió, pero los meses pagados siguen con el
+  // nombre viejo.
+  await expect(page.getByRole("heading", { name: "Jabón de manos" })).toBeVisible();
+  await expect(page.getByText(t["corregir.pendiente.titulo"])).toBeVisible();
+  await expect(
+    page.getByText(t["corregir.pendiente.texto"].replace("{nombre}", "Jabón")),
+  ).toBeVisible();
+  await revisar(page, "Corrección pendiente");
+
+  sinErrores(errores);
+});

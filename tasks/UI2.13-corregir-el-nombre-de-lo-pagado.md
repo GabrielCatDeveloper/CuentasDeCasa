@@ -1,11 +1,11 @@
 ---
 id: UI2.13
 titulo: Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3 UI2.9
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/corregir-nombre.tsx && grep -qF 'export function CorregirElNombre' app/src/pantallas/corregir-nombre.tsx && grep -qF 'export function CorreccionPendiente' app/src/pantallas/corregir-nombre.tsx && grep -qF 'export function CorreccionPorAprobar' app/src/pantallas/corregir-nombre.tsx && grep -qF 'corregir.nombre.titulo' app/src/i18n/es.ts && grep -qF 'corregir.nombre.ayuda' app/src/i18n/es.ts && grep -q 'se corrige el nombre de lo pagado' app/e2e/gastos.spec.ts
 ---

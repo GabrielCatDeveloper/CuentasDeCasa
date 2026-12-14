@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
+import {
+  CorregirElNombre,
+  CorreccionPendiente,
+  CorreccionPorAprobar,
+} from "./pantallas/corregir-nombre.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { Cargando } from "./pantallas/estados.tsx";
 import { EditarGasto, Gasto, GastoPagado } from "./pantallas/gasto.tsx";
@@ -84,6 +89,17 @@ function Dentro() {
   }
   if ((p = encaja("/casa/:id/gasto/:expenseId/pagado/:periodo", ruta))) {
     return <GastoPagado id={p.id} expenseId={p.expenseId} periodo={p.periodo} />;
+  }
+  // Las pantallas de corregir el nombre de algo pagado: el formulario, la
+  // corrección pendiente (la ve quien la pidió) y la que otra persona aprueba.
+  if ((p = encaja("/casa/:id/gasto/:expenseId/corregir-nombre/pendiente", ruta))) {
+    return <CorreccionPendiente id={p.id} expenseId={p.expenseId} />;
+  }
+  if ((p = encaja("/casa/:id/gasto/:expenseId/corregir-nombre", ruta))) {
+    return <CorregirElNombre id={p.id} expenseId={p.expenseId} />;
+  }
+  if ((p = encaja("/casa/:id/correccion/:correctionId", ruta))) {
+    return <CorreccionPorAprobar id={p.id} correctionId={p.correctionId} />;
   }
   if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
     return <Gasto id={p.id} expenseId={p.expenseId} />;

@@ -27,6 +27,7 @@ import {
   DistintivoEstado,
   FilaMes,
   FilaPersona,
+  Interruptor,
   SelectorOpciones,
   Ventana,
   VentanaFormulario,
@@ -63,6 +64,17 @@ function rutaGasto(id: string, expenseId: string): string {
 /** La ruta del formulario de editar un gasto. */
 function rutaEditarGasto(id: string, expenseId: string): string {
   return `${rutaGasto(id, expenseId)}/editar`;
+}
+
+/**
+ * La ruta del formulario de corregir el nombre de lo pagado.
+ *
+ * El interruptor de «Editar gasto» lleva allí: lo pagado no lo cambia quien
+ * lo pide (otra persona de la casa tiene que aprobarlo), así que corregirlo
+ * tiene su propia pantalla.
+ */
+function rutaCorregirNombre(id: string, expenseId: string): string {
+  return `${rutaGasto(id, expenseId)}/corregir-nombre`;
 }
 
 /**
@@ -338,6 +350,15 @@ function FormularioEditarGasto(
         onChange={(e) => setNombre(e.target.value)}
         error={enviado && faltaNombre ? t("gastos.nuevo.nombre.falta") : null}
         autoComplete="off"
+      />
+
+      {/* Lo pagado no lo cambia quien edita el gasto (otra persona de la casa
+       * tiene que aprobarlo), así que corregirlo tiene su propia pantalla:
+       * este interruptor lleva a ella. */}
+      <Interruptor
+        etiqueta={t("corregir.nombre.enLoPagado")}
+        valor={false}
+        onCambio={() => ir(rutaCorregirNombre(id, gasto.id))}
       />
 
       <Campo

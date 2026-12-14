@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 7:20_
+_Actualizado: 14/12/26, 8:02_
 
-**Tareas:** 203 de 217 hechas (94 %).
-**Ahora:** UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» (en_curso, paso ejecutar).
+**Tareas:** 204 de 217 hechas (94 %).
+**Ahora:** UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 7:20_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba _(depende de UI2.3 UI2.9)_
 - UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo _(depende de UI2.3 UI2.9)_
 - UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
 - UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
@@ -38,6 +37,7 @@ _Actualizado: 14/12/26, 7:20_
 
 ### Últimos commits
 
+- `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
 - `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
 - `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
@@ -45,7 +45,6 @@ _Actualizado: 14/12/26, 7:20_
 - `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
 - `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
 - `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
-- `0ef7c7b` feat(UI2.6): La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
 
 <!-- estado:fin -->
 
@@ -59,6 +58,9 @@ _Actualizado: 14/12/26, 7:20_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.13 (14/12/26): las tres pantallas de corregir el nombre de lo pagado en `app/src/pantallas/corregir-nombre.tsx` (nuevo): «Corregir el nombre» (el campo del nombre nuevo, el aviso de los meses ya pagados y el interruptor, que manda `correctPaid`), «Corrección pendiente» (el distintivo y el texto, solo si la corrección sigue pendiente, y los meses) y «Corrección por aprobar» (el avatar de quien la pidió, el texto con `tn` y los botones «Aprobar»/«Rechazar», sin «Aprobar» para quien la pidió); el interruptor en «Editar gasto», las tres rutas en `app/src/App.tsx`, las 14 claves `corregir.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «se corrige el nombre de lo pagado» en `app/e2e/gastos.spec.ts`; corregido el intento 1: el campo «Nombre» ya no pinta ninguna ayuda
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (30 pruebas) · dudas: la clave `corregir.nombre.ayuda` la exige el criterio pero el contrato no la define: se queda en `app/src/i18n/es.ts` y no se enseña en ninguna pantalla (su texto, pendiente del principal); el aviso sale literal, así que con un solo mes pagado dice «Hay 1 meses ya pagados» (la clave es una sola, sin plural); y en local el núcleo renombra el gasto al instante, así que los meses pagados ya se llaman «Jabón de manos» mientras la corrección está pendiente (el texto sale del `oldName` de `nameCorrections.list`, como pide el brief)
 
 - UI2.12 (14/12/26): las tres pantallas de las reservas del bote en `app/src/pantallas/reservas.tsx` (nuevo): la lista (la tarjeta «Apartado», una fila por reserva con su detalle y su «Faltan …», el «Por reponer: …» debajo de la fila de su reserva y el botón «Nueva reserva»), «Apartar dinero» (el nombre y el objetivo si la reserva es nueva, el importe y la nota) y «Usar en una emergencia» (el importe, el motivo, el aviso y el «Guardar» deshabilitado si el importe no cabe); el botón «Reservas» en «Este mes» (`app/src/pantallas/mes.tsx`), las cuatro rutas en `app/src/App.tsx`, las 24 claves `reservas.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «las reservas del bote» en `app/e2e/mes.spec.ts`
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (24 pruebas) · dudas: el brief no da texto para el botón «Reservas» del mes ni para el detalle de la fila («{apartado} de {objetivo}»), así que he añadido las claves `reservas.boton` y `reservas.detalle`; la pantalla de «Usar en una emergencia» no tiene por dónde llegar (la fila lleva a «Apartar dinero», como dice el brief) y solo se abre por su URL; y no se puede apartar dinero de verdad porque la app todavía no tiene por dónde meter dinero en el bote (el núcleo da `pot_insufficient`), así que el recorrido no llega a `reserves.deposit`

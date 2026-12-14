@@ -144,6 +144,23 @@ export const es = {
   "gasto.pagado.aviso": "Ya está pagado: no se puede cambiar.",
   "gasto.estado.previsto": "Previsto",
 
+  "corregir.titulo": "Corregir el nombre",
+  "corregir.nombre": "Nombre",
+  "corregir.nombre.falta": "Pon un nombre",
+  "corregir.nombre.titulo": "Editar «{nombre}»",
+  "corregir.nombre.ayuda": "El nombre que tendrá el gasto a partir de ahora.",
+  "corregir.nombre.aviso":
+    "Hay {n} meses ya pagados como «{nombre}». Para corregirlo también ahí, otra persona de la casa tiene que aprobarlo.",
+  "corregir.nombre.enLoPagado": "Corregirlo también en lo pagado",
+  "corregir.pendiente.titulo": "Cambio de nombre por aprobar",
+  "corregir.pendiente.texto":
+    "Los meses pagados siguen como «{nombre}» hasta que otra persona lo apruebe.",
+  "corregir.porAprobar.titulo": "Cambio de nombre",
+  "corregir.texto.one": "{nombre} quiere cambiar «{antiguo}» por «{nuevo}» en 1 mes ya pagado.",
+  "corregir.texto.other": "{nombre} quiere cambiar «{antiguo}» por «{nuevo}» en {n} meses ya pagados.",
+  "corregir.aprobar": "Aprobar",
+  "corregir.rechazar": "Rechazar",
+
   "mes.titulo": "Este mes",
   "mes.anterior": "Mes anterior",
   "mes.siguiente": "Mes siguiente",
