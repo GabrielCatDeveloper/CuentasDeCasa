@@ -33,7 +33,7 @@ hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt 
 
 - **Siempre**: `cdc-revisar`.
 - Y las mismas que el ejecutor según la tarea: `cdc-nucleo`, `cdc-nucleo-tests`, `cdc-prototipo`,
-  `cdc-frontend`, `cdc-accesibilidad`, `cdc-seguridad`, `cdc-dinero`, `cdc-textos`. Lo que dicen
+  `cdc-frontend`, `cdc-ux`, `cdc-accesibilidad`, `cdc-seguridad`, `cdc-dinero`, `cdc-textos`. Lo que dicen
   es exigible: si el trabajo no lo cumple y el brief no dice otra cosa, es `CORRECCIONES`.
 
 ## Qué tienes que hacer, en este orden

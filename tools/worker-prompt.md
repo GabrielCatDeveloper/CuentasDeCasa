@@ -46,8 +46,8 @@ hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt 
 
 - **Siempre**: `cdc-ejecutar`.
 - Núcleo (`core/`): `cdc-nucleo` y `cdc-nucleo-tests`.
-- Prototipo (`design/`): `cdc-prototipo` y `cdc-accesibilidad`.
-- Frontend: `cdc-frontend`, `cdc-accesibilidad` y `cdc-seguridad`.
+- Prototipo (`design/`): `cdc-prototipo`, `cdc-ux` y `cdc-accesibilidad`.
+- Frontend: `cdc-frontend`, `cdc-ux`, `cdc-accesibilidad` y `cdc-seguridad`.
 - Importes, repartos, cargos, pagos o saldos: `cdc-dinero`.
 - Cualquier texto visible: `cdc-textos`.
 - Si el brief nombra otra, también.

@@ -30,7 +30,8 @@ tests contra el servidor; lógica pura con sus tests sin servidor; `core/README.
 
 **Prototipo:** 1) componentes que falten (si la épica nombra alguno); 2..n) un fichero de
 pantallas `design/build/4x-*.js` por grupo de la épica (5–8 pantallas); la última añade
-`vistas.py --estricto <ÉPICA>` al criterio.
+`vistas.py --estricto <ÉPICA>` al criterio. Todas llevan `modelo: m4` en la cabecera (las hace
+M4) y piden en `## Informe` la pasada de UX de `cdc-ux`.
 
 ## Tamaño
 

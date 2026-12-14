@@ -5,7 +5,9 @@ description: Cómo se hace el prototipo de la WebApp de CuentasDeCasa en OpenPen
 
 # El prototipo en OpenPencil
 
-Lee `design/README.md` (manda sobre esto) y `design/DECISIONES.md`.
+Lee `design/README.md` (manda sobre esto) y `design/DECISIONES.md`. La UX de cada pantalla (qué
+se ve primero, una acción principal, los cuatro estados, confirmar y deshacer) está en `cdc-ux`:
+antes de entregar, haz su pasada mirando las imágenes.
 
 ## Cómo se genera
 
