@@ -23,6 +23,7 @@ import {
 } from "./pantallas/origen-pago.tsx";
 import { QueHacemosConElPago } from "./pantallas/pago.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
+import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
@@ -100,6 +101,11 @@ function Dentro() {
   }
   if ((p = encaja("/casa/:id/correccion/:correctionId", ruta))) {
     return <CorreccionPorAprobar id={p.id} correctionId={p.correctionId} />;
+  }
+  // El precio sugerido: el aviso de lo que costó la última vez y el botón para
+  // ponerlo (va antes que el detalle, que tiene menos partes en la ruta).
+  if ((p = encaja("/casa/:id/gasto/:expenseId/precio-sugerido", ruta))) {
+    return <PrecioSugerido id={p.id} expenseId={p.expenseId} />;
   }
   if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
     return <Gasto id={p.id} expenseId={p.expenseId} />;

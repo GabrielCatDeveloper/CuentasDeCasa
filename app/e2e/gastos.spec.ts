@@ -382,3 +382,49 @@ test("se corrige el nombre de lo pagado", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.14: el precio sugerido (la pantalla del gasto que ha
+// subido de precio, con el aviso de lo que costó la última vez y el botón para
+// ponerlo).
+//
+// En local el núcleo no sugiere ningún precio (`suggestedAmountCents` siempre es
+// `null`), así que el aviso y el botón no salen: lo que se ve es el detalle del
+// gasto, el mismo de la pantalla «Gasto».
+
+test("el precio sugerido", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // Se crea un gasto (como en UI2.7).
+  await page.goto(`/#/casa/${id}/gastos`);
+  await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
+  await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
+  await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+
+  // Se entra en el gasto y se llega a «Precio sugerido» (su ruta).
+  await page.getByRole("link", { name: /Jabón/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+$`));
+  const expenseId = page.url().split("/gasto/")[1];
+  await page.goto(`/#/casa/${id}/gasto/${expenseId}/precio-sugerido`);
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+/precio-sugerido$`));
+
+  // Se ve el detalle del gasto (el resumen, los responsables y los meses).
+  await expect(page.getByRole("heading", { name: "Jabón" })).toBeVisible();
+  await expect(page.getByText(t["gasto.seccion.responsables"])).toBeVisible();
+  await expect(page.getByText(t["gasto.seccion.meses"])).toBeVisible();
+
+  // Como en local el núcleo no sugiere ningún precio, no hay aviso ni botón de
+  // «Poner …».
+  const aviso = new RegExp(t["precio.sugerido.aviso"].replace("{importe}", ".+"));
+  await expect(page.getByText(aviso)).toHaveCount(0);
+  const boton = new RegExp(t["precio.sugerido.poner"].replace("{importe}", ".+"));
+  await expect(page.getByRole("button", { name: boton })).toHaveCount(0);
+  await revisar(page, "Precio sugerido");
+
+  sinErrores(errores);
+});

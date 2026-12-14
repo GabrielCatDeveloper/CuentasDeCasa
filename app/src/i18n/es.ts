@@ -144,6 +144,10 @@ export const es = {
   "gasto.pagado.aviso": "Ya está pagado: no se puede cambiar.",
   "gasto.estado.previsto": "Previsto",
 
+  "precio.sugerido.titulo": "Precio sugerido",
+  "precio.sugerido.aviso": "La última vez costó {importe} por mes. ¿Lo cambias?",
+  "precio.sugerido.poner": "Poner {importe}",
+
   "corregir.titulo": "Corregir el nombre",
   "corregir.nombre": "Nombre",
   "corregir.nombre.falta": "Pon un nombre",

@@ -1,9 +1,10 @@
 // Las pantallas de «cambiar un gasto» (el recorrido 10 del prototipo): el
 // detalle del gasto, su edición, el diálogo de dejarlo y el mes ya pagado.
 //
-// El detalle del gasto (el resumen, sus responsables y sus meses) vive aquí: la
-// pantalla de «Gasto por aceptar» (de UI2.8) delega en esta, para que el
-// contenido del gasto no esté en dos ficheros.
+// El detalle del gasto (el resumen, sus responsables y sus meses) vive aquí: las
+// pantallas de «Gasto por aceptar» (de UI2.8) y de «Precio sugerido» (de
+// UI2.14) delegan en esta, para que el contenido del gasto no esté en dos
+// ficheros.
 import {
   type Category,
   type Charge,
@@ -82,8 +83,8 @@ function rutaCorregirNombre(id: string, expenseId: string): string {
  * toca y sus meses— con los botones de editarlo y de dejarlo.
  */
 export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
-  const { cliente, cuenta } = useAbierta();
-  const { t, euros, idioma, error: textoDeError } = useT();
+  const { cliente } = useAbierta();
+  const { t } = useT();
   const [carga, recargar] = useCarga(
     async () => ({
       gasto: await cliente.expenses.get(id, expenseId),
@@ -91,9 +92,6 @@ export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
     }),
     [cliente, id, expenseId],
   );
-  const [dejando, setDejando] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const barra = (
     <BarraConVolver
@@ -106,7 +104,39 @@ export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
     return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
   }
 
-  const { gasto, cargos } = carga.datos;
+  return (
+    <Ventana barra={barra}>
+      <DetalleGasto
+        id={id}
+        expenseId={expenseId}
+        gasto={carga.datos.gasto}
+        cargos={carga.datos.cargos}
+      />
+    </Ventana>
+  );
+}
+
+/**
+ * El detalle del gasto: su resumen, sus responsables con lo que les toca, sus
+ * meses y los botones de editarlo y de dejarlo.
+ *
+ * Lo pintan dos pantallas: «Gasto» (de UI2.9) y «Precio sugerido» (de UI2.14).
+ * Vive aquí para que el contenido del gasto no esté en dos ficheros.
+ */
+export function DetalleGasto(
+  { id, expenseId, gasto, cargos }: {
+    id: string;
+    expenseId: string;
+    gasto: Expense;
+    cargos: Charge[];
+  },
+) {
+  const { cliente, cuenta } = useAbierta();
+  const { t, euros, idioma, error: textoDeError } = useT();
+  const [dejando, setDejando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const locale = LOCALE[idioma];
   const yo = cuenta.person.personId;
   // El cargo de este mes: el que dice lo que le toca a cada uno (lo reparte el
@@ -133,7 +163,7 @@ export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
   }
 
   return (
-    <Ventana barra={barra}>
+    <>
       {error && <Aviso>{error}</Aviso>}
 
       <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
@@ -209,7 +239,7 @@ export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
       >
         <p>{t("gasto.dejar.mensaje")}</p>
       </Dialogo>
-    </Ventana>
+    </>
   );
 }
 

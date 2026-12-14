@@ -1,7 +1,7 @@
 ---
 id: UI2.14
 titulo: El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3 UI2.9

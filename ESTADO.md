@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 8:02_
+_Actualizado: 14/12/26, 11:22_
 
-**Tareas:** 204 de 217 hechas (94 %).
-**Ahora:** UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba (en_curso, paso ejecutar).
+**Tareas:** 205 de 217 hechas (94 %).
+**Ahora:** UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 8:02_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo _(depende de UI2.3 UI2.9)_
 - UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
 - UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
 - UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
@@ -37,6 +36,7 @@ _Actualizado: 14/12/26, 8:02_
 
 ### Últimos commits
 
+- `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
 - `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
 - `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
 - `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
@@ -44,7 +44,6 @@ _Actualizado: 14/12/26, 8:02_
 - `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
 - `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
 - `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
-- `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
 
 <!-- estado:fin -->
 
@@ -58,6 +57,9 @@ _Actualizado: 14/12/26, 8:02_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.14 (14/12/26): la pantalla «Precio sugerido» en `app/src/pantallas/precio-sugerido.tsx` (nuevo): el aviso «La última vez costó … por mes. ¿Lo cambias?» y el botón «Poner …» se pintan solo si el gasto trae `suggestedAmountCents` (el botón manda ese importe al núcleo y vuelve al detalle del gasto); el detalle del gasto va debajo, extraído a `DetalleGasto` en `app/src/pantallas/gasto.tsx` (lo usan «Gasto» y esta pantalla, así que no está duplicado); la ruta en `app/src/App.tsx`, las tres claves `precio.sugerido.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el precio sugerido» en `app/e2e/gastos.spec.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (36 pruebas) · dudas: en local el núcleo siempre da `suggestedAmountCents: null` (`core/src/local/expenses.ts`), así que el aviso y el botón no salen y el recorrido solo puede comprobar que no están (el cálculo de «lo que costó la última vez» es una subtarea de núcleo que falta); y la clave `precio.sugerido.titulo` («Precio sugerido») se usa como nombre accesible de la región del aviso, porque la barra lleva el nombre del gasto
 
 - UI2.13 (14/12/26): las tres pantallas de corregir el nombre de lo pagado en `app/src/pantallas/corregir-nombre.tsx` (nuevo): «Corregir el nombre» (el campo del nombre nuevo, el aviso de los meses ya pagados y el interruptor, que manda `correctPaid`), «Corrección pendiente» (el distintivo y el texto, solo si la corrección sigue pendiente, y los meses) y «Corrección por aprobar» (el avatar de quien la pidió, el texto con `tn` y los botones «Aprobar»/«Rechazar», sin «Aprobar» para quien la pidió); el interruptor en «Editar gasto», las tres rutas en `app/src/App.tsx`, las 14 claves `corregir.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «se corrige el nombre de lo pagado» en `app/e2e/gastos.spec.ts`; corregido el intento 1: el campo «Nombre» ya no pinta ninguna ayuda
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (30 pruebas) · dudas: la clave `corregir.nombre.ayuda` la exige el criterio pero el contrato no la define: se queda en `app/src/i18n/es.ts` y no se enseña en ninguna pantalla (su texto, pendiente del principal); el aviso sale literal, así que con un solo mes pagado dice «Hay 1 meses ya pagados» (la clave es una sola, sin plural); y en local el núcleo renombra el gasto al instante, así que los meses pagados ya se llaman «Jabón de manos» mientras la corrección está pendiente (el texto sale del `oldName` de `nameCorrections.list`, como pide el brief)
