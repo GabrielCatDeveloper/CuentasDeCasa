@@ -113,6 +113,13 @@ function contenidoHaSobrado() {
     inicialesEn(bea, 'B');
     const carlos = filaDeResponsableEn(c, 'Fila · Carlos', 'Carlos', '+2,56 €');
     inicialesEn(carlos, 'C');
+    /* La etiqueta «Tú» va en el detalle: el estado de la fila ya lleva el
+     * importe, así que no cabe ahí. */
+    const detalleCarlos = carlos.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Detalle');
+    if (detalleCarlos) {
+      detalleCarlos.characters = 'Tú';
+      detalleCarlos.visible = true;
+    }
     parrafo(
       c,
       'Texto · Aviso',

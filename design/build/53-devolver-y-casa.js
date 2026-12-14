@@ -45,8 +45,8 @@ function contenidoDevolverLoQueSobra() {
  *
  * Las tres primeras filas son las nuevas: lo que queda por poner en el bote,
  * los saldos de cada uno y el dinero que el bote tiene apartado para los
- * gastos grandes. Las de D5 (los miembros, los gastos y el reparto) se quedan
- * al final, igual que están.
+ * gastos grandes. Las de D5 (los miembros y el reparto) se quedan al final,
+ * igual que están.
  *
  * @returns {object} el componente «Contenido · Casa con saldos»
  */
@@ -64,18 +64,32 @@ function contenidoCasaConSaldos() {
     );
     sinAvatar(faltaPoner);
 
+    /* El botón va justo debajo de la fila de lo que falta: dentro de una
+     * instancia no se pueden añadir capas, así que no puede ir dentro de
+     * ella. */
+    botonEn(c, 'Botón · Poner dinero', 'Primario', 'Poner dinero')
+      .layoutSizingHorizontal = 'FILL';
+
+    /* Lo que falta por pagar del mes: la fila lleva su flecha, porque desde
+     * aquí se llega a «Este mes». */
+    const esteMes = filaEn(
+      c,
+      'Fila · Este mes',
+      'Simple',
+      'Este mes',
+      'Falta por pagar 142,49 € de 172,49 €',
+    );
+    sinAvatar(esteMes);
+
     const saldos = filaEn(c, 'Fila · Saldos', 'Simple', 'Saldos', null);
     sinAvatar(saldos);
 
     const reservas = filaEn(c, 'Fila · Reservas del bote', 'Simple', 'Reservas del bote', null);
     sinAvatar(reservas);
 
-    /* Las tres de D5, sin cambiar. */
+    /* Las de D5, sin cambiar. */
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
     sinAvatar(miembros);
-
-    const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
-    sinAvatar(gastos);
 
     const reparto = filaEn(
       c,

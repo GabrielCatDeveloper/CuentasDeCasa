@@ -135,11 +135,23 @@ function contenidoCasaConPlanDePagos() {
       }).layoutSizingHorizontal = 'FILL';
     }
 
-    /* Las tres secciones de la casa, las mismas que en la pantalla «Casa». */
+    /* El botón va justo debajo de la tarjeta: como los plazos van dentro de
+     * ella, sale debajo de los plazos. Dentro de una instancia no se pueden
+     * añadir capas, así que no puede ir dentro de la tarjeta. */
+    botonEn(c, 'Botón · Poner dinero', 'Primario', 'Poner dinero')
+      .layoutSizingHorizontal = 'FILL';
+
+    /* Las secciones de la casa, las mismas que en la pantalla «Casa». */
+    const esteMes = filaEn(
+      c,
+      'Fila · Este mes',
+      'Simple',
+      'Este mes',
+      'Falta por pagar 142,49 € de 172,49 €',
+    );
+    sinAvatar(esteMes);
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
     sinAvatar(miembros);
-    const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
-    sinAvatar(gastos);
     const reparto = filaEn(
       c,
       'Fila · Reparto',

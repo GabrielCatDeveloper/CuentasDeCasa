@@ -1317,9 +1317,13 @@ function crearFilaPersona(casilla) {
 /**
  * La fila de un gasto: su nombre, cada cuánto se paga y el importe.
  *
- * La variante con estado lleva el distintivo debajo del importe.
+ * La variante con estado lleva el distintivo debajo del importe. La que lleva
+ * flecha no lleva distintivo: el chevron dice que la fila se puede pulsar y,
+ * como dentro de una instancia no se pueden añadir capas, la variante lo trae
+ * puesto en posición absoluta, pegado al borde derecho como en la «Fila de
+ * lista».
  *
- * @param {string} tipo  Normal o Con estado
+ * @param {string} tipo  Normal, Con estado o Con flecha
  */
 function crearFilaGasto(tipo) {
   const c = comp('Tipo=' + tipo, false, ANCHO_FORMULARIO, ALTO_FILA);
@@ -1377,6 +1381,15 @@ function crearFilaGasto(tipo) {
     const distintivo = variante('Distintivo de estado', { Estado: 'Pendiente' }).createInstance();
     distintivo.name = 'Distintivo · Estado';
     derecha.appendChild(distintivo);
+  } else if (tipo === 'Con flecha') {
+    /* La fila deja más sitio a la derecha para que el importe no se pise con
+     * la flecha (16 del borde + 24 de la flecha + 8 de aire), como hace la
+     * «Fila de lista» con su chevron. */
+    c.paddingRight = ESPACIO_4 + ESPACIO_6 + ESPACIO_2;
+    const chevron = chevronEn(c, 'derecha', ESPACIO_6, tok('text/secondary'), 'Icono · Chevron');
+    chevron.layoutPositioning = 'ABSOLUTE';
+    chevron.x = ANCHO_FORMULARIO - ESPACIO_4 - ESPACIO_6;
+    chevron.y = (ALTO_FILA - ESPACIO_6) / 2;
   }
 
   return c;
@@ -2495,7 +2508,7 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Fila de gasto', 'Tipo');
     const variantes = [];
-    ['Normal', 'Con estado'].forEach((tipo) => {
+    ['Normal', 'Con estado', 'Con flecha'].forEach((tipo) => {
       const v = crearFilaGasto(tipo);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 380);

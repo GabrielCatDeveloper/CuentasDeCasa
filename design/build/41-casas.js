@@ -216,19 +216,22 @@ function botonFlotanteEn(pantalla, nombre) {
  *
  * La lista es la misma para quien la mire: lo único que cambia es si quien
  * mira es admin (y entonces las filas llevan el chevron de que se pueden
- * pulsar) o no.
+ * pulsar) o no, y quién mira: su fila lleva la etiqueta «Tú» en el detalle,
+ * porque la «Fila de lista» no tiene sitio para una etiqueta aparte y así la
+ * fila de quien mira se distingue sin tocar las de los demás.
  *
  * @param {object} padre        donde va la lista
  * @param {boolean} conChevron  si las filas llevan el chevron
+ * @param {string} quienMira    el nombre de la persona cuya fila lleva «Tú»
  */
-function listaDeMiembrosEn(padre, conChevron) {
+function listaDeMiembrosEn(padre, conChevron, quienMira) {
   /* Solo quien es admin puede cambiar el rol de alguien: las filas que ve Ana
    * llevan el chevron y las de Carlos no. */
   const tipo = conChevron ? 'Con distintivo y chevron' : 'Con distintivo';
 
   /* Ana: admin y tesorera. En la fila solo cabe un distintivo, así que el
    * segundo rol va en la línea de abajo. */
-  const ana = filaEn(padre, 'Fila · Ana', tipo, 'Ana', '@ana');
+  const ana = filaEn(padre, 'Fila · Ana', tipo, 'Ana', quienMira === 'Ana' ? 'Tú' : '@ana');
   inicialesEn(ana, 'A');
   distintivoDeRolEn(ana, 'Admin');
   const lineaAna = lineaDeFila(padre, 'Línea · Ana');
@@ -250,7 +253,7 @@ function listaDeMiembrosEn(padre, conChevron) {
   );
 
   /* Carlos: miembro y nada más. */
-  const carlos = filaEn(padre, 'Fila · Carlos', tipo, 'Carlos', '@carlos');
+  const carlos = filaEn(padre, 'Fila · Carlos', tipo, 'Carlos', quienMira === 'Carlos' ? 'Tú' : '@carlos');
   inicialesEn(carlos, 'C');
   distintivoDeRolEn(carlos, 'Miembro');
 }
@@ -331,7 +334,7 @@ function contenidoCrearUnaCasa() {
   });
 }
 
-/** «Casa»: lo que queda por poner en el bote y las tres secciones de la casa. */
+/** «Casa»: lo que queda por poner en el bote y las secciones de la casa. */
 function contenidoCasa() {
   return contenido('Contenido · Casa', ANCHO_FORMULARIO, (c) => {
     /* La tarjeta de lo que falta: el importe va en el color del texto (tono
@@ -349,10 +352,24 @@ function contenidoCasa() {
     const apoyo = debe.findOne((x) => x.name === 'Texto · Apoyo');
     if (apoyo) apoyo.visible = false;
 
+    /* El botón va justo debajo de la tarjeta: dentro de una instancia no se
+     * pueden añadir capas, así que no puede ir dentro de ella. */
+    botonEn(c, 'Botón · Poner dinero', 'Primario', 'Poner dinero')
+      .layoutSizingHorizontal = 'FILL';
+
+    /* Lo que falta por pagar del mes: la fila lleva su flecha, porque desde
+     * aquí se llega a «Este mes». */
+    const esteMes = filaEn(
+      c,
+      'Fila · Este mes',
+      'Simple',
+      'Este mes',
+      'Falta por pagar 142,49 € de 172,49 €',
+    );
+    sinAvatar(esteMes);
+
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
     sinAvatar(miembros);
-    const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
-    sinAvatar(gastos);
     const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos por porcentajes · Variables equitativo');
     sinAvatar(reparto);
   });
@@ -374,11 +391,12 @@ function contenidoCasaAlDia() {
     const apoyo = tarjeta.findOne((x) => x.name === 'Texto · Apoyo');
     if (apoyo) apoyo.characters = 'No te queda nada por poner en el bote.';
 
-    /* Las tres secciones de la casa, las mismas que en la pantalla «Casa». */
+    /* Las secciones de la casa, las mismas que en la pantalla «Casa». Aquí no
+     * hay nada por poner, así que no hay botón. */
+    const esteMes = filaEn(c, 'Fila · Este mes', 'Simple', 'Este mes', 'Todo pagado');
+    sinAvatar(esteMes);
     const miembros = filaEn(c, 'Fila · Miembros', 'Simple', 'Miembros', null);
     sinAvatar(miembros);
-    const gastos = filaEn(c, 'Fila · Gastos', 'Simple', 'Gastos', null);
-    sinAvatar(gastos);
     const reparto = filaEn(c, 'Fila · Reparto', 'Simple', 'Reparto', 'Fijos por porcentajes · Variables equitativo');
     sinAvatar(reparto);
   });
@@ -388,8 +406,9 @@ function contenidoCasaAlDia() {
 function contenidoMiembros() {
   const pieza = contenido('Contenido · Miembros', ANCHO_FORMULARIO, (c) => {
     /* Solo quien es admin puede cambiar a alguien de la casa: sus filas
-     * llevan el chevron. El lápiz para editar la casa va en la barra. */
-    listaDeMiembrosEn(c, true);
+     * llevan el chevron. El lápiz para editar la casa va en la barra. Quien
+     * mira es Ana: su fila lleva «Tú». */
+    listaDeMiembrosEn(c, true, 'Ana');
   });
   return pieceAlto(pieza);
 }
@@ -397,8 +416,9 @@ function contenidoMiembros() {
 /** «Miembros (lo ve Carlos)»: la misma lista, sin «Añadir a alguien». */
 function contenidoMiembrosDeCarlos() {
   return contenido('Contenido · Miembros (lo ve Carlos)', ANCHO_FORMULARIO, (c) => {
-    /* Carlos no puede cambiar nada: sus filas no llevan chevron. */
-    listaDeMiembrosEn(c, false);
+    /* Carlos no puede cambiar nada: sus filas no llevan chevron. Quien mira es
+     * él: su fila lleva «Tú». */
+    listaDeMiembrosEn(c, false, 'Carlos');
   });
 }
 

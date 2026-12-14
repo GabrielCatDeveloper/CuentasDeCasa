@@ -159,21 +159,21 @@ function contenidoEsteMes() {
     if (detalleAgua) detalleAgua.visible = false;
     distintivoDeFilaEn(agua, 'Aplazado', 'Aplazado de noviembre');
 
-    /* La luz, el jabón y el Netflix están previstos: todavía no se han pagado. */
-    const luz = filaDeGastoEn(porPagar, 'Fila · Luz', 'Con estado', 'Luz', '', '90,00 €');
+    /* La luz, el jabón y el Netflix están previstos: todavía no se han pagado.
+     * No llevan el distintivo «Previsto» (la sección ya dice que están por
+     * pagar) y sí la flecha de que se pueden pulsar. */
+    const luz = filaDeGastoEn(porPagar, 'Fila · Luz', 'Con flecha', 'Luz', '', '90,00 €');
     const detalleLuz = luz.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Detalle');
     if (detalleLuz) detalleLuz.visible = false;
-    distintivoDeFilaEn(luz, 'Pendiente', 'Previsto');
 
-    const jabon = filaDeGastoEn(porPagar, 'Fila · Jabón', 'Con estado', 'Jabón', '', '4,50 €');
+    const jabon = filaDeGastoEn(porPagar, 'Fila · Jabón', 'Con flecha', 'Jabón', '', '4,50 €');
     const detalleJabon = jabon.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Detalle');
     if (detalleJabon) detalleJabon.visible = false;
-    distintivoDeFilaEn(jabon, 'Pendiente', 'Previsto');
 
     const netflix = filaDeGastoEn(
       porPagar,
       'Fila · Netflix',
-      'Con estado',
+      'Con flecha',
       'Netflix',
       '',
       '12,99 €',
@@ -182,7 +182,6 @@ function contenidoEsteMes() {
       (x) => x.type === 'TEXT' && x.name === 'Texto · Detalle',
     );
     if (detalleNetflix) detalleNetflix.visible = false;
-    distintivoDeFilaEn(netflix, 'Pendiente', 'Previsto');
 
     /* ---------- lo que ya está pagado ---------- */
 
