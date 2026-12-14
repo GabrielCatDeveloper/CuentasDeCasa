@@ -11,6 +11,7 @@ import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx"
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { NuevoGasto } from "./pantallas/nuevo-gasto.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
+import { GastoPorAceptar, RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 
@@ -59,7 +60,18 @@ function Dentro() {
   let p;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
   if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
+  // Las rutas del gasto nuevo van antes que las del gasto: «nuevo» y el id de
+  // un gasto tienen el mismo número de partes.
+  if ((p = encaja("/casa/:id/gasto/nuevo/reparto", ruta))) {
+    return <RepartoDelGasto id={p.id} />;
+  }
   if ((p = encaja("/casa/:id/gasto/nuevo", ruta))) return <NuevoGasto id={p.id} />;
+  if ((p = encaja("/casa/:id/gasto/:expenseId/aceptar", ruta))) {
+    return <TeTocaAceptar id={p.id} expenseId={p.expenseId} />;
+  }
+  if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
+    return <GastoPorAceptar id={p.id} expenseId={p.expenseId} />;
+  }
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;

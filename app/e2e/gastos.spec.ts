@@ -134,3 +134,97 @@ test("se crea un gasto fijo", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.8: los responsables de un gasto (la pantalla de
+// «Responsables y reparto», el gasto que ya cuenta y lo que ve quien lo tiene
+// pendiente de aceptar).
+
+test("se eligen los responsables de un gasto", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // Desde la lista de gastos, «Nuevo gasto» lleva al formulario.
+  await page.goto(`/#/casa/${id}/gastos`);
+  await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
+
+  // La fila de «Responsables y reparto» lleva a su pantalla: el interruptor de
+  // «Todos los que participan», las filas de las personas y las dos opciones de
+  // reparto.
+  await page.getByRole("link", { name: t["gastos.nuevo.reparto"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo/reparto$`));
+  await expect(page.getByRole("heading", { name: t["gastos.nuevo.reparto"] })).toBeVisible();
+  await expect(page.getByText(t["responsables.explicacion"])).toBeVisible();
+  const interruptor = page.getByRole("switch", { name: t["responsables.todos"] });
+  await expect(interruptor).toBeChecked();
+  await expect(page.getByRole("radio", { name: t["reparto.shares.opcion"] })).toBeChecked();
+  await expect(page.getByRole("radio", { name: t["reparto.income.opcion"] })).toBeVisible();
+  await revisar(page, "Responsables y reparto");
+
+  // Se apaga el interruptor: las personas salen con casilla y se elige quién
+  // responde del gasto.
+  await interruptor.click();
+  await expect(interruptor).not.toBeChecked();
+  // La casilla se marca con el teclado: el icono del check tapa el centro del
+  // cuadrado y el ratón no llegaría al campo.
+  const casilla = page.getByRole("checkbox", { name: "Ana" });
+  await casilla.focus();
+  await page.keyboard.press("Space");
+  await expect(casilla).toBeChecked();
+  await revisar(page, "Responsables y reparto (con casilla)");
+
+  // Se guarda: se vuelve al formulario de «Nuevo gasto» y el detalle de la fila
+  // ya no dice «Todos».
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
+  await expect(page.getByRole("link", { name: t["gastos.nuevo.reparto"] })).not.toContainText(
+    t["gastos.nuevo.reparto.todos"],
+  );
+
+  // Se guarda el gasto: sale en la lista, con el distintivo de quien tiene que
+  // aceptarlo.
+  await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Netflix");
+  await page.getByLabel(t["gastos.nuevo.importe"]).fill("12,99");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+  await expect(page.getByText(t["gastos.pendiente"].replace("{nombre}", "Ana"))).toBeVisible();
+  await revisar(page, "Gastos (con responsable)");
+
+  // Se entra en el gasto (pulsando su fila): el resumen, la sección
+  // «Responsables» y los distintivos.
+  await page.getByRole("link", { name: /Netflix/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/[^/]+$`));
+  await expect(page.getByRole("heading", { name: "Netflix" })).toBeVisible();
+  await expect(page.getByText(t["responsables.seccion"])).toBeVisible();
+  await expect(page.getByText(t["responsables.porAceptar"])).toBeVisible();
+  await expect(
+    page.getByText(t["responsables.aviso"].replace("{nombre}", "Ana")),
+  ).toBeVisible();
+  await revisar(page, "Gasto por aceptar");
+
+  // La pantalla de «Te toca aceptar» (la ve quien lo tiene pendiente): el aviso,
+  // lo que le tocaría y los dos botones.
+  const expenseId = page.url().split("/gasto/")[1];
+  await page.goto(`/#/casa/${id}/gasto/${expenseId}/aceptar`);
+  await expect(page.getByRole("heading", { name: t["responsables.titulo"] })).toBeVisible();
+  await expect(
+    page.getByText(t["responsables.teToca"].replace("{gasto}", "Netflix")),
+  ).toBeVisible();
+  await expect(page.getByText(t["responsables.teToca.importe"])).toBeVisible();
+  await expect(page.getByText(euros(1299, locale), { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: t["responsables.aceptar"] })).toBeVisible();
+  await revisar(page, "Te toca aceptar");
+
+  // El diálogo de rechazar: sale con su mensaje y con Escape se cierra.
+  await page.getByRole("button", { name: t["responsables.rechazar"] }).click();
+  await expect(page.getByText(t["responsables.rechazar.mensaje"])).toBeVisible();
+  await revisar(page, "Rechazar el gasto");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(t["responsables.rechazar.mensaje"])).toBeHidden();
+
+  sinErrores(errores);
+});

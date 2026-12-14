@@ -9,7 +9,7 @@ import {
   BarraPrincipal,
   BotonEnlace,
   BotonFlotante,
-  FilaGasto,
+  Fila,
   SelectorOpciones,
   Ventana,
 } from "../ui/componentes.tsx";
@@ -19,7 +19,7 @@ import { Cargando, ErrorDeCarga } from "./estados.tsx";
 
 /** La pantalla de «Gastos»: la lista de los gastos de la casa, con su filtro. */
 export function Gastos({ id }: { id?: string }) {
-  const { cliente } = useAbierta();
+  const { cliente, cuenta } = useAbierta();
   const { t, euros } = useT();
   // La casa de la que se ven los gastos: la que se pasa o, si no, la que está
   // abierta. Sin `id` se mira en cada render, así la pantalla se entera si la
@@ -74,11 +74,19 @@ export function Gastos({ id }: { id?: string }) {
       <ul className="lista">
         {visibles.map((gasto) => (
           <li key={gasto.id}>
-            <FilaGasto
+            {/* La fila lleva al gasto (la pantalla de «Gasto por aceptar», la de
+             * UI2.8): es como se llega a verlo. */}
+            <Fila
               titulo={gasto.name}
               detalle={detalleDelGasto(gasto, t, euros)}
-              importe={euros(gasto.amountCents)}
-              estado={estadoDelGasto(gasto, t)}
+              derecha={
+                <span className="fila-gasto__derecha">
+                  <span className="fila-gasto__importe">{euros(gasto.amountCents)}</span>
+                  {estadoDelGasto(gasto, t, cuenta.person.personId, cuenta.name)}
+                </span>
+              }
+              a={`/casa/${encodeURIComponent(casaId)}/gasto/${encodeURIComponent(gasto.id)}`}
+              chevron={false}
             />
           </li>
         ))}
@@ -164,14 +172,23 @@ function detalleDelGasto(
 /**
  * El distintivo de la fila: solo sale si alguien tiene que aceptar el gasto,
  * y dice quién es (si hay más de uno, el primero que da el núcleo).
+ *
+ * En local, la casa todavía no guarda el nombre de quien la crea: el mío lo sé
+ * yo (como en «Miembros»).
  */
-function estadoDelGasto(gasto: Expense, t: ReturnType<typeof useT>["t"]): ReactNode {
+function estadoDelGasto(
+  gasto: Expense,
+  t: ReturnType<typeof useT>["t"],
+  yo: string,
+  miNombre: string,
+): ReactNode {
   const pendiente = gasto.responsibles.find((responsable) => responsable.status === "pending");
   if (pendiente === undefined) return null;
+  const nombre = pendiente.name || (pendiente.userId === yo ? miNombre : t("comun.sinNombre"));
   return (
     <span className="distintivo distintivo--pendiente">
       <IconoPendiente />
-      {t("gastos.pendiente", { nombre: pendiente.name })}
+      {t("gastos.pendiente", { nombre })}
     </span>
   );
 }

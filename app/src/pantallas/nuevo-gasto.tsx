@@ -5,10 +5,11 @@ import {
   type ExpenseSplit,
   type Frequency,
   type House,
+  type Member,
   parseEuros,
   periodOf,
 } from "@core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCarga } from "../carga.ts";
 import { type Clave, useT } from "../i18n/index.tsx";
 import { volver } from "../rutas.tsx";
@@ -24,6 +25,11 @@ import {
   VentanaFormulario,
 } from "../ui/componentes.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
+import { borraReparto, guardaReparto, leeReparto, type RepartoElegido } from "./responsables.tsx";
+
+// La pantalla de «Responsables y reparto» es de UI2.8 y vive en
+// `responsables.tsx`: aquí se re-exporta para no romper lo que la importen.
+export { RepartoDelGasto } from "./responsables.tsx";
 
 /**
  * Las cinco frecuencias del desplegable «¿Cada cuánto?». La sexta (la de una
@@ -42,15 +48,20 @@ function rutaGastos(id: string): string {
   return `/casa/${encodeURIComponent(id)}/gastos`;
 }
 
+/** La ruta de la pantalla de «Responsables y reparto» (la de UI2.8). */
+function rutaReparto(id: string): string {
+  return `/casa/${encodeURIComponent(id)}/gasto/nuevo/reparto`;
+}
+
 /**
- * El reparto que se elige en la fila de «Responsables y reparto».
+ * El reparto por defecto de la casa para un tipo de gasto.
  *
- * La fila todavía no lleva a ninguna pantalla (la de repartos es de UI2.8), así
- * que nadie puede cambiarlo: no se manda y el núcleo pone el de la casa para su
- * categoría.
+ * Los puntuales llevan su propio reparto (el de sus pesos), así que el suyo es
+ * siempre por porcentajes.
  */
-function repartoElegido(): ExpenseSplit | undefined {
-  return undefined;
+function repartoPorDefecto(casa: House, tipo: Category): ExpenseSplit {
+  if (tipo === "assigned") return "shares";
+  return tipo === "variable" ? casa.variableSplit : casa.fixedSplit;
 }
 
 /** «Nuevo gasto»: el formulario, con el tipo de arriba. */
@@ -58,20 +69,35 @@ export function NuevoGasto({ id }: { id: string }) {
   const { cliente } = useAbierta();
   const { t } = useT();
   // La casa: de ella sale el reparto por defecto de cada tipo de gasto, el que
-  // se ve en la fila de «Responsables y reparto».
-  const [carga, recargar] = useCarga(() => cliente.houses.get(id), [cliente, id]);
+  // se ve en la fila de «Responsables y reparto». Y los miembros: para poner el
+  // nombre de los responsables que se eligen en esa fila.
+  const [carga, recargar] = useCarga(
+    async () => ({
+      casa: await cliente.houses.get(id),
+      miembros: await cliente.members.list(id),
+    }),
+    [cliente, id],
+  );
 
   const barra = <BarraConVolver titulo={t("gastos.nuevo.titulo")} atras={rutaGastos(id)} />;
   if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
   if (carga.estado === "error") {
     return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
   }
-  return <FormularioNuevoGasto id={id} casa={carga.datos} />;
+  return (
+    <FormularioNuevoGasto
+      id={id}
+      casa={carga.datos.casa}
+      miembros={carga.datos.miembros}
+    />
+  );
 }
 
 /** El formulario de «Nuevo gasto»: el mismo para los tres tipos de gasto. */
-function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
-  const { cliente } = useAbierta();
+function FormularioNuevoGasto(
+  { id, casa, miembros }: { id: string; casa: House; miembros: Member[] },
+) {
+  const { cliente, cuenta } = useAbierta();
   const { t, euros, error: textoDeError } = useT();
 
   const [tipo, setTipo] = useState<Category>("fixed");
@@ -86,9 +112,37 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // El reparto elegido en la pantalla de «Responsables y reparto» (si se ha
+  // elegido); si no, el de la casa para el tipo del gasto.
+  const [reparto, setReparto] = useState<RepartoElegido | null>(() => leeReparto());
 
   const esVariable = tipo === "variable";
   const esPuntual = tipo === "assigned";
+
+  /**
+   * El reparto por defecto de la casa para el tipo del gasto, guardado en el
+   * `localStorage`: la pantalla de «Responsables y reparto» lo lee para saber
+   * con qué valor empezar (el gasto todavía no existe).
+   *
+   * Si lo que hay guardado es el que se puso por defecto (nadie lo ha
+   * cambiado), se cambia con el tipo; si no, se respeta lo que se eligió.
+   *
+   * El estado se actualiza con lo guardado: así lo que se ve en la fila y lo
+   * que se manda al crear el gasto son lo mismo.
+   */
+  const tipoPrevio = useRef(tipo);
+  useEffect(() => {
+    const guardado = leeReparto();
+    if (guardado === null || guardado.split === repartoPorDefecto(casa, tipoPrevio.current)) {
+      const nuevo = {
+        split: repartoPorDefecto(casa, tipo),
+        responsibles: guardado?.responsibles ?? null,
+      };
+      guardaReparto(nuevo);
+      setReparto(nuevo);
+    }
+    tipoPrevio.current = tipo;
+  }, [casa, tipo]);
 
   // Los importes: lo que escribe la persona, en céntimos enteros.
   const importeCents = parseEuros(importe);
@@ -116,18 +170,18 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
   // margen); en los demás tipos, el del campo «Importe».
   const amountCents = esVariable ? previstoCents : importeCents;
 
-  // El reparto del gasto: el de la casa para su categoría (el puntual lo lleva
-  // siempre por porcentajes, lo pone el núcleo).
+  // El reparto del gasto: el que se ha elegido en su pantalla o, si no, el de
+  // la casa para su categoría (el puntual lo lleva siempre por porcentajes, lo
+  // pone el núcleo).
   const split: ExpenseSplit = esPuntual
     ? "shares"
-    : esVariable
-    ? casa.variableSplit
-    : casa.fixedSplit;
+    : reparto?.split ?? repartoPorDefecto(casa, tipo);
 
   // El detalle de la fila de «Responsables y reparto»: quién responde y cómo se
-  // reparte. Los responsables los elige la pantalla de UI2.8; hasta entonces el
-  // gasto es de todos.
-  const detalleReparto = `${t("gastos.nuevo.reparto.todos")} · ${t(`reparto.${split}.opcion`)}`;
+  // reparte.
+  const detalleReparto = `${
+    quienResponde(reparto, miembros, cuenta, t)
+  } · ${t(`reparto.${split}.opcion`)}`;
 
   /**
    * El importe de un campo del rango, tal y como se ve al dejar de escribir:
@@ -153,9 +207,16 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
       const estimados = esVariable && minCents !== null && maxCents !== null
         ? { estimateMinCents: minCents, estimateMaxCents: maxCents }
         : {};
-      // El reparto: solo si se ha elegido otro en la fila; si no, el de la casa
-      // (lo pone el núcleo).
-      const elegido = repartoElegido();
+      // Lo que se manda es lo que hay en el `localStorage` (lo mismo que se ve
+      // en la fila de «Responsables y reparto»): así el gasto se crea con el
+      // reparto que se ha elegido.
+      const elegido = leeReparto() ?? reparto;
+      const splitCreado: ExpenseSplit = esPuntual
+        ? "shares"
+        : elegido?.split ?? repartoPorDefecto(casa, tipo);
+      // Los responsables: los que se marcaron; si no se ha marcado a nadie, el
+      // gasto es de todos los que participan (lo pone el núcleo sin la lista).
+      const responsibles = elegido?.responsibles ?? null;
       await cliente.expenses.create(id, {
         category: tipo,
         name: nombre.trim(),
@@ -166,8 +227,13 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
         // «¿Cuándo?».
         startPeriod: esPuntual ? cuando.trim() : desde.trim(),
         ...estimados,
-        ...(elegido !== undefined ? { split: elegido } : {}),
+        split: splitCreado,
+        // Los puntuales llevan su propio reparto: el núcleo no les admite
+        // responsables.
+        ...(esPuntual || responsibles === null ? {} : { responsibles }),
       });
+      // El gasto ya está creado con su reparto: la clave ya no hace falta.
+      borraReparto();
       volver(rutaGastos(id));
     } catch (e) {
       setError(textoDeError(e));
@@ -272,7 +338,7 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
         />
       )}
 
-      <Fila titulo={t("gastos.nuevo.reparto")} detalle={detalleReparto} />
+      <Fila titulo={t("gastos.nuevo.reparto")} detalle={detalleReparto} a={rutaReparto(id)} />
 
       {esPuntual && (
         <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("gastos.nuevo.unaVez")}</p>
@@ -282,13 +348,27 @@ function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
 }
 
 /**
- * La pantalla de «Responsables y reparto».
- *
- * La hace UI2.8: aquí solo se deja preparada (con esta firma) para que UI2.8 la
- * rellene. Mientras tanto no se enruta y, si se llama, falla.
+ * Quién responde del gasto: los que se marcaron en la pantalla de
+ * «Responsables y reparto», o todos los que participan (si el interruptor de
+ * esa pantalla está encendido).
  */
-export function RepartoDelGasto({ id }: { id: string }): never {
-  // El id de la casa lo usará UI2.8; de momento no hace falta aquí.
-  void id;
-  throw new Error("la pantalla de reparto es de UI2.8");
+function quienResponde(
+  reparto: RepartoElegido | null,
+  miembros: Member[],
+  cuenta: { person: { personId: string }; name: string },
+  t: ReturnType<typeof useT>["t"],
+): string {
+  const ids = reparto?.responsibles ?? null;
+  if (ids === null || ids.length === 0) return t("gastos.nuevo.reparto.todos");
+  const nombres = ids
+    .map((id) => {
+      const miembro = miembros.find((m) => m.userId === id);
+      if (miembro === undefined) return null;
+      if (miembro.name) return miembro.name;
+      // En local, la casa aún no guarda el nombre de quien la crea: el mío lo sé yo.
+      return miembro.userId === cuenta.person.personId ? cuenta.name : null;
+    })
+    .filter((nombre): nombre is string => nombre !== null);
+  return nombres.length === 0 ? t("gastos.nuevo.reparto.todos") : nombres.join(", ");
 }
+

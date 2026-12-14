@@ -1,11 +1,11 @@
 ---
 id: UI2.8
 titulo: Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.2 UI2.3 UI2.7
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/responsables.tsx && grep -qF 'export function RepartoDelGasto' app/src/pantallas/responsables.tsx && grep -qF 'export function GastoPorAceptar' app/src/pantallas/responsables.tsx && grep -qF 'export function TeTocaAceptar' app/src/pantallas/responsables.tsx && grep -qF 'responsables.explicacion' app/src/i18n/es.ts && grep -qF 'responsables.aceptar' app/src/i18n/es.ts && grep -q 'se eligen los responsables de un gasto' app/e2e/gastos.spec.ts
 ---
