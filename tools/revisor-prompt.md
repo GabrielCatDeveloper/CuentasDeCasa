@@ -161,3 +161,11 @@ que nada se pinte con un color a mano en vez de `tok(...)`. Puedes mirar el docu
 (sin `-o`: solo lee). Las miniaturas de `design/vistas/` y `design/FLUJO.md` tienen que estar
 regeneradas en el diff, y `design/flujos.json` no lo puede tocar Flash. Las reglas de
 `design/README.md` son del proyecto y no se negocian.
+
+**No regeneres nada** (cuidar la cuota de M4, decisión del principal, 14/12/2026):
+- **No ejecutes** `make diseno`, `make diseno-lint` ni `make diseno-vistas`, ni nada que escriba en
+  `design/`. El criterio ya los pasó antes de llegarte, y lo que generes se tira.
+- Para ver cómo quedó, **mira las PNG que ya están** en `design/vistas/pantallas/`. Mira solo las de
+  las pantallas que cambian en el diff: **como mucho 6**, las más representativas.
+- Para comprobar la estructura, usa `openpencil find` y `openpencil eval design/ui.fig --stdin`
+  (solo leen). Usa una consulta que conteste varias cosas a la vez, en vez de muchas sueltas.

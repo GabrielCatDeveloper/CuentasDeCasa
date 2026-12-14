@@ -14,6 +14,9 @@ antes de entregar, haz su pasada mirando las imágenes.
 - `design/build/*.js` son scripts con la API de plugins de Figma. `build/build.sh` concatena los
   `[0-9][0-9]-*.js` en orden (`00-lib.js`, `10-tokens.js`, `20-componentes.js`, `30-ventanas.js`,
   `4x-*.js`, `99-main.js`) y los corre con `openpencil eval` sobre `design/ui.fig`.
+- **Cuida la cuota**: haz todos los cambios de un paso y genera **una vez**, no tras cada
+  edición. Las vistas (`make diseno-vistas`) se generan **al final**, y las PNG se miran solo de
+  las pantallas que tocas.
 - `make diseno` lo genera **entero** cada vez; `make diseno-lint` exige 0 errores y 0 avisos y
   corre `build/estructura.js`. No toques `build.sh`, `lint.sh`, `estructura.js`, `vistas.py` ni
   `flujos.json`.
