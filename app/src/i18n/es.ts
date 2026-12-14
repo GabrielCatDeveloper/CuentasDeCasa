@@ -71,6 +71,10 @@ export const es = {
   "casa.reparto": "Reparto de los gastos nuevos",
   "casa.reparto.detalle": "Fijos {fijos} · Variables {variables}",
 
+  "teHanAnadido.titulo": "Mis casas",
+  "teHanAnadido.aviso": "{nombre} te ha añadido a «{casa}».",
+  "teHanAnadido.aviso.sinAdmin": "Te han añadido a «{casa}».",
+
   "gastos.titulo": "Gastos",
   "gastos.filtro": "Tipo de gasto",
   "gastos.filtro.todos": "Todos",

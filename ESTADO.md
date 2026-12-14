@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 12:05_
+_Actualizado: 14/12/26, 12:20_
 
-**Tareas:** 206 de 217 hechas (95 %).
-**Ahora:** UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa (en_curso, paso ejecutar).
+**Tareas:** 207 de 217 hechas (95 %).
+**Ahora:** UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 12:05_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
 - UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
@@ -35,6 +34,7 @@ _Actualizado: 14/12/26, 12:05_
 
 ### Últimos commits
 
+- `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
 - `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
 - `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
@@ -42,7 +42,6 @@ _Actualizado: 14/12/26, 12:05_
 - `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
 - `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
-- `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
 
 <!-- estado:fin -->
 
@@ -56,6 +55,9 @@ _Actualizado: 14/12/26, 12:05_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.16 (14/12/26): la pantalla «Te han añadido» en `app/src/pantallas/te-han-anadido.tsx` (nuevo): el aviso (`Aviso` de tipo `info`, que se anuncia) con el nombre de la casa y el de su admin, la fila de esa casa (avatar, número de personas y el distintivo «Miembro») que lleva a `/casa/<id>`, el botón de cambiar de casa en la barra y los cuatro estados; la ruta `/te-han-anadido/:id` en `app/src/App.tsx`, las tres claves `teHanAnadido.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el aviso de que te han anadido» en `app/e2e/mes.spec.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (36 pruebas) · dudas: en local la casa no guarda el nombre de quien la crea (la persona no lo firma en la casa: `createLocalClient` no recibe `accountName`), así que el nombre del admin llega vacío y el aviso dice «Sin nombre te ha añadido a «…».»; el brief no da texto para el estado vacío y se ha reutilizado el de «Sin casas» (la casa sin nombre); y la app todavía no salta sola a esta pantalla (eso es UI4)
 
 - UI2.15 (14/12/26): el plan de pagos de una persona en `app/src/pantallas/plan-pagos.tsx` (nuevo): el formulario de los plazos (el primero lleva todo lo que hay que poner y la fecha de hoy, «Añadir un plazo» añade uno a cero, los dos campos en una fila y el «Guardar» deshabilitado mientras no sumen), el plan que ya hay con sus plazos y el «Quitar el plan», la fila «Plan de pagos» en la ficha del miembro (solo los admins) y los plazos de quien mira en la tarjeta de «Casa»; las 12 claves `plan.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el plan de pagos de una persona» en `app/e2e/mes.spec.ts`
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (30 pruebas) · dudas: el núcleo exige que las fechas de los plazos vayan en orden estricto y que el primero no esté en el pasado, así que el plazo que añade el botón (con la fecha de hoy, como pide el brief) hay que fecharlo a mano antes de guardar; y si la persona no tiene nada que poner (`dueCents` 0) la pantalla no se pinta (solo la barra con el título), porque no hay texto para ese estado

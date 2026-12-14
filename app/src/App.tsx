@@ -27,6 +27,7 @@ import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
+import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 
@@ -73,6 +74,9 @@ function Dentro() {
   if (ruta === "/pagos") return <EsteMes />;
 
   let p;
+  // El aviso de que te han añadido a una casa: la casa en la que te han
+  // añadido (su nombre y el de quien la creó).
+  if ((p = encaja("/te-han-anadido/:id", ruta))) return <TeHanAnadido id={p.id} />;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
   if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
   // Las rutas del gasto nuevo van antes que las del gasto: «nuevo» y el id de

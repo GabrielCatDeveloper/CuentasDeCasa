@@ -1,7 +1,7 @@
 ---
 id: UI2.16
 titulo: «Te han añadido»: el aviso de la casa en la que te han añadido
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3

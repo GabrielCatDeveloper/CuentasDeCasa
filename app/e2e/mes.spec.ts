@@ -391,3 +391,43 @@ test("el plan de pagos de una persona", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.16: el aviso de «Te han añadido» (la casa en la que te
+// han añadido y el de quien la creó).
+
+test("el aviso de que te han anadido", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // La pantalla del aviso: se entra por su ruta.
+  await page.goto(`/#/te-han-anadido/${id}`);
+  await expect(page).toHaveURL(new RegExp(`/#/te-han-anadido/${id}$`));
+
+  // El aviso: el nombre de la casa y el de su admin (quien la creó). En local
+  // el núcleo no sabe el nombre de quien crea la casa (la persona no lo firma
+  // en la casa), así que el del admin llega vacío y sale «Sin nombre».
+  const aviso = t["teHanAnadido.aviso"]
+    .replace("{nombre}", t["comun.sinNombre"])
+    .replace("{casa}", "Piso de la playa");
+  await expect(page.getByText(aviso)).toBeVisible();
+  // La casa tiene admin (quien la creó): el aviso no es el de «sin admin».
+  await expect(
+    page.getByText(t["teHanAnadido.aviso.sinAdmin"].replace("{casa}", "Piso de la playa")),
+  ).toHaveCount(0);
+
+  // La fila de la casa: su nombre, cuántas personas son y el distintivo de rol.
+  const fila = page.getByRole("link", { name: /Piso de la playa/ });
+  await expect(fila).toBeVisible();
+  await expect(fila.getByText(t["casas.personas.one"].replace("{n}", "1"))).toBeVisible();
+  await expect(fila.getByText(t["rol.member"], { exact: true })).toBeVisible();
+  await revisar(page, "Te han añadido");
+
+  // Se pulsa la fila: se llega a la casa.
+  await fila.click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}$`));
+
+  sinErrores(errores);
+});
