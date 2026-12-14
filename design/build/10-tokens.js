@@ -31,6 +31,9 @@ const TOK = {
     'danger/soft': '#FBE5E5',
     'focus/ring-inner': '#FFFFFF',
     'focus/ring-outer': '#0F766E',
+    /* El velo de los diálogos: negro con su propia transparencia, más
+     * oscuro en modo oscuro. Va el último para que salga el último. */
+    'overlay/scrim': '#0000007A',
   },
   dark: {
     'bg/base': '#0E1211',
@@ -54,6 +57,7 @@ const TOK = {
     'danger/soft': '#3B1717',
     'focus/ring-inner': '#0E1211',
     'focus/ring-outer': '#2DD4BF',
+    'overlay/scrim': '#000000A3',
   },
 };
 
@@ -136,8 +140,13 @@ function buildVariables() {
 
   Object.keys(TOK.light).forEach((name) => {
     const v = figma.variables.createVariable(name, colorColl, 'COLOR');
-    v.setValueForMode(MODO_CLARO, hexToRgb(TOK.light[name]));
-    v.setValueForMode(MODO_OSCURO, hexToRgb(TOK.dark[name]));
+    /* El valor de la variable lleva el alfa del modo cuando el token lo
+     * tiene (el velo): así puede ser más oscuro en modo oscuro. Los demás
+     * tokens son opacos y guardan el valor de siempre, sin alfa. */
+    const claro = hexToRgb(TOK.light[name]);
+    const oscuro = hexToRgb(TOK.dark[name]);
+    v.setValueForMode(MODO_CLARO, claro.a === 1 ? { r: claro.r, g: claro.g, b: claro.b } : claro);
+    v.setValueForMode(MODO_OSCURO, oscuro.a === 1 ? { r: oscuro.r, g: oscuro.g, b: oscuro.b } : oscuro);
     v.scopes = ['ALL_SCOPES'];
     v.description = 'Color semántico — ' + name;
     VARS[name] = v.id;
@@ -197,7 +206,12 @@ function tok(name) {
   const id = VARS[name];
   const hex = TOK.light[name];
   if (!id || !hex) throw new Error('token desconocido: ' + name);
-  const p = { type: 'SOLID', color: hexToRgb(hex) };
+  const { r, g, b, a } = hexToRgb(hex);
+  const p = { type: 'SOLID', color: { r, g, b } };
+  /* La transparencia del token va en la opacidad de la pintura, no en el
+   * nodo: la variable ligada ya lleva el alfa de cada modo, así que el velo
+   * cambia de opacidad solo al cambiar de modo. */
+  if (a !== 1) p.opacity = a;
   p.boundVariables = { color: { type: 'VARIABLE_ALIAS', id } };
   return p;
 }

@@ -8,11 +8,16 @@
 function hexToRgb(hex) {
   const h = hex.replace('#', '').trim();
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-  const n = parseInt(full, 16);
+  /* En un hex de 8 dígitos (RRGGBBAA) los dos últimos son el alfa: hay tokens
+   * que llevan su propia transparencia, y distinta en cada modo. Con 6
+   * dígitos el color es opaco (a = 1), como hasta ahora. */
+  const n = parseInt(full.slice(0, 6), 16);
+  const a = full.length === 8 ? parseInt(full.slice(6, 8), 16) / 255 : 1;
   return {
     r: ((n >> 16) & 255) / 255,
     g: ((n >> 8) & 255) / 255,
     b: (n & 255) / 255,
+    a,
   };
 }
 

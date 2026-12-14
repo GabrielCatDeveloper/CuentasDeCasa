@@ -269,6 +269,65 @@ function lapizEn(padre, tamano, color, nombreCapa) {
   return marco;
 }
 
+/**
+ * El icono del bote: una jarra con su tapa y su asa.
+ *
+ * Se dibuja aquí y no en la librería porque no hay ningún icono del bote:
+ * así sale con el mismo trazo y a la medida que se pida, sin escalar después.
+ *
+ * @param {object} padre      dónde va el icono
+ * @param {number} tamano     lado del marco del icono
+ * @param {object} color      pintura del trazo
+ * @param {string} nombreCapa nombre de la capa del icono
+ */
+function boteEn(padre, tamano, color, nombreCapa) {
+  const marco = frame(padre, {
+    name: nombreCapa,
+    width: tamano,
+    height: tamano,
+    layoutMode: 'NONE',
+    fills: [],
+  });
+  /* Las medidas son de la caja de 24 × 24, como en los demás iconos. */
+  const k = tamano / 24;
+  /* El cuerpo, la tapa y el asa son huecos: solo llevan el trazo, para que
+   * el bote se lea como un contorno y no como una mancha. */
+  rect(marco, {
+    name: 'Trazo · Cuerpo',
+    x: 5 * k,
+    y: 7 * k,
+    width: 14 * k,
+    height: 15 * k,
+    cornerRadius: 3 * k,
+    fills: [],
+    strokes: [color],
+    strokeWeight: 2 * k,
+  });
+  rect(marco, {
+    name: 'Trazo · Tapa',
+    x: 4 * k,
+    y: 4 * k,
+    width: 16 * k,
+    height: 3 * k,
+    cornerRadius: 1.5 * k,
+    fills: [],
+    strokes: [color],
+    strokeWeight: 2 * k,
+  });
+  rect(marco, {
+    name: 'Trazo · Asa',
+    x: 16 * k,
+    y: 10 * k,
+    width: 4 * k,
+    height: 6 * k,
+    cornerRadius: 2 * k,
+    fills: [],
+    strokes: [color],
+    strokeWeight: 2 * k,
+  });
+  return marco;
+}
+
 /** El anillo de foco, pero fuera del flujo: el foco no empuja el botón. */
 function conFoco(c) {
   const anillo = focusRing(c);
@@ -284,6 +343,9 @@ const TIPOS_BOTON = {
   Primario: { fondo: 'accent', texto: 'text/on-accent' },
   Secundario: { fondo: 'bg/surface', texto: 'text/primary', borde: 'border/strong' },
   Peligro: { fondo: 'danger', texto: 'text/on-accent' },
+  /* El peligro secundario avisa sin tapar: el fondo va vacío y el aviso lo
+   * dan el borde y el texto, para que no parezca el botón principal. */
+  'Peligro secundario': { fondo: null, texto: 'danger', borde: 'danger' },
   Fantasma: { fondo: null, texto: 'accent' },
 };
 
@@ -312,6 +374,10 @@ function crearBoton(tipo, estado) {
   } else if (tipo === 'Fantasma') {
     c.fills = [];
     c.strokes = [];
+  } else if (tipo === 'Peligro secundario') {
+    c.fills = [];
+    c.strokes = [tok(t.borde)];
+    c.strokeWeight = 1;
   } else {
     c.fills = [tok(t.fondo)];
     c.strokes = [];
@@ -359,13 +425,13 @@ function crearBoton(tipo, estado) {
  * Es un conjunto aparte y no un eje de tamaño del «Botón»: añadir un eje
  * obligaría a tocar todas las pantallas que ya usan el botón, y `variante()`
  * devuelve la primera variante que encaja, así que el aspecto de los botones
- * de antes podría cambiar. Aquí solo hacen falta los dos tipos de D9.
+ * de antes podría cambiar.
  *
  * Lo único que cambia respecto al «Botón» es que es más estrecho: texto de
  * 14 px, relleno lateral de 12 px y radio de 6 px. El alto sigue siendo 44 px
  * porque el área pulsable no baja (cdc-accesibilidad).
  *
- * @param {string} tipo  Primario o Peligro
+ * @param {string} tipo  Primario, Peligro o Peligro secundario
  */
 function crearBotonPequeno(tipo) {
   const c = comp('Tipo=' + tipo, false, null, ALTO_BOTON);
@@ -376,15 +442,25 @@ function crearBotonPequeno(tipo) {
   c.paddingBottom = 0;
   c.primaryAxisAlignItems = 'CENTER';
   c.cornerRadius = RADIO_SM;
-  c.fills = [tok(tipo === 'Peligro' ? 'danger' : 'accent')];
-  c.strokes = [];
+
+  /* El peligro secundario, como en el «Botón»: sin fondo, con el borde y el
+   * texto en danger. Los otros dos llevan su fondo y el texto encima. */
+  const secundario = tipo === 'Peligro secundario';
+  if (secundario) {
+    c.fills = [];
+    c.strokes = [tok('danger')];
+    c.strokeWeight = 1;
+  } else {
+    c.fills = [tok(tipo === 'Peligro' ? 'danger' : 'accent')];
+    c.strokes = [];
+  }
 
   texto(c, {
     name: 'Texto · Botón',
     characters: 'Botón',
     size: 14,
     weight: 'Medium',
-    fills: [tok('text/on-accent')],
+    fills: [tok(secundario ? 'danger' : 'text/on-accent')],
   }, 'Etiqueta');
 
   return c;
@@ -1558,6 +1634,65 @@ function crearSelectorOpciones(cantidad, estado) {
   return c;
 }
 
+/* ---------- Control segmentado ---------- */
+
+/**
+ * El control segmentado: una fila de 2 a 4 opciones de igual ancho, con una
+ * elegida.
+ *
+ * Es un control plano, no un desplegable: no lleva flecha ni el texto de la
+ * opción de arriba, y las opciones se ven todas a la vez. Los segmentos se
+ * reparten el ancho del formulario exactamente, así que el texto de cada uno
+ * se queda en una línea y es el segmento el que se estira.
+ *
+ * El marco es la raíz de la variante: se llama «Opciones=N» y lleva dentro
+ * un segmento por opción.
+ *
+ * @param {number} opciones  cuántas opciones tiene (2, 3 o 4)
+ */
+function crearControlSegmentado(opciones) {
+  const c = comp('Opciones=' + opciones, false, ANCHO_FORMULARIO, ALTO_BOTON);
+  c.itemSpacing = 0;
+  c.cornerRadius = RADIO_SM;
+  c.fills = [tok('bg/inset')];
+  c.strokes = [tok('border/subtle')];
+  c.strokeWeight = 1;
+
+  const textos = ['Uno', 'Dos', 'Tres', 'Cuatro'].slice(0, opciones);
+  /* En la de tres opciones la elegida no es la primera: así se ve que puede
+   * ser cualquiera. */
+  const elegida = opciones === 3 ? 1 : 0;
+
+  textos.forEach((nombre, i) => {
+    const esElegida = i === elegida;
+    const segmento = frame(c, {
+      name: 'Opción · ' + nombre,
+      layoutMode: 'HORIZONTAL',
+      height: ALTO_BOTON,
+      cornerRadius: RADIO_SM,
+      /* Los no elegidos llevan el mismo fondo que el marco: se leen como
+       * huecos, y el elegido como la pieza que sobresale. */
+      fills: [tok(esElegida ? 'bg/raised' : 'bg/inset')],
+      primaryAxisAlignItems: 'CENTER',
+      counterAxisAlignItems: 'CENTER',
+    });
+    /* El mismo ancho para todas: el que les toque al repartirse el marco. */
+    segmento.layoutSizingHorizontal = 'FILL';
+
+    /* Sin ancho fijo: el texto se queda en una línea, y la medida y el peso
+     * salen del estilo de texto, no de un número a mano. */
+    const etiqueta = texto(segmento, {
+      name: 'Texto · ' + nombre,
+      characters: nombre,
+      fills: [tok(esElegida ? 'text/primary' : 'text/secondary')],
+      align: 'CENTER',
+    }, esElegida ? 'Cuerpo/Fuerte' : 'Pequeño');
+    etiqueta.layoutSizingHorizontal = 'FILL';
+  });
+
+  return c;
+}
+
 /* ---------- Tarjeta ---------- */
 
 /* La tarjeta puede llevar delante el ✓ de pagado: un estado no puede
@@ -2139,7 +2274,7 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Botón pequeño', 'Tipo');
     const variantes = [];
-    ['Primario', 'Peligro'].forEach((tipo) => {
+    ['Primario', 'Peligro', 'Peligro secundario'].forEach((tipo) => {
       const v = crearBotonPequeno(tipo);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 160);
@@ -2427,6 +2562,21 @@ function buildComponents(page) {
       });
     });
     conjunto('Selector de opciones', variantes, bloque, 2);
+  }
+
+  /* ---- Control segmentado ---- */
+  {
+    const { bloque, muestras } = bloqueComponente(lienzo, 'Control segmentado', 'Opciones');
+    const variantes = [];
+    [2, 3, 4].forEach((opciones) => {
+      const v = crearControlSegmentado(opciones);
+      variantes.push(v);
+      const celda = celdaVariante(muestras, v.name, 380);
+      const instancia = v.createInstance();
+      instancia.name = v.name;
+      celda.appendChild(instancia);
+    });
+    conjunto('Control segmentado', variantes, bloque, 3);
   }
 
   /* ---- Tarjeta ---- */

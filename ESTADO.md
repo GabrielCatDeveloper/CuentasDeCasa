@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 12:44_
+_Actualizado: 14/12/26, 16:10_
 
-**Tareas:** 208 de 217 hechas (96 %).
-**Ahora:** UI2.17 — El README de la app al día: qué pantallas hay y qué falta (en_curso, paso ejecutar).
+**Tareas:** 210 de 225 hechas (93 %).
+**Ahora:** D13.1 — Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,13 @@ _Actualizado: 14/12/26, 12:44_
 
 ### Cola
 
-- D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
+- D13.2 — Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas _(depende de D13.1)_
+- D13.3 — Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto _(depende de D13.1 D13.2)_
+- D13.4 — Prototipo: el control segmentado en las casas, las deudas y los pagos _(depende de D13.1 D13.2 D13.3)_
+- D13.5 — Prototipo: el botón del formulario dice lo que hace _(depende de D13.1 D13.2 D13.3 D13.4)_
+- D13.6 — Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás _(depende de D13.1 D13.2 D13.3 D13.4 D13.5)_
+- D13.7 — Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6)_
+- D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6 D13.7)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
@@ -33,14 +39,14 @@ _Actualizado: 14/12/26, 12:44_
 
 ### Últimos commits
 
+- `9376344` plan(D13): Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa)
+- `7666159` feat(UI2.17): El README de la app al día: qué pantallas hay y qué falta
 - `2f06fa5` feat(UI2.16): «Te han añadido»: el aviso de la casa en la que te han añadido
 - `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
 - `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
 - `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
 - `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
-- `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
-- `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
 
 <!-- estado:fin -->
 
@@ -54,6 +60,9 @@ _Actualizado: 14/12/26, 12:44_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.1 (14/12/26): el token `overlay/scrim` (negro al 48 % en claro y al 64 % en oscuro, con el alfa en la variable), la variante `Tipo=Peligro secundario` del «Botón» (los cuatro estados) y del «Botón pequeño», el conjunto «Control segmentado» (`Opciones=2|3|4`, con segmentos `Opción · …` del mismo ancho y 44 px de alto) y `boteEn`; ninguna pantalla tocada
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: el marco del control segmentado es la raíz de la variante (`Opciones=N`), porque el criterio exige que los segmentos sean sus hijos directos y no cabe además una capa «Marco · Control segmentado»; y al poner `layoutSizingHorizontal = 'FILL'` al texto, OpenPencil le cambia `textAutoResize` a `HEIGHT` (el código no lo pone: los textos salen en una línea porque caben)
 
 - UI2.17 (14/12/26): el README de la app al día en `app/README.md`: el apartado nuevo «Las pantallas que hay» (la tabla de los recorridos 1–6, 7, 8, 9, 10, 10b, 18, 19 y el de los porcentajes, ajustada a lo que hay en `app/src/pantallas/` y en las rutas de `app/src/App.tsx`), el apartado «Los porcentajes» (lo pone un admin de la casa, cada gasto puede cambiar el reparto, el equitativo mientras nadie los cambie, la lógica pura en `app/src/reparto/` y el «Cada uno ve solo lo suyo»), el de accesibilidad con los tres recorridos nuevos (`app/e2e/gastos.spec.ts`, `app/e2e/mes.spec.ts` y `app/e2e/porcentajes.spec.ts`) y el de «Lo que falta» reescrito (lo que queda es de UI3 y UI4)
   · `make check`, `make app-check` y el criterio del brief en verde · dudas: en la tabla no están «cambiar la contraseña» ni «entrar con el archivo» (son de UI4, no hay pantalla) ni «marcar como pagado» (en la app es la misma pantalla que «¿De dónde ha salido el dinero?», como dice el comentario de `app/src/App.tsx`); «Legal» sí está, aunque no es una pantalla del prototipo; los dos apuntes viejos de «Lo que falta» (el nombre del miembro que crea la casa y la edad del registro) se han quitado porque el brief no los lista, y los dos siguen faltando: el nombre no se guarda en la casa (el cliente local se abre sin `accountName`, así que nadie firma un `member_profile`) y el registro de la app sigue pidiendo la edad, que el prototipo no tiene; en «Lo legal» se ha corregido «14 años» por «18 años (o 16 si estás emancipado o emancipada)», que es lo que dice el código (`MAYORIA_DE_EDAD`) y el texto de la app
