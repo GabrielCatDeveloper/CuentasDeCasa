@@ -46,7 +46,8 @@ hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt 
 
 - **Siempre**: `cdc-ejecutar`.
 - Núcleo (`core/`): `cdc-nucleo` y `cdc-nucleo-tests`.
-- Prototipo (`design/`): `cdc-prototipo`, `cdc-ux` y `cdc-accesibilidad`.
+- Prototipo (`design/`): `cdc-prototipo`, `cdc-ux` y `cdc-accesibilidad`. Para el oficio visual,
+  las `taste-*` que toquen (ver `cdc-prototipo`): no las cargues todas.
 - Frontend: `cdc-frontend`, `cdc-ux`, `cdc-accesibilidad` y `cdc-seguridad`.
 - Importes, repartos, cargos, pagos o saldos: `cdc-dinero`.
 - Cualquier texto visible: `cdc-textos`.

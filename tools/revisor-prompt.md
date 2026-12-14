@@ -160,7 +160,10 @@ que nada se pinte con un color a mano en vez de `tok(...)`. Puedes mirar el docu
 `openpencil tree design/ui.fig`, `openpencil find` y `openpencil eval design/ui.fig --stdin`
 (sin `-o`: solo lee). Las miniaturas de `design/vistas/` y `design/FLUJO.md` tienen que estar
 regeneradas en el diff, y `design/flujos.json` no lo puede tocar Flash. Las reglas de
-`design/README.md` son del proyecto y no se negocian.
+`design/README.md` son del proyecto y no se negocian. Para juzgar lo visual de las PNG, usa
+`taste-visual-audit`: observaciones concretas, sin «limpio» ni «moderno». Si hace falta, también
+`taste-hierarchy-principles` y `taste-spatial-rhythm`. Lo que sea gusto y no un fallo va como nota,
+no como `CORRECCIONES`.
 
 **No regeneres nada** (cuidar la cuota de M4, decisión del principal, 14/12/2026):
 - **No ejecutes** `make diseno`, `make diseno-lint` ni `make diseno-vistas`, ni nada que escriba en

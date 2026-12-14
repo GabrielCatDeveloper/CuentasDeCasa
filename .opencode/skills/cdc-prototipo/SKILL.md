@@ -6,8 +6,19 @@ description: Cómo se hace el prototipo de la WebApp de CuentasDeCasa en OpenPen
 # El prototipo en OpenPencil
 
 Lee `design/README.md` (manda sobre esto) y `design/DECISIONES.md`. La UX de cada pantalla (qué
-se ve primero, una acción principal, los cuatro estados, confirmar y deshacer) está en `cdc-ux`:
-antes de entregar, haz su pasada mirando las imágenes.
+se ve primero, una acción principal, los cuatro estados, confirmar y deshacer) está en `cdc-ux`.
+
+**El oficio visual** está en las `taste-*`. Carga solo las que toquen:
+- al componer o cambiar una pantalla: `taste-hierarchy-principles` y `taste-spatial-rhythm`;
+- al tocar los tokens de color o de texto: `taste-color-systems` o `taste-type-systems`;
+- al acabar, para pulir componentes y estados: `taste-craft-signals`;
+- antes de entregar, mirando las PNG de lo que cambias: `taste-visual-audit`. Sus observaciones van al
+  Informe.
+
+Si chocan con `design/README.md`, `cdc-ux` o los tokens del proyecto, **mandan los del proyecto**.
+Las `taste-*` dan criterio, no un estilo nuevo.
+
+Antes de entregar, haz la pasada de `cdc-ux` mirando las imágenes.
 
 ## Cómo se genera
 
