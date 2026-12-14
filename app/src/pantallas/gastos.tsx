@@ -1,0 +1,198 @@
+// La pestaña «Gastos»: los gastos de la casa, con el filtro por tipo, y el
+// estado vacío (el de «Mis casas», cuando todavía no hay casa).
+import type { Category, Expense } from "@core";
+import { type ReactNode, useState } from "react";
+import { useCarga } from "../carga.ts";
+import { useT } from "../i18n/index.tsx";
+import { useAbierta } from "../sesion.tsx";
+import {
+  BarraPrincipal,
+  BotonEnlace,
+  BotonFlotante,
+  FilaGasto,
+  SelectorOpciones,
+  Ventana,
+} from "../ui/componentes.tsx";
+import { IconoMas, IconoPendiente } from "../ui/iconos.tsx";
+import { casaActual } from "./casas.tsx";
+import { Cargando, ErrorDeCarga } from "./estados.tsx";
+
+/** La pantalla de «Gastos»: la lista de los gastos de la casa, con su filtro. */
+export function Gastos({ id }: { id?: string }) {
+  const { cliente } = useAbierta();
+  const { t, euros } = useT();
+  // La casa de la que se ven los gastos: la que se pasa o, si no, la que está
+  // abierta. Sin `id` se mira en cada render, así la pantalla se entera si la
+  // casa abierta cambia.
+  const casaId = id ?? casaActual();
+  const [filtro, setFiltro] = useState("todos");
+  const [carga, recargar] = useCarga(async () => {
+    // Sin casa no hay nada que pedirle al núcleo.
+    if (casaId === null) return null;
+    return await cliente.expenses.list(casaId);
+  }, [cliente, casaId]);
+
+  const barra = <BarraPrincipal titulo={t("pestanas.gastos")} />;
+
+  // Sin casa: el estado vacío de «Mis casas».
+  if (casaId === null) {
+    return (
+      <Ventana barra={barra} centrado>
+        <div className="vacio">
+          <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
+          <p className="t-cuerpo t-secundario">{t("casas.vacio.texto")}</p>
+          <BotonEnlace a="/crear-casa" ancho>{t("casas.crear")}</BotonEnlace>
+        </div>
+      </Ventana>
+    );
+  }
+  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "error") {
+    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+  }
+
+  const gastos = carga.datos ?? [];
+  // La casa todavía no tiene gastos: el estado vacío.
+  if (gastos.length === 0) return <SinGastos id={casaId} />;
+
+  // El filtro es de la vista: «Todos» no es una categoría, así que el núcleo
+  // no puede filtrar por él.
+  const categoria = categoriaDelFiltro(filtro);
+  const visibles = gastos.filter((gasto) => categoria === null || gasto.category === categoria);
+  const nuevo = urlDeNuevoGasto(casaId);
+
+  return (
+    <Ventana
+      barra={barra}
+      flotante={
+        nuevo !== null
+          ? (
+            <BotonFlotante a={nuevo} etiqueta={t("gastos.nuevo")}>
+              <IconoMas />
+            </BotonFlotante>
+          )
+          : null
+      }
+    >
+      <FiltroTipo valor={filtro} onCambio={setFiltro} />
+      <ul className="lista">
+        {visibles.map((gasto) => (
+          <li key={gasto.id}>
+            <FilaGasto
+              titulo={gasto.name}
+              detalle={detalleDelGasto(gasto, t, euros)}
+              importe={euros(gasto.amountCents)}
+              estado={estadoDelGasto(gasto, t)}
+            />
+          </li>
+        ))}
+      </ul>
+      {nuevo !== null && <BotonEnlace a={nuevo} ancho>{t("gastos.nuevo")}</BotonEnlace>}
+    </Ventana>
+  );
+}
+
+/**
+ * El estado vacío: la casa todavía no tiene ningún gasto.
+ *
+ * El filtro sale también aquí, encima del estado vacío: es el mismo control
+ * de la pantalla y así se ve de qué tipos se puede filtrar.
+ */
+export function SinGastos({ id }: { id?: string }) {
+  const { t } = useT();
+  const [filtro, setFiltro] = useState("todos");
+  const casaId = id ?? casaActual();
+  const nuevo = casaId === null ? null : urlDeNuevoGasto(casaId);
+  return (
+    <Ventana barra={<BarraPrincipal titulo={t("pestanas.gastos")} />} centrado>
+      <FiltroTipo valor={filtro} onCambio={setFiltro} />
+      <div className="vacio">
+        <h2 className="t-titulo-seccion">{t("gastos.vacio.titulo")}</h2>
+        <p className="t-cuerpo t-secundario">{t("gastos.vacio.texto")}</p>
+        {nuevo !== null && <BotonEnlace a={nuevo} ancho>{t("gastos.nuevo")}</BotonEnlace>}
+      </div>
+    </Ventana>
+  );
+}
+
+/** El filtro por tipo: el desplegable con los cuatro tipos de gasto. */
+function FiltroTipo({ valor, onCambio }: { valor: string; onCambio: (valor: string) => void }) {
+  const { t } = useT();
+  const opciones = [
+    { valor: "todos", texto: t("gastos.filtro.todos") },
+    { valor: "fixed", texto: t("gastos.filtro.fijos") },
+    { valor: "variable", texto: t("gastos.filtro.variables") },
+    { valor: "assigned", texto: t("gastos.filtro.puntuales") },
+  ];
+  const texto = opciones.find((o) => o.valor === valor)?.texto ?? t("gastos.filtro.todos");
+  return (
+    <SelectorOpciones
+      etiqueta={t("gastos.filtro")}
+      valor={texto}
+      opciones={opciones}
+      onCambio={onCambio}
+    />
+  );
+}
+
+/**
+ * La categoría que filtra la lista (o `null` si el filtro es «Todos»).
+ *
+ * «Todos» no es una categoría: por eso el filtro es de la vista y no del
+ * núcleo.
+ */
+function categoriaDelFiltro(filtro: string): Category | null {
+  if (filtro === "fixed" || filtro === "variable" || filtro === "assigned") return filtro;
+  return null;
+}
+
+/**
+ * El detalle de la fila: cada cuánto se paga el gasto y, si lo tiene, su
+ * margen (solo los variables pueden tener uno).
+ */
+function detalleDelGasto(
+  gasto: Expense,
+  t: ReturnType<typeof useT>["t"],
+  euros: ReturnType<typeof useT>["euros"],
+): string {
+  const frecuencia = t(`gastos.frecuencia.${gasto.frequency}`);
+  if (gasto.category !== "variable") return frecuencia;
+  if (gasto.estimateMinCents === null || gasto.estimateMaxCents === null) return frecuencia;
+  return t("gastos.detalle.rango", {
+    frecuencia,
+    minimo: euros(gasto.estimateMinCents),
+    maximo: euros(gasto.estimateMaxCents),
+  });
+}
+
+/**
+ * El distintivo de la fila: solo sale si alguien tiene que aceptar el gasto,
+ * y dice quién es (si hay más de uno, el primero que da el núcleo).
+ */
+function estadoDelGasto(gasto: Expense, t: ReturnType<typeof useT>["t"]): ReactNode {
+  const pendiente = gasto.responsibles.find((responsable) => responsable.status === "pending");
+  if (pendiente === undefined) return null;
+  return (
+    <span className="distintivo distintivo--pendiente">
+      <IconoPendiente />
+      {t("gastos.pendiente", { nombre: pendiente.name })}
+    </span>
+  );
+}
+
+/**
+ * Si la pantalla de «Nuevo gasto» ya existe.
+ *
+ * Es de UI2.7: hasta entonces los botones «Nuevo gasto» no se pintan, porque
+ * no pueden llevar a una pantalla que no hay.
+ */
+function hayPantallaDeNuevoGasto(): boolean {
+  return false;
+}
+
+/** La ruta de «Nuevo gasto» (o `null` si esa pantalla todavía no existe). */
+function urlDeNuevoGasto(casaId: string): string | null {
+  if (!hayPantallaDeNuevoGasto()) return null;
+  return `/casa/${encodeURIComponent(casaId)}/gasto/nuevo`;
+}
+

@@ -6,6 +6,7 @@ import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { Cargando, Pronto } from "./pantallas/estados.tsx";
+import { Gastos } from "./pantallas/gastos.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
@@ -52,13 +53,15 @@ function Dentro() {
   if (ruta === "/casas") return <MisCasas />;
   if (ruta === "/crear-casa") return <CrearCasa />;
   if (ruta === "/cuenta") return <TuCuenta />;
-  if (ruta === "/gastos" || ruta === "/pagos") {
-    const titulo = ruta === "/gastos" ? t("pestanas.gastos") : t("pestanas.pagos");
-    return <Ventana barra={<BarraPrincipal titulo={titulo} />}><Pronto /></Ventana>;
+  if (ruta === "/gastos") return <Gastos />;
+  // La pestaña «Pagos» es de UI2.6: de momento avisa de que llega pronto.
+  if (ruta === "/pagos") {
+    return <Ventana barra={<BarraPrincipal titulo={t("pestanas.pagos")} />}><Pronto /></Ventana>;
   }
 
   let p;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
+  if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;

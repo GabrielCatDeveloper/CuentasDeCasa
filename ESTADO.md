@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 1:50_
+_Actualizado: 14/12/26, 2:10_
 
-**Tareas:** 195 de 215 hechas (91 %).
-**Ahora:** UI2.4 — La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo») (en_curso, paso ejecutar).
+**Tareas:** 196 de 215 hechas (91 %).
+**Ahora:** UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 1:50_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío _(depende de UI2.3)_
 - UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) _(depende de UI2.3)_
 - UI2.7 — La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto» _(depende de UI2.2 UI2.3 UI2.5)_
 - UI2.8 — Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar _(depende de UI2.2 UI2.3 UI2.7)_
@@ -44,6 +43,7 @@ _Actualizado: 14/12/26, 1:50_
 
 ### Últimos commits
 
+- `967ffea` feat(UI2.4): La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo»)
 - `a96038c` feat(UI2.3): Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
 - `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
 - `938f6bb` feat(UI2.1): Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
@@ -51,7 +51,6 @@ _Actualizado: 14/12/26, 1:50_
 - `6a76459` La interfaz pasa al bucle: épicas UI2–UI7 y L8, guía UI-diseno, recorrido en el navegador con axe (make app-e2e) y textos en ca/en por tandas (make app-textos)
 - `a5aa98c` El revisor del bucle pasa a MiniMax-M4; UI7 también lee tickets en PDF
 - `1d08585` ROADMAP: UI7, escanear tickets (mixtos por casa, nombres recordados en el libro personal)
-- `c393558` Merge main en ui: la app con el núcleo de L5–L7 (Store nuevo en IndexedDB, reparto «shares»)
 
 <!-- estado:fin -->
 
@@ -65,6 +64,10 @@ _Actualizado: 14/12/26, 1:50_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.5 (14/12/26): la pestaña «Gastos» ya no dice «llegará pronto»: es la lista de los gastos de la casa actual (o de la casa de la ruta), con el filtro por tipo encima, una fila por gasto (cada cuánto se paga, su margen y el distintivo de quien tiene que aceptarlo) y los cuatro estados (cargando, error, vacío y listo)
+  · en `app/src/pantallas/gastos.tsx` (nuevo), `app/src/App.tsx` (las rutas `/gastos` y `/casa/:id/gastos`), `app/src/i18n/es.ts` (las 17 claves `gastos.*`) y `app/e2e/gastos.spec.ts` (nuevo); `ca.ts` y `en.ts` sin tocar
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (6 pruebas; la suite entera, 18) · dudas: el filtro sale también en el estado vacío (sin gastos no hay lista que filtrar, pero el recorrido del brief pide ver sus cuatro opciones); el `DistintivoEstado` no admite texto propio y `app/src/ui/` no se puede tocar, así que el distintivo «{nombre} tiene que aceptarlo» se pinta en la propia pantalla; y los botones «Nuevo gasto» no salen hasta que exista su ruta (UI2.7)
 
 - UI2.4 (14/12/26): la pantalla de «Porcentajes» (los contadores, «Fijar»/«Fijado» y «Repartir por igual», con la lógica que ya había en `app/src/reparto/porcentajes.ts`) y «Editar la casa» movida a `app/src/pantallas/porcentajes.tsx`, con la fila «Porcentajes» (su detalle con los nombres del núcleo) y el interruptor «Cada uno ve solo lo suyo» (que guarda `ownOnly`); fuera el aviso de los ingresos
   · corregido (intento 2): «Guardar» compara los porcentajes con los que ya tiene la casa, así que «Fijar» o «Repartir por igual» sin tocar un número ya no mandan nada (mientras la casa no tenga porcentajes, el núcleo reparte a partes iguales exactas y mandarlos cambiaría el reparto)

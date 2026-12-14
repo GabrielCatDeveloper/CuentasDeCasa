@@ -1,7 +1,7 @@
 ---
 id: UI2.5
 titulo: La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3
