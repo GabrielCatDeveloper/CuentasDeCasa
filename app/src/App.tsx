@@ -11,7 +11,12 @@ import { EsteMes } from "./pantallas/mes.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { NuevoGasto } from "./pantallas/nuevo-gasto.tsx";
-import { MarcarComoPagado, QueHacemosConElPago } from "./pantallas/pago.tsx";
+import {
+  DeDondeHaSalidoElDinero,
+  HaSobrado,
+  PagadoEntreVarios,
+} from "./pantallas/origen-pago.tsx";
+import { QueHacemosConElPago } from "./pantallas/pago.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
@@ -82,10 +87,21 @@ function Dentro() {
   if ((p = encaja("/casa/:id/gasto/:expenseId", ruta))) {
     return <Gasto id={p.id} expenseId={p.expenseId} />;
   }
-  // Las pantallas del cargo: «marcar como pagado» va antes que el cargo (tiene
-  // más partes en la ruta).
+  // Las pantallas del cargo: «qué hacemos con este pago» y las del pago (de
+  // dónde sale el dinero, entre varios y lo que sobra) van antes que el cargo
+  // (tienen más partes en la ruta).
+  if ((p = encaja("/casa/:id/cargo/:chargeId/pagar/origen", ruta))) {
+    return <DeDondeHaSalidoElDinero key={p.chargeId} id={p.id} chargeId={p.chargeId} />;
+  }
+  if ((p = encaja("/casa/:id/cargo/:chargeId/pagar/entre-varios", ruta))) {
+    return <PagadoEntreVarios key={p.chargeId} id={p.id} chargeId={p.chargeId} />;
+  }
+  if ((p = encaja("/casa/:id/cargo/:chargeId/pagar/sobra", ruta))) {
+    return <HaSobrado key={p.chargeId} id={p.id} chargeId={p.chargeId} />;
+  }
+  // «Marcar como pagado» es ahora «¿De dónde ha salido el dinero?».
   if ((p = encaja("/casa/:id/cargo/:chargeId/pagar", ruta))) {
-    return <MarcarComoPagado id={p.id} chargeId={p.chargeId} />;
+    return <DeDondeHaSalidoElDinero key={p.chargeId} id={p.id} chargeId={p.chargeId} />;
   }
   if ((p = encaja("/casa/:id/cargo/:chargeId", ruta))) {
     return <QueHacemosConElPago id={p.id} chargeId={p.chargeId} />;

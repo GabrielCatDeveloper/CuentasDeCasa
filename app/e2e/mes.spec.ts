@@ -145,26 +145,20 @@ test("se marca un cargo como pagado", async ({ page }, info) => {
   await expect(opciones.getByText(t["pago.eliminar.detalle"], { exact: true })).toBeVisible();
   await revisar(page, "Qué hacemos con este pago");
 
-  // Se pulsa «Pagado»: sale el formulario con el importe y la fecha.
+  // Se pulsa «Pagado»: sale «¿De dónde ha salido el dinero?».
   await page.getByRole("link", { name: new RegExp(t["pago.pagado"]) }).click();
-  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar$`));
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/origen$`));
   await expect(page.getByRole("heading", { name: t["pago.marcar.titulo"].replace("{nombre}", "Luz") }))
     .toBeVisible();
-  await expect(
-    page.getByText(
-      t["pago.marcar.resumen"]
-        .replace("{nombre}", "Luz")
-        .replace("{mes}", textoDelMes(periodo, locale))
-        .replace("{importe}", euros(9000, locale)),
-    ),
-  ).toBeVisible();
-  // El importe empieza con lo previsto y la fecha con hoy.
-  await expect(page.getByLabel(t["pago.marcar.importe"])).toHaveValue(euros(9000, locale));
-  await expect(page.getByLabel(t["pago.marcar.fecha"])).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-  await revisar(page, "Marcar como pagado");
+  // Las dos opciones: del bote o de alguien.
+  await expect(page.getByRole("radio", { name: t["pago.origen.bote"] })).toBeChecked();
+  await expect(page.getByRole("radio", { name: t["pago.origen.alguien"] })).toBeVisible();
+  // La tarjeta del bote: lo que hay y lo que queda libre.
+  await expect(page.getByText(t["pago.origen.enElBote"], { exact: true })).toBeVisible();
+  await expect(page.getByText(t["pago.origen.libre"].replace("{importe}", euros(0, locale)))).toBeVisible();
+  await revisar(page, "¿De dónde ha salido el dinero?");
 
-  // Se cambia el importe (lo que ha costado de verdad) y se guarda.
-  await page.getByLabel(t["pago.marcar.importe"]).fill("82,30");
+  // Se guarda: el pago sale del bote, con el importe del cargo.
   await page.getByRole("button", { name: t["comun.guardar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
 
@@ -173,7 +167,7 @@ test("se marca un cargo como pagado", async ({ page }, info) => {
   await expect(page.getByRole("heading", { name: t["mes.pagado"] })).toBeVisible();
   await expect(page.getByText(t["mes.pagado.conBote"])).toBeVisible();
   const filaLuz = page.getByRole("listitem").filter({ hasText: "Luz" });
-  await expect(filaLuz.getByText(euros(8230, locale), { exact: true })).toBeVisible();
+  await expect(filaLuz.getByText(euros(9000, locale), { exact: true })).toBeVisible();
   await revisar(page, "Este mes (pagado)");
 
   // Otro gasto: se aplaza al mes siguiente.
@@ -231,6 +225,76 @@ test("se marca un cargo como pagado", async ({ page }, info) => {
   await dialogoEliminarTodos.getByRole("button", { name: t["pago.eliminar.confirmar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
   await expect(page.getByRole("link", { name: /Netflix/ })).toHaveCount(0);
+
+  sinErrores(errores);
+});
+
+// El recorrido de UI2.11: de dónde sale el dinero de un pago y el pago entre
+// varios.
+
+test("un pago entre varios", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // Se crea un gasto (como en UI2.7): de él sale un cargo en el mes.
+  await crearGasto(page, t, id, "Luz", "90");
+
+  // El mes: el cargo sale en «Por pagar».
+  const pestanas = page.getByRole("navigation", { name: t["pestanas.etiqueta"] });
+  await pestanas.getByRole("link", { name: t["pestanas.pagos"] }).click();
+  await expect(page).toHaveURL(/#\/pagos$/);
+  await page.getByRole("link", { name: /Luz/ }).click();
+
+  // Se pulsa «Pagado»: sale «¿De dónde ha salido el dinero?».
+  await page.getByRole("link", { name: new RegExp(t["pago.pagado"]) }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/origen$`));
+  // Las dos opciones: del bote o de alguien.
+  await expect(page.getByRole("radio", { name: t["pago.origen.bote"] })).toBeChecked();
+  await expect(page.getByRole("radio", { name: t["pago.origen.alguien"] })).toBeVisible();
+  // La tarjeta del bote: lo que hay y lo que queda libre.
+  await expect(page.getByText(t["pago.origen.enElBote"], { exact: true })).toBeVisible();
+  await expect(page.getByText(t["pago.origen.libre"].replace("{importe}", euros(0, locale)))).toBeVisible();
+  await revisar(page, "¿De dónde ha salido el dinero?");
+
+  // Se elige «De alguien»: sale «Pagado entre varios».
+  await page.getByRole("radio", { name: t["pago.origen.alguien"] }).check();
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/entre-varios$`));
+  const cargoId = page.url().match(/cargo\/([^/]+)/)?.[1] ?? "";
+  await expect(page.getByRole("heading", { name: t["pago.marcar.titulo"].replace("{nombre}", "Luz") }))
+    .toBeVisible();
+  // Una fila por persona con parte en el cargo: su nombre es la etiqueta de
+  // su campo.
+  await expect(page.getByLabel("Ana")).toBeVisible();
+  // Y abajo, lo que tiene que sumar.
+  await expect(
+    page.getByText(t["pago.varios.sumando"].replace("{importe}", euros(9000, locale))),
+  ).toBeVisible();
+  await revisar(page, "Pagado entre varios");
+
+  // Un importe que no cuadra: el botón «Guardar» está deshabilitado.
+  await page.getByLabel("Ana").fill("10");
+  await expect(page.getByRole("button", { name: t["comun.guardar"] })).toBeDisabled();
+
+  // «A partes iguales»: las partes las dice el núcleo y ya se puede guardar.
+  await page.getByRole("button", { name: t["pago.varios.aPartesIguales"] }).click();
+  await expect(page.getByLabel("Ana")).toHaveValue(euros(9000, locale));
+  await expect(page.getByRole("button", { name: t["comun.guardar"] })).toBeEnabled();
+
+  // Se guarda: el pago nace pendiente (lo confirma el tesorero).
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(/#\/pagos$/);
+
+  // Lo que ha sobrado de lo previsto, a favor de cada uno.
+  await page.goto(`/#/casa/${id}/cargo/${cargoId}/pagar/sobra`);
+  await expect(page.getByText(t["pago.sobra.aviso"].replace("{importe}", euros(9000, locale))))
+    .toBeVisible();
+  await expect(page.getByText(t["pago.sobra.final"])).toBeVisible();
+  await revisar(page, "Ha sobrado");
 
   sinErrores(errores);
 });

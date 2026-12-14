@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 6:36_
+_Actualizado: 14/12/26, 7:06_
 
-**Tareas:** 201 de 217 hechas (93 %).
-**Ahora:** UI2.10 — El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo (en_curso, paso ejecutar).
+**Tareas:** 202 de 217 hechas (93 %).
+**Ahora:** UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 6:36_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra _(depende de UI2.3 UI2.6 UI2.10)_
 - UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» _(depende de UI2.3 UI2.6)_
 - UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba _(depende de UI2.3 UI2.9)_
 - UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo _(depende de UI2.3 UI2.9)_
@@ -40,6 +39,7 @@ _Actualizado: 14/12/26, 6:36_
 
 ### Últimos commits
 
+- `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
 - `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
 - `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
@@ -47,7 +47,6 @@ _Actualizado: 14/12/26, 6:36_
 - `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
 - `0ef7c7b` feat(UI2.6): La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
 - `8754b39` feat(UI2.5): La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
-- `967ffea` feat(UI2.4): La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo»)
 
 <!-- estado:fin -->
 
@@ -61,6 +60,14 @@ _Actualizado: 14/12/26, 6:36_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.11 (14/12/26): corregido (intento 2): `reparteSobra` (`app/src/reparto/sobra.ts`) reparte el sobrante con enteros (`BigInt`), como el núcleo (`core/src/local/domain/split.ts`): suelo entero y resto entero (`importe × peso mod suma`), con el empate de resto para el primero de la lista
+  · el test (`app/src/reparto/sobra_test.ts`) cubre ahora el empate de resto entre pesos distintos: `reparteSobra(2, [1, 3, 10])` → `[0, 1, 1]` y `reparteSobra(300, [1000, 1000, 7000])` → `[34, 33, 233]` (antes el reparto en coma flotante los daba al revés y el test no lo veía)
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (18 pruebas) · sin dudas nuevas
+
+- UI2.11 (14/12/26): las tres pantallas de la forma del pago en `app/src/pantallas/origen-pago.tsx` (nuevo): «¿De dónde ha salido el dinero?» (las dos opciones, la tarjeta del bote con lo libre y el aviso del tesorero), «Pagado entre varios» (una fila por persona con parte, su nombre como etiqueta, «A partes iguales» con las partes del núcleo y el «Guardar» deshabilitado mientras no cuadre) y «Ha sobrado» (lo pagado, lo previsto y el sobrante de cada uno con `reparteSobra`, en `app/src/reparto/sobra.ts` con sus tests); «Marcar como pagado» (de UI2.10) entra ahora a «¿De dónde ha salido el dinero?» (se va su formulario de importe y fecha), con las rutas en `app/src/App.tsx`, las 12 claves `pago.origen.*`, `pago.varios.*` y `pago.sobra.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «un pago entre varios» en `app/e2e/mes.spec.ts`
+  · el recorrido de UI2.10 se ha adaptado al flujo nuevo (el pago del bote se hace desde «¿De dónde ha salido el dinero?», con el importe del cargo) y sus cinco claves muertas (`pago.marcar.resumen`, `pago.marcar.importe`, `pago.marcar.fecha`, `pago.importe.falta` y `pago.fecha.falta`) se han ido de `es.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (18 pruebas) · dudas: el brief manda que la fila de «Ha sobrado» sea la parte del cargo más su trozo del sobrante, pero el prototipo enseña solo el trozo (+2,57 €); y como ahora el pago siempre vale lo previsto, no llega a sobrar nada
 
 - UI2.10 (14/12/26): las cuatro pantallas de un cargo del mes en `app/src/pantallas/pago.tsx` (nuevo): «Qué hacemos con este pago» (las tres filas: pagado, aplazar y eliminar), «Marcar como pagado» (el importe y la fecha) y los dos diálogos de confirmar (aplazar y eliminar, con sus dos maneras de eliminar); las filas de «Por pagar» del mes llevan al cargo (`app/src/pantallas/mes.tsx`), las rutas en `app/src/App.tsx` y las 21 claves `pago.*` en `app/src/i18n/es.ts` (solo en castellano)
   · corregido (intento 2): el comentario de «Eliminar el pago» en castellano («Hay dos maneras de confirmar…»); el resto del código, sin cambios

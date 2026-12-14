@@ -1,9 +1,10 @@
 // Qué hacer con un cargo del mes: marcarlo pagado, aplazarlo o eliminarlo.
 //
-// Son las cuatro pantallas del recorrido «9 · El mes» que son de un cargo:
-// «Qué hacemos con este pago», «Marcar como pagado» y los dos diálogos de
-// confirmar (aplazar y eliminar).
-import { type Charge, type SkipScope, addMonths, parseEuros, parsePeriod } from "@core";
+// Son las tres pantallas del recorrido «9 · El mes» que son de un cargo:
+// «Qué hacemos con este pago» y los dos diálogos de confirmar (aplazar y
+// eliminar). El dinero de dónde sale lo pregunta «¿De dónde ha salido el
+// dinero?» (de UI2.11, en `origen-pago.tsx`).
+import { type Charge, type SkipScope, addMonths, parsePeriod } from "@core";
 import { useState } from "react";
 import { useCarga } from "../carga.ts";
 import { type Idioma, useT } from "../i18n/index.tsx";
@@ -13,12 +14,10 @@ import {
   Aviso,
   BarraConVolver,
   Boton,
-  Campo,
   Dialogo,
   DistintivoEstado,
   Fila,
   Ventana,
-  VentanaFormulario,
 } from "../ui/componentes.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
 
@@ -30,9 +29,9 @@ function rutaCargo(id: string, chargeId: string): string {
   return `/casa/${encodeURIComponent(id)}/cargo/${encodeURIComponent(chargeId)}`;
 }
 
-/** La ruta de «marcar como pagado». */
-function rutaPagar(id: string, chargeId: string): string {
-  return `${rutaCargo(id, chargeId)}/pagar`;
+/** La ruta de «¿de dónde ha salido el dinero?». */
+function rutaOrigen(id: string, chargeId: string): string {
+  return `${rutaCargo(id, chargeId)}/pagar/origen`;
 }
 
 /**
@@ -88,7 +87,7 @@ export function QueHacemosConElPago({ id, chargeId }: { id: string; chargeId: st
           <Fila
             titulo={t("pago.pagado")}
             detalle={t("pago.pagado.detalle")}
-            a={rutaPagar(id, chargeId)}
+            a={rutaOrigen(id, chargeId)}
           />
         </li>
         <li>
@@ -120,146 +119,6 @@ export function QueHacemosConElPago({ id, chargeId }: { id: string; chargeId: st
         onCancelar={() => setEliminando(false)}
       />
     </Ventana>
-  );
-}
-
-/**
- * «Marcar como pagado»: lo que ha costado de verdad y cuándo se ha pagado.
- *
- * El resumen va arriba, con lo previsto, para que se vea de golpe la diferencia
- * entre lo que se previó y lo que ha sido.
- */
-export function MarcarComoPagado({ id, chargeId }: { id: string; chargeId: string }) {
-  const { cliente } = useAbierta();
-  const { t } = useT();
-  const [carga, recargar] = useCarga(async () => {
-    const [cargo, casa] = await Promise.all([
-      cliente.charges.get(id, chargeId),
-      cliente.houses.get(id),
-    ]);
-    return { cargo, casa };
-  }, [cliente, id, chargeId]);
-
-  const barra = (
-    <BarraConVolver
-      titulo={carga.estado === "lista"
-        ? t("pago.marcar.titulo", { nombre: carga.datos.cargo.name })
-        : t("comun.cargando")}
-      atras={rutaCargo(id, chargeId)}
-    />
-  );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
-  if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
-  }
-  const { cargo, casa } = carga.datos;
-
-  // El cargo ya está resuelto: no hay nada que pagar.
-  if (cargo.status !== "planned") {
-    return (
-      <Ventana barra={barra} centrado>
-        <div className="vacio">
-          <DistintivoEstado estado={cargo.status === "paid" ? "pagado" : "noSePaga"} />
-        </div>
-      </Ventana>
-    );
-  }
-
-  // Pagar desde el bote es cosa del tesorero: quien no lo es no ve el
-  // formulario (la pantalla de «¿De dónde ha salido el dinero?», que es la que
-  // pregunta de dónde sale el dinero, es de UI2.11).
-  if (!casa.isTreasurer) {
-    return (
-      <Ventana barra={barra} centrado>
-        <div className="vacio">
-          <p className="t-cuerpo t-secundario">{t("error.forbidden")}</p>
-        </div>
-      </Ventana>
-    );
-  }
-
-  return <FormularioPago id={id} cargo={cargo} />;
-}
-
-/**
- * El formulario de «marcar como pagado»: el importe de verdad y el día en que
- * se pagó.
- *
- * El pagador es el bote (el que no es persona): solo un tesorero puede pagar
- * desde el bote, y quien mira la pantalla lo es (si no, el formulario no se
- * pinta).
- */
-function FormularioPago({ id, cargo }: { id: string; cargo: Charge }) {
-  const { cliente } = useAbierta();
-  const { t, euros, idioma, error: textoDeError } = useT();
-  const locale = LOCALE[idioma];
-
-  // El importe: lo que ha costado de verdad. Empieza con lo previsto.
-  const [importe, setImporte] = useState(euros(cargo.amountCents));
-  // La fecha: hoy (la del navegador).
-  const [fecha, setFecha] = useState(hoy());
-  const [enviado, setEnviado] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [ocupado, setOcupado] = useState(false);
-
-  // El importe, en céntimos enteros: lo que va al núcleo.
-  const amountCents = parseEuros(importe);
-  const faltaImporte = amountCents === null;
-  const faltaFecha = fecha.trim() === "";
-
-  async function guardar() {
-    setEnviado(true);
-    setError(null);
-    if (faltaImporte || faltaFecha || amountCents === null) return;
-    setOcupado(true);
-    try {
-      await cliente.payments.create(id, {
-        chargeIds: [cargo.id],
-        // El pagador sin persona es el bote.
-        payers: [{ userId: null, amountCents }],
-        paidAt: fecha.trim(),
-      });
-      // Al mes: el cargo ya está pagado y allí se ve.
-      ir("/pagos");
-    } catch (e) {
-      setError(textoDeError(e));
-      setOcupado(false);
-    }
-  }
-
-  return (
-    <VentanaFormulario
-      titulo={t("pago.marcar.titulo", { nombre: cargo.name })}
-      atras={rutaCargo(id, cargo.id)}
-      onGuardar={() => void guardar()}
-      ocupado={ocupado}
-    >
-      {error && <Aviso>{error}</Aviso>}
-
-      <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
-        {t("pago.marcar.resumen", {
-          nombre: cargo.name,
-          mes: textoDelMes(cargo.period, locale),
-          importe: euros(cargo.amountCents),
-        })}
-      </p>
-
-      <Campo
-        etiqueta={t("pago.marcar.importe")}
-        inputMode="decimal"
-        value={importe}
-        onChange={(e) => setImporte(e.target.value)}
-        error={enviado && faltaImporte ? t("pago.importe.falta") : null}
-      />
-
-      <Campo
-        etiqueta={t("pago.marcar.fecha")}
-        type="date"
-        value={fecha}
-        onChange={(e) => setFecha(e.target.value)}
-        error={enviado && faltaFecha ? t("pago.fecha.falta") : null}
-      />
-    </VentanaFormulario>
   );
 }
 
@@ -393,12 +252,4 @@ function textoDelMes(periodo: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" })
     .format(fecha)
     .toLocaleLowerCase();
-}
-
-/** La fecha de hoy, como la pone el navegador («YYYY-MM-DD»). */
-function hoy(): string {
-  const fecha = new Date();
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  return `${fecha.getFullYear()}-${mes}-${dia}`;
 }

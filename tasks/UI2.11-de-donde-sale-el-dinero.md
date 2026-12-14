@@ -1,11 +1,11 @@
 ---
 id: UI2.11
 titulo: El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3 UI2.6 UI2.10
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/origen-pago.tsx && grep -qF 'export function DeDondeHaSalidoElDinero' app/src/pantallas/origen-pago.tsx && grep -qF 'export function PagadoEntreVarios' app/src/pantallas/origen-pago.tsx && grep -qF 'export function HaSobrado' app/src/pantallas/origen-pago.tsx && grep -qF 'pago.origen.bote' app/src/i18n/es.ts && grep -q 'un pago entre varios' app/e2e/mes.spec.ts
 ---
