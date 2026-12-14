@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 17:08_
+_Actualizado: 14/12/26, 17:20_
 
-**Tareas:** 213 de 225 hechas (95 %).
-**Ahora:** D13.4 — Prototipo: el control segmentado en las casas, las deudas y los pagos (en_curso, paso ejecutar).
+**Tareas:** 214 de 225 hechas (95 %).
+**Ahora:** D13.5 — Prototipo: el botón del formulario dice lo que hace (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 14/12/26, 17:08_
 
 ### Cola
 
-- D13.5 — Prototipo: el botón del formulario dice lo que hace _(depende de D13.1 D13.2 D13.3 D13.4)_
 - D13.6 — Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás _(depende de D13.1 D13.2 D13.3 D13.4 D13.5)_
 - D13.7 — Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6)_
 - D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6 D13.7)_
@@ -36,6 +35,7 @@ _Actualizado: 14/12/26, 17:08_
 
 ### Últimos commits
 
+- `a25c46b` feat(D13.4): Prototipo: el control segmentado en las casas, las deudas y los pagos
 - `a681c89` feat(D13.3): Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto
 - `ae1439e` feat(D13.2): Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas
 - `7829416` feat(D13.1): Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote
@@ -43,7 +43,6 @@ _Actualizado: 14/12/26, 17:08_
 - `7666159` feat(UI2.17): El README de la app al día: qué pantallas hay y qué falta
 - `2f06fa5` feat(UI2.16): «Te han añadido»: el aviso de la casa en la que te han añadido
 - `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
-- `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 
 <!-- estado:fin -->
 
@@ -57,6 +56,9 @@ _Actualizado: 14/12/26, 17:08_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.5 (14/12/26): los 22 botones primarios de la barra de acciones de los formularios que hacen algo ya dicen lo que hacen (cada uno en su `design/build/4x-*.js`, con `page.findAll` y `ponerTextoDeBoton`); los 8 de editar siguen con «Guardar» y la ventana no se toca
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: `Pagar desde el bote sin ser tesorero` no sale en ningún recorrido de `design/flujos.json`; «Marcar como pagado» y «Apuntar la devolución» caben justos en el botón de 175 px (164 y 168 px de texto, sin cortarse)
 
 - D13.4 (14/12/26): las ocho pantallas de casas, deudas y pagos con su `Control segmentado` (`Añadir a alguien`, `Añadir: no existe` e `Invitar con un código`, `Opciones=3` con «Miembro»; `Apuntar una deuda` y la de Bea, `Opciones=2` con «Me deben»; las tres del origen del dinero, `Opciones=2` con «Del bote», «De alguien» y «Del bote»); `selectorDeDosOpcionesEn` y `selectorDeDosEn` borrados, `selectorDeRolesEn` se queda para `Miembro`
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: `Pagar desde el bote sin ser tesorero` no sale en ningún recorrido de `design/flujos.json`; el segmento elegido tapa el borde de 1 px del marco (igual que en D13.3, es del componente de D13.1)

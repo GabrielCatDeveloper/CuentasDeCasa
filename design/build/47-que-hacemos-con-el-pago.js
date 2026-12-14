@@ -193,4 +193,17 @@ function buildQueHacemosConElPago(page) {
     );
     if (confirmar) ponerTextoDeBoton(confirmar, 'Este y los siguientes');
   }
+
+  /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
+   * una pantalla que crea algo. */
+  [['Marcar como pagado', 'Marcar como pagado']].forEach(([nombre, texto]) => {
+    page.findAll((x) => x.type === 'INSTANCE' && x.name === 'Pantalla · ' + nombre).forEach(
+      (pantalla) => {
+        const boton = pantalla.findOne(
+          (x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar',
+        );
+        if (boton) ponerTextoDeBoton(boton, texto);
+      },
+    );
+  });
 }

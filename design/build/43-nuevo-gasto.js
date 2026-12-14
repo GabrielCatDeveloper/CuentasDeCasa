@@ -466,4 +466,22 @@ function buildNuevoGasto(page) {
     CONJUNTO_TARJETAS.x = 0;
     CONJUNTO_TARJETAS.y = y;
   }
+
+  /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
+   * una pantalla que crea algo. */
+  [
+    ['Nuevo gasto', 'Añadir gasto'],
+    ['Nuevo gasto variable', 'Añadir gasto'],
+    ['Nuevo gasto puntual', 'Añadir gasto'],
+    ['Gasto variable por temporadas', 'Añadir gasto'],
+  ].forEach(([nombre, texto]) => {
+    page.findAll((x) => x.type === 'INSTANCE' && x.name === 'Pantalla · ' + nombre).forEach(
+      (pantalla) => {
+        const boton = pantalla.findOne(
+          (x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar',
+        );
+        if (boton) ponerTextoDeBoton(boton, texto);
+      },
+    );
+  });
 }

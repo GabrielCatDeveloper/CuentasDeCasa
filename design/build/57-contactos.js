@@ -179,4 +179,17 @@ function buildContactos(page) {
       ponerTextoDeBoton(entendido, 'Entendido');
     }
   }
+
+  /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
+   * una pantalla que crea algo. */
+  [['Nuevo contacto', 'Añadir contacto']].forEach(([nombre, texto]) => {
+    page.findAll((x) => x.type === 'INSTANCE' && x.name === 'Pantalla · ' + nombre).forEach(
+      (pantalla) => {
+        const boton = pantalla.findOne(
+          (x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar',
+        );
+        if (boton) ponerTextoDeBoton(boton, texto);
+      },
+    );
+  });
 }

@@ -158,4 +158,20 @@ function buildDevoluciones(page) {
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
   });
+
+  /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
+   * una pantalla que crea algo. */
+  [
+    ['Apuntar una devolución', 'Apuntar la devolución'],
+    ['Devolución demasiado grande', 'Apuntar la devolución'],
+  ].forEach(([nombre, texto]) => {
+    page.findAll((x) => x.type === 'INSTANCE' && x.name === 'Pantalla · ' + nombre).forEach(
+      (pantalla) => {
+        const boton = pantalla.findOne(
+          (x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar',
+        );
+        if (boton) ponerTextoDeBoton(boton, texto);
+      },
+    );
+  });
 }

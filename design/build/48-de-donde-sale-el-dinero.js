@@ -197,4 +197,21 @@ function buildDeDondeSaleElDinero(page) {
     pieza.y = y;
     y += pieza.height + ESPACIO_8;
   });
+
+  /* El botón de la barra de acciones dice lo que hace: «Guardar» no dice nada en
+   * una pantalla que crea algo. */
+  [
+    ['¿De dónde ha salido el dinero?', 'Marcar como pagado'],
+    ['Pagado entre varios', 'Marcar como pagado'],
+    ['Pagar desde el bote sin ser tesorero', 'Marcar como pagado'],
+  ].forEach(([nombre, texto]) => {
+    page.findAll((x) => x.type === 'INSTANCE' && x.name === 'Pantalla · ' + nombre).forEach(
+      (pantalla) => {
+        const boton = pantalla.findOne(
+          (x) => x.type === 'INSTANCE' && x.name === 'Botón · Guardar',
+        );
+        if (boton) ponerTextoDeBoton(boton, texto);
+      },
+    );
+  });
 }
