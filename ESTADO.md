@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 2:10_
+_Actualizado: 14/12/26, 2:24_
 
-**Tareas:** 196 de 215 hechas (91 %).
-**Ahora:** UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío (en_curso, paso ejecutar).
+**Tareas:** 197 de 215 hechas (92 %).
+**Ahora:** UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 2:10_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) _(depende de UI2.3)_
 - UI2.7 — La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto» _(depende de UI2.2 UI2.3 UI2.5)_
 - UI2.8 — Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar _(depende de UI2.2 UI2.3 UI2.7)_
 - UI2.9 — Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado _(depende de UI2.2 UI2.3 UI2.7)_
@@ -43,6 +42,7 @@ _Actualizado: 14/12/26, 2:10_
 
 ### Últimos commits
 
+- `8754b39` feat(UI2.5): La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
 - `967ffea` feat(UI2.4): La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo»)
 - `a96038c` feat(UI2.3): Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
 - `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
@@ -50,7 +50,6 @@ _Actualizado: 14/12/26, 2:10_
 - `6603780` plan(UI2): Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
 - `6a76459` La interfaz pasa al bucle: épicas UI2–UI7 y L8, guía UI-diseno, recorrido en el navegador con axe (make app-e2e) y textos en ca/en por tandas (make app-textos)
 - `a5aa98c` El revisor del bucle pasa a MiniMax-M4; UI7 también lee tickets en PDF
-- `1d08585` ROADMAP: UI7, escanear tickets (mixtos por casa, nombres recordados en el libro personal)
 
 <!-- estado:fin -->
 
@@ -64,6 +63,10 @@ _Actualizado: 14/12/26, 2:10_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.6 (14/12/26): la pestaña «Pagos» ya no dice «llegará pronto»: es el mes de la casa actual (el mes en curso, sus tres cifras —previsto, pagado y falta— y los cargos del mes en tres secciones: por pagar, pagado y no se paga), con las dos flechas para cambiar de mes y, sin casa, el estado vacío de «Mis casas»
+  · en `app/src/pantallas/mes.tsx` (nuevo), `app/src/App.tsx` (la ruta `/pagos`), `app/src/i18n/es.ts` (las 11 claves `mes.*`) y `app/e2e/mes.spec.ts` (nuevo); `ca.ts` y `en.ts` sin tocar
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (6 pruebas) · dudas: el `DistintivoEstado` no admite texto propio y `app/src/ui/` no se puede tocar, así que «Previsto», «Aplazado de <mes>» y «Pagado con el bote» se pintan en la propia pantalla (con su icono y su color); y el núcleo cuenta cada cargo en su mes de origen (`balances.month`) mientras que `charges.list` lo lista en el mes al que está aplazado, así que un cargo aplazado sale en la sección del mes nuevo pero no suma en sus cifras
 
 - UI2.5 (14/12/26): la pestaña «Gastos» ya no dice «llegará pronto»: es la lista de los gastos de la casa actual (o de la casa de la ruta), con el filtro por tipo encima, una fila por gasto (cada cuánto se paga, su margen y el distintivo de quien tiene que aceptarlo) y los cuatro estados (cargando, error, vacío y listo)
   · en `app/src/pantallas/gastos.tsx` (nuevo), `app/src/App.tsx` (las rutas `/gastos` y `/casa/:id/gastos`), `app/src/i18n/es.ts` (las 17 claves `gastos.*`) y `app/e2e/gastos.spec.ts` (nuevo); `ca.ts` y `en.ts` sin tocar

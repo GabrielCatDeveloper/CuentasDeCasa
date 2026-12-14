@@ -89,6 +89,18 @@ export const es = {
   "gastos.detalle.rango": "{frecuencia} · entre {minimo} y {maximo}",
   "gastos.pendiente": "{nombre} tiene que aceptarlo",
 
+  "mes.titulo": "Este mes",
+  "mes.anterior": "Mes anterior",
+  "mes.siguiente": "Mes siguiente",
+  "mes.previsto": "Previsto",
+  "mes.pagado": "Pagado",
+  "mes.falta": "Falta",
+  "mes.porPagar": "Por pagar",
+  "mes.noSePaga": "No se paga",
+  "mes.previsto.estado": "Previsto",
+  "mes.aplazado": "Aplazado de {mes}",
+  "mes.pagado.conBote": "Pagado con el bote",
+
   "reparto.shares": "por porcentajes",
   "reparto.income": "equitativo",
   "reparto.shares.opcion": "Por porcentajes",

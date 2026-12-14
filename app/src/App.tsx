@@ -1,18 +1,17 @@
 // La app: según el estado del dispositivo (sin cuenta, bloqueado, abierto), el
 // acceso o las pantallas de dentro; y dentro, la pantalla de la ruta.
 import { useState } from "react";
-import { useT } from "./i18n/index.tsx";
 import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
-import { Cargando, Pronto } from "./pantallas/estados.tsx";
+import { Cargando } from "./pantallas/estados.tsx";
 import { Gastos } from "./pantallas/gastos.tsx";
+import { EsteMes } from "./pantallas/mes.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
-import { BarraPrincipal, Ventana } from "./ui/componentes.tsx";
 
 export function App() {
   const { estado } = useSesion();
@@ -43,7 +42,6 @@ export function App() {
 
 function Dentro() {
   const ruta = useRuta();
-  const { t } = useT();
 
   if (ruta === "/") {
     // Inicio: la casa en la que estabas, o la lista de casas.
@@ -54,10 +52,8 @@ function Dentro() {
   if (ruta === "/crear-casa") return <CrearCasa />;
   if (ruta === "/cuenta") return <TuCuenta />;
   if (ruta === "/gastos") return <Gastos />;
-  // La pestaña «Pagos» es de UI2.6: de momento avisa de que llega pronto.
-  if (ruta === "/pagos") {
-    return <Ventana barra={<BarraPrincipal titulo={t("pestanas.pagos")} />}><Pronto /></Ventana>;
-  }
+  // La pestaña «Pagos» es el mes de la casa actual.
+  if (ruta === "/pagos") return <EsteMes />;
 
   let p;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;

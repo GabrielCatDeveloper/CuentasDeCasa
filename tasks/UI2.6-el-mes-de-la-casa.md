@@ -1,7 +1,7 @@
 ---
 id: UI2.6
 titulo: La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3
