@@ -1,7 +1,7 @@
 ---
 id: D13
 titulo: Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: UI2
 intentos: 0
