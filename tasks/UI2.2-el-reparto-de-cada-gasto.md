@@ -1,7 +1,7 @@
 ---
 id: UI2.2
 titulo: Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.1

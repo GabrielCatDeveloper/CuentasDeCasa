@@ -9,7 +9,7 @@
 // pueden compartir meses; la categoría de un gasto no se puede cambiar.
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
-import { type Allocation, type Expense } from "../types.ts";
+import { type Allocation, type Expense, type ExpenseSplit } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
 import { seasonsOverlap } from "./domain/plan-pago.ts";
 import { type Event } from "./events.ts";
@@ -85,6 +85,11 @@ export interface HouseExpense {
   createdAt: number;
   /** El reparto: solo lo llevan los `assigned`. */
   allocations: ExpenseAllocation[];
+  /**
+   * Cómo se reparte este gasto: por ingresos (`"income"`) o por porcentajes
+   * (`"shares"`).
+   */
+  split: ExpenseSplit;
   /** Quién responde de este gasto: `"all"` o `"chosen"`. */
   responsibleMode: "all" | "chosen";
   /** Los responsables, con su estado. */
@@ -196,6 +201,7 @@ export function expenseOut(
     active: expense.active,
     createdAt: new Date(expense.createdAt).toISOString(),
     allocations,
+    split: expense.split,
     responsibleMode: expense.responsibleMode,
     responsibles,
     estimateMinCents: expense.estimateMinCents,
@@ -328,6 +334,10 @@ function creaGasto(
   const startPeriod = periodoDe(evento.data);
   if (startPeriod === null) throw new Rejected("expense_not_found");
 
+  // El reparto del gasto: el que trae el suceso o, si no, el de por defecto de
+  // la casa para su categoría.
+  const split = splitDe(evento.data, category, houseState);
+
   const gasto: HouseExpense = {
     expenseId,
     category,
@@ -338,6 +348,7 @@ function creaGasto(
     active: true,
     createdAt: evento.at,
     allocations: conPorcentajes(partes),
+    split,
     // Con lista de responsables el gasto es de los elegidos; sin ella, de todos.
     responsibleMode: listaResponsables === null ? "all" : "chosen",
     responsibles,
@@ -404,6 +415,16 @@ function cambiaGasto(
     active = nuevo;
   }
 
+  // El reparto del gasto: si viene, cambia; si no, el gasto se queda con el
+  // que tenía.
+  let split = actual.split;
+  if (trae(evento.data, "split")) {
+    const valor = textoDe(evento.data, "split");
+    if (valor !== "income" && valor !== "shares") throw new Rejected("validation");
+    // Los `assigned` llevan su propio reparto (sus pesos): por porcentajes, siempre.
+    split = actual.category === "assigned" ? "shares" : valor;
+  }
+
   // El reparto, si viene, sustituye el entero (y solo lo tienen los `assigned`).
   let allocations = actual.allocations;
   if (trae(evento.data, "allocations")) {
@@ -455,6 +476,7 @@ function cambiaGasto(
     startPeriod,
     active,
     allocations,
+    split,
     responsibles,
     responsibleMode,
     estimateMinCents,
@@ -748,6 +770,31 @@ function listaDe(datos: unknown, campo: string): unknown[] | null {
 function trae(datos: unknown, campo: string): boolean {
   if (typeof datos !== "object" || datos === null) return false;
   return Reflect.get(datos, campo) !== undefined;
+}
+
+/**
+ * El reparto de un gasto nuevo: el que trae el suceso o, si no, el de por
+ * defecto de la casa para su categoría.
+ *
+ * Los `assigned` llevan su propio reparto (sus pesos), así que el suyo sale
+ * siempre "shares", aunque el suceso diga otra cosa.
+ */
+function splitDe(
+  datos: unknown,
+  category: ExpenseCategory,
+  houseState: HouseState,
+): ExpenseSplit {
+  if (trae(datos, "split")) {
+    const valor = textoDe(datos, "split");
+    // Un reparto que no vale: el suceso no cuenta.
+    if (valor !== "income" && valor !== "shares") throw new Rejected("validation");
+    if (category === "assigned") return "shares";
+    return valor;
+  }
+  // El suceso no trae reparto: el de por defecto de la casa para su categoría.
+  if (category === "assigned") return "shares";
+  if (category === "fixed") return houseState.fixedSplit;
+  return houseState.variableSplit;
 }
 
 /** La categoría de los datos de un evento, o `null` si no es de las tres. */

@@ -554,6 +554,9 @@ Deno.test("el reparto por ingresos da los mismos numeros que en el servidor", as
   // La casa pasa a repartir por ingresos.
   await clientAna.houses.update(casa.id, { fixedSplit: "income" });
   await reparteElLibro(escena);
+  // Y el gasto de la luz también: cada gasto guarda su propio reparto (UI2.2).
+  await clientAna.expenses.update(casa.id, luz.id, { split: "income" });
+  await reparteElLibro(escena);
 
   // El cargo de marzo: 9000 repartidos por ingresos (9000 × 120000 / 200000 y
   // 9000 × 80000 / 200000: son exactos, así que no hay resto que repartir).
@@ -669,6 +672,9 @@ Deno.test("los ingresos se abren con la clave de cualquier epoca del libro", asy
   // 120000 / 200000 y 9000 × 80000 / 200000: son exactos, así que no hay resto
   // que repartir).
   await clientAna.houses.update(casa.id, { fixedSplit: "income" });
+  await reparteElLibro(escena);
+  // Y el gasto de la luz también: cada gasto guarda su propio reparto (UI2.2).
+  await clientAna.expenses.update(casa.id, luz.id, { split: "income" });
   await reparteElLibro(escena);
 
   const clientes: Record<string, LocalClient> = {

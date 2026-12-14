@@ -77,6 +77,8 @@ function catalogoConLuz(): ExpenseState {
         active: true,
         createdAt: 1,
         allocations: [],
+        // El reparto del gasto (UI2.2): este gasto es por porcentajes.
+        split: "shares",
         responsibleMode: "all",
         responsibles: [],
         estimateMinCents: null,

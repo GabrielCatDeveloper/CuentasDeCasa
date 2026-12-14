@@ -127,6 +127,14 @@ export interface Expense {
   createdAt: string;
   /** El reparto: solo lo llevan los gastos `assigned`. */
   allocations: Allocation[];
+  /**
+   * Cómo se reparte este gasto: por ingresos (`"income"`) o por porcentajes
+   * (`"shares"`).
+   *
+   * Los gastos `assigned` llevan su propio reparto (sus pesos), así que el
+   * suyo sale siempre `"shares"`.
+   */
+  split: ExpenseSplit;
   /** Quién responde de este gasto: "all" o "chosen". */
   responsibleMode: "all" | "chosen";
   /** Los responsables, con su estado. En modo "all" son los que participan. */

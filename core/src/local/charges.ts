@@ -490,8 +490,9 @@ function cargosCalculados(
 }
 
 /**
- * Los pesos con que se reparte el cargo de un gasto: los de la casa para los
- * `fixed` y los `variable` y los del propio gasto para los `assigned`.
+ * Los pesos con que se reparte el cargo de un gasto: los del **reparto del
+ * gasto** (si lo trae) y, si no, los de la casa para su categoría. Los
+ * `assigned` usan los suyos (sus pesos).
  *
  * `ingresos` son los ingresos descifrados de cada persona: los necesita el
  * reparto por ingresos (quien no trabaja pesa 0).
@@ -503,7 +504,7 @@ function pesosDe(
 ): Weighted<string>[] {
   return chargeWeights(
     gasto.category,
-    modoDe(houseState, gasto.category),
+    modoDe(gasto, houseState),
     miembrosDe(houseState, ingresos),
     gasto.allocations.map((parte) => ({ userId: parte.personId, weight: parte.weight })),
     {
@@ -518,10 +519,30 @@ function pesosDe(
 }
 
 /**
+ * El modo de reparto de un gasto: el del **gasto** (si lo trae) o, si no, el
+ * de la casa para su categoría.
+ *
+ * Los gastos asignados llevan sus propios pesos: van por porcentajes, siempre.
+ */
+function modoDe(gasto: HouseExpense, houseState: HouseState): "income" | "shares" {
+  // Los gastos asignados llevan su propio reparto (sus pesos): por
+  // porcentajes, siempre.
+  if (gasto.category === "assigned") return "shares";
+  // El reparto del gasto manda sobre el de la casa.
+  if (gasto.split === "income") return "income";
+  if (gasto.split === "shares") return "shares";
+  // Un gasto sin `split` (un libro viejo) usa el de la casa para su categoría.
+  return gasto.category === "fixed" ? houseState.fixedSplit : houseState.variableSplit;
+}
+
+/**
  * El modo de reparto de la casa para una categoría: los fijos y los variables
  * usan el de su categoría; los asignados llevan sus propios pesos.
+ *
+ * Lo usa el cargo **suelto**: no sale de ningún gasto, así que no tiene reparto
+ * propio y usa el de la casa.
  */
-function modoDe(houseState: HouseState, categoria: ChargeCategory): "income" | "shares" {
+function modoDeLaCasa(houseState: HouseState, categoria: ChargeCategory): "income" | "shares" {
   if (categoria === "fixed") return houseState.fixedSplit;
   if (categoria === "variable") return houseState.variableSplit;
   return "shares";
@@ -743,7 +764,7 @@ function sharesDelCargoSuelto(
   }
   const pesos = chargeWeights(
     category,
-    modoDe(houseState, category),
+    modoDeLaCasa(houseState, category),
     miembrosDe(houseState, ingresos),
     reparto,
   );
