@@ -27,8 +27,9 @@ va a las notas de la épica (`tasks/UIx-notas.md`); **no se improvisa**. UI1 ya 
 
 Cada pantalla de la app es una del prototipo: su código en `design/build/<nn>-*.js`, su imagen en
 `design/vistas/pantallas/<nombre>.png` y su recorrido en `design/FLUJO.md`. De ahí salen la
-estructura, los componentes, los textos y los estados. **El prototipo no se toca** en UI2–UI5; en UI6
-y UI7 se le añaden sus pantallas nuevas (con los textos de la épica) antes de hacerlas en la app.
+estructura, los componentes, los textos y los estados. **El prototipo no se toca** en las épicas UI, salvo la pasada de UX
+(D13, que hace M4 tras UI2; UIX pone la app al día) y las pantallas nuevas de UI6 y UI7 (con los
+textos de la épica), que se añaden antes de hacerlas en la app.
 
 ## Los textos
 

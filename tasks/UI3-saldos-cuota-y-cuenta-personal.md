@@ -3,7 +3,7 @@ id: UI3
 titulo: Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
 estado: pendiente
 quien: m3
-depende: UI2
+depende: UIX
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UI3
