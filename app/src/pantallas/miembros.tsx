@@ -1,7 +1,9 @@
 // Los miembros de la casa: la lista (con el lápiz de editar la casa, solo para
-// los admins), editar la casa, añadir a alguien con su código de persona y la
-// ficha de cada uno (rol, tesorero, si participa y quitarlo de la casa).
-import type { Member, Role, SplitMode } from "@core";
+// los admins), añadir a alguien con su código de persona y la ficha de cada uno
+// (rol, tesorero, si participa y quitarlo de la casa).
+//
+// «Editar la casa» vive en `porcentajes.tsx`, junto con los porcentajes.
+import type { Member, Role } from "@core";
 import { useState } from "react";
 import { useCarga } from "../carga.ts";
 import { useT } from "../i18n/index.tsx";
@@ -87,83 +89,6 @@ function FilaMiembro({ miembro, soyYo, a }: { miembro: Member; soyYo: boolean; a
       derecha={<DistintivoRol rol={miembro.role} />}
       a={a}
     />
-  );
-}
-
-/** «Editar la casa»: el nombre, el reparto y añadir a alguien. */
-export function EditarCasa({ id }: { id: string }) {
-  const { cliente } = useAbierta();
-  const { t } = useT();
-  const [carga, recargar] = useCarga(() => cliente.houses.get(id), [cliente, id]);
-  if (carga.estado !== "lista") {
-    return (
-      <Ventana barra={<BarraConVolver titulo={t("editar.titulo")} atras={`${ruta(id)}/miembros`} />}>
-        {carga.estado === "cargando" ? <Cargando /> : <ErrorDeCarga error={carga.error} onReintentar={recargar} />}
-      </Ventana>
-    );
-  }
-  return <FormularioCasa casa={carga.datos} />;
-}
-
-function FormularioCasa(
-  { casa }: { casa: { id: string; name: string; fixedSplit: SplitMode; variableSplit: SplitMode } },
-) {
-  const { cliente } = useAbierta();
-  const { t, error: textoDeError } = useT();
-  const [nombre, setNombre] = useState(casa.name);
-  const [fijos, setFijos] = useState(casa.fixedSplit);
-  const [variables, setVariables] = useState(casa.variableSplit);
-  const [error, setError] = useState<string | null>(null);
-  const [ocupado, setOcupado] = useState(false);
-  const opciones = (["shares", "income"] as const).map((v) => ({ valor: v, texto: t(`reparto.${v}.opcion`) }));
-  const falta = nombre.trim() === "" ? t("crearCasa.nombre.falta") : null;
-
-  async function guardar() {
-    if (falta) return;
-    const cambios: { name?: string; fixedSplit?: SplitMode; variableSplit?: SplitMode } = {};
-    if (nombre.trim() !== casa.name) cambios.name = nombre.trim();
-    if (fijos !== casa.fixedSplit) cambios.fixedSplit = fijos;
-    if (variables !== casa.variableSplit) cambios.variableSplit = variables;
-    if (Object.keys(cambios).length === 0) {
-      volver(`${ruta(casa.id)}/miembros`);
-      return;
-    }
-    setOcupado(true);
-    try {
-      await cliente.houses.update(casa.id, cambios);
-      volver(`${ruta(casa.id)}/miembros`);
-    } catch (e) {
-      setError(textoDeError(e));
-      setOcupado(false);
-    }
-  }
-
-  return (
-    <VentanaFormulario
-      titulo={t("editar.titulo")}
-      atras={`${ruta(casa.id)}/miembros`}
-      onGuardar={() => void guardar()}
-      ocupado={ocupado}
-    >
-      <Campo
-        etiqueta={t("crearCasa.nombre")}
-        value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
-        error={falta}
-        autoComplete="off"
-      />
-      <h2 className="t-etiqueta seccion">{t("casa.reparto")}</h2>
-      <Segmentos etiqueta={t("editar.fijos")} valor={fijos} opciones={opciones} onCambio={setFijos} />
-      <Segmentos etiqueta={t("editar.variables")} valor={variables} opciones={opciones} onCambio={setVariables} />
-      {(fijos === "income" || variables === "income") && <Aviso tipo="info">{t("editar.ingresos.aviso")}</Aviso>}
-      <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("editar.porcentajes")}</p>
-      <h2 className="t-etiqueta seccion">{t("casa.miembros")}</h2>
-      <Enlace a={`${ruta(casa.id)}/anadir`} className="boton boton--secundario boton--ancho">
-        {t("editar.anadir")}
-      </Enlace>
-      <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("editar.nota")}</p>
-      {error && <Aviso>{error}</Aviso>}
-    </VentanaFormulario>
   );
 }
 

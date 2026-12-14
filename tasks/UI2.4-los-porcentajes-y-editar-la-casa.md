@@ -1,11 +1,11 @@
 ---
 id: UI2.4
 titulo: La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo»)
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.1 UI2.3
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/porcentajes.tsx && test -f app/e2e/porcentajes.spec.ts && grep -qF 'export function Porcentajes' app/src/pantallas/porcentajes.tsx && grep -qF 'export function EditarCasa' app/src/pantallas/porcentajes.tsx && grep -qF 'editar.soloLoSuyo.ayuda' app/src/i18n/es.ts && grep -qF '/casa/:id/porcentajes' app/src/App.tsx && grep -q 'la casa guarda los porcentajes' app/e2e/porcentajes.spec.ts && ! grep -qF 'editar.porcentajes' app/src/i18n/es.ts && ! grep -qF 'editar.porcentajes' app/src/i18n/ca.ts && ! grep -qF 'editar.porcentajes' app/src/i18n/en.ts && ! grep -qF 'editar.ingresos.aviso' app/src/i18n/es.ts && ! grep -qF 'editar.ingresos.aviso' app/src/i18n/ca.ts && ! grep -qF 'editar.ingresos.aviso' app/src/i18n/en.ts
 ---

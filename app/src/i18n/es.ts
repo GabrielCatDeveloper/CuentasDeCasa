@@ -101,9 +101,20 @@ export const es = {
   "editar.variables": "Gastos variables",
   "editar.anadir": "Añadir a alguien",
   "editar.nota": "Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».",
-  "editar.porcentajes": "De momento los porcentajes son iguales para todos. Pronto podréis poner uno distinto a cada persona y cambiar el reparto de cada gasto.",
-  "editar.ingresos.aviso": "Con el reparto por ingresos, si se ve lo que paga cada uno se pueden deducir los ingresos de los demás. Pronto podréis elegir «Cada uno ve solo lo suyo».",
   "editar.sinCambios": "No has cambiado nada.",
+  "editar.soloLoSuyo": "Cada uno ve solo lo suyo",
+  "editar.soloLoSuyo.ayuda":
+    "Nadie verá lo que pagan los demás, tampoco los admins. Con el reparto equitativo, así nadie puede deducir los ingresos de nadie.",
+
+  "porcentajes.titulo": "Porcentajes",
+  "porcentajes.ayuda":
+    "Si cambias a alguien, la diferencia se reparte entre los demás. Quien está fijado no se mueve.",
+  "porcentajes.fijar": "Fijar",
+  "porcentajes.fijado": "Fijado",
+  "porcentajes.suma": "Suma: 100 %",
+  "porcentajes.porIgual": "Repartir por igual",
+  "porcentajes.detalle": "{personas}",
+  "porcentajes.detallePersona": "{nombre} {percent} %",
 
   "anadir.titulo": "Añadir a alguien",
   "anadir.codigo": "Código de persona",

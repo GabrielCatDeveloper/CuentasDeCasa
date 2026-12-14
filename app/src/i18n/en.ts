@@ -91,8 +91,6 @@ export const en: Traduccion = {
   "editar.variables": "Variable expenses",
   "editar.anadir": "Add someone",
   "editar.nota": "To change someone's role or remove them from the home, tap their name in “Members”.",
-  "editar.porcentajes": "For now everyone has the same percentage. Soon you'll be able to give each person a different one and change the split of each expense.",
-  "editar.ingresos.aviso": "When splitting by income, if everyone can see what each person pays, others' income can be worked out. Soon you'll be able to choose “Everyone only sees their own”.",
   "editar.sinCambios": "You haven't changed anything.",
 
   "anadir.titulo": "Add someone",

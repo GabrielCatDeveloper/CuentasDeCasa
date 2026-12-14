@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 1:22_
+_Actualizado: 14/12/26, 1:50_
 
-**Tareas:** 194 de 215 hechas (90 %).
-**Ahora:** UI2.3 — Los componentes del prototipo que faltan para los gastos y el mes, con su CSS (en_curso, paso ejecutar).
+**Tareas:** 195 de 215 hechas (91 %).
+**Ahora:** UI2.4 — La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo») (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 1:22_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.4 — La pantalla de porcentajes y «Editar la casa» (la fila «Porcentajes» y «Cada uno ve solo lo suyo») _(depende de UI2.1 UI2.3)_
 - UI2.5 — La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío _(depende de UI2.3)_
 - UI2.6 — La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta) _(depende de UI2.3)_
 - UI2.7 — La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto» _(depende de UI2.2 UI2.3 UI2.5)_
@@ -45,6 +44,7 @@ _Actualizado: 14/12/26, 1:22_
 
 ### Últimos commits
 
+- `a96038c` feat(UI2.3): Los componentes del prototipo que faltan para los gastos y el mes, con su CSS
 - `fb8e764` feat(UI2.2): Núcleo: cada gasto guarda cómo se reparte y el reparto lo respeta
 - `938f6bb` feat(UI2.1): Núcleo: la casa enseña su opción «cada uno ve solo lo suyo» y sus porcentajes
 - `6603780` plan(UI2): Épica · La interfaz de los gastos y el mes (añadir, responsables, cambiar, pagar, aplazar, reservas, corregir el nombre, precio sugerido, plan de pagos), el reparto de cada gasto, los porcentajes y «Cada uno ve solo lo suyo»
@@ -52,7 +52,6 @@ _Actualizado: 14/12/26, 1:22_
 - `a5aa98c` El revisor del bucle pasa a MiniMax-M4; UI7 también lee tickets en PDF
 - `1d08585` ROADMAP: UI7, escanear tickets (mixtos por casa, nombres recordados en el libro personal)
 - `c393558` Merge main en ui: la app con el núcleo de L5–L7 (Store nuevo en IndexedDB, reparto «shares»)
-- `de933e6` feat(L7.9): El README del núcleo para lo local, el ESTADO al día y el ROADMAP con lo que queda para la interfaz
 
 <!-- estado:fin -->
 
@@ -66,6 +65,10 @@ _Actualizado: 14/12/26, 1:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.4 (14/12/26): la pantalla de «Porcentajes» (los contadores, «Fijar»/«Fijado» y «Repartir por igual», con la lógica que ya había en `app/src/reparto/porcentajes.ts`) y «Editar la casa» movida a `app/src/pantallas/porcentajes.tsx`, con la fila «Porcentajes» (su detalle con los nombres del núcleo) y el interruptor «Cada uno ve solo lo suyo» (que guarda `ownOnly`); fuera el aviso de los ingresos
+  · corregido (intento 2): «Guardar» compara los porcentajes con los que ya tiene la casa, así que «Fijar» o «Repartir por igual» sin tocar un número ya no mandan nada (mientras la casa no tenga porcentajes, el núcleo reparte a partes iguales exactas y mandarlos cambiaría el reparto)
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=porcentajes` en verde (6 pruebas; la suite entera, 12) · dudas: el `Contador` no admite `disabled` (su firma es la de UI2.3) y `app/src/ui/` no se puede tocar, así que los controles de quien no es admin van dentro de un `<fieldset disabled>`; el nombre de quien crea la casa sale de su cuenta (en local la casa aún no lo guarda), como en «Miembros»; y el estado vacío de los porcentajes (nadie participa) enseña `porcentajes.ayuda`, porque el brief no da texto para él
 
 - UI2.3 (14/12/26): los ocho componentes que faltaban, con su CSS y sus iconos: `DistintivoEstado` (los cinco estados, con icono y texto), `FilaGasto`, `FilaMes`, `FilaPersona`, `Casilla`, `SelectorOpciones`, `Contador` y `TarjetaImporte`
   · en `app/src/ui/componentes.tsx`, `app/src/estilos/componentes.css` (solo tokens), `app/src/ui/iconos.tsx` (`IconoPendiente`, `IconoCerrar` y `IconoParcial`) y `app/src/i18n/es.ts` (las siete claves `estado.*` y `contador.*`); `ca.ts` y `en.ts` sin tocar

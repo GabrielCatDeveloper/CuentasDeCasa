@@ -91,8 +91,6 @@ export const ca: Traduccion = {
   "editar.variables": "Despeses variables",
   "editar.anadir": "Afegir algú",
   "editar.nota": "Per canviar el rol d'algú o treure'l de la casa, prem el seu nom a «Membres».",
-  "editar.porcentajes": "De moment els percentatges són iguals per a tothom. Aviat podreu posar-ne un de diferent a cada persona i canviar el repartiment de cada despesa.",
-  "editar.ingresos.aviso": "Amb el repartiment per ingressos, si es veu el que paga cadascú es poden deduir els ingressos dels altres. Aviat podreu triar «Cadascú veu només el seu».",
   "editar.sinCambios": "No has canviat res.",
 
   "anadir.titulo": "Afegir algú",

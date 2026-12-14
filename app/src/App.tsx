@@ -6,8 +6,9 @@ import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { Cargando, Pronto } from "./pantallas/estados.tsx";
-import { AnadirAlguien, EditarCasa, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
+import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
+import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 import { BarraPrincipal, Ventana } from "./ui/componentes.tsx";
@@ -59,6 +60,7 @@ function Dentro() {
   let p;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
+  if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;
   if ((p = encaja("/casa/:id/anadir", ruta))) return <AnadirAlguien id={p.id} />;
   if ((p = encaja("/casa/:id/miembro/:userId", ruta))) {
