@@ -53,6 +53,11 @@ reorganizar cuanto haga falta; **los datos no**.
    `category` o `photos` sigue valiendo en una versión que no sabe qué son.
 3. **Un tipo de evento que no se conoce se guarda y no cuenta.** Se marca **«de una versión más
    nueva»**: no es un rechazo. Al actualizar, se vuelve a plegar y cuenta.
+   - **Si es crítico** (cambia dinero, saldos, miembros o permisos), la versión nueva marca antes el
+     libro con `book_requires`.
+   - La versión vieja enseña el libro **como estaba** hasta ahí, no deja cambiar nada y pide
+     **actualizar la app**. Así nunca enseña un saldo falso, y la persona tiene un motivo para
+     actualizar. Ver C1, punto 1b.
 4. **Un libro de un tipo que no se conoce** (`plan:…` en una versión que no tiene planes) se guarda
    sin plegar. Al actualizar, aparece.
 5. **Un mensaje del buzón que no se entiende se guarda tal cual** y se confirma. Al actualizar, se

@@ -1,6 +1,6 @@
 ---
 id: C1
-titulo: Épica · Preparado para crecer - lo desconocido se guarda y no se pierde (eventos, campos, libros y mensajes de versiones más nuevas), la versión en los resúmenes y los libros de ejemplo congelados
+titulo: Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
 estado: pendiente
 quien: m3
 depende: UIX
@@ -66,6 +66,44 @@ adelante). Aquí **no cambia ningún formato de datos** ni la API que ya usa la 
     - `code`: `backup_newer_version`;
     - mensaje: `Esta copia es de una versión más nueva de la app. Actualiza la app para abrirla.`
 
+## 1b. Datos que solo se ven con una versión más nueva (que obligan a actualizar)
+
+Lo pide la persona responsable (14/12/2026): que haya datos que **para verlos haga falta una versión
+más nueva**, y que así la persona acepte actualizar.
+
+Además evita un peligro real. Una versión vieja que ignora un pago o un cargo de un tipo nuevo
+**enseñaría saldos equivocados**. Es mejor que no enseñe nada al día y pida actualizar.
+
+- **Evento `book_requires { proto, since }`** (nuevo, en los tres tipos de libro):
+  - Dice: «desde este evento, este libro solo se pliega bien con `CORE_PROTOCOL` ≥ `proto`».
+  - Lo puede firmar cualquier miembro, y cuenta el mayor `proto`.
+  - **Esta versión ya lo conoce**, aunque nunca lo emita: es lo que hace que las versiones de hoy
+    obedezcan a las de mañana.
+- **Lo emite el núcleo solo**, nunca la persona.
+  - El registro de tipos lleva, por cada `kind`, el `proto` en el que apareció y si es **crítico**:
+    si cambia dinero, saldos, miembros o permisos, y una versión que no lo conoce enseñaría algo
+    falso.
+  - Antes de emitir **el primer evento crítico** de un `proto` mayor que el último `book_requires`
+    del libro, el núcleo emite antes `book_requires`.
+  - En esta versión todos los `kind` son `proto` 1, así que no se emite nunca. Pero **la mecánica y
+    sus tests tienen que estar**: con un registro de prueba que tenga un `kind` crítico de `proto` 2.
+- **Una versión que encuentra un `book_requires` con `proto` mayor que el suyo**:
+  - **Pliega solo hasta ese evento**: enseña el libro como estaba, que es correcto aunque viejo.
+  - Lo marca `needsUpdate`, con la fecha (`at`) del `book_requires`.
+  - **No deja escribir en ese libro**:
+    - `code`: `update_required`;
+    - mensaje: `Actualiza la app para hacer cambios aquí.`
+
+    Si escribiera, plegaría sus cambios sin ver los de la versión nueva.
+- **Los eventos no críticos de versiones más nuevas** (una foto, una votación) no bloquean nada:
+  siguen como en el punto 1, con el aviso suave.
+- **Libros de un tipo desconocido** (punto 1) salen en la lista de espacios como un hueco, para que se
+  sepa que están:
+  - título: `Un espacio nuevo`;
+  - subtítulo: `Actualiza la app para abrirlo`.
+- `client.compat.status()` gana `booksNeedingUpdate: { book: string; name: string | null; since: number }[]`.
+  `newerVersion` también es `true` si esta lista no está vacía.
+
 ## 2. Los mensajes que no se entienden, se guardan (buzón y canal directo)
 
 - Hoy `mailbox.ts` (`collect`) **descarta y confirma** lo que no es un resumen ni un paquete. Con
@@ -112,7 +150,30 @@ adelante). Aquí **no cambia ningún formato de datos** ni la API que ya usa la 
   - Además, cada libro con un evento de un `kind` inventado (`"zz_future"`) y con un campo inventado
     en cada evento (`"_futuro": 1`) da **el mismo estado**, y `newerEvents` = 1.
 
-## 5. En la app: el aviso
+## 5. En la app: los avisos y «Actualizar la app»
+
+- **Botón «Actualizar la app»** en todos los avisos de abajo.
+  - Hasta UI5, recarga la página.
+  - Con UI5, aplica la versión nueva del service worker y recarga. Deja la nota en
+    `tasks/C1-notas.md` para UI5.
+- **Una casa con `needsUpdate`**: se ve como estaba, con un aviso fijo arriba que no se puede cerrar:
+  - es: `Para ver {casa} al día, actualiza la app. Mientras, ves cómo estaba el {fecha}.`
+  - ca: `Per veure {casa} al dia, actualitza l'app. Mentrestant, veus com estava el {fecha}.`
+  - en: `To see {casa} up to date, update the app. Until then, you are seeing it as it was on {fecha}.`
+
+  Los botones que cambian algo de esa casa salen desactivados. Al pulsarlos, sale el mensaje de
+  `update_required`.
+- **Un espacio de un tipo desconocido**, en la lista de casas:
+  - es: `Un espacio nuevo` / `Actualiza la app para abrirlo`;
+  - ca: `Un espai nou` / `Actualitza l'app per obrir-lo`;
+  - en: `A new space` / `Update the app to open it`.
+
+  Al pulsarlo, se actualiza.
+- **El mensaje de `update_required`**:
+  - es: `Actualiza la app para hacer cambios aquí.`;
+  - ca: `Actualitza l'app per fer canvis aquí.`;
+  - en: `Update the app to make changes here.`
+- **El botón**: es `Actualizar la app`, ca `Actualitzar l'app`, en `Update the app`.
 
 - **Si `newerVersion`**, un aviso arriba, en las pantallas de casa y de cuenta, que no tapa nada:
   - es: `Hay cambios hechos con una versión más nueva de la app. Actualiza la app para verlos.`
@@ -127,7 +188,10 @@ adelante). Aquí **no cambia ningún formato de datos** ni la API que ya usa la 
 
   Si esa pantalla aún no existe (llega con UI4), la nota va a `tasks/C1-notas.md` para UI4, y aquí
   solo el aviso de arriba.
-- Un e2e: con un evento de un `kind` inventado metido en el almacén, sale el aviso; sin él, no.
+- e2e:
+  - con un evento de un `kind` inventado metido en el almacén, sale el aviso; sin él, no;
+  - con un `book_requires { proto: 99 }` en una casa, la casa se ve como estaba antes de él, sale su
+    aviso fijo y «Nuevo gasto» está desactivado.
 
 ## 6. Documentación
 
@@ -145,11 +209,13 @@ adelante). Aquí **no cambia ningún formato de datos** ni la API que ya usa la 
 1. El registro de tipos, `bookType` y `CORE_PROTOCOL`, con el test que lo compara con los reductores.
 2. Los eventos de versiones nuevas: no son rechazos, se cuentan. Más la auditoría de los campos de
    más en todas las validaciones.
+2b. `book_requires`: plegar hasta él, `needsUpdate`, `update_required` al escribir y la emisión
+   automática antes del primer evento crítico (con un registro de prueba).
 3. Los libros de tipos desconocidos: guardar, sincronizar y copia de seguridad, sin plegar. Más
    `backup_newer_version`.
 4. Los mensajes que no se entienden: `Store` (memoria e IndexedDB v3, con su test de la v2), el
    buzón, el canal y volver a leerlos al arrancar.
 5. La versión en los resúmenes y `olderPeers`; `client.compat.status()`.
 6. Los libros congelados v0.1, `make congelar` y su test.
-7. El aviso en la app (es, ca y en) y su e2e.
+7. Los avisos en la app (es, ca y en): el suave, el de la casa que hay que actualizar, el espacio nuevo, el botón «Actualizar la app» y sus e2e.
 8. Documentación: L-diseno, core/README y ESTADO.
