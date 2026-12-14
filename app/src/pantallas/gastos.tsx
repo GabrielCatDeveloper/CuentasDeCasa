@@ -65,13 +65,9 @@ export function Gastos({ id }: { id?: string }) {
     <Ventana
       barra={barra}
       flotante={
-        nuevo !== null
-          ? (
-            <BotonFlotante a={nuevo} etiqueta={t("gastos.nuevo")}>
-              <IconoMas />
-            </BotonFlotante>
-          )
-          : null
+        <BotonFlotante a={nuevo} etiqueta={t("gastos.nuevo")}>
+          <IconoMas />
+        </BotonFlotante>
       }
     >
       <FiltroTipo valor={filtro} onCambio={setFiltro} />
@@ -87,7 +83,7 @@ export function Gastos({ id }: { id?: string }) {
           </li>
         ))}
       </ul>
-      {nuevo !== null && <BotonEnlace a={nuevo} ancho>{t("gastos.nuevo")}</BotonEnlace>}
+      <BotonEnlace a={nuevo} ancho>{t("gastos.nuevo")}</BotonEnlace>
     </Ventana>
   );
 }
@@ -180,19 +176,8 @@ function estadoDelGasto(gasto: Expense, t: ReturnType<typeof useT>["t"]): ReactN
   );
 }
 
-/**
- * Si la pantalla de «Nuevo gasto» ya existe.
- *
- * Es de UI2.7: hasta entonces los botones «Nuevo gasto» no se pintan, porque
- * no pueden llevar a una pantalla que no hay.
- */
-function hayPantallaDeNuevoGasto(): boolean {
-  return false;
-}
-
-/** La ruta de «Nuevo gasto» (o `null` si esa pantalla todavía no existe). */
-function urlDeNuevoGasto(casaId: string): string | null {
-  if (!hayPantallaDeNuevoGasto()) return null;
+/** La ruta de «Nuevo gasto». */
+function urlDeNuevoGasto(casaId: string): string {
   return `/casa/${encodeURIComponent(casaId)}/gasto/nuevo`;
 }
 

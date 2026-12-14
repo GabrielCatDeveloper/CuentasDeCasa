@@ -1,11 +1,11 @@
 ---
 id: UI2.7
 titulo: La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.2 UI2.3 UI2.5
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && test -f app/src/pantallas/nuevo-gasto.tsx && grep -qF 'export function NuevoGasto' app/src/pantallas/nuevo-gasto.tsx && grep -qF 'export function RepartoDelGasto' app/src/pantallas/nuevo-gasto.tsx && grep -qF 'gastos.nuevo.titulo' app/src/i18n/es.ts && grep -qF 'gastos.nuevo.reparto' app/src/i18n/es.ts && grep -qF 'gastos.nuevo.tipo.fijo' app/src/i18n/es.ts && grep -q 'se crea un gasto fijo' app/e2e/gastos.spec.ts
 ---

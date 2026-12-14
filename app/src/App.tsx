@@ -9,6 +9,7 @@ import { Gastos } from "./pantallas/gastos.tsx";
 import { EsteMes } from "./pantallas/mes.tsx";
 import { AnadirAlguien, FichaMiembro, Miembros } from "./pantallas/miembros.tsx";
 import { type DocumentoLegal, PaginaLegal } from "./pantallas/legal.tsx";
+import { NuevoGasto } from "./pantallas/nuevo-gasto.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
@@ -58,6 +59,7 @@ function Dentro() {
   let p;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
   if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
+  if ((p = encaja("/casa/:id/gasto/nuevo", ruta))) return <NuevoGasto id={p.id} />;
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;

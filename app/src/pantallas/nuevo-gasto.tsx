@@ -1,0 +1,294 @@
+// La pantalla de «Nuevo gasto»: un solo formulario para los tres tipos de
+// gasto (fijo, variable y puntual). El tipo de arriba decide qué campos salen.
+import {
+  type Category,
+  type ExpenseSplit,
+  type Frequency,
+  type House,
+  parseEuros,
+  periodOf,
+} from "@core";
+import { useState } from "react";
+import { useCarga } from "../carga.ts";
+import { type Clave, useT } from "../i18n/index.tsx";
+import { volver } from "../rutas.tsx";
+import { useAbierta } from "../sesion.tsx";
+import {
+  Aviso,
+  BarraConVolver,
+  Campo,
+  Fila,
+  Segmentos,
+  SelectorOpciones,
+  Ventana,
+  VentanaFormulario,
+} from "../ui/componentes.tsx";
+import { Cargando, ErrorDeCarga } from "./estados.tsx";
+
+/**
+ * Las cinco frecuencias del desplegable «¿Cada cuánto?». La sexta (la de una
+ * vez) es la del puntual, que no lo muestra.
+ */
+const FRECUENCIAS: { valor: Frequency; texto: Clave }[] = [
+  { valor: "monthly", texto: "gastos.frecuencia.monthly" },
+  { valor: "bimonthly", texto: "gastos.frecuencia.bimonthly" },
+  { valor: "quarterly", texto: "gastos.frecuencia.quarterly" },
+  { valor: "semiannual", texto: "gastos.frecuencia.semiannual" },
+  { valor: "yearly", texto: "gastos.frecuencia.yearly" },
+];
+
+/** La ruta de la lista de gastos de la casa (la de UI2.5). */
+function rutaGastos(id: string): string {
+  return `/casa/${encodeURIComponent(id)}/gastos`;
+}
+
+/**
+ * El reparto que se elige en la fila de «Responsables y reparto».
+ *
+ * La fila todavía no lleva a ninguna pantalla (la de repartos es de UI2.8), así
+ * que nadie puede cambiarlo: no se manda y el núcleo pone el de la casa para su
+ * categoría.
+ */
+function repartoElegido(): ExpenseSplit | undefined {
+  return undefined;
+}
+
+/** «Nuevo gasto»: el formulario, con el tipo de arriba. */
+export function NuevoGasto({ id }: { id: string }) {
+  const { cliente } = useAbierta();
+  const { t } = useT();
+  // La casa: de ella sale el reparto por defecto de cada tipo de gasto, el que
+  // se ve en la fila de «Responsables y reparto».
+  const [carga, recargar] = useCarga(() => cliente.houses.get(id), [cliente, id]);
+
+  const barra = <BarraConVolver titulo={t("gastos.nuevo.titulo")} atras={rutaGastos(id)} />;
+  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "error") {
+    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+  }
+  return <FormularioNuevoGasto id={id} casa={carga.datos} />;
+}
+
+/** El formulario de «Nuevo gasto»: el mismo para los tres tipos de gasto. */
+function FormularioNuevoGasto({ id, casa }: { id: string; casa: House }) {
+  const { cliente } = useAbierta();
+  const { t, euros, error: textoDeError } = useT();
+
+  const [tipo, setTipo] = useState<Category>("fixed");
+  const [frecuencia, setFrecuencia] = useState<Frequency>("monthly");
+  const [nombre, setNombre] = useState("");
+  const [importe, setImporte] = useState("");
+  const [desde, setDesde] = useState(() => periodOf(new Date()));
+  const [cuando, setCuando] = useState(() => periodOf(new Date()));
+  const [rangoMin, setRangoMin] = useState("");
+  const [rangoMax, setRangoMax] = useState("");
+  const [preve, setPreve] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  const esVariable = tipo === "variable";
+  const esPuntual = tipo === "assigned";
+
+  // Los importes: lo que escribe la persona, en céntimos enteros.
+  const importeCents = parseEuros(importe);
+  const minCents = parseEuros(rangoMin);
+  const maxCents = parseEuros(rangoMax);
+  // Lo que se prevé: lo que hay en su campo, y, si está vacío, el máximo del
+  // rango (con margen: lo que sobra se descuenta el mes siguiente).
+  const preveCents = preve.trim() !== "" ? parseEuros(preve) : null;
+  const previstoCents = preve.trim() !== "" ? preveCents : maxCents;
+
+  // Los errores: cada uno debajo de su campo, y solo cuando se ha intentado
+  // guardar (al abrir el formulario no estorban).
+  const faltaNombre = nombre.trim() === "";
+  const faltaImporte = importeCents === null;
+  const faltaDesde = !esPuntual && desde.trim() === "";
+  const faltaCuando = esPuntual && cuando.trim() === "";
+  const faltaRangoMin = esVariable && minCents === null;
+  const faltaRangoMax = esVariable &&
+    (maxCents === null || (minCents !== null && minCents > maxCents));
+  // Lo que se prevé tiene que ser un importe que se entienda: si no, no se
+  // guarda nada (si está vacío, vale el máximo del rango).
+  const faltaPreve = esVariable && preve.trim() !== "" && preveCents === null;
+
+  // El importe del variable es lo que se prevé (el máximo del rango, con
+  // margen); en los demás tipos, el del campo «Importe».
+  const amountCents = esVariable ? previstoCents : importeCents;
+
+  // El reparto del gasto: el de la casa para su categoría (el puntual lo lleva
+  // siempre por porcentajes, lo pone el núcleo).
+  const split: ExpenseSplit = esPuntual
+    ? "shares"
+    : esVariable
+    ? casa.variableSplit
+    : casa.fixedSplit;
+
+  // El detalle de la fila de «Responsables y reparto»: quién responde y cómo se
+  // reparte. Los responsables los elige la pantalla de UI2.8; hasta entonces el
+  // gasto es de todos.
+  const detalleReparto = `${t("gastos.nuevo.reparto.todos")} · ${t(`reparto.${split}.opcion`)}`;
+
+  /**
+   * El importe de un campo del rango, tal y como se ve al dejar de escribir:
+   * «60,00 €» (como en el prototipo). Mientras se escribe, el texto es el que
+   * se está escribiendo.
+   */
+  function importeFormateado(texto: string): string {
+    const cents = parseEuros(texto);
+    return cents === null ? texto : euros(cents);
+  }
+
+  async function guardar() {
+    setEnviado(true);
+    setError(null);
+    if (
+      faltaNombre || faltaImporte || faltaDesde || faltaCuando || faltaRangoMin ||
+      faltaRangoMax || faltaPreve
+    ) return;
+    if (amountCents === null) return;
+    setOcupado(true);
+    try {
+      // El margen: solo lo llevan los variables (y solo si hay rango).
+      const estimados = esVariable && minCents !== null && maxCents !== null
+        ? { estimateMinCents: minCents, estimateMaxCents: maxCents }
+        : {};
+      // El reparto: solo si se ha elegido otro en la fila; si no, el de la casa
+      // (lo pone el núcleo).
+      const elegido = repartoElegido();
+      await cliente.expenses.create(id, {
+        category: tipo,
+        name: nombre.trim(),
+        amountCents,
+        // El puntual ocurre una vez: no tiene desplegable de frecuencia.
+        frequency: esPuntual ? "once" : frecuencia,
+        // El mes en el que empieza: el del campo «Desde» o, en el puntual, el de
+        // «¿Cuándo?».
+        startPeriod: esPuntual ? cuando.trim() : desde.trim(),
+        ...estimados,
+        ...(elegido !== undefined ? { split: elegido } : {}),
+      });
+      volver(rutaGastos(id));
+    } catch (e) {
+      setError(textoDeError(e));
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <VentanaFormulario
+      titulo={t("gastos.nuevo.titulo")}
+      atras={rutaGastos(id)}
+      onGuardar={() => void guardar()}
+      ocupado={ocupado}
+    >
+      {error && <Aviso>{error}</Aviso>}
+
+      <Segmentos
+        etiqueta={t("gastos.nuevo.tipo")}
+        valor={tipo}
+        opciones={[
+          { valor: "fixed", texto: t("gastos.nuevo.tipo.fijo") },
+          { valor: "variable", texto: t("gastos.nuevo.tipo.variable") },
+          { valor: "assigned", texto: t("gastos.nuevo.tipo.puntual") },
+        ]}
+        onCambio={setTipo}
+      />
+
+      <Campo
+        etiqueta={t("gastos.nuevo.nombre")}
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+        error={enviado && faltaNombre ? t("gastos.nuevo.nombre.falta") : null}
+        autoComplete="off"
+      />
+
+      <Campo
+        etiqueta={t("gastos.nuevo.importe")}
+        inputMode="decimal"
+        value={importe}
+        onChange={(e) => setImporte(e.target.value)}
+        error={enviado && faltaImporte ? t("gastos.nuevo.importe.falta") : null}
+      />
+
+      {esVariable && (
+        <>
+          <h2 className="t-titulo-seccion seccion">{t("gastos.nuevo.rango")}</h2>
+          <Campo
+            etiqueta={t("gastos.nuevo.desde")}
+            inputMode="decimal"
+            value={rangoMin}
+            onChange={(e) => setRangoMin(e.target.value)}
+            onBlur={() => setRangoMin(importeFormateado(rangoMin))}
+            error={enviado && faltaRangoMin ? t("gastos.nuevo.rango.falta") : null}
+          />
+          <Campo
+            etiqueta={t("gastos.nuevo.hasta")}
+            inputMode="decimal"
+            value={rangoMax}
+            onChange={(e) => setRangoMax(e.target.value)}
+            onBlur={() => setRangoMax(importeFormateado(rangoMax))}
+            error={enviado && faltaRangoMax ? t("gastos.nuevo.rango.falta") : null}
+          />
+          <Campo
+            etiqueta={t("gastos.nuevo.preve")}
+            inputMode="decimal"
+            value={preve.trim() !== "" ? preve : maxCents === null ? "" : euros(maxCents)}
+            onChange={(e) => setPreve(e.target.value)}
+            ayuda={t("gastos.nuevo.preve.ayuda")}
+            error={enviado && faltaPreve ? t("gastos.nuevo.importe.falta") : null}
+          />
+        </>
+      )}
+
+      {!esPuntual && (
+        <>
+          <SelectorOpciones
+            etiqueta={t("gastos.nuevo.cadaCuanto")}
+            valor={t(`gastos.frecuencia.${frecuencia}`)}
+            opciones={FRECUENCIAS.map((o) => ({ valor: o.valor, texto: t(o.texto) }))}
+            onCambio={(valor) => {
+              const opcion = FRECUENCIAS.find((o) => o.valor === valor);
+              if (opcion !== undefined) setFrecuencia(opcion.valor);
+            }}
+          />
+          <Campo
+            etiqueta={t("gastos.nuevo.desde")}
+            type="month"
+            value={desde}
+            onChange={(e) => setDesde(e.target.value)}
+            error={enviado && faltaDesde ? t("gastos.nuevo.desde.falta") : null}
+          />
+        </>
+      )}
+
+      {esPuntual && (
+        <Campo
+          etiqueta={t("gastos.nuevo.cuando")}
+          type="month"
+          value={cuando}
+          onChange={(e) => setCuando(e.target.value)}
+          error={enviado && faltaCuando ? t("gastos.nuevo.cuando.falta") : null}
+        />
+      )}
+
+      <Fila titulo={t("gastos.nuevo.reparto")} detalle={detalleReparto} />
+
+      {esPuntual && (
+        <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("gastos.nuevo.unaVez")}</p>
+      )}
+    </VentanaFormulario>
+  );
+}
+
+/**
+ * La pantalla de «Responsables y reparto».
+ *
+ * La hace UI2.8: aquí solo se deja preparada (con esta firma) para que UI2.8 la
+ * rellene. Mientras tanto no se enruta y, si se llama, falla.
+ */
+export function RepartoDelGasto({ id }: { id: string }): never {
+  // El id de la casa lo usará UI2.8; de momento no hace falta aquí.
+  void id;
+  throw new Error("la pantalla de reparto es de UI2.8");
+}
