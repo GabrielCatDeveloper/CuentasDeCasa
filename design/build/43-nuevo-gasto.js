@@ -18,51 +18,6 @@ const PERIODOS = ['Cada mes', 'Cada dos meses', 'Cada tres meses', 'Cada seis me
 /* ---------- ayudantes ---------- */
 
 /**
- * El selector de tipo del gasto: Fijo, Variable o Puntual, con la opción
- * elegida resaltada.
- *
- * `selectorDeRolesEn` (el de 41-casas.js) deja resaltada siempre la primera
- * opción, porque en el selector de rol la elegida siempre es la primera. Aquí
- * no: en «Nuevo gasto variable» la elegida es «Variable» y en «Nuevo gasto
- * puntual» es «Puntual», así que el resaltado se mueve a la opción elegida.
- *
- * @param {object} padre   donde va el selector
- * @param {string} nombre  el nombre de la capa
- * @param {string} elegido 'Fijo', 'Variable' o 'Puntual'
- * @param {string} estado  'Abierto' (con las tres opciones a la vista) o
- *                         'Cerrado' (solo la elegida)
- */
-function selectorDeTipoEn(padre, nombre, elegido, estado) {
-  const opciones = ['Fijo', 'Variable', 'Puntual'];
-  const selector = selectorDeRolesEn(padre, nombre, estado || 'Abierto', elegido, opciones);
-
-  opciones.forEach((opcion) => {
-    const marco = selector.findOne(
-      (x) => x.type === 'FRAME' && x.name === 'Segmento · ' + opcion,
-    );
-    if (!marco) return;
-    const esElegida = opcion === elegido;
-    /* El fondo y el borde: el elegido se ve claro, los otros, apagados. */
-    marco.fills = [tok(esElegida ? 'bg/surface' : 'bg/inset')];
-    marco.strokes = [tok(esElegida ? 'border/subtle' : 'bg/inset')];
-    const t = marco.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · ' + opcion);
-    if (!t) return;
-    t.fills = [tok(esElegida ? 'text/primary' : 'text/secondary')];
-    /* Y su estilo: el elegido va en fuerte y en grande, como el de arriba; los
-     * otros, en pequeño. */
-    const estilo = TEXT_STYLES.find((s) => s.name === (esElegida ? 'Cuerpo/Fuerte' : 'Pequeño'));
-    if (!estilo) return;
-    t.fontName = { family: 'Inter', style: estilo.weight };
-    t.fontSize = estilo.size;
-    t.lineHeight = { unit: 'PIXELS', value: estilo.line };
-    t.letterSpacing = { unit: 'PERCENT', value: 0 };
-    t.textStyleId = TEXT_STYLE_IDS[estilo.name];
-  });
-
-  return selector;
-}
-
-/**
  * El selector de periodo del gasto: cada cuánto se repite, con la opción
  * elegida resaltada.
  *
@@ -293,7 +248,7 @@ function instanciaDeFranja(padre, meses) {
  */
 function contenidoNuevoGasto() {
   return contenido('Contenido · Nuevo gasto', ANCHO_FORMULARIO, (c) => {
-    selectorDeTipoEn(c, 'Selector · Tipo', 'Fijo');
+    controlSegmentadoEn(c, 'Control · Tipo', ['Fijo', 'Variable', 'Puntual'], 'Fijo');
     /* Los campos con valor van en el estado «Lleno»: en el estado «Vacío» el
      * componente «Campo» no tiene la capa del valor, y el campo saldría en
      * blanco. */
@@ -317,7 +272,7 @@ function contenidoNuevoGasto() {
  */
 function contenidoNuevoGastoVariable() {
   return contenido('Contenido · Nuevo gasto variable', ANCHO_FORMULARIO, (c) => {
-    selectorDeTipoEn(c, 'Selector · Tipo', 'Variable');
+    controlSegmentadoEn(c, 'Control · Tipo', ['Fijo', 'Variable', 'Puntual'], 'Variable');
     campoEn(c, 'Nombre', { estado: 'Lleno', valor: 'Luz' });
     parrafo(c, 'Texto · Sección', '¿Cuánto suele ser?', 'Título/Sección', {
       width: ANCHO_FORMULARIO,
@@ -372,10 +327,7 @@ function contenidoNuevoGastoVariable() {
  */
 function contenidoGastoVariablePorTemporadas() {
   return contenido('Contenido · Gasto variable por temporadas', ANCHO_FORMULARIO, (c) => {
-    /* El selector de tipo va cerrado: con las tres opciones a la vista, este
-     * formulario (el más largo de los tres) no cabe en el hueco del móvil y
-     * lo de abajo quedaría bajo la barra de acciones. */
-    selectorDeTipoEn(c, 'Selector · Tipo', 'Variable', 'Cerrado');
+    controlSegmentadoEn(c, 'Control · Tipo', ['Fijo', 'Variable', 'Puntual'], 'Variable');
     campoEn(c, 'Nombre', { estado: 'Lleno', valor: 'Luz' });
 
     /* Las dos franjas: cada una es una tarjeta con sus meses y sus campos. */
@@ -413,7 +365,7 @@ function contenidoGastoVariablePorTemporadas() {
  */
 function contenidoNuevoGastoPuntual() {
   return contenido('Contenido · Nuevo gasto puntual', ANCHO_FORMULARIO, (c) => {
-    selectorDeTipoEn(c, 'Selector · Tipo', 'Puntual');
+    controlSegmentadoEn(c, 'Control · Tipo', ['Fijo', 'Variable', 'Puntual'], 'Puntual');
     campoEn(c, 'Nombre', { estado: 'Lleno', valor: 'Pintura del salón' });
     campoImporteEn(c, 'Importe', { importe: '180,00 €' });
     campoEn(c, '¿Cuándo?', { estado: 'Lleno', valor: 'diciembre de 2026' });
@@ -458,7 +410,7 @@ function buildNuevoGasto(page) {
   y += ESPACIO_8;
 
   /* Las versiones del mismo formulario: lo que cambia es el tipo de gasto
-   * que está elegido en el selector de arriba. */
+   * que está elegido en el control de arriba. */
   const pantallas = [
     ['Nuevo gasto', contenidoNuevoGasto],
     ['Nuevo gasto variable', contenidoNuevoGastoVariable],

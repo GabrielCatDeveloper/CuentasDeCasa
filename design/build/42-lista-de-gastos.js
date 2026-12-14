@@ -55,38 +55,6 @@ function textoDelDistintivoEn(fila, texto) {
   return distintivo;
 }
 
-/**
- * El selector del tipo de gasto: el conjunto «Selector de opciones» con sus
- * cuatro opciones, abierto.
- *
- * Los segmentos se llaman por su número («Segmento · 1»…) porque su texto
- * cambia en cada pantalla: aquí solo se cambia lo que dice cada uno, no el
- * nombre de su capa.
- *
- * @param {object} padre   donde va el selector
- * @param {string} nombre  el nombre de la capa
- */
-function selectorDeGastosEn(padre, nombre) {
-  const selector = variante('Selector de opciones', { Cantidad: '4', Estado: 'Abierto' })
-    .createInstance();
-  selector.name = nombre;
-  padre.appendChild(selector);
-  selector.layoutSizingHorizontal = 'FILL';
-
-  /* La opción de arriba es la elegida. */
-  const elegida = selector.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Opción');
-  if (elegida) elegida.characters = 'Todos';
-
-  /* Y abajo, los cuatro segmentos del desplegable. */
-  const opciones = ['Todos', 'Fijos', 'Variables', 'Puntuales'];
-  opciones.forEach((opcion, i) => {
-    const texto = selector.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · ' + (i + 1));
-    if (texto) texto.characters = opcion;
-  });
-
-  return selector;
-}
-
 /* ---------- los contenidos ---------- */
 
 /** «Te han añadido»: el aviso y la casa en la que te han añadido. */
@@ -104,7 +72,7 @@ function contenidoTeHanAnadido() {
 /** «Gastos»: el filtro por tipo y los gastos de la casa. */
 function contenidoGastos() {
   return contenido('Contenido · Gastos', ANCHO_FORMULARIO, (c) => {
-    selectorDeGastosEn(c, 'Selector · Tipo de gasto');
+    controlSegmentadoEn(c, 'Control · Tipo de gasto', ['Todos', 'Fijos', 'Variables', 'Puntuales'], 'Todos');
     filaDeGastoEn(c, 'Fila · IBI', 'Normal', 'IBI', 'Cada año', '600,00 €');
     filaDeGastoEn(c, 'Fila · Luz', 'Normal', 'Luz', 'Cada mes · entre 60,00 y 90,00 €', '90,00 €');
     /* El gasto ya cuenta, pero Bea todavía no lo ha aceptado: por eso lleva

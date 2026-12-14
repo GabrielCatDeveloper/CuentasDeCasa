@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 16:38_
+_Actualizado: 14/12/26, 16:53_
 
-**Tareas:** 211 de 225 hechas (94 %).
-**Ahora:** D13.2 — Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas (en_curso, paso ejecutar).
+**Tareas:** 212 de 225 hechas (94 %).
+**Ahora:** D13.3 — Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 14/12/26, 16:38_
 
 ### Cola
 
-- D13.3 — Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto _(depende de D13.1 D13.2)_
 - D13.4 — Prototipo: el control segmentado en las casas, las deudas y los pagos _(depende de D13.1 D13.2 D13.3)_
 - D13.5 — Prototipo: el botón del formulario dice lo que hace _(depende de D13.1 D13.2 D13.3 D13.4)_
 - D13.6 — Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás _(depende de D13.1 D13.2 D13.3 D13.4 D13.5)_
@@ -38,6 +37,7 @@ _Actualizado: 14/12/26, 16:38_
 
 ### Últimos commits
 
+- `ae1439e` feat(D13.2): Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas
 - `7829416` feat(D13.1): Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote
 - `9376344` plan(D13): Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa)
 - `7666159` feat(UI2.17): El README de la app al día: qué pantallas hay y qué falta
@@ -45,7 +45,6 @@ _Actualizado: 14/12/26, 16:38_
 - `ed5d8c8` feat(UI2.15): El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
 - `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
-- `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
 
 <!-- estado:fin -->
 
@@ -59,6 +58,9 @@ _Actualizado: 14/12/26, 16:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.3 (14/12/26): `controlSegmentadoEn` en `design/build/41-casas.js` y las cinco pantallas con su `Control segmentado` (`Gastos`, `Opciones=4` con «Todos»; los cuatro formularios, `Opciones=3` con «Fijo», «Variable», «Puntual» y «Variable»); `selectorDeGastosEn` y `selectorDeTipoEn` borrados, `selectorDeRolesEn` se queda
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: en `Gastos` la lista empieza 88 px más arriba (el control es una línea en vez de la cabecera y las dos filas de segmentos); el componente no trae estado de foco y dentro de una instancia no se puede añadir
 
 - D13.2 (14/12/26): en `design/build/30-ventanas.js`, `Diálogo · Confirmar` lleva detrás una instancia de `Ventana · App` (390 × 844, absoluta) bajo el `Velo` con `tok('overlay/scrim')`, y `Ventana · Formulario` monta su propio armazón (barra superior con volver + hueco), sin pestañas y con la barra de acciones en `844 - ALTO_BARRA_ACCIONES`; `MARGEN_FORMULARIO` sigue en 88
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: con el hueco de la app de detrás el diálogo tenía dos huecos «Contenido · …» (la estructura lo rechaza y `pantalla()` cambiaba el de la app, así que el mensaje se iba detrás); como no se pueden tocar `estructura.js` ni `pantalla()` ni quitar capas de una instancia, ese hueco va cambiado por un esqueleto de carga

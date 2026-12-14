@@ -123,6 +123,64 @@ function selectorDeRolesEn(padre, nombre, estado, valor, opciones) {
 }
 
 /**
+ * El control segmentado: una fila de 2 a 4 segmentos de igual ancho, con uno
+ * elegido.
+ *
+ * Sustituye al «Selector» abierto, que pintaba la cabecera del desplegable y las
+ * opciones debajo y se veía como dos controles para lo mismo.
+ *
+ * @param {object} padre    donde va el control
+ * @param {string} nombre   el nombre de la capa
+ * @param {string[]} opciones  los textos de los segmentos, en orden
+ * @param {string} elegido  el texto del segmento que sale elegido
+ */
+function controlSegmentadoEn(padre, nombre, opciones, elegido) {
+  const control = variante('Control segmentado', { Opciones: String(opciones.length) })
+    .createInstance();
+  control.name = nombre;
+  padre.appendChild(control);
+  control.layoutSizingHorizontal = 'FILL';
+
+  /* Los textos de ejemplo del componente, en el orden en que los pone
+   * `crearControlSegmentado`: cada segmento se busca por el nombre que trae de
+   * fábrica, porque el de la pantalla cambia. */
+  const EJEMPLOS = ['Uno', 'Dos', 'Tres', 'Cuatro'];
+
+  opciones.forEach((opcion, i) => {
+    const marco = control.findOne(
+      (x) => x.type === 'FRAME' && x.name === 'Opción · ' + EJEMPLOS[i],
+    );
+    if (!marco) return;
+    const t = marco.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · ' + EJEMPLOS[i]);
+    if (!t) return;
+    t.characters = opcion;
+    /* Los nombres de las capas también cambian: el del segmento es el nombre
+     * accesible de la opción, y el del texto dice lo que dice. */
+    t.name = 'Texto · ' + opcion;
+    marco.name = 'Opción · ' + opcion;
+
+    /* El resaltado se mueve cambiando el fondo y el color de los que ya hay:
+     * dentro de una instancia se pueden cambiar propiedades, pero no añadir
+     * capas. El componente sale con un segmento elegido, y no siempre es el
+     * de esta pantalla. */
+    const esElegido = opcion === elegido;
+    marco.fills = [tok(esElegido ? 'bg/raised' : 'bg/inset')];
+    t.fills = [tok(esElegido ? 'text/primary' : 'text/secondary')];
+    /* Y su estilo: el elegido va en fuerte, como en el componente; los otros,
+     * en pequeño. */
+    const estilo = TEXT_STYLES.find((s) => s.name === (esElegido ? 'Cuerpo/Fuerte' : 'Pequeño'));
+    if (!estilo) return;
+    t.fontName = { family: 'Inter', style: estilo.weight };
+    t.fontSize = estilo.size;
+    t.lineHeight = { unit: 'PIXELS', value: estilo.line };
+    t.letterSpacing = { unit: 'PERCENT', value: 0 };
+    t.textStyleId = TEXT_STYLE_IDS[estilo.name];
+  });
+
+  return control;
+}
+
+/**
  * El botón flotante: el «+» de abajo a la derecha.
  *
  * Va en posición absoluta: así no empuja nada y la ventana sigue midiendo lo
