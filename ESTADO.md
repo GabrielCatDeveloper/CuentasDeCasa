@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 16:10_
+_Actualizado: 14/12/26, 16:38_
 
-**Tareas:** 210 de 225 hechas (93 %).
-**Ahora:** D13.1 — Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote (en_curso, paso ejecutar).
+**Tareas:** 211 de 225 hechas (94 %).
+**Ahora:** D13.2 — Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 14/12/26, 16:10_
 
 ### Cola
 
-- D13.2 — Prototipo: los diálogos sobre su pantalla, con el velo, y los formularios sin la barra de pestañas _(depende de D13.1)_
 - D13.3 — Prototipo: el control segmentado en los gastos y en el formulario de nuevo gasto _(depende de D13.1 D13.2)_
 - D13.4 — Prototipo: el control segmentado en las casas, las deudas y los pagos _(depende de D13.1 D13.2 D13.3)_
 - D13.5 — Prototipo: el botón del formulario dice lo que hace _(depende de D13.1 D13.2 D13.3 D13.4)_
@@ -39,6 +38,7 @@ _Actualizado: 14/12/26, 16:10_
 
 ### Últimos commits
 
+- `7829416` feat(D13.1): Prototipo: el control segmentado, el botón de peligro secundario, el velo y el icono del bote
 - `9376344` plan(D13): Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa)
 - `7666159` feat(UI2.17): El README de la app al día: qué pantallas hay y qué falta
 - `2f06fa5` feat(UI2.16): «Te han añadido»: el aviso de la casa en la que te han añadido
@@ -46,7 +46,6 @@ _Actualizado: 14/12/26, 16:10_
 - `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
 - `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
-- `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 14/12/26, 16:10_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.2 (14/12/26): en `design/build/30-ventanas.js`, `Diálogo · Confirmar` lleva detrás una instancia de `Ventana · App` (390 × 844, absoluta) bajo el `Velo` con `tok('overlay/scrim')`, y `Ventana · Formulario` monta su propio armazón (barra superior con volver + hueco), sin pestañas y con la barra de acciones en `844 - ALTO_BARRA_ACCIONES`; `MARGEN_FORMULARIO` sigue en 88
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: con el hueco de la app de detrás el diálogo tenía dos huecos «Contenido · …» (la estructura lo rechaza y `pantalla()` cambiaba el de la app, así que el mensaje se iba detrás); como no se pueden tocar `estructura.js` ni `pantalla()` ni quitar capas de una instancia, ese hueco va cambiado por un esqueleto de carga
+  · el contrato dice a la vez que el formulario «sigue con `fills: [tok('bg/base')]`» y que su `fills` es `[]`: se queda el fondo `bg/base`; y el criterio busca la barra de pestañas por `mainComponent.name === 'Barra de pestañas'`, pero las variantes se llaman `Activa=…`
 
 - D13.1 (14/12/26): el token `overlay/scrim` (negro al 48 % en claro y al 64 % en oscuro, con el alfa en la variable), la variante `Tipo=Peligro secundario` del «Botón» (los cuatro estados) y del «Botón pequeño», el conjunto «Control segmentado» (`Opciones=2|3|4`, con segmentos `Opción · …` del mismo ancho y 44 px de alto) y `boteEn`; ninguna pantalla tocada
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: el marco del control segmentado es la raíz de la variante (`Opciones=N`), porque el criterio exige que los segmentos sean sus hijos directos y no cabe además una capa «Marco · Control segmentado»; y al poner `layoutSizingHorizontal = 'FILL'` al texto, OpenPencil le cambia `textAutoResize` a `HEIGHT` (el código no lo pone: los textos salen en una línea porque caben)

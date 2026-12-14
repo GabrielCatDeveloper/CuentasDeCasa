@@ -4,8 +4,9 @@
  *
  * Cada ventana es un componente con un hueco (una instancia de «Contenido · vacío»)
  * donde va el contenido de la pantalla. Una ventana puede ser la base de otra:
- * la de detalle lleva dentro una instancia de la de app y la de formulario una de
- * la de detalle, así que un cambio en la base llega a todas.
+ * la de detalle lleva dentro una instancia de la de app, así que un cambio en la
+ * base llega a todas. La de formulario monta su propio armazón (barra superior y
+ * hueco) porque no lleva la barra de pestañas.
  * ========================================================================== */
 
 /* ---------- el contrato con las pantallas ---------- */
@@ -308,27 +309,41 @@ function crearDetalle() {
 
 /* ---------- Ventana · Formulario ---------- */
 
-/* El alto de la barra de acciones: la franja fija sobre las pestañas. */
+/* El alto de la barra de acciones: la franja fija al pie de la ventana. */
 const ALTO_BARRA_ACCIONES = 72;
 
 /** Lo que tiene que dejar libre abajo el contenido de un formulario: la barra de acciones y aire. */
 const MARGEN_FORMULARIO = ALTO_BARRA_ACCIONES + ESPACIO_4; // 88
 
 /**
- * La ventana de formulario: la de detalle con una barra de acciones fija abajo,
- * sobre las pestañas, para cancelar o guardar.
+ * La ventana de formulario: la barra superior con volver, el hueco y una barra
+ * de acciones fija abajo del todo, para cancelar o guardar.
+ *
+ * El formulario monta su propio armazón (barra superior + hueco) en vez de
+ * apoyarse en la ventana de detalle: la de detalle es una instancia de la de la
+ * app, y dentro de una instancia no se pueden quitar capas, así que la barra de
+ * pestañas que trae la app no se le puede quitar. Montando el armazón aquí, la
+ * ventana de la app y la de detalle no se tocan.
  *
  * La barra de acciones va fijada (no en el flujo) porque tiene que quedarse
- * abajo del todo aunque el contenido sea largo. Se coloca justo encima de la
- * barra de pestañas, que se sigue viendo debajo: las dos barras no se pisan.
+ * abajo del todo aunque el contenido sea largo.
  */
 function crearFormulario() {
   const formulario = comp('Ventana · Formulario', true, ANCHO_PANTALLA, 844);
   formulario.fills = [tok('bg/base')];
 
-  const detalle = VENTANA['Ventana · Detalle'].createInstance();
-  detalle.name = 'Ventana · Detalle';
-  formulario.appendChild(detalle);
+  const barra = variante('Barra superior', { Tipo: 'Con volver' }).createInstance();
+  barra.name = 'Barra superior';
+  formulario.appendChild(barra);
+
+  const hueco = COMP['Contenido · vacío'].createInstance();
+  hueco.name = 'Contenido';
+  formulario.appendChild(hueco);
+  hueco.layoutSizingHorizontal = 'FILL';
+  /* El hueco crece: ocupa lo que queda bajo la barra superior, hasta el borde
+   * de abajo (aquí no hay barra de pestañas). */
+  hueco.layoutSizingVertical = 'FILL';
+  disenoDelHueco(hueco);
 
   const acciones = frame(formulario, {
     name: 'Barra de acciones',
@@ -350,9 +365,9 @@ function crearFormulario() {
   });
   acciones.layoutPositioning = 'ABSOLUTE';
   acciones.x = 0;
-  /* Encima de las pestañas, sin taparlas: las pestañas ocupan los últimos
-   * ALTO_PESTAÑA píxeles de la ventana. */
-  acciones.y = 844 - ALTO_PESTAÑA - ALTO_BARRA_ACCIONES;
+  /* Pegada al borde de abajo: sin pestañas debajo, la barra de acciones es lo
+   * último de la ventana. */
+  acciones.y = 844 - ALTO_BARRA_ACCIONES;
 
   const cancelar = variante('Botón', { Tipo: 'Secundario', Estado: 'Normal' }).createInstance();
   cancelar.name = 'Botón · Cancelar';
@@ -372,8 +387,8 @@ function crearFormulario() {
 /* ---------- Diálogo · Confirmar ---------- */
 
 /**
- * El diálogo de confirmar: un velo sobre la pantalla y, encima, una tarjeta con
- * el título, el texto, el hueco y los botones.
+ * El diálogo de confirmar: la pantalla de la app detrás, un velo encima y, sobre
+ * el velo, una tarjeta con el título, el texto, el hueco y los botones.
  *
  * Los botones van dentro de la tarjeta (después de la ranura): así el
  * diálogo cumple lo que dice el contrato y, al cambiar el hueco de la
@@ -388,13 +403,46 @@ function crearDialogo() {
   dialogo.paddingRight = ESPACIO_4;
   dialogo.itemSpacing = ESPACIO_3;
 
-  /* El velo tapa la pantalla que hay detrás. */
+  /* La pantalla de la que sale el diálogo: sin ella detrás, el diálogo flota
+   * sobre un fondo liso y no se sabe de dónde sale. Va en posición absoluta,
+   * igual que el velo, para que el velo la tape del todo y la tarjeta siga
+   * centrada en la ventana. */
+  const app = VENTANA['Ventana · App'].createInstance();
+  app.name = 'Ventana · App';
+  dialogo.appendChild(app);
+  app.layoutPositioning = 'ABSOLUTE';
+  app.x = 0;
+  app.y = 0;
+  app.layoutSizingHorizontal = 'FIXED';
+  app.layoutSizingVertical = 'FIXED';
+  app.resize(ANCHO_PANTALLA, 844);
+
+  /* El hueco de la app que va detrás no puede ser una instancia de
+   * «Contenido · …»: el diálogo solo puede tener un hueco, el de su tarjeta,
+   * que es donde va lo que dice el diálogo. Con el de la app, la comprobación
+   * de la estructura ve dos huecos y `pantalla()` cambia el primero que
+   * encuentra: el mensaje del diálogo se iría detrás y la tarjeta se quedaría
+   * vacía. Dentro de una instancia no se puede quitar el hueco, así que se
+   * cambia por un esqueleto de carga: la app de detrás sigue con su barra
+   * superior y sus pestañas, y el diálogo pone su contenido en la tarjeta. */
+  const huecoApp = instanciaDe(app, 'Contenido · vacío');
+  if (huecoApp) {
+    const ancho = huecoApp.layoutSizingHorizontal;
+    const alto = huecoApp.layoutSizingVertical;
+    huecoApp.swapComponent(variante('Esqueleto', { Tipo: 'Tarjeta' }));
+    /* El intercambio cambia el componente y con él su tamaño: se deja como
+     * estaba, para que siga ocupando lo que queda entre las dos barras. */
+    huecoApp.layoutSizingHorizontal = ancho;
+    huecoApp.layoutSizingVertical = alto;
+  }
+
+  /* El velo tapa la pantalla que hay detrás. La transparencia la trae la
+   * pintura del token (distinta en claro y en oscuro), no el nodo. */
   const velo = frame(dialogo, {
-    name: 'Velo · Diálogo',
+    name: 'Velo',
     width: ANCHO_PANTALLA,
     height: 844,
-    fills: [tok('bg/base')],
-    opacity: 0.6,
+    fills: [tok('overlay/scrim')],
   });
   velo.layoutPositioning = 'ABSOLUTE';
   velo.x = 0;
