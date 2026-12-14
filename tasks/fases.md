@@ -183,3 +183,23 @@ antes de publicar.
 **Más adelante, aparte**: las **juntas de vecinos**, con convocatoria, quórum, mayorías de la Ley de
 Propiedad Horizontal, delegar el voto y acta. Se construyen sobre esta fase, pero antes hay que
 estudiar la ley.
+
+## Cuando se decida · Ajustes visuales y de accesibilidad
+
+Lo quiere la persona responsable (14/12/2026), sin fecha todavía:
+
+- **tamaño de letra por partes** (títulos, importes, texto), además del general;
+- **más contraste**;
+- **menos movimiento**;
+- lo que salga de las pautas de accesibilidad.
+
+**Sobre todo, que ningún ajuste rompa la app.** La base ya está desde UIX (fase 1):
+
+- tokens y escalas en variables CSS;
+- todo `font-size` desde un token;
+- el e2e de estrés visual en cada pantalla.
+
+Esta fase solo añade la pantalla de ajustes, guarda lo elegido en el libro `me` (vale en todos tus
+dispositivos) y amplía el e2e de estrés a los valores extremos de cada ajuste.
+
+Puede ir en cualquier momento después de la fase 1: no depende de las demás.

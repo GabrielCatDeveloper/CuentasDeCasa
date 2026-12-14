@@ -41,6 +41,31 @@ skill `cdc-ux`.
    «Gastos», con la fila «Este mes» y su detalle (de los mismos datos que la pantalla del mes).
 6. **«Tú»** en las listas de personas que ya existen (miembros, responsables).
 7. **El registro**: el espaciado de D13 y el campo de lo que cobras vacío.
+8. **Textos que crecen sin romper nada.** Lo decide el principal (14/12/2026). Más adelante habrá
+   ajustes de accesibilidad: el tamaño de letra de cada parte, más contraste…, y **ningún ajuste
+   visual puede romper la app**. Hoy los tamaños de letra van en `px` fijos. Esto prepara la base,
+   **sin cambiar cómo se ve hoy** (a escala 1, el mismo tamaño en píxeles):
+   - **Tokens de texto** en `tokens.css`, en `rem`: `--text-xs`, `--text-sm`, `--text-md`,
+     `--text-lg`, `--text-xl` y `--text-2xl`, con los tamaños de hoy (12, 14, 16, 18, 24 y 32 px).
+   - **Escalas por parte**, multiplicadas en el token: `--escala-texto` (todo), `--escala-titulos`,
+     `--escala-importes` y `--escala-cuerpo`. Todas valen 1. Por ejemplo,
+     `--titulo-size: calc(var(--text-xl) * var(--escala-titulos))`.
+     **Aún no hay pantalla para cambiarlas.**
+   - **Todo `font-size` sale de un token.** Un test (`app/scripts/` o e2e) falla si hay un
+     `font-size` en `px` fuera de `tokens.css`.
+   - **Nada con texto tiene alto fijo**: `min-height` en vez de `height`, y nada de
+     `overflow: hidden` que corte texto. Los iconos sí pueden tener tamaño fijo, o en `em` para
+     crecer con su texto.
+   - **e2e de estrés** (`app/e2e/estres-visual.spec.ts`), que recorre las pantallas que ya existen:
+     - con la letra del sistema al **200 %** (`html { font-size: 200% }`);
+     - con cada escala a **1,5**;
+     - a **320 px** de ancho;
+     - en claro y en oscuro.
+
+     En cada caso comprueba que **no hay desplazamiento horizontal**
+     (`scrollWidth <= clientWidth` del documento), que **ningún texto queda cortado** (ningún
+     elemento con texto y `overflow` distinto de `visible` tiene `scrollHeight > clientHeight`) y
+     que los botones siguen visibles y se pueden pulsar.
 
 Cada cambio, con su prueba en `app/e2e` (el recorrido que ya pasa por esa pantalla comprueba el
 texto nuevo del botón, que no hay barra de pestañas en un formulario y que el control segmentado
@@ -50,4 +75,6 @@ se maneja con flechas). axe sin fallos en claro y oscuro, en los tres idiomas.
 
 1. Los componentes (1). 2. El control segmentado en sus pantallas (2). 3. Formularios sin
 pestañas (3). 4. Botones y rojo (4). 5. El inicio de la casa, «Tú» y el registro (5, 6, 7).
-6. `app/README.md` al día.
+6. Textos que crecen: tokens y escalas, todo `font-size` desde un token, sin altos fijos con texto (8).
+7. El e2e de estrés visual (8), arreglando lo que falle.
+8. `app/README.md` al día (con las escalas y el test de estrés).

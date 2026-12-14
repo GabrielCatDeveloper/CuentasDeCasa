@@ -111,6 +111,14 @@ reorganizar cuanto haga falta; **los datos no**.
 
     El selector, la navegación y los componentes son los mismos para todos.
 
+13. **Ningún ajuste visual rompe la app** (lo pide la persona responsable, 14/12/2026). Los ajustes
+    de accesibilidad (tamaño de letra de cada parte, contraste, menos movimiento) **solo cambian
+    variables CSS** (tokens y escalas, desde UIX).
+    - Todo `font-size` sale de un token.
+    - Nada con texto tiene alto fijo.
+    - El e2e de estrés (200 %, escalas a 1,5, 320 px, claro y oscuro) pasa en **cada pantalla
+      nueva**.
+
 ### Cada módulo nuevo, con esta lista
 
 1. Sus tipos de evento y campos, que valen para siempre (reglas 1 a 6).
@@ -121,7 +129,7 @@ reorganizar cuanto haga falta; **los datos no**.
 6. Sus libros de ejemplo congelados.
 7. Su prototipo (M4 con cdc-ux).
 8. Su pantalla.
-9. Sus textos en es, ca y en.
+9. Sus textos en es, ca y en, y el e2e de estrés visual pasando en sus pantallas.
 10. **Revisar los textos legales** si guarda o envía algo nuevo.
 11. Su e2e.
 
