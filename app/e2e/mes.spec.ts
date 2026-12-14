@@ -351,3 +351,43 @@ test("las reservas del bote", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.15: el plan de pagos de una persona (la fila en la ficha
+// de un miembro y la pantalla del plan).
+
+test("el plan de pagos de una persona", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // La ficha de Ana (la única de la casa), desde «Miembros».
+  await page.getByRole("link", { name: t["miembros.tu"].replace("{nombre}", "Ana") }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/miembro/[^/]+$`));
+
+  // La fila del plan de pagos: sin plan todavía.
+  const filaPlan = page.getByRole("link", { name: new RegExp(t["plan.titulo"]) });
+  await expect(filaPlan).toBeVisible();
+  await expect(filaPlan).toContainText(t["plan.sinPlan"]);
+  await revisar(page, "Miembro");
+
+  // Se pulsa la fila: la pantalla del plan de pagos.
+  await filaPlan.click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/miembro/[^/]+/plan$`));
+
+  // La casa está vacía: Ana no tiene nada por poner, así que la pantalla no se
+  // pinta (no hay nada que repartir en plazos).
+  await expect(
+    page.getByRole("heading", { name: t["plan.titulo.de"].replace("{nombre}", "Ana") }),
+  ).toBeVisible();
+  await expect(page.getByLabel(t["plan.importe"])).toHaveCount(0);
+  await revisar(page, "Plan de pagos");
+
+  // Al volver a la ficha, la fila sigue ahí y no hay ningún error.
+  await page.getByRole("button", { name: t["comun.volver"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/miembro/[^/]+$`));
+  await expect(page.getByRole("link", { name: new RegExp(t["plan.titulo"]) })).toBeVisible();
+
+  sinErrores(errores);
+});

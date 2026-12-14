@@ -22,6 +22,7 @@ import {
   PagadoEntreVarios,
 } from "./pantallas/origen-pago.tsx";
 import { QueHacemosConElPago } from "./pantallas/pago.tsx";
+import { PlanDePagos } from "./pantallas/plan-pagos.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
@@ -145,6 +146,9 @@ function Dentro() {
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;
   if ((p = encaja("/casa/:id/anadir", ruta))) return <AnadirAlguien id={p.id} />;
+  if ((p = encaja("/casa/:id/miembro/:userId/plan", ruta))) {
+    return <PlanDePagos id={p.id} userId={p.userId} />;
+  }
   if ((p = encaja("/casa/:id/miembro/:userId", ruta))) {
     return <FichaMiembro id={p.id} userId={p.userId} />;
   }

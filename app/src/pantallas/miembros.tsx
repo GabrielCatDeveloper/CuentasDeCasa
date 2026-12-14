@@ -145,23 +145,30 @@ export function AnadirAlguien({ id }: { id: string }) {
 /** «Miembro»: la ficha de una persona de la casa (la ve un admin). */
 export function FichaMiembro({ id, userId }: { id: string; userId: string }) {
   const { cliente } = useAbierta();
-  const { t, error: textoDeError } = useT();
+  const { t, euros, error: textoDeError } = useT();
   const [carga, recargar] = useCarga(async () => {
-    const miembros = await cliente.members.list(id);
+    const [miembros, casa] = await Promise.all([
+      cliente.members.list(id),
+      cliente.houses.get(id),
+    ]);
     const m = miembros.find((x) => x.userId === userId);
     if (!m) throw new Error("no está");
-    return m;
+    const esAdmin = casa.myRole === "admin";
+    // El plan de otra persona solo lo ven los admins: si quien mira no lo es,
+    // no se pregunta (el núcleo lo negaría).
+    const plan = esAdmin ? await cliente.members.paymentPlan(id, userId) : null;
+    return { m, esAdmin, plan };
   }, [cliente, id, userId]);
   const [error, setError] = useState<string | null>(null);
   const [quitar, setQuitar] = useState(false);
 
-  const nombre = carga.estado === "lista" ? carga.datos.name || t("comun.sinNombre") : "";
+  const nombre = carga.estado === "lista" ? carga.datos.m.name || t("comun.sinNombre") : "";
   const barra = <BarraConVolver titulo={nombre || t("comun.cargando")} atras={`${ruta(id)}/miembros`} />;
   if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
   if (carga.estado === "error") {
     return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
   }
-  const m = carga.datos;
+  const m = carga.datos.m;
 
   async function cambia(patch: { role?: Role; isTreasurer?: boolean; participates?: boolean }) {
     setError(null);
@@ -201,6 +208,24 @@ export function FichaMiembro({ id, userId }: { id: string; userId: string }) {
         valor={m.participates}
         onCambio={(participates) => void cambia({ participates })}
       />
+      {/* La fila del plan de pagos: solo la ven los admins (el plan de otra
+          persona no lo ve nadie más). */}
+      {carga.datos.esAdmin && (
+        <ul className="lista">
+          <li>
+            <Fila
+              titulo={t("plan.titulo")}
+              detalle={carga.datos.plan === null
+                ? t("plan.sinPlan")
+                : t("plan.detalle", {
+                  importe: euros(carga.datos.plan.totalCents),
+                  n: carga.datos.plan.installments.length,
+                })}
+              a={`${ruta(id)}/miembro/${encodeURIComponent(userId)}/plan`}
+            />
+          </li>
+        </ul>
+      )}
       {error && <Aviso>{error}</Aviso>}
       <Boton tipo="peligro" ancho onClick={() => setQuitar(true)}>{t("miembro.quitar")}</Boton>
       <Dialogo

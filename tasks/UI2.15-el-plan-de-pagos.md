@@ -1,7 +1,7 @@
 ---
 id: UI2.15
 titulo: El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 11:22_
+_Actualizado: 14/12/26, 12:05_
 
-**Tareas:** 205 de 217 hechas (94 %).
-**Ahora:** UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo (en_curso, paso ejecutar).
+**Tareas:** 206 de 217 hechas (95 %).
+**Ahora:** UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 11:22_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
 - UI2.16 — «Te han añadido»: el aviso de la casa en la que te han añadido _(depende de UI2.3)_
 - UI2.17 — El README de la app al día: qué pantallas hay y qué falta _(depende de UI2.1 UI2.2 UI2.3 UI2.4 UI2.5 UI2.6 UI2.7 UI2.8 UI2.9 UI2.10 UI2.11 UI2.12 UI2.13 UI2.14 UI2.15 UI2.16)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de UIX)_
@@ -36,6 +35,7 @@ _Actualizado: 14/12/26, 11:22_
 
 ### Últimos commits
 
+- `7951a6c` feat(UI2.14): El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo
 - `206691a` feat(UI2.13): Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba
 - `fe2cd58` feat(UI2.12): Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
 - `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
@@ -43,7 +43,6 @@ _Actualizado: 14/12/26, 11:22_
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
 - `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
 - `de59905` feat(UI2.9): Cambiar un gasto: su detalle, su edición, dejarlo y el mes ya pagado
-- `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
 
 <!-- estado:fin -->
 
@@ -57,6 +56,9 @@ _Actualizado: 14/12/26, 11:22_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.15 (14/12/26): el plan de pagos de una persona en `app/src/pantallas/plan-pagos.tsx` (nuevo): el formulario de los plazos (el primero lleva todo lo que hay que poner y la fecha de hoy, «Añadir un plazo» añade uno a cero, los dos campos en una fila y el «Guardar» deshabilitado mientras no sumen), el plan que ya hay con sus plazos y el «Quitar el plan», la fila «Plan de pagos» en la ficha del miembro (solo los admins) y los plazos de quien mira en la tarjeta de «Casa»; las 12 claves `plan.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el plan de pagos de una persona» en `app/e2e/mes.spec.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (30 pruebas) · dudas: el núcleo exige que las fechas de los plazos vayan en orden estricto y que el primero no esté en el pasado, así que el plazo que añade el botón (con la fecha de hoy, como pide el brief) hay que fecharlo a mano antes de guardar; y si la persona no tiene nada que poner (`dueCents` 0) la pantalla no se pinta (solo la barra con el título), porque no hay texto para ese estado
 
 - UI2.14 (14/12/26): la pantalla «Precio sugerido» en `app/src/pantallas/precio-sugerido.tsx` (nuevo): el aviso «La última vez costó … por mes. ¿Lo cambias?» y el botón «Poner …» se pintan solo si el gasto trae `suggestedAmountCents` (el botón manda ese importe al núcleo y vuelve al detalle del gasto); el detalle del gasto va debajo, extraído a `DetalleGasto` en `app/src/pantallas/gasto.tsx` (lo usan «Gasto» y esta pantalla, así que no está duplicado); la ruta en `app/src/App.tsx`, las tres claves `precio.sugerido.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «el precio sugerido» en `app/e2e/gastos.spec.ts`
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos` en verde (36 pruebas) · dudas: en local el núcleo siempre da `suggestedAmountCents: null` (`core/src/local/expenses.ts`), así que el aviso y el botón no salen y el recorrido solo puede comprobar que no están (el cálculo de «lo que costó la última vez» es una subtarea de núcleo que falta); y la clave `precio.sugerido.titulo` («Precio sugerido») se usa como nombre accesible de la región del aviso, porque la barra lleva el nombre del gasto

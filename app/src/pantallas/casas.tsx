@@ -20,6 +20,7 @@ import {
 } from "../ui/componentes.tsx";
 import { IconoAbajo, IconoCheck, IconoMas } from "../ui/iconos.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
+import { textoDePlazo } from "./plan-pagos.tsx";
 
 const CASA_ACTUAL = "cuentasdecasa.casa";
 
@@ -130,11 +131,16 @@ export function CrearCasa() {
 /** «Casa»: lo que te queda por poner en el bote y las secciones de la casa. */
 export function Casa({ id }: { id: string }) {
   const { cliente, cuenta } = useAbierta();
-  const { t, tn, euros } = useT();
+  const { t, tn, euros, idioma } = useT();
   const [carga, recargar] = useCarga(async () => {
-    const [casa, saldo] = await Promise.all([cliente.houses.get(id), cliente.balances.house(id)]);
+    const [casa, saldo, plan] = await Promise.all([
+      cliente.houses.get(id),
+      cliente.balances.house(id),
+      // El plan de pagos de quien mira: el de otra persona no lo ve.
+      cliente.members.paymentPlan(id, cuenta.person.personId),
+    ]);
     const mio = saldo.people.find((p) => p.userId === cuenta.person.personId);
-    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0) };
+    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0), plan };
   }, [cliente, id]);
 
   const titulo = carga.estado === "lista" ? carga.datos.casa.name : t("comun.cargando");
@@ -161,7 +167,7 @@ export function Casa({ id }: { id: string }) {
   if (carga.estado === "error") {
     return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
   }
-  const { casa, debe } = carga.datos;
+  const { casa, debe, plan } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
 
   return (
@@ -171,6 +177,15 @@ export function Casa({ id }: { id: string }) {
           <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">
             <span id="casa-debe" className="t-etiqueta">{t("casa.debes")}</span>
             <span className="t-importe-grande">{euros(debe)}</span>
+            {/* Los plazos del plan de quien mira: debajo del importe, uno por línea. */}
+            {plan?.installments.map((plazo) => (
+              <span className="t-pequeno t-secundario" key={plazo.position}>
+                {t("plan.enCasa", {
+                  importe: euros(plazo.amountCents),
+                  fecha: textoDePlazo(plazo.dueOn, idioma),
+                })}
+              </span>
+            ))}
           </section>
         )
         : (
