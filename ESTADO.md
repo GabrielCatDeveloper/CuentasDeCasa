@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 7:06_
+_Actualizado: 14/12/26, 7:20_
 
-**Tareas:** 202 de 217 hechas (93 %).
-**Ahora:** UI2.11 — El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra (en_curso, paso ejecutar).
+**Tareas:** 203 de 217 hechas (94 %).
+**Ahora:** UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -24,7 +24,6 @@ _Actualizado: 14/12/26, 7:06_
 
 - D13 — Épica · Prototipo: la pasada de UX (diálogos sobre su pantalla, un solo control para elegir, botones que dicen lo que hacen, rojo solo para el peligro y el inicio de la casa) _(depende de UI2)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI2.12 — Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia» _(depende de UI2.3 UI2.6)_
 - UI2.13 — Corregir el nombre de algo pagado: el formulario, la corrección pendiente y la que otra persona aprueba _(depende de UI2.3 UI2.9)_
 - UI2.14 — El precio sugerido: el aviso con lo que costó la última vez y el botón para ponerlo _(depende de UI2.3 UI2.9)_
 - UI2.15 — El plan de pagos de una persona: el formulario de los plazos y lo que ve la casa _(depende de UI2.3)_
@@ -39,6 +38,7 @@ _Actualizado: 14/12/26, 7:06_
 
 ### Últimos commits
 
+- `47ce3f4` feat(UI2.11): El mes: de dónde sale el dinero de un pago, el pago entre varios y lo que sobra
 - `e4f0d06` feat(UI2.10): El mes: qué hacemos con un cargo, marcarlo pagado, aplazarlo y eliminarlo
 - `7a13ccc` Pasada de UX del prototipo: épicas D13 (M4, tras UI2) y UIX (la app al día); UI3 va detrás
 - `95eb76c` El prototipo lo hace MiniMax-M4 con criterio de UX (skill cdc-ux)
@@ -46,7 +46,6 @@ _Actualizado: 14/12/26, 7:06_
 - `4abc737` feat(UI2.8): Los responsables y el reparto de un gasto: la pantalla de «Responsables y reparto» y el aceptar y el rechazar
 - `addbe87` feat(UI2.7): La pantalla de «Nuevo gasto» (fijo, variable y puntual) con su fila de «Responsables y reparto»
 - `0ef7c7b` feat(UI2.6): La pestaña «Pagos»: la pantalla de «Este mes» (lo previsto, lo pagado y lo que falta)
-- `8754b39` feat(UI2.5): La pestaña «Gastos»: la lista de gastos de la casa (con su filtro) y el estado vacío
 
 <!-- estado:fin -->
 
@@ -60,6 +59,9 @@ _Actualizado: 14/12/26, 7:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI2.12 (14/12/26): las tres pantallas de las reservas del bote en `app/src/pantallas/reservas.tsx` (nuevo): la lista (la tarjeta «Apartado», una fila por reserva con su detalle y su «Faltan …», el «Por reponer: …» debajo de la fila de su reserva y el botón «Nueva reserva»), «Apartar dinero» (el nombre y el objetivo si la reserva es nueva, el importe y la nota) y «Usar en una emergencia» (el importe, el motivo, el aviso y el «Guardar» deshabilitado si el importe no cabe); el botón «Reservas» en «Este mes» (`app/src/pantallas/mes.tsx`), las cuatro rutas en `app/src/App.tsx`, las 24 claves `reservas.*` en `app/src/i18n/es.ts` (solo en castellano) y el recorrido «las reservas del bote» en `app/e2e/mes.spec.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=mes` en verde (24 pruebas) · dudas: el brief no da texto para el botón «Reservas» del mes ni para el detalle de la fila («{apartado} de {objetivo}»), así que he añadido las claves `reservas.boton` y `reservas.detalle`; la pantalla de «Usar en una emergencia» no tiene por dónde llegar (la fila lleva a «Apartar dinero», como dice el brief) y solo se abre por su URL; y no se puede apartar dinero de verdad porque la app todavía no tiene por dónde meter dinero en el bote (el núcleo da `pot_insufficient`), así que el recorrido no llega a `reserves.deposit`
 
 - UI2.11 (14/12/26): corregido (intento 2): `reparteSobra` (`app/src/reparto/sobra.ts`) reparte el sobrante con enteros (`BigInt`), como el núcleo (`core/src/local/domain/split.ts`): suelo entero y resto entero (`importe × peso mod suma`), con el empate de resto para el primero de la lista
   · el test (`app/src/reparto/sobra_test.ts`) cubre ahora el empate de resto entre pesos distintos: `reparteSobra(2, [1, 3, 10])` → `[0, 1, 1]` y `reparteSobra(300, [1000, 1000, 7000])` → `[34, 33, 233]` (antes el reparto en coma flotante los daba al revés y el test no lo veía)

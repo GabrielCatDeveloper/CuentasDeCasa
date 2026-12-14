@@ -19,6 +19,7 @@ import {
 import { QueHacemosConElPago } from "./pantallas/pago.tsx";
 import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
+import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 
@@ -105,6 +106,18 @@ function Dentro() {
   }
   if ((p = encaja("/casa/:id/cargo/:chargeId", ruta))) {
     return <QueHacemosConElPago id={p.id} chargeId={p.chargeId} />;
+  }
+  // Las reservas del bote: la lista, apartar dinero (en una reserva nueva o en
+  // una que ya existe) y usar una reserva en una emergencia.
+  if ((p = encaja("/casa/:id/reservas", ruta))) return <Reservas id={p.id} />;
+  if ((p = encaja("/casa/:id/reservas/nueva", ruta))) return <ApartarDinero id={p.id} />;
+  // La «key» cambia con la reserva: si no, al pasar de «nueva» a una reserva
+  // que ya existe, el formulario conservaría lo que se había escrito.
+  if ((p = encaja("/casa/:id/reservas/:reserveId/apartar", ruta))) {
+    return <ApartarDinero key={p.reserveId} id={p.id} reserveId={p.reserveId} />;
+  }
+  if ((p = encaja("/casa/:id/reservas/:reserveId/emergencia", ruta))) {
+    return <UsarEnUnaEmergencia id={p.id} reserveId={p.reserveId} />;
   }
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;

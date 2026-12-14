@@ -1,7 +1,7 @@
 ---
 id: UI2.12
 titulo: Las reservas del bote: la lista, «Apartar dinero» y «Usar en una emergencia»
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI2
 depende: UI2.3 UI2.6

@@ -5,10 +5,11 @@ import { type Charge, type ExpensePayment, type Month, addMonths, parsePeriod, p
 import { type ReactNode, useId, useState } from "react";
 import { useCarga } from "../carga.ts";
 import { type Idioma, useT } from "../i18n/index.tsx";
-import { Enlace } from "../rutas.tsx";
+import { Enlace, ir } from "../rutas.tsx";
 import { useAbierta } from "../sesion.tsx";
 import {
   BarraPrincipal,
+  Boton,
   BotonEnlace,
   DistintivoEstado,
   FilaGasto,
@@ -167,6 +168,10 @@ export function EsteMes() {
             </ul>
           </Seccion>
         )}
+        {/* Las reservas del bote: lo que se aparta para los gastos grandes. */}
+        <Boton ancho onClick={() => ir(`/casa/${encodeURIComponent(casaId)}/reservas`)}>
+          {t("reservas.boton")}
+        </Boton>
       </div>
     </Ventana>
   );

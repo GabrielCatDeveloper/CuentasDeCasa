@@ -298,3 +298,56 @@ test("un pago entre varios", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+// El recorrido de UI2.12: las reservas del bote (la lista, apartar dinero en
+// una reserva nueva y lo que sale de la lista).
+
+test("las reservas del bote", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // El mes: desde aquí se llega a las reservas del bote.
+  const pestanas = page.getByRole("navigation", { name: t["pestanas.etiqueta"] });
+  await pestanas.getByRole("link", { name: t["pestanas.pagos"] }).click();
+  await expect(page).toHaveURL(/#\/pagos$/);
+  await page.getByRole("button", { name: t["reservas.boton"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/reservas$`));
+
+  // La lista: la tarjeta de lo apartado y de lo que hay en el bote.
+  await expect(page.getByText(t["reservas.apartado"], { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(t["reservas.apartado.de"].replace("{importe}", euros(0, locale))),
+  ).toBeVisible();
+  await revisar(page, "Reservas");
+
+  // «Nueva reserva»: el nombre, el objetivo y el importe.
+  await page.getByRole("button", { name: t["reservas.nueva"], exact: true }).click();
+  await expect(page.getByLabel(t["reservas.nombre"], { exact: true })).toBeVisible();
+  await expect(page.getByLabel(t["reservas.objetivo"], { exact: true })).toBeVisible();
+  await expect(page.getByLabel(t["reservas.importe"], { exact: true })).toBeVisible();
+  await revisar(page, "Apartar dinero");
+
+  // Se rellena y se guarda: la reserva se crea y se pasa a apartar en ella.
+  await page.getByLabel(t["reservas.nombre"], { exact: true }).fill("IBI");
+  await page.getByLabel(t["reservas.objetivo"], { exact: true }).fill("600");
+  await page.getByLabel(t["reservas.importe"], { exact: true }).fill("100");
+  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/reservas/[^/]+/apartar$`));
+  await expect(
+    page.getByRole("heading", { name: t["reservas.apartar.titulo"].replace("{nombre}", "IBI") }),
+  ).toBeVisible();
+
+  // Se vuelve a la lista: la reserva nueva está (aún no hay nada apartado).
+  await page.goto(`/#/casa/${id}/reservas`);
+  await expect(page.getByText("IBI", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(t["reservas.faltan"].replace("{importe}", euros(60000, locale))),
+  ).toBeVisible();
+  await revisar(page, "Reservas (con una reserva)");
+
+  sinErrores(errores);
+});
