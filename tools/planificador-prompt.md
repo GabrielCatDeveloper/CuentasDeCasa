@@ -73,9 +73,10 @@ criterio: <una orden de shell que da 0 solo cuando la subtarea está hecha>
 ---
 ```
 
-Las subtareas de **prototipo** (las que tocan `design/`) llevan además la línea
-`modelo: m4` en la cabecera (debajo de `quien: flash`): las hace MiniMax‑M4, que tiene
-mejor criterio de UX. Las demás no la llevan.
+**No pongas `modelo: m4` en ninguna subtarea**, tampoco en las de prototipo: MiniMax‑M4
+tiene poca cuota y solo entra cuando M3 no puede. Lo decide el revisor (M3) al revisar:
+pide una revisión a fondo a M4 o que M4 haga el siguiente intento (ver `revisar.sh`). Esa
+línea solo la pone el principal a mano.
 
 Y estas secciones, en este orden: `## Objetivo`, `## Contexto`, `## Ficheros`,
 `## Contrato`, `## Requisitos`, `## Verificación`, `## Fuera de alcance`,

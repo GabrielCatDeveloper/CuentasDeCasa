@@ -139,7 +139,7 @@ reorganizar cuanto haga falta; **los datos no**.
 4. Su parte del cliente.
 5. Su descripción en el historial.
 6. Sus libros de ejemplo congelados.
-7. Su prototipo (M4 con cdc-ux).
+7. Su prototipo (con cdc-ux).
 8. Su pantalla.
 9. Sus textos en es, ca y en, y los e2e de estrés visual y de alcance pasando en sus pantallas.
 10. **Revisar los textos legales** si guarda o envía algo nuevo.
@@ -586,7 +586,7 @@ Con cuatro tipos de espacio, eso cambia, y **es lo más delicado de todo** para 
   - crear una comunidad;
   - crear una casa.
 - **El lector de tickets** pregunta el destino de cada producto entre todos los espacios.
-- Antes de nada de esto, **un prototipo de la navegación (D14)**, con M4 y la guía cdc-ux. Se mira
+- Antes de nada de esto, **un prototipo de la navegación (D14)**, con la guía cdc-ux. Se mira
   con la persona responsable antes de tocar la app.
 
 ## 6. Votaciones en cualquier espacio
@@ -695,17 +695,17 @@ demás.**
 | — | **1. La casa**: D13, UIX, UI3, UI4, UI5, UI6, L8, UI7 (ya en cola) | — |
 | **L10** | Núcleo de Mis gastos (libro `me`), el destino «Mis gastos» de los tickets y las fotos de los justificantes (validar y borrar) | UI7 |
 | **D14** | Prototipo de la navegación con Mis gastos y las casas (apartado 5), pensada para que luego quepan planes y comunidades. Se revisa con la persona responsable | UI7 |
-| **D15 → UI8** | Prototipo de Mis gastos (M4 con cdc-ux, lo dirige el principal) y la app, con la navegación nueva | L10 D14 |
+| **D15 → UI8** | Prototipo de Mis gastos (con cdc-ux, lo dirige el principal) y la app, con la navegación nueva | L10 D14 |
 | **L9** | Lo común: la gente y las claves de cualquier libro compartido, la tabla de capacidades, instantáneas locales, las fotos en los libros compartidos | UI8 |
 | **L11** | Núcleo de grupos y planes | L9 |
-| **D16 → UI9** | Prototipo de grupos y planes (M4), revisado con la persona responsable antes de la app | L11 |
+| **D16 → UI9** | Prototipo de grupos y planes, revisado con la persona responsable antes de la app | L11 |
 | **L12** | Núcleo de comunidades: plantillas, miembros, unidades, cargos y permisos, cuotas, bote, gastos, derramas, pagos por unidad, exenciones | L9 |
 | **L13** | Actividades (planes de la comunidad) y avisos | L11 L12 |
-| **D17 → UI10** | Prototipo de comunidades (M4) y la app, empezando por un AMPA o un equipo | L13 |
+| **D17 → UI10** | Prototipo de comunidades y la app, empezando por un AMPA o un equipo | L13 |
 | **L14** | La comunidad de vecinos: coeficientes, presupuesto y partidas, fondo de reserva, proveedores, incidencias | L12 |
 | **D18 → UI11** | Prototipo y app de la comunidad de vecinos | L14 |
 | **L15** | Votaciones en cualquier espacio (apartado 6): núcleo y «llevarlo a cabo» en casa, plan y comunidad | L9 |
-| **D19 → UI12** | Prototipo de las votaciones (M4) y la app; en los planes, el estado «Planificando» | L15 |
+| **D19 → UI12** | Prototipo de las votaciones y la app; en los planes, el estado «Planificando» | L15 |
 | más adelante | Juntas de vecinos (con su estudio legal) | L15 L14 |
 
 **El prototipo de cada parte va antes de su interfaz**, y se ve con la persona responsable hasta que

@@ -76,5 +76,5 @@ Los textos, **letra por letra** (también para `es.ts`):
 
 ## Cómo partir
 
-1. El prototipo (con `modelo: m4` y la pasada de `cdc-ux` en su informe). 2. `leer.ts` con tests. 3. La lectura (PDF y OCR, cargada al pulsar).
+1. El prototipo (con la pasada de `cdc-ux` en su informe). 2. `leer.ts` con tests. 3. La lectura (PDF y OCR, cargada al pulsar).
 4. Las pantallas y `tickets.spec.ts`. 5. `app/README.md` al día.

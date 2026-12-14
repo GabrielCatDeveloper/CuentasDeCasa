@@ -63,7 +63,7 @@ Los textos, **letra por letra** (también para `es.ts`):
 ## Cómo partir
 
 1. El prototipo (pantallas y recorrido; criterio `make diseno && make diseno-lint` y
-   `vistas.py --estricto UI6` si aplica, como en las épicas D), con `modelo: m4` y la pasada
-   de `cdc-ux` en su informe.
+   `vistas.py --estricto UI6` si aplica, como en las épicas D), con la pasada de `cdc-ux` en
+   su informe.
 2. `qr-sdp.ts` con tests. 3. La señalización por QR sobre el `PeerChannel` de UI4.
 4. Las pantallas y `sin-servidor.spec.ts`. 5. `app/README.md` al día.

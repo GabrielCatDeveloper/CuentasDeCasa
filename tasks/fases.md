@@ -87,7 +87,7 @@ envía a nadie. Lo que se comparte con la casa son los productos apuntados, no l
 |---|---|
 | L10 | núcleo de Mis gastos y de las fotos de los justificantes |
 | D14 | prototipo de la navegación, revisado con la persona responsable |
-| D15 → UI8 | prototipo de Mis gastos (M4) y la app |
+| D15 → UI8 | prototipo de Mis gastos y la app |
 
 **Antes de publicar**:
 
@@ -111,7 +111,7 @@ esta fase o después.
 |---|---|
 | L9 | lo común de los libros compartidos, instantáneas locales y fotos en los libros compartidos |
 | L11 | núcleo de grupos y planes |
-| D16 → UI9 | prototipo de planes (M4, revisado con la persona responsable hasta que sea «orgánico y bonito») y la app |
+| D16 → UI9 | prototipo de planes (revisado con la persona responsable hasta que sea «orgánico y bonito») y la app |
 
 **Antes de publicar**: L9 toca el corazón del núcleo. **La casa tiene que seguir igual**: las
 pruebas de varios dispositivos de L4.10 y L7 pasando, y una semana de uso real con la versión nueva
@@ -176,7 +176,7 @@ antes de publicar.
 | épica | qué |
 |---|---|
 | L15 | núcleo de las votaciones y «llevarlo a cabo» |
-| D19 → UI12 | prototipo (M4) y la app |
+| D19 → UI12 | prototipo y la app |
 
 **Antes de publicar**: la app dice que **los votos no son secretos**; los demás verán lo que votas.
 
