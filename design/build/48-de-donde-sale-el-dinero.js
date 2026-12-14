@@ -9,91 +9,6 @@
  * instancias de los componentes de D2 y de D6.1.
  * ========================================================================== */
 
-/* ---------- ayudantes ---------- */
-
-/**
- * El selector de dos opciones: «Del bote» o «De alguien».
- *
- * El «Selector» de D2 tiene tres segmentos fijos: aquí solo se usan los dos
- * primeros y el tercero se tapa. Dentro de una instancia no se pueden añadir
- * capas, pero sí taparlas y cambiar sus textos.
- *
- * @param {object} padre    donde va el selector
- * @param {string} nombre   el nombre de la capa
- * @param {string} elegido  la opción que está elegida ('Del bote' o 'De alguien')
- */
-function selectorDeDosEn(padre, nombre, elegido) {
-  const selector = variante('Selector', { Estado: 'Abierto' }).createInstance();
-  selector.name = nombre;
-  padre.appendChild(selector);
-  selector.layoutSizingHorizontal = 'FILL';
-
-  /* La opción de arriba es la elegida. */
-  const opcion = selector.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Opción');
-  if (opcion) opcion.characters = elegido;
-
-  /* Los dos segmentos que se ven. En el componente son «Fijo» y «Variable»:
-   * aquí dicen de dónde sale el dinero, así que también cambian de nombre (si
-   * no, seguirían diciendo qué opción del reparto es). */
-  const pares = [
-    { antes: 'Fijo', ahora: 'Del bote' },
-    { antes: 'Variable', ahora: 'De alguien' },
-  ];
-  pares.forEach((par) => {
-    const marco = selector.findOne(
-      (x) => x.type === 'FRAME' && x.name === 'Segmento · ' + par.antes,
-    );
-    if (!marco) return;
-    const t = marco.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · ' + par.antes);
-    if (t) {
-      t.characters = par.ahora;
-      t.name = 'Texto · ' + par.ahora;
-    }
-    marco.name = 'Segmento · ' + par.ahora;
-  });
-
-  /* El tercero no hace falta: se tapa. */
-  const tercero = selector.findOne(
-    (x) => x.type === 'FRAME' && x.name === 'Segmento · Asignado',
-  );
-  if (tercero) tercero.visible = false;
-
-  /* Los segmentos se ajustan a lo que miden: si no, el hueco del segmento
-   * tapado se vería a la derecha. */
-  const marcoSegmentos = selector.findOne(
-    (x) => x.type === 'FRAME' && x.name === 'Marco · Segmentos',
-  );
-  if (marcoSegmentos) marcoSegmentos.layoutSizingHorizontal = 'HUG';
-
-  /* El resaltado: en el componente el primero es el elegido. Cuando el
-   * elegido es el segundo, el resaltado se mueve, o se quedaría «Del bote»
-   * marcado. */
-  pares.forEach((par) => {
-    const marco = selector.findOne(
-      (x) => x.type === 'FRAME' && x.name === 'Segmento · ' + par.ahora,
-    );
-    if (!marco) return;
-    const esElegido = par.ahora === elegido;
-    /* El fondo y el borde: el elegido se ve claro, el otro, apagado. */
-    marco.fills = [tok(esElegido ? 'bg/surface' : 'bg/inset')];
-    marco.strokes = [tok(esElegido ? 'border/subtle' : 'bg/inset')];
-    const t = marco.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · ' + par.ahora);
-    if (!t) return;
-    t.fills = [tok(esElegido ? 'text/primary' : 'text/secondary')];
-    /* Y su estilo: el elegido va en fuerte y en grande, como el de arriba; el
-     * otro, en pequeño. */
-    const estilo = TEXT_STYLES.find((s) => s.name === (esElegido ? 'Cuerpo/Fuerte' : 'Pequeño'));
-    if (!estilo) return;
-    t.fontName = { family: 'Inter', style: estilo.weight };
-    t.fontSize = estilo.size;
-    t.lineHeight = { unit: 'PIXELS', value: estilo.line };
-    t.letterSpacing = { unit: 'PERCENT', value: 0 };
-    t.textStyleId = TEXT_STYLE_IDS[estilo.name];
-  });
-
-  return selector;
-}
-
 /* ---------- los contenidos ---------- */
 
 /**
@@ -109,7 +24,7 @@ function contenidoDeDondeHaSalidoElDinero() {
     parrafo(c, 'Texto · Sección', '¿De dónde ha salido el dinero?', 'Título/Sección', {
       width: ANCHO_FORMULARIO,
     });
-    selectorDeDosEn(c, 'Selector · Origen del dinero', 'Del bote');
+    controlSegmentadoEn(c, 'Control · Origen del dinero', ['Del bote', 'De alguien'], 'Del bote');
     const tarjeta = variante('Tarjeta de importe', { Tono: 'Neutro', Tamaño: 'Normal' })
       .createInstance();
     tarjeta.name = 'Tarjeta · En el bote';
@@ -136,7 +51,7 @@ function contenidoDeDondeHaSalidoElDinero() {
  */
 function contenidoPagadoEntreVarios() {
   return contenido('Contenido · Pagado entre varios', ANCHO_FORMULARIO, (c) => {
-    selectorDeDosEn(c, 'Selector · Origen del dinero', 'De alguien');
+    controlSegmentadoEn(c, 'Control · Origen del dinero', ['Del bote', 'De alguien'], 'De alguien');
     /* Ana paga 50,00 €, Bea 32,30 € y Carlos nada: los tres pagan la luz. */
     const pagos = [
       { nombre: 'Ana', iniciales: 'A', importe: '50,00 €' },
@@ -216,7 +131,7 @@ function contenidoHaSobrado() {
  */
 function contenidoPagarDesdeElBoteSinSerTesorero() {
   return contenido('Contenido · Pagar desde el bote sin ser tesorero', ANCHO_FORMULARIO, (c) => {
-    selectorDeDosEn(c, 'Selector · Origen del dinero', 'Del bote');
+    controlSegmentadoEn(c, 'Control · Origen del dinero', ['Del bote', 'De alguien'], 'Del bote');
     avisoEn(c, 'Aviso · Error', 'Error', 'Solo un tesorero puede pagar desde el bote');
   });
 }
@@ -224,7 +139,7 @@ function contenidoPagarDesdeElBoteSinSerTesorero() {
 /* ---------- buildDeDondeSaleElDinero ---------- */
 
 /**
- * Crea los contenidos y las pantallas de de dónde sale el dinero de un pago: el selector del bote o
+ * Crea los contenidos y las pantallas de de dónde sale el dinero de un pago: el control del bote o
  * de alguien, el pago entre varios, lo que sobra y lo que ve quien no es tesorero.
  *
  * @param {object} page  la página «03 · Pantallas»

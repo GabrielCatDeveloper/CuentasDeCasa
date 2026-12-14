@@ -525,7 +525,7 @@ function contenidoAnadirAlguien() {
       ayuda.layoutSizingHorizontal = 'FILL';
     }
     etiquetaEn(c, 'Texto · Rol', 'Rol');
-    selectorDeRolesEn(c, 'Selector · Rol', 'Abierto', 'Miembro', ['Miembro', 'Editor', 'Admin']);
+    controlSegmentadoEn(c, 'Control · Rol', ['Miembro', 'Editor', 'Admin'], 'Miembro');
   });
 }
 
@@ -538,7 +538,7 @@ function contenidoAnadirNoExiste() {
       error: 'Ese código no es un código de persona.',
     });
     etiquetaEn(c, 'Texto · Rol', 'Rol');
-    selectorDeRolesEn(c, 'Selector · Rol', 'Abierto', 'Miembro', ['Miembro', 'Editor', 'Admin']);
+    controlSegmentadoEn(c, 'Control · Rol', ['Miembro', 'Editor', 'Admin'], 'Miembro');
   });
 }
 

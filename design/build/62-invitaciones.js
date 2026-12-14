@@ -19,9 +19,9 @@
 function contenidoInvitarConUnCodigo() {
   return contenido('Contenido · Invitar con un código', ANCHO_FORMULARIO, (c) => {
     etiquetaEn(c, 'Texto · Rol', 'Rol');
-    /* El selector va abierto: aquí se ven los tres roles que puede tener
-     * quien use el código. */
-    selectorDeRolesEn(c, 'Selector · Rol', 'Abierto', 'Miembro', ['Miembro', 'Editor', 'Admin']);
+    /* Los tres roles que puede tener quien use el código se ven a la vez: no
+     * hace falta abrir nada para elegirlos. */
+    controlSegmentadoEn(c, 'Control · Rol', ['Miembro', 'Editor', 'Admin'], 'Miembro');
 
     etiquetaEn(c, 'Texto · Personas', '¿Cuántas personas pueden usarlo?');
     const personas = variante('Contador', { Tipo: 'Número' }).createInstance();
