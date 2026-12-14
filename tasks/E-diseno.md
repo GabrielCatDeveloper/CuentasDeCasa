@@ -65,6 +65,11 @@ reorganizar cuanto haga falta; **los datos no**.
 6. **Las reglas de un tipo de evento no cambian** una vez publicado.
    - Si hace falta otra regla, va con **un campo o un tipo nuevo**, y solo afecta a lo nuevo.
    - Si no, dos versiones plegarían distinto el mismo libro, y la gente vería cosas diferentes.
+   - **La única excepción es arreglar un error en las cuentas.** Esa versión sube `CORE_PROTOCOL`
+     marcada **de cuentas**, y es una **actualización necesaria**:
+     - marca los libros con `book_requires { reason: "accounts" }`;
+     - su `version.json` lleva `required: true`;
+     - las versiones viejas no dejan seguir hasta actualizar (C1, punto 1b).
 7. **Cada dispositivo dice su versión** en sus resúmenes. Así la app sabe, por ejemplo, que «Bea
    tiene una versión antigua: puede no ver lo último».
 8. **Libros de ejemplo congelados.** Cada versión publicada deja en el repositorio unos libros de

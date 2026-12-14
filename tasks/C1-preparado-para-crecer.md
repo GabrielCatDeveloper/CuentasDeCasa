@@ -74,7 +74,10 @@ más nueva**, y que así la persona acepte actualizar.
 Además evita un peligro real. Una versión vieja que ignora un pago o un cargo de un tipo nuevo
 **enseñaría saldos equivocados**. Es mejor que no enseñe nada al día y pida actualizar.
 
-- **Evento `book_requires { proto, since }`** (nuevo, en los tres tipos de libro):
+- **Evento `book_requires { proto, reason }`** (nuevo, en los tres tipos de libro). `reason` es uno
+  de estos:
+  - `"feature"`: algo nuevo que esta versión enseñaría mal;
+  - `"accounts"`: **una actualización necesaria para que cuadren las cuentas**.
   - Dice: «desde este evento, este libro solo se pliega bien con `CORE_PROTOCOL` ≥ `proto`».
   - Lo puede firmar cualquier miembro, y cuenta el mayor `proto`.
   - **Esta versión ya lo conoce**, aunque nunca lo emita: es lo que hace que las versiones de hoy
@@ -95,6 +98,16 @@ Además evita un peligro real. Una versión vieja que ignora un pago o un cargo 
     - mensaje: `Actualiza la app para hacer cambios aquí.`
 
     Si escribiera, plegaría sus cambios sin ver los de la versión nueva.
+- **Actualizaciones necesarias para que cuadren las cuentas** (lo pide la persona responsable,
+  14/12/2026). Si una versión **arregla cómo se calculan** cargos, repartos, saldos o pagos, dos
+  versiones darían cuentas distintas con el mismo libro. Esa versión es **necesaria**:
+  - En el registro, cada subida de `CORE_PROTOCOL` dice si es **de cuentas**:
+    `PROTOCOL_HISTORY: { proto, accounts: boolean, note }[]`.
+  - Una versión cuyo `CORE_PROTOCOL` sea **de cuentas** emite
+    `book_requires { proto, reason: "accounts" }` en **cada libro compartido que abre**, sin esperar
+    a ningún evento.
+  - Las versiones viejas lo ven al sincronizar y se bloquean como arriba, con el aviso de cuentas.
+  - En esta versión no hay ninguna subida, pero la mecánica y su test tienen que estar.
 - **Los eventos no críticos de versiones más nuevas** (una foto, una votación) no bloquean nada:
   siguen como en el punto 1, con el aviso suave.
 - **Libros de un tipo desconocido** (punto 1) salen en la lista de espacios como un hueco, para que se
@@ -156,6 +169,22 @@ Además evita un peligro real. Una versión vieja que ignora un pago o un cargo 
   - Hasta UI5, recarga la página.
   - Con UI5, aplica la versión nueva del service worker y recarga. Deja la nota en
     `tasks/C1-notas.md` para UI5.
+- **Una casa con `needsUpdate` por `"accounts"`**: lo mismo que el caso siguiente, con este texto:
+  - es: `Hay una actualización necesaria para que las cuentas de {casa} cuadren. Actualiza la app para seguir.`
+  - ca: `Hi ha una actualització necessària perquè els comptes de {casa} quadrin. Actualitza l'app per continuar.`
+  - en: `An update is needed so that {casa}'s accounts add up. Update the app to continue.`
+- **La versión publicada dice si es necesaria.** Va con la app un `version.json`:
+  `{ version, proto, required, note }`.
+  - La app lo consulta al arrancar y cada hora, si hay conexión.
+  - Con `required: true` y una `version` mayor que la suya, sale una **pantalla entera**:
+    - título: es `Actualización necesaria`, ca `Actualització necessària`, en `Update required`;
+    - texto:
+      - es: `Esta versión arregla algo importante para que las cuentas cuadren. Actualiza la app para seguir usándola.`
+      - ca: `Aquesta versió arregla una cosa important perquè els comptes quadrin. Actualitza l'app per continuar fent-la servir.`
+      - en: `This version fixes something important so that the accounts add up. Update the app to keep using it.`
+    - un solo botón, `Actualizar la app`.
+  - **Sin conexión no se sabe**: para eso está `book_requires`, que llega de los demás al sincronizar.
+  - Sin `required`, la versión nueva se ofrece sin obligar. Eso lo hace UI5; deja la nota.
 - **Una casa con `needsUpdate`**: se ve como estaba, con un aviso fijo arriba que no se puede cerrar:
   - es: `Para ver {casa} al día, actualiza la app. Mientras, ves cómo estaba el {fecha}.`
   - ca: `Per veure {casa} al dia, actualitza l'app. Mentrestant, veus com estava el {fecha}.`
@@ -190,6 +219,7 @@ Además evita un peligro real. Una versión vieja que ignora un pago o un cargo 
   solo el aviso de arriba.
 - e2e:
   - con un evento de un `kind` inventado metido en el almacén, sale el aviso; sin él, no;
+  - con un `version.json` con `required: true` y una versión mayor, sale la pantalla de «Actualización necesaria»;
   - con un `book_requires { proto: 99 }` en una casa, la casa se ve como estaba antes de él, sale su
     aviso fijo y «Nuevo gasto» está desactivado.
 
@@ -209,8 +239,9 @@ Además evita un peligro real. Una versión vieja que ignora un pago o un cargo 
 1. El registro de tipos, `bookType` y `CORE_PROTOCOL`, con el test que lo compara con los reductores.
 2. Los eventos de versiones nuevas: no son rechazos, se cuentan. Más la auditoría de los campos de
    más en todas las validaciones.
-2b. `book_requires`: plegar hasta él, `needsUpdate`, `update_required` al escribir y la emisión
-   automática antes del primer evento crítico (con un registro de prueba).
+2b. `book_requires`: plegar hasta él, `needsUpdate`, `update_required` al escribir, la emisión
+   automática antes del primer evento crítico y la de las versiones de cuentas
+   (`PROTOCOL_HISTORY`), con un registro de prueba.
 3. Los libros de tipos desconocidos: guardar, sincronizar y copia de seguridad, sin plegar. Más
    `backup_newer_version`.
 4. Los mensajes que no se entienden: `Store` (memoria e IndexedDB v3, con su test de la v2), el

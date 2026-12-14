@@ -23,6 +23,9 @@ la cola.
   - Al actualizar, se vuelve a plegar y cuenta.
   - Mientras tanto, la app le dice **«Hay cambios de una versión más nueva: actualiza la app para
     verlos»**. Esto falta: va en la fase 1, en UI5 (actualizar la app) o en su épica de arreglos.
+- **Si una versión cambia cómo se calculan las cuentas** (un arreglo en cargos, repartos, saldos o
+  pagos), se publica como **actualización necesaria**: sube `CORE_PROTOCOL` marcado de cuentas y
+  lleva `required: true` en su `version.json` (C1).
 - **Cada dato nuevo que la app guarde o envíe obliga a revisar los textos legales** antes de
   publicar. Por ejemplo, las fotos en la fase 3. Ver `legal/README.md`.
 
