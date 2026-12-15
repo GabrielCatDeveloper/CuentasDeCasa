@@ -7,7 +7,7 @@ padre: UIX
 depende:
 intentos: 0
 reintentos: 3
-criterio: make check && make app-check && test -f app/src/ui/componentes.tsx && grep -qF 'export function ControlSegmentado' app/src/ui/componentes.tsx && grep -qF '"peligro-secundario"' app/src/ui/componentes.tsx && grep -qF 'role="radiogroup"' app/src/ui/componentes.tsx && grep -qF 'campo__importe' app/src/ui/componentes.tsx && grep -qF '--overlay-scrim' app/src/estilos/tokens.css && grep -qF 'var(--overlay-scrim)' app/src/estilos/componentes.css && grep -qF '.control-segmentado' app/src/estilos/componentes.css && grep -qF '.boton--peligro-secundario' app/src/estilos/componentes.css && grep -qF 'campo--importe' app/src/estilos/componentes.css
+criterio: make check && make app-check && test -f app/src/ui/componentes.tsx && grep -qF 'export function ControlSegmentado' app/src/ui/componentes.tsx && grep -qF '"peligro-secundario"' app/src/ui/componentes.tsx && grep -qF 'role="radiogroup"' app/src/ui/componentes.tsx && grep -qF 'campo__importe' app/src/ui/componentes.tsx && grep -qF -- '--overlay-scrim' app/src/estilos/tokens.css && grep -qF 'var(--overlay-scrim)' app/src/estilos/componentes.css && grep -qF '.control-segmentado' app/src/estilos/componentes.css && grep -qF '.boton--peligro-secundario' app/src/estilos/componentes.css && grep -qF 'campo--importe' app/src/estilos/componentes.css
 ---
 
 # Los componentes nuevos de la pasada de UX
