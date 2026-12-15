@@ -92,7 +92,10 @@ comprobarás tú al revisar).
   `make diseno && make diseno-lint` en el prototipo) **más** comprobaciones que
   fallen si la subtarea no está hecha (`test -f`, `grep -q` de una firma o del
   nombre de un test, una migración con su nombre). Nunca un criterio que ya pase
-  antes de empezar.
+  antes de empezar. Si el patrón de un `grep` empieza por `-` (un token CSS como
+  `--overlay-scrim`), pon `--` delante: `grep -qF -- '--overlay-scrim' fichero`.
+  Sin él, `grep` lo lee como una opción y el criterio falla siempre (UIX.1 se
+  bloqueó así el 15/12/2026).
 
 ## Al acabar
 
