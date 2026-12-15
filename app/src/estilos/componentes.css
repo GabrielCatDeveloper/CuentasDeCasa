@@ -49,8 +49,10 @@ button, input, select { font: inherit; color: inherit; }
   /* Lo que tapan las barras fijas de abajo. */
   padding-bottom: calc(var(--alto-pestanas) + var(--space-4) + env(safe-area-inset-bottom));
 }
+/* El contenido de un formulario deja libre abajo solo la barra de acciones
+ * (72 px): en un formulario no hay barra de pestañas que lo tape. */
 .ventana--formulario .ventana__contenido {
-  padding-bottom: calc(var(--alto-pestanas) + 72px + var(--space-4) + env(safe-area-inset-bottom));
+  padding-bottom: calc(72px + var(--space-4) + env(safe-area-inset-bottom));
 }
 .ventana--con-flotante .ventana__contenido {
   padding-bottom: calc(var(--alto-pestanas) + var(--lado-flotante) + var(--space-8) + env(safe-area-inset-bottom));
@@ -135,18 +137,24 @@ button, input, select { font: inherit; color: inherit; }
 }
 .pestana[aria-current="page"] { color: var(--accent); font-weight: 600; }
 
+/* La ventana de formulario no pinta la barra de pestañas (es de las pantallas
+ * de la casa): si alguna vez la pintara, aquí se esconde. */
+.ventana--formulario .pestanas { display: none; }
+
 /* ---------- Barra de acciones del formulario ---------- */
 
+/* La barra de acciones va pegada al borde de abajo (en un formulario no hay
+ * pestañas debajo): es lo último de la ventana. */
 .acciones {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--alto-pestanas) + env(safe-area-inset-bottom));
+  bottom: 0;
   width: 100%;
   max-width: 480px;
   z-index: 3;
-  height: 72px;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);

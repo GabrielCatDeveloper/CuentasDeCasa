@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 15:21_
+_Actualizado: 15/12/26, 15:28_
 
-**Tareas:** 220 de 237 hechas (93 %).
-**Ahora:** UIX.2 — El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago (en_curso, paso ejecutar).
+**Tareas:** 221 de 237 hechas (93 %).
+**Ahora:** UIX.3 — Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,7 +29,6 @@ _Actualizado: 15/12/26, 15:21_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.3 — Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo _(depende de UIX.1)_
 - UIX.4 — Los botones que dicen lo que hacen y el rojo solo para el peligro y el error _(depende de UIX.1)_
 - UIX.5 — El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire _(depende de UIX.1)_
 - UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo _(depende de UIX.1)_
@@ -41,6 +40,7 @@ _Actualizado: 15/12/26, 15:21_
 
 ### Últimos commits
 
+- `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
 - `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
 - `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
 - `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
@@ -48,7 +48,6 @@ _Actualizado: 15/12/26, 15:21_
 - `0fe7b67` plan(UIX): Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
 - `98b9334` feat(D13.8): Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire
 - `ad09750` feat(D13.7): Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo
-- `c369f1a` La app usable siempre: red de seguridad en cada pantalla, leer hasta el final, salida siempre y el e2e de alcance (en UIX); la regla en cdc-ux y en E-diseno
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 15/12/26, 15:21_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.3 (15/12/26): los formularios ya no pintan la barra de pestañas (`VentanaFormulario`): la barra de acciones baja al borde de abajo (`bottom: 0`, `min-height: 72px`) y el contenido reserva solo sus 72 px; la flecha de volver se queda y ninguna pantalla ha cambiado
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=gastos`/`E2E=porcentajes` en verde (36 y 6 pruebas, con axe) y el criterio entero con 0
+  · dudas: el criterio pedía en el CSS la regla `.ventana--formulario .pestanas` (para que las pestañas no se vieran nunca en un formulario): se ha añadido con `display: none`, aunque hoy el componente ya no las pinta
 
 - UIX.2 (15/12/26): los cuatro controles pasan a `ControlSegmentado` (el filtro de «Gastos», el tipo de «Nuevo gasto», el rol de «Añadir a alguien» y el origen del dinero del pago, los dos de `origen-pago.tsx`), con las mismas opciones, valores, textos y etiquetas; en `gastos.tsx` el filtro es ya del tipo `TipoFiltro` (exportado); «Rol» y «¿De dónde ha salido el dinero?» se pintan encima del control (como en el prototipo)
   · los e2e comprueban las flechas (la opción siguiente queda marcada y enfocada) en el filtro, en el tipo de gasto y en el origen del dinero, y que el filtro sigue filtrando la lista (con «Fijos» sale el gasto fijo y no el variable) · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos`/`E2E=mes` en verde (36 y 36 pruebas)

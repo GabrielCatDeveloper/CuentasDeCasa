@@ -1,7 +1,7 @@
 ---
 id: UIX.3
 titulo: Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1

@@ -297,13 +297,16 @@ export function VentanaFormulario(
       >
         {children}
       </form>
+      {/* Un formulario es una tarea: se acaba o se cancela. La barra de
+        * pestañas es de las pantallas de la casa, así que en un formulario
+        * no hay barra de pestañas: con las pestañas encima, los botones
+        * quedaban encimados. */}
       <div className="acciones">
         <Boton tipo="secundario" onClick={() => volver(atras)}>{t("comun.cancelar")}</Boton>
         <Boton type="submit" form={id} disabled={ocupado} aria-busy={ocupado}>
           {guardar ?? t("comun.guardar")}
         </Boton>
       </div>
-      <Pestanas />
     </div>
   );
 }
