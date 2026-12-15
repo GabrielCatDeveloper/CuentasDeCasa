@@ -124,7 +124,9 @@ export function AnadirAlguien({ id }: { id: string }) {
       titulo={t("anadir.titulo")}
       atras={`${ruta(id)}/editar`}
       onGuardar={() => void anadir()}
-      guardar={t("anadir.anadir")}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace es añadir a
+      // alguien a la casa.
+      guardar={t("anadir.aLaCasa")}
       ocupado={ocupado}
     >
       <Campo
@@ -236,7 +238,15 @@ export function FichaMiembro({ id, userId }: { id: string; userId: string }) {
         </ul>
       )}
       {error && <Aviso>{error}</Aviso>}
-      <Boton tipo="peligro" ancho onClick={() => setQuitar(true)}>{t("miembro.quitar")}</Boton>
+      {/* Quitar de la casa no destruye nada todavía (solo abre el diálogo):
+          por eso va en peligro secundario, con borde y texto rojos. */}
+      <Boton
+        tipo="peligro-secundario"
+        ancho
+        onClick={() => setQuitar(true)}
+      >
+        {t("miembro.quitar")}
+      </Boton>
       <Dialogo
         abierto={quitar}
         titulo={t("miembro.quitar.titulo")}

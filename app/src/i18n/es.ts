@@ -93,6 +93,9 @@ export const es = {
   "gastos.detalle.rango": "{frecuencia} · entre {minimo} y {maximo}",
   "gastos.pendiente": "{nombre} tiene que aceptarlo",
   "gastos.nuevo.titulo": "Nuevo gasto",
+  // El botón del formulario dice lo que hace (y no «Guardar»): quien lo abre
+  // ve «Nuevo gasto», así que lo que se hace es añadir un gasto.
+  "gastos.nuevo.añadir": "Añadir gasto",
   "gastos.nuevo.tipo": "Tipo de gasto",
   "gastos.nuevo.tipo.fijo": "Fijo",
   "gastos.nuevo.tipo.variable": "Variable",
@@ -197,6 +200,9 @@ export const es = {
   "pago.eliminar.soloEsteMes": "Solo este mes",
   "pago.eliminar.confirmar": "Este y los siguientes",
   "pago.marcar.titulo": "Pagar {nombre}",
+  // El botón del formulario dice lo que hace: lo que se hace es marcar el
+  // cargo como pagado (no «Guardar»).
+  "pago.marcar.confirmar": "Marcar como pagado",
   "pago.origen.titulo": "¿De dónde ha salido el dinero?",
   "pago.origen.bote": "Del bote",
   "pago.origen.alguien": "De alguien",
@@ -222,6 +228,7 @@ export const es = {
   "reservas.nueva": "Nueva reserva",
   "reservas.apartar.titulo": "Apartar para {nombre}",
   "reservas.apartar.nueva": "Apartar dinero",
+  "reservas.apartar.confirmar": "Apartar",
   "reservas.importe": "¿Cuánto apartas?",
   "reservas.importe.falta": "Pon un importe",
   "reservas.importe.excede": "En la reserva no hay tanto dinero",
@@ -231,6 +238,7 @@ export const es = {
   "reservas.nombre": "Nombre",
   "reservas.objetivo": "Objetivo",
   "reservas.emergencia.titulo": "Usar la reserva de {nombre}",
+  "reservas.emergencia.confirmar": "Usar la reserva",
   "reservas.emergencia.importe": "¿Cuánto usas?",
   "reservas.emergencia.paraQue": "¿Para qué?",
   "reservas.emergencia.paraQue.falta": "Pon para qué es",
@@ -286,7 +294,7 @@ export const es = {
   "anadir.codigo.ayuda": "Pídeselo: lo tiene en «Tu cuenta», en «Tu código de persona».",
   "anadir.codigo.malo": "Ese código no es un código de persona.",
   "anadir.rol": "Rol",
-  "anadir.anadir": "Añadir",
+  "anadir.aLaCasa": "Añadir a la casa",
 
   "miembro.rol": "Rol",
   "miembro.tesorero": "Tesorero",

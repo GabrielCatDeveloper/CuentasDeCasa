@@ -156,6 +156,9 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
       titulo={t("pago.marcar.titulo", { nombre: cargo.name })}
       atras={`${rutaCargo(id, chargeId)}/pagar`}
       onGuardar={() => void guardar()}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace es marcar el
+      // cargo como pagado.
+      guardar={t("pago.marcar.confirmar")}
       ocupado={ocupado}
     >
       {contenido}
@@ -262,6 +265,9 @@ export function PagadoEntreVarios({ id, chargeId }: { id: string; chargeId: stri
       titulo={t("pago.marcar.titulo", { nombre: cargo.name })}
       atras={rutaOrigen(id, chargeId)}
       onGuardar={() => void guardar()}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace es marcar el
+      // cargo como pagado (entre varios).
+      guardar={t("pago.marcar.confirmar")}
       // Mientras lo escrito no suma lo previsto no se puede guardar: por eso el
       // botón va deshabilitado (el componente solo deshabilita con `ocupado`).
       ocupado={ocupado || !cuadra}

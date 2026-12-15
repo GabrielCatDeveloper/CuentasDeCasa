@@ -215,6 +215,9 @@ function FormularioApartar(
         : t("reservas.apartar.titulo", { nombre: reserva?.name ?? t("comun.sinNombre") })}
       atras={rutaReservas(id)}
       onGuardar={() => void guardar()}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace es apartar
+      // dinero del bote.
+      guardar={t("reservas.apartar.confirmar")}
       ocupado={ocupado}
     >
       {error && <Aviso>{error}</Aviso>}
@@ -333,6 +336,9 @@ function FormularioEmergencia(
       titulo={t("reservas.emergencia.titulo", { nombre: reserva?.name ?? t("comun.sinNombre") })}
       atras={rutaReservas(id)}
       onGuardar={() => void guardar()}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace es usar la
+      // reserva.
+      guardar={t("reservas.emergencia.confirmar")}
       // Mientras el importe no quepa en la reserva no se puede guardar: por
       // eso el botón va deshabilitado (el componente solo deshabilita con
       // `ocupado`).

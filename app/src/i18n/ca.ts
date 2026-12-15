@@ -98,7 +98,6 @@ export const ca: Traduccion = {
   "anadir.codigo.ayuda": "Demana-l'hi: el té a «El teu compte», a «El teu codi de persona».",
   "anadir.codigo.malo": "Aquest codi no és un codi de persona.",
   "anadir.rol": "Rol",
-  "anadir.anadir": "Afegir",
 
   "miembro.rol": "Rol",
   "miembro.tesorero": "Tresorer",

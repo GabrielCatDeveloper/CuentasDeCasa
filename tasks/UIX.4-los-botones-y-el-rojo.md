@@ -1,7 +1,7 @@
 ---
 id: UIX.4
 titulo: Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1

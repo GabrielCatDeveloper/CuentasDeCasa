@@ -322,7 +322,14 @@ export function CorreccionPorAprobar({ id, correctionId }: { id: string; correct
               {t("corregir.aprobar")}
             </Boton>
           )}
-          <Boton tipo="peligro" ancho disabled={ocupado} onClick={() => void decide(false)}>
+          {/* Rechazar la corrección no destruye nada (solo la rechaza): por
+              eso va en peligro secundario, con borde y texto rojos. */}
+          <Boton
+            tipo="peligro-secundario"
+            ancho
+            disabled={ocupado}
+            onClick={() => void decide(false)}
+          >
             {t("corregir.rechazar")}
           </Boton>
         </div>

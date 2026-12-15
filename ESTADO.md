@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 15:28_
+_Actualizado: 15/12/26, 15:41_
 
-**Tareas:** 221 de 237 hechas (93 %).
-**Ahora:** UIX.3 — Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo (en_curso, paso ejecutar).
+**Tareas:** 222 de 237 hechas (94 %).
+**Ahora:** UIX.4 — Los botones que dicen lo que hacen y el rojo solo para el peligro y el error (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,7 +29,6 @@ _Actualizado: 15/12/26, 15:28_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.4 — Los botones que dicen lo que hacen y el rojo solo para el peligro y el error _(depende de UIX.1)_
 - UIX.5 — El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire _(depende de UIX.1)_
 - UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo _(depende de UIX.1)_
 - UIX.7 — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro _(depende de UIX.6)_
@@ -40,6 +39,7 @@ _Actualizado: 15/12/26, 15:28_
 
 ### Últimos commits
 
+- `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
 - `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
 - `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
 - `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
@@ -47,7 +47,6 @@ _Actualizado: 15/12/26, 15:28_
 - `f40a12f` UIX.1: el criterio con «grep -qF -- '--overlay-scrim'» (sin el -- el patrón se leía como una opción y fallaba siempre); vuelve a pendiente
 - `0fe7b67` plan(UIX): Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
 - `98b9334` feat(D13.8): Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire
-- `ad09750` feat(D13.7): Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 15/12/26, 15:28_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.4 (15/12/26): los cinco botones que hacen algo ya dicen lo que hacen («Añadir gasto», «Añadir a la casa», «Marcar como pagado», «Apartar», «Usar la reserva») y los tres de «decir que no» («Quitar de la casa», «Rechazar» de «Te toca aceptar» y de «Corrección por aprobar») pasan a `peligro-secundario`; los de editar y los diálogos que destruyen se quedan como estaban
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos`/`E2E=mes`/`E2E=porcentajes` en verde (36, 36 y 6 pruebas, con axe) y el criterio entero con 0
+  · dudas: el brief listaba las líneas de los e2e contra una versión anterior de los ficheros; se han actualizado las que cambian de verdad (las que crean un gasto y las de «¿De dónde ha salido el dinero?»), y en `ca.ts`/`en.ts` solo se ha borrado `anadir.anadir` (si no, `app-textos` lo daría por sobra)
 
 - UIX.3 (15/12/26): los formularios ya no pintan la barra de pestañas (`VentanaFormulario`): la barra de acciones baja al borde de abajo (`bottom: 0`, `min-height: 72px`) y el contenido reserva solo sus 72 px; la flecha de volver se queda y ninguna pantalla ha cambiado
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=gastos`/`E2E=porcentajes` en verde (36 y 6 pruebas, con axe) y el criterio entero con 0

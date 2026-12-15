@@ -308,8 +308,10 @@ export function TeTocaAceptar({ id, expenseId }: { id: string; expenseId: string
             <Boton ancho disabled={ocupado} onClick={() => void contesta(true)}>
               {t("responsables.aceptar")}
             </Boton>
+            {/* Rechazar no destruye nada todavía (solo abre el diálogo): por
+                eso va en peligro secundario, con borde y texto rojos. */}
             <Boton
-              tipo="peligro"
+              tipo="peligro-secundario"
               ancho
               disabled={ocupado}
               onClick={() => setRechazando(true)}

@@ -99,7 +99,7 @@ test("se crea un gasto fijo", async ({ page }, info) => {
   await revisar(page, "Nuevo gasto (fijo)");
 
   // Se guarda: se vuelve a la lista y el gasto sale con su importe.
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
   await expect(page.getByText("IBI")).toBeVisible();
   await expect(page.getByText(euros(60000, locale), { exact: true })).toBeVisible();
@@ -118,7 +118,7 @@ test("se crea un gasto fijo", async ({ page }, info) => {
   await page.getByLabel(t["gastos.nuevo.importe"]).fill("80");
   await page.getByLabel(t["gastos.nuevo.desde"]).first().fill("90");
   await page.getByLabel(t["gastos.nuevo.hasta"]).fill("60");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page.getByText(t["gastos.nuevo.rango.falta"])).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
 
@@ -130,14 +130,14 @@ test("se crea un gasto fijo", async ({ page }, info) => {
   // Un «Se prevé» que no se entiende no se guarda: el error sale debajo de su
   // campo y la pantalla se queda aquí.
   await page.getByLabel(t["gastos.nuevo.preve"]).fill("95,500");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page.getByText(t["gastos.nuevo.importe.falta"])).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
 
   // Con el previsto bueno, sí: el variable sale en la lista. Lo que se prevé es el
   // máximo del rango (con margen), no el importe.
   await page.getByLabel(t["gastos.nuevo.preve"]).fill("90");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
   await expect(page.getByText("Luz")).toBeVisible();
   await expect(page.getByText(euros(9000, locale), { exact: true })).toBeVisible();
@@ -222,7 +222,7 @@ test("se eligen los responsables de un gasto", async ({ page }, info) => {
   // aceptarlo.
   await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Netflix");
   await page.getByLabel(t["gastos.nuevo.importe"]).fill("12,99");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
   await expect(page.getByText(t["gastos.pendiente"].replace("{nombre}", "Ana"))).toBeVisible();
   await revisar(page, "Gastos (con responsable)");
@@ -285,7 +285,7 @@ test("se cambia un gasto", async ({ page }, info) => {
   await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
   await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
   await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
 
   // Se pulsa su fila: sale el detalle del gasto (el resumen, los responsables
@@ -365,7 +365,7 @@ test("se corrige el nombre de lo pagado", async ({ page }, info) => {
   await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
   await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
   await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
 
   // Se le paga un mes (desde el mes, como en UI2.10).
@@ -374,7 +374,7 @@ test("se corrige el nombre de lo pagado", async ({ page }, info) => {
   await page.getByRole("link", { name: /Jabón/ }).click();
   await page.getByRole("link", { name: new RegExp(t["pago.pagado"]) }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/origen$`));
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["pago.marcar.confirmar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
 
   // Se entra en el gasto y se pulsa «Editar»: el interruptor de «Corregirlo
@@ -436,7 +436,7 @@ test("el precio sugerido", async ({ page }, info) => {
   await page.getByRole("link", { name: t["gastos.nuevo"] }).first().click();
   await page.getByLabel(t["gastos.nuevo.nombre"]).fill("Jabón");
   await page.getByLabel(t["gastos.nuevo.importe"]).fill("3");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
 
   // Se entra en el gasto y se llega a «Precio sugerido» (su ruta).

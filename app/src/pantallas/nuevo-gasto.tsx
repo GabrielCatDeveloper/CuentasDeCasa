@@ -246,6 +246,9 @@ function FormularioNuevoGasto(
       titulo={t("gastos.nuevo.titulo")}
       atras={rutaGastos(id)}
       onGuardar={() => void guardar()}
+      // El botón dice lo que hace (no «Guardar»): lo que se hace aquí es
+      // añadir un gasto.
+      guardar={t("gastos.nuevo.añadir")}
       ocupado={ocupado}
     >
       {error && <Aviso>{error}</Aviso>}

@@ -102,7 +102,7 @@ async function crearGasto(
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
   await page.getByLabel(t["gastos.nuevo.nombre"]).fill(nombre);
   await page.getByLabel(t["gastos.nuevo.importe"]).fill(importe);
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["gastos.nuevo.añadir"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
 }
 
@@ -172,7 +172,7 @@ test("se marca un cargo como pagado", async ({ page }, info) => {
   await expect(radioBote).toBeFocused();
 
   // Se guarda: el pago sale del bote, con el importe del cargo.
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["pago.marcar.confirmar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
 
   // El cargo sale en «Pagado», con su distintivo (pagado con el bote).
@@ -283,7 +283,7 @@ test("un pago entre varios", async ({ page }, info) => {
 
   // Se elige «De alguien»: sale «Pagado entre varios».
   await page.getByRole("radio", { name: t["pago.origen.alguien"] }).check();
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["pago.marcar.confirmar"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cargo/[^/]+/pagar/entre-varios$`));
   const cargoId = page.url().match(/cargo\/([^/]+)/)?.[1] ?? "";
   await expect(page.getByRole("heading", { name: t["pago.marcar.titulo"].replace("{nombre}", "Luz") }))
@@ -297,17 +297,17 @@ test("un pago entre varios", async ({ page }, info) => {
   ).toBeVisible();
   await revisar(page, "Pagado entre varios");
 
-  // Un importe que no cuadra: el botón «Guardar» está deshabilitado.
+  // Un importe que no cuadra: el botón «Marcar como pagado» está deshabilitado.
   await page.getByLabel("Ana").fill("10");
-  await expect(page.getByRole("button", { name: t["comun.guardar"] })).toBeDisabled();
+  await expect(page.getByRole("button", { name: t["pago.marcar.confirmar"] })).toBeDisabled();
 
   // «A partes iguales»: las partes las dice el núcleo y ya se puede guardar.
   await page.getByRole("button", { name: t["pago.varios.aPartesIguales"] }).click();
   await expect(page.getByLabel("Ana")).toHaveValue(euros(9000, locale));
-  await expect(page.getByRole("button", { name: t["comun.guardar"] })).toBeEnabled();
+  await expect(page.getByRole("button", { name: t["pago.marcar.confirmar"] })).toBeEnabled();
 
   // Se guarda: el pago nace pendiente (lo confirma el tesorero).
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["pago.marcar.confirmar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
 
   // Lo que ha sobrado de lo previsto, a favor de cada uno.
@@ -356,7 +356,7 @@ test("las reservas del bote", async ({ page }, info) => {
   await page.getByLabel(t["reservas.nombre"], { exact: true }).fill("IBI");
   await page.getByLabel(t["reservas.objetivo"], { exact: true }).fill("600");
   await page.getByLabel(t["reservas.importe"], { exact: true }).fill("100");
-  await page.getByRole("button", { name: t["comun.guardar"] }).click();
+  await page.getByRole("button", { name: t["reservas.apartar.confirmar"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/reservas/[^/]+/apartar$`));
   await expect(
     page.getByRole("heading", { name: t["reservas.apartar.titulo"].replace("{nombre}", "IBI") }),

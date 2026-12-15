@@ -98,7 +98,6 @@ export const en: Traduccion = {
   "anadir.codigo.ayuda": "Ask them for it: it's in “Your account”, under “Your person code”.",
   "anadir.codigo.malo": "That isn't a person code.",
   "anadir.rol": "Role",
-  "anadir.anadir": "Add",
 
   "miembro.rol": "Role",
   "miembro.tesorero": "Treasurer",
