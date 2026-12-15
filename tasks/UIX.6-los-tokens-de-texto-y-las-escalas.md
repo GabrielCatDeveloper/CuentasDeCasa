@@ -1,7 +1,7 @@
 ---
 id: UIX.6
 titulo: Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1

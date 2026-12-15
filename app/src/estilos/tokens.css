@@ -51,6 +51,32 @@
   --ancho-max: 390px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Los tamaños de texto: los de hoy, en rem (16 px = 1 rem). En rem para que
+   * el tamaño de letra del navegador (y el del ajuste de accesibilidad) los
+   * cambie sin tocar el CSS. */
+  --text-xs: 0.75rem;    /* 12 px */
+  --text-sm: 0.875rem;   /* 14 px */
+  --text-md: 1rem;       /* 16 px */
+  --text-lg: 1.125rem;   /* 18 px */
+  --text-xl: 1.5rem;     /* 24 px */
+  --text-2xl: 2rem;      /* 32 px */
+
+  /* Las escalas: 1 es el tamaño de hoy. Multiplican el token de tamaño.
+   * --escala-texto es la de todo; las otras son por parte. */
+  --escala-texto: 1;
+  --escala-titulos: 1;
+  --escala-importes: 1;
+  --escala-cuerpo: 1;
+
+  /* El tamaño final de cada parte: el token de texto por su escala (la de todo
+   * y la de su parte). Con todas a 1, es el tamaño de hoy. */
+  --titulo-size: calc(var(--text-xl) * var(--escala-texto) * var(--escala-titulos));
+  --titulo-seccion-size: calc(var(--text-lg) * var(--escala-texto) * var(--escala-titulos));
+  --importe-size: calc(var(--text-2xl) * var(--escala-texto) * var(--escala-importes));
+  --importe-pequeno-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-importes));
+  --cuerpo-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-cuerpo));
+  --pequeno-size: calc(var(--text-sm) * var(--escala-texto));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -81,13 +107,14 @@
   }
 }
 
-/* Los estilos de texto. */
-.t-titulo-pantalla { font-size: 24px; line-height: 32px; font-weight: 700; }
-.t-titulo-seccion { font-size: 18px; line-height: 24px; font-weight: 600; }
-.t-cuerpo { font-size: 16px; line-height: 24px; font-weight: 400; }
-.t-cuerpo-fuerte { font-size: 16px; line-height: 24px; font-weight: 600; }
-.t-pequeno { font-size: 14px; line-height: 20px; font-weight: 400; }
-.t-etiqueta { font-size: 14px; line-height: 20px; font-weight: 500; }
-.t-importe-grande { font-size: 32px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.t-importe { font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Los estilos de texto: el tamaño sale de su token (que ya lleva la escala) y
+ * el interlineado, sin unidad, para que crezca con la letra. */
+.t-titulo-pantalla { font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
+.t-titulo-seccion { font-size: var(--titulo-seccion-size); line-height: 1.3333; font-weight: 600; }
+.t-cuerpo { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 400; }
+.t-cuerpo-fuerte { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 600; }
+.t-pequeno { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 400; }
+.t-etiqueta { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 500; }
+.t-importe-grande { font-size: var(--importe-size); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-importe { font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; }
 .t-secundario { color: var(--text-secondary); }

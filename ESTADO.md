@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 15:57_
+_Actualizado: 15/12/26, 16:13_
 
-**Tareas:** 223 de 237 hechas (94 %).
-**Ahora:** UIX.5 — El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire (en_curso, paso ejecutar).
+**Tareas:** 224 de 237 hechas (95 %).
+**Ahora:** UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,7 +29,6 @@ _Actualizado: 15/12/26, 15:57_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo _(depende de UIX.1)_
 - UIX.7 — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro _(depende de UIX.6)_
 - UIX.8 — La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s _(depende de UIX.6)_
 - UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista _(depende de UIX.1 UIX.6)_
@@ -38,6 +37,7 @@ _Actualizado: 15/12/26, 15:57_
 
 ### Últimos commits
 
+- `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
 - `ea65a0d` feat(UIX.4): Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
 - `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
 - `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
@@ -45,7 +45,6 @@ _Actualizado: 15/12/26, 15:57_
 - `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
 - `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
 - `f40a12f` UIX.1: el criterio con «grep -qF -- '--overlay-scrim'» (sin el -- el patrón se leía como una opción y fallaba siempre); vuelve a pendiente
-- `0fe7b67` plan(UIX): Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 15/12/26, 15:57_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.6 (15/12/26): los seis tokens de texto en `rem` (`--text-xs` … `--text-2xl`), las cuatro escalas (las cuatro a 1) y los seis tokens de tamaño final en `tokens.css`; los quince `font-size` de `componentes.css` salen ya de un token y todos los `line-height` van sin unidad; la barra superior y las pestañas usan `min-height`
+  · `app/scripts/fuentes.ts` (nuevo) falla con salida 1 si hay un `font-size` en `px` fuera de `tokens.css` (probado: metido uno, falla; quitado, pasa) · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e` en verde (84 pruebas, con axe) y el criterio entero con 0
+  · dudas: el `line-height` de `html, body` (24 px) también pasó a unidad (1.5, a 16 px es el mismo 24 px, pero ahora hereda como proporción) y el `.avatar` (la inicial) a `min-height: 32px` (sigue siendo un círculo de 32 px), para que no quede texto con alto fijo; `.control-segmentado__opcion` recorta con `ellipsis` dentro, así que su texto no se corta
 
 - UIX.5 (15/12/26): la casa pierde la fila «Gastos» y gana la fila «Este mes» debajo de la tarjeta (con «Falta por pagar 90,00 € de 90,00 €» o «Todo pagado» y su flecha a «Pagos»); en «Miembros» la fila de quien mira lleva «Tú» en el detalle; el registro separa los campos 16 px y el campo de lo que cobras sale vacío y en el color del texto
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e` en verde (84 pruebas, con axe) y el criterio entero con 0
