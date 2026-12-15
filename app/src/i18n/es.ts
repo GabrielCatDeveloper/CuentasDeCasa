@@ -15,6 +15,12 @@ export const es = {
   "comun.pronto": "Esta parte de la app llegará pronto.",
   "comun.error.prefijo": "Error:",
 
+  // La red de seguridad: lo que sale cuando algo falla al pintar.
+  "error.pantalla": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.pantalla.boton": "Volver al inicio",
+  "error.app": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.app.boton": "Recargar",
+
   "pestanas.etiqueta": "Secciones",
   "pestanas.inicio": "Inicio",
   "pestanas.gastos": "Gastos",

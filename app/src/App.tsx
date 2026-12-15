@@ -1,6 +1,6 @@
 // La app: según el estado del dispositivo (sin cuenta, bloqueado, abierto), el
 // acceso o las pantallas de dentro; y dentro, la pantalla de la ruta.
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import {
@@ -30,6 +30,7 @@ import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reserv
 import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
+import { LimiteDeError } from "./ui/limite-error.tsx";
 
 export function App() {
   const { estado } = useSesion();
@@ -60,7 +61,13 @@ export function App() {
 
 function Dentro() {
   const ruta = useRuta();
+  // La red de seguridad de cada pantalla: si la que se pinta falla, sale su
+  // aviso (con salida: volver al inicio) en vez de quedarse en blanco.
+  return <LimiteDeError>{pantallaDe(ruta)}</LimiteDeError>;
+}
 
+/** La pantalla de la ruta. */
+function pantallaDe(ruta: string): ReactNode {
   if (ruta === "/") {
     // Inicio: la casa en la que estabas, o la lista de casas.
     const id = casaActual();

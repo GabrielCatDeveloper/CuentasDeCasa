@@ -1,7 +1,7 @@
 ---
 id: UIX.8
 titulo: La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.6

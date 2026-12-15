@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 16:13_
+_Actualizado: 15/12/26, 19:30_
 
-**Tareas:** 224 de 237 hechas (95 %).
-**Ahora:** UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo (en_curso, paso ejecutar).
+**Tareas:** 225 de 237 hechas (95 %).
+**Ahora:** UIX.8 — La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,14 +29,17 @@ _Actualizado: 15/12/26, 16:13_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.7 — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro _(depende de UIX.6)_
-- UIX.8 — La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s _(depende de UIX.6)_
 - UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista _(depende de UIX.1 UIX.6)_
 - UIX.10 — El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver _(depende de UIX.7 UIX.8 UIX.9)_
 - UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance _(depende de UIX.6 UIX.7 UIX.8 UIX.9 UIX.10)_
 
+### Paradas
+
+- UIX.7 (bloqueada) — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
+
 ### Últimos commits
 
+- `e76325b` feat(UIX.6): Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
 - `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
 - `ea65a0d` feat(UIX.4): Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
 - `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
@@ -44,7 +47,6 @@ _Actualizado: 15/12/26, 16:13_
 - `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
 - `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
 - `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
-- `f40a12f` UIX.1: el criterio con «grep -qF -- '--overlay-scrim'» (sin el -- el patrón se leía como una opción y fallaba siempre); vuelve a pendiente
 
 <!-- estado:fin -->
 
@@ -58,6 +60,10 @@ _Actualizado: 15/12/26, 16:13_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.8 (15/12/26): la red de seguridad (`app/src/ui/limite-error.tsx`, nuevo): el `LimiteDeError` es una clase (con `componentDidCatch`) alrededor de cada pantalla (en `Dentro()`, las 26 ramas) y de toda la app (en `main.tsx`); el error se apunta en la consola y sale un aviso con salida («Volver al inicio» en cada pantalla, «Recargar» en la app); `Cargando` avisa a los 15 s con «Reintentar» y limpia el reloj al desmontarse
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e` en verde (90 pruebas, los cinco recorridos) y el criterio entero con 0
+  · dudas: el criterio pedía `export function LimiteDeError` y el contrato una clase (los hooks no tienen `componentDidCatch`): la clase se llama `LimiteDeError` y el aviso es la función `LimiteDeErrorAviso`; el e2e va a «Gastos» (la pantalla de la casa no lee el `localStorage`: lo leen el inicio, «Gastos» y «Este mes») y, al recargar, la app se bloquea, así que el test vuelve a entrar con la contraseña
 
 - UIX.6 (15/12/26): los seis tokens de texto en `rem` (`--text-xs` … `--text-2xl`), las cuatro escalas (las cuatro a 1) y los seis tokens de tamaño final en `tokens.css`; los quince `font-size` de `componentes.css` salen ya de un token y todos los `line-height` van sin unidad; la barra superior y las pestañas usan `min-height`
   · `app/scripts/fuentes.ts` (nuevo) falla con salida 1 si hay un `font-size` en `px` fuera de `tokens.css` (probado: metido uno, falla; quitado, pasa) · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e` en verde (84 pruebas, con axe) y el criterio entero con 0
