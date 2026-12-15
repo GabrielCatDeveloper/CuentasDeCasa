@@ -29,7 +29,7 @@ import {
 
 /* ---------- Botón ---------- */
 
-type TipoBoton = "primario" | "secundario" | "peligro" | "fantasma";
+type TipoBoton = "primario" | "secundario" | "peligro" | "peligro-secundario" | "fantasma";
 
 export function Boton(
   { tipo = "primario", ancho = false, className = "", ...resto }:
@@ -63,19 +63,28 @@ export function BotonFlotante({ a, etiqueta, children }: { a: string; etiqueta: 
 /* ---------- Campo ---------- */
 
 export function Campo(
-  { etiqueta, ayuda, error, ...resto }:
-    & { etiqueta: string; ayuda?: string; error?: string | null }
+  { etiqueta, ayuda, error, importe = false, ...resto }:
+    & {
+      etiqueta: string;
+      ayuda?: string;
+      error?: string | null;
+      /** Si el campo es de un importe: el valor va en el color del texto. */
+      importe?: boolean;
+    }
     & InputHTMLAttributes<HTMLInputElement>,
 ) {
   const id = useId();
   const { t } = useT();
   const idAyuda = `${id}-ayuda`;
   return (
-    <div className={`campo${error ? " campo--error" : ""}`}>
+    <div className={`campo${error ? " campo--error" : ""}${importe ? " campo--importe" : ""}`}>
       <label htmlFor={id} className="t-etiqueta">{etiqueta}</label>
+      {/* El input de un campo de importe lleva las dos clases del importe
+        * (`campo__importe` y `campo__entrada--importe`): su valor escrito va
+        * en el color del texto. */}
       <input
         id={id}
-        className="campo__entrada t-cuerpo"
+        className={`campo__entrada t-cuerpo${importe ? " campo__entrada--importe campo__importe" : ""}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={ayuda || error ? idAyuda : undefined}
         {...resto}
@@ -337,6 +346,113 @@ export function Segmentos<T extends string>(
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/**
+ * El control segmentado: una fila de 2 a 4 opciones de igual ancho, con una
+ * elegida. Es un grupo de radios: se maneja con las flechas.
+ */
+export function ControlSegmentado<T extends string>(
+  { etiqueta, valor, opciones, onCambio }: {
+    /** El nombre accesible del control (la etiqueta que lo describe). */
+    etiqueta: string;
+    /** El valor de la opción elegida. */
+    valor: T;
+    /** Las opciones, en orden: 2, 3 o 4. */
+    opciones: { valor: T; texto: string }[];
+    /** Qué hacer al elegir otra opción. */
+    onCambio: (valor: T) => void;
+  },
+) {
+  const nombre = useId();
+  const refGrupo = useRef<HTMLDivElement>(null);
+  const [focoPendiente, setFocoPendiente] = useState(false);
+
+  /* Al mover con una flecha, el foco va al radio nuevo: si no, el teclado se
+   * queda en la opción de antes y las flechas no seguirían donde está. */
+  useEffect(() => {
+    if (!focoPendiente) return;
+    refGrupo.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+    setFocoPendiente(false);
+  }, [focoPendiente, valor]);
+
+  function elegir(indice: number) {
+    const o = opciones[indice];
+    if (!o) return;
+    setFocoPendiente(true);
+    onCambio(o.valor);
+  }
+
+  /* La opción que tiene el foco; si el foco no está en un radio del grupo, la
+   * elegida (o la primera, si el valor no está entre las opciones). */
+  function indiceConFoco(): number {
+    const activo = document.activeElement;
+    if (activo instanceof HTMLInputElement && refGrupo.current?.contains(activo)) {
+      const i = opciones.findIndex((o) => o.valor === activo.value);
+      if (i >= 0) return i;
+    }
+    const elegido = opciones.findIndex((o) => o.valor === valor);
+    return elegido >= 0 ? elegido : 0;
+  }
+
+  function alPulsarTecla(e: KeyboardEvent<HTMLDivElement>) {
+    if (opciones.length === 0) return;
+    /* Las flechas avanzan desde el radio que tiene el foco, no desde el
+     * elegido: así, aunque quien lo usa reinicie el valor desde fuera, la
+     * flecha sigue avanzando y no se queda atascada. */
+    const actual = indiceConFoco();
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      elegir((actual + 1 + opciones.length) % opciones.length);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      elegir((actual - 1 + opciones.length) % opciones.length);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      elegir(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      elegir(opciones.length - 1);
+    } else if (e.key === "Enter") {
+      /* El Enter elige la opción que tiene el foco: con un radio nativo, el
+       * navegador no lo hace (el Enter no marca un radio), así que se hace
+       * aquí. No se anula el comportamiento por defecto del grupo (el brief lo
+       * pide así): dentro de un formulario, el Enter también lo envía. */
+      elegir(indiceConFoco());
+    }
+    /* El espacio no se toca: con un radio nativo, el navegador ya elige el
+     * que tiene el foco. */
+  }
+
+  return (
+    <div
+      ref={refGrupo}
+      className="control-segmentado"
+      role="radiogroup"
+      aria-label={etiqueta}
+      tabIndex={-1}
+      onKeyDown={alPulsarTecla}
+    >
+      {opciones.map((o) => (
+        <label
+          key={o.valor}
+          className={
+            `control-segmentado__opcion${o.valor === valor ? " control-segmentado__opcion--elegida" : ""}`
+          }
+        >
+          <input
+            type="radio"
+            name={nombre}
+            value={o.valor}
+            checked={o.valor === valor}
+            tabIndex={o.valor === valor ? 0 : -1}
+            onChange={() => onCambio(o.valor)}
+          />
+          <span className="control-segmentado__texto">{o.texto}</span>
+        </label>
+      ))}
+    </div>
   );
 }
 

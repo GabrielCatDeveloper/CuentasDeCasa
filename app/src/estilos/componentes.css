@@ -173,6 +173,9 @@ button, input, select { font: inherit; color: inherit; }
 .boton--primario { background: var(--accent); color: var(--text-on-accent); }
 .boton--secundario { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
 .boton--peligro { background: var(--danger); color: var(--text-on-accent); }
+/* El peligro secundario avisa sin tapar: sin fondo, con el borde y el texto
+ * en rojo. */
+.boton--peligro-secundario { background: none; color: var(--danger); border-color: var(--danger); }
 .boton--fantasma { background: none; color: var(--accent); }
 .boton:active { filter: brightness(0.92); }
 .boton:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -206,6 +209,11 @@ button, input, select { font: inherit; color: inherit; }
   width: 100%;
 }
 .campo__entrada:focus-visible { outline-offset: 0; }
+/* El importe escrito va en el color del texto: si va en gris, parece un texto
+ * de ejemplo. */
+.campo--importe .campo__entrada,
+.campo__entrada--importe,
+.campo__importe { color: var(--text-primary); }
 .campo--error .campo__entrada { border-color: var(--danger); border-width: 2px; }
 .campo__ayuda { color: var(--text-secondary); }
 .campo__error { color: var(--danger); display: flex; gap: var(--space-1); }
@@ -324,6 +332,67 @@ a.fila, button.fila { cursor: pointer; }
 .interruptor input:checked + span::after { transform: translateX(20px); }
 .interruptor input:focus-visible + span { outline: 2px solid var(--focus-ring-outer); outline-offset: 2px; }
 
+/* ---------- Control segmentado ---------- */
+
+/* El marco: los segmentos se reparten el ancho todo (de igual ancho) y el
+ * elegido sobresale con su fondo. */
+.control-segmentado {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.control-segmentado__opcion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+/* El radio va encima de su segmento, pero invisible: así se puede pulsar con
+ * el ratón y enfocar con el teclado (si no, no se enfocaría nunca). */
+.control-segmentado__opcion input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+/* El elegido: la clase la pone el componente y el `:has()` la pone el
+ * navegador; con los dos, el control se ve igual en todos. */
+.control-segmentado__opcion:has(input:checked),
+.control-segmentado__opcion--elegida {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.control-segmentado__opcion:focus-within {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+/* El texto no salta de línea: si no cabe, se recorta dentro del segmento (el
+ * segmento no crece). */
+.control-segmentado__texto {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---------- Diálogo ---------- */
 
 .dialogo {
@@ -331,7 +400,7 @@ a.fila, button.fila { cursor: pointer; }
   background: var(--bg-surface); color: var(--text-primary);
   width: min(358px, calc(100% - 32px));
 }
-.dialogo::backdrop { background: rgb(0 0 0 / 0.4); }
+.dialogo::backdrop { background: var(--overlay-scrim); }
 .dialogo h2 { margin: 0 0 var(--space-2); }
 .dialogo p { margin: 0 0 var(--space-4); color: var(--text-secondary); }
 .dialogo__botones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }

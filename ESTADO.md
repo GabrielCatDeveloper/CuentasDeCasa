@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 9:38_
+_Actualizado: 15/12/26, 14:45_
 
-**Tareas:** 217 de 226 hechas (96 %).
-**Ahora:** D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire (en_curso, paso ejecutar).
+**Tareas:** 219 de 237 hechas (92 %).
+**Ahora:** UIX.1 — Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,18 +29,27 @@ _Actualizado: 15/12/26, 9:38_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX — Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa _(depende de D13)_
+- UIX.2 — El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago _(depende de UIX.1)_
+- UIX.3 — Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo _(depende de UIX.1)_
+- UIX.4 — Los botones que dicen lo que hacen y el rojo solo para el peligro y el error _(depende de UIX.1)_
+- UIX.5 — El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire _(depende de UIX.1)_
+- UIX.6 — Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo _(depende de UIX.1)_
+- UIX.7 — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro _(depende de UIX.6)_
+- UIX.8 — La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s _(depende de UIX.6)_
+- UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista _(depende de UIX.1 UIX.6)_
+- UIX.10 — El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver _(depende de UIX.7 UIX.8 UIX.9)_
+- UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance _(depende de UIX.6 UIX.7 UIX.8 UIX.9 UIX.10)_
 
 ### Últimos commits
 
+- `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
+- `f40a12f` UIX.1: el criterio con «grep -qF -- '--overlay-scrim'» (sin el -- el patrón se leía como una opción y fallaba siempre); vuelve a pendiente
+- `0fe7b67` plan(UIX): Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
+- `98b9334` feat(D13.8): Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire
 - `ad09750` feat(D13.7): Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo
 - `c369f1a` La app usable siempre: red de seguridad en cada pantalla, leer hasta el final, salida siempre y el e2e de alcance (en UIX); la regla en cdc-ux y en E-diseno
 - `fe196a5` UIX prepara los ajustes visuales: textos en tokens rem con escalas por parte (a 1, igual que hoy), sin altos fijos con texto y un e2e de estrés (200 %, escalas 1,5, 320 px, claro y oscuro); la fase de ajustes de accesibilidad en fases.md
 - `643e418` feat(D13.6): Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás
-- `bd66c4b` Criterio visual para MiniMax: seis habilidades taste-* (jerarquía, espaciado, color, tipografía, acabado y auditoría visual), de Dragoon0x/taste-skills (MIT)
-- `745a797` Cuidar la cuota de M4: el revisor no regenera el prototipo y mira como mucho 6 PNG; el ejecutor genera una vez por paso
-- `5cadbfe` C1: las actualizaciones necesarias para que cuadren las cuentas (book_requires de cuentas y version.json con required)
-- `90dc784` C1: los datos que necesitan una versión más nueva obligan a actualizar (book_requires)
 
 <!-- estado:fin -->
 
@@ -54,6 +63,14 @@ _Actualizado: 15/12/26, 9:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.1 (15/12/26): corregido el intento 3: las flechas del control segmentado avanzan desde el radio que tiene el foco (no desde el elegido) y `indiceConFoco()` cae en el valor elegido o en la primera opción si el valor no está entre las opciones
+  · comprobado en Chromium con un banco de pruebas temporal (borrado después): el elegido es el único con tabulador, las flechas envuelven, `Home`/`End` van al primero y al último, el espacio y el Enter eligen la opción enfocada y la flecha no se queda atascada si el padre reinicia el valor (con el código anterior esa prueba se ponía en rojo)
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=acceso-y-casas` en verde y el criterio entero con 0 · dudas: el Enter del control, dentro de un formulario, lo envía también (el contrato pide no anularlo; en UIX.2 hay que decidirlo)
+
+- UIX.1 (15/12/26): los cuatro componentes nuevos listos (control segmentado con flechas, `Home`/`End` y un solo tabulador; botón `peligro-secundario`; token `--overlay-scrim` en claro y oscuro; `Campo` con la prop `importe`), sin tocar ninguna pantalla
+  · corregido el `Enter` del control segmentado: elige la opción enfocada **sin** `preventDefault()` (lo pide el contrato), con lo que dentro de un formulario el Enter también lo envía · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=acceso-y-casas` en verde, y el criterio entero pasa
+  · dudas: el criterio busca `campo__importe` en el TSX y `campo--importe` en el CSS, y el contrato nombra `campo__entrada--importe`: el input lleva las dos clases y el CSS las dos · para UIX.2, decidir si el Enter del control debe anular el envío del formulario
 
 - D13.8 (15/12/26): barra `Tipo=Cuenta` en «Mis deudas» y «Sin deudas», los tres iconos nuevos del `Estado vacío`, `Tipo=Con importe y bote`, importes escritos en `text/primary` y el campo de ingresos vacío
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: con 16 de separación el formulario de `Registro` no cabe en la tarjeta (el botón queda fuera; entregado con 16 / 16 / 4)

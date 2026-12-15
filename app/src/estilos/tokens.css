@@ -26,6 +26,8 @@
   --danger-soft: #FBE5E5;
   --focus-ring-inner: #FFFFFF;
   --focus-ring-outer: #0F766E;
+  /* El velo de los diálogos: negro al 48 %. */
+  --overlay-scrim: #0000007A;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -74,6 +76,8 @@
     --danger-soft: #3B1717;
     --focus-ring-inner: #0E1211;
     --focus-ring-outer: #2DD4BF;
+    /* El velo de los diálogos: negro al 64 %. */
+    --overlay-scrim: #000000A3;
   }
 }
 
