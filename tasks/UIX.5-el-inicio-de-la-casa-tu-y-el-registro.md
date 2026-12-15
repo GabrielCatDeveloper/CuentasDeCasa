@@ -1,7 +1,7 @@
 ---
 id: UIX.5
 titulo: El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1

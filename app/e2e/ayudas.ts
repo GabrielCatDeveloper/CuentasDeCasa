@@ -57,6 +57,12 @@ export async function crearCuenta(page: Page, t: Textos, alRevisar = true): Prom
   await page.getByLabel(t["registro.edad"]).fill("30");
   await page.getByLabel(t["acceso.contrasena"], { exact: true }).fill("una contraseña larga");
   await page.getByLabel(t["registro.repite"]).fill("una contraseña larga");
+  // El campo de lo que cobras sale vacío (no «0,00 €»). Se enciende el
+  // interruptor de «Trabajo», se comprueba y se vuelve a apagar (así la
+  // cuenta se crea igual que antes).
+  await page.getByRole("switch", { name: t["registro.trabajas"] }).click();
+  await expect(page.getByLabel(t["registro.ingresos"])).toHaveValue("");
+  await page.getByRole("switch", { name: t["registro.trabajas"] }).click();
   if (alRevisar) await revisar(page, "Crear una cuenta");
   await page.getByRole("button", { name: t["registro.crear"] }).click();
   await expect(page.getByRole("heading", { name: t["archivo.titulo"] })).toBeVisible({ timeout: 60_000 });

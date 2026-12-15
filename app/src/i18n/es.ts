@@ -67,7 +67,11 @@ export const es = {
   "casa.alDia": "Estás al día",
   "casa.alDia.texto": "No te queda nada por poner en el bote.",
   "casa.miembros": "Miembros",
-  "casa.gastos": "Gastos",
+  // La fila «Este mes»: lo que falta por pagar del mes en curso (los mismos
+  // datos que la pantalla «Este mes»).
+  "casa.esteMes": "Este mes",
+  "casa.esteMes.detalle": "Falta por pagar {falta} de {total}",
+  "casa.esteMes.todoPagado": "Todo pagado",
   "casa.reparto": "Reparto de los gastos nuevos",
   "casa.reparto.detalle": "Fijos {fijos} · Variables {variables}",
 

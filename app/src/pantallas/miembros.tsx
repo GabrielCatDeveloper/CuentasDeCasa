@@ -85,7 +85,13 @@ function FilaMiembro({ miembro, soyYo, a }: { miembro: Member; soyYo: boolean; a
   return (
     <Fila
       titulo={soyYo ? t("miembros.tu", { nombre }) : nombre}
-      detalle={[miembro.isTreasurer ? t("rol.tesorero") : null, baja].filter(Boolean).join(" · ") || undefined}
+      detalle={
+        // La fila de quien mira lleva «Tú»: dice de un vistazo cuál es su
+        // fila, sin tener que leer el rol.
+        soyYo
+          ? t("responsables.tu")
+          : [miembro.isTreasurer ? t("rol.tesorero") : null, baja].filter(Boolean).join(" · ") || undefined
+      }
       izquierda={<Avatar letra={nombre.trim()[0]?.toLocaleUpperCase() ?? "?"} />}
       derecha={<DistintivoRol rol={miembro.role} />}
       a={a}

@@ -66,7 +66,6 @@ export const en: Traduccion = {
   "casa.alDia": "You're up to date",
   "casa.alDia.texto": "There's nothing left for you to put in the kitty.",
   "casa.miembros": "Members",
-  "casa.gastos": "Expenses",
   "casa.reparto": "Split for new expenses",
   "casa.reparto.detalle": "Fixed {fijos} · Variable {variables}",
 

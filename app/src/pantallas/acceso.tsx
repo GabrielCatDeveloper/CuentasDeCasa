@@ -193,6 +193,7 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
             etiqueta={t("registro.ingresos")}
             ayuda={t("registro.ingresos.ayuda")}
             inputMode="decimal"
+            importe
             value={ingresos}
             onChange={(e) => setIngresos(e.target.value)}
             error={ver(errores.ingresos)}

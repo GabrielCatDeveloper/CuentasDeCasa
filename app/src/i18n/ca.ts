@@ -66,7 +66,6 @@ export const ca: Traduccion = {
   "casa.alDia": "Estàs al dia",
   "casa.alDia.texto": "No et queda res per posar al pot.",
   "casa.miembros": "Membres",
-  "casa.gastos": "Despeses",
   "casa.reparto": "Repartiment de les despeses noves",
   "casa.reparto.detalle": "Fixes {fijos} · Variables {variables}",
 

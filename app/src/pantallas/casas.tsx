@@ -1,6 +1,6 @@
-// Las casas: la lista, crear una y la casa (lo que te queda por poner, sus
-// miembros, sus gastos y el reparto).
-import type { House } from "@core";
+// Las casas: la lista, crear una y la casa (lo que te queda por poner, el mes
+// en curso y las secciones de la casa).
+import { type House, periodOf } from "@core";
 import { useState } from "react";
 import { useCarga } from "../carga.ts";
 import { useT } from "../i18n/index.tsx";
@@ -133,14 +133,17 @@ export function Casa({ id }: { id: string }) {
   const { cliente, cuenta } = useAbierta();
   const { t, tn, euros, idioma } = useT();
   const [carga, recargar] = useCarga(async () => {
-    const [casa, saldo, plan] = await Promise.all([
+    const [casa, saldo, plan, mes] = await Promise.all([
       cliente.houses.get(id),
       cliente.balances.house(id),
       // El plan de pagos de quien mira: el de otra persona no lo ve.
       cliente.members.paymentPlan(id, cuenta.person.personId),
+      // El mes en curso: es lo que dice la fila «Este mes» (los mismos datos
+      // que la pantalla «Este mes»).
+      cliente.balances.month(id, periodOf(new Date())),
     ]);
     const mio = saldo.people.find((p) => p.userId === cuenta.person.personId);
-    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0), plan };
+    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0), plan, mes };
   }, [cliente, id]);
 
   const titulo = carga.estado === "lista" ? carga.datos.casa.name : t("comun.cargando");
@@ -167,7 +170,7 @@ export function Casa({ id }: { id: string }) {
   if (carga.estado === "error") {
     return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
   }
-  const { casa, debe, plan } = carga.datos;
+  const { casa, debe, plan, mes } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
 
   return (
@@ -197,11 +200,22 @@ export function Casa({ id }: { id: string }) {
           </section>
         )}
       <ul className="lista">
+        {/* La fila del mes en curso va la primera: es lo que se viene a mirar
+            (cuánto falta por pagar). */}
         <li>
-          <Fila titulo={t("casa.miembros")} detalle={tn("casas.personas", casa.memberCount)} a={`${base}/miembros`} />
+          <Fila
+            titulo={t("casa.esteMes")}
+            detalle={mes.unpaidChargesCents === 0
+              ? t("casa.esteMes.todoPagado")
+              : t("casa.esteMes.detalle", {
+                falta: euros(mes.unpaidChargesCents),
+                total: euros(mes.chargedCents),
+              })}
+            a="/pagos"
+          />
         </li>
         <li>
-          <Fila titulo={t("casa.gastos")} a="/gastos" />
+          <Fila titulo={t("casa.miembros")} detalle={tn("casas.personas", casa.memberCount)} a={`${base}/miembros`} />
         </li>
         <li>
           <Fila titulo={t("casa.reparto")} detalle={detalleReparto(casa, t)} chevron={false} />

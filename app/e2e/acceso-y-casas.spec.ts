@@ -20,6 +20,19 @@ test("acceso, casas, miembros y tu cuenta", async ({ page }, info) => {
 
   await page.goto(`/#/casa/${id}`);
   await expect(page.getByText(t["casa.miembros"]).first()).toBeVisible();
+  // La fila «Este mes» sale justo debajo de la tarjeta.
+  await expect(page.getByText(t["casa.esteMes"], { exact: true })).toBeVisible();
+  // La fila «Gastos» ya no está (la palabra está en la pestaña de abajo, así
+  // que se mira solo en las filas de la casa).
+  await expect(
+    page.locator(".lista").getByText(t["pestanas.gastos"], { exact: true }),
+  ).toHaveCount(0);
+  // El detalle de «Este mes» es uno de los dos: lo que falta por pagar o
+  // «Todo pagado».
+  await expect(
+    page.getByText(t["casa.esteMes.todoPagado"], { exact: true })
+      .or(page.getByText(t["casa.esteMes.detalle"].split("{")[0], { exact: false })),
+  ).toBeVisible();
   await revisar(page, "La casa");
 
   await page.goto(`/#/casa/${id}/editar`);
