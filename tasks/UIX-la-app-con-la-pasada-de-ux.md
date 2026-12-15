@@ -1,7 +1,7 @@
 ---
 id: UIX
 titulo: Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
-estado: pendiente
+estado: hecha
 quien: m3
 depende: D13
 intentos: 0
