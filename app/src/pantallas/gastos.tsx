@@ -9,13 +9,16 @@ import {
   BarraPrincipal,
   BotonEnlace,
   BotonFlotante,
+  ControlSegmentado,
   Fila,
-  SelectorOpciones,
   Ventana,
 } from "../ui/componentes.tsx";
 import { IconoMas, IconoPendiente } from "../ui/iconos.tsx";
 import { casaActual } from "./casas.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
+
+/** Los tipos de gasto por los que se puede filtrar la lista. */
+export type TipoFiltro = "todos" | "fixed" | "variable" | "assigned";
 
 /** La pantalla de «Gastos»: la lista de los gastos de la casa, con su filtro. */
 export function Gastos({ id }: { id?: string }) {
@@ -25,7 +28,7 @@ export function Gastos({ id }: { id?: string }) {
   // abierta. Sin `id` se mira en cada render, así la pantalla se entera si la
   // casa abierta cambia.
   const casaId = id ?? casaActual();
-  const [filtro, setFiltro] = useState("todos");
+  const [filtro, setFiltro] = useState<TipoFiltro>("todos");
   const [carga, recargar] = useCarga(async () => {
     // Sin casa no hay nada que pedirle al núcleo.
     if (casaId === null) return null;
@@ -106,7 +109,7 @@ export function Gastos({ id }: { id?: string }) {
  */
 export function SinGastos({ id }: { id?: string }) {
   const { t } = useT();
-  const [filtro, setFiltro] = useState("todos");
+  const [filtro, setFiltro] = useState<TipoFiltro>("todos");
   const casaId = id ?? casaActual();
   const nuevo = casaId === null ? null : urlDeNuevoGasto(casaId);
   return (
@@ -121,21 +124,24 @@ export function SinGastos({ id }: { id?: string }) {
   );
 }
 
-/** El filtro por tipo: el desplegable con los cuatro tipos de gasto. */
-function FiltroTipo({ valor, onCambio }: { valor: string; onCambio: (valor: string) => void }) {
+/** El filtro por tipo: el control segmentado con los cuatro tipos de gasto. */
+function FiltroTipo(
+  { valor, onCambio }: {
+    valor: TipoFiltro;
+    onCambio: (valor: TipoFiltro) => void;
+  },
+) {
   const { t } = useT();
-  const opciones = [
-    { valor: "todos", texto: t("gastos.filtro.todos") },
-    { valor: "fixed", texto: t("gastos.filtro.fijos") },
-    { valor: "variable", texto: t("gastos.filtro.variables") },
-    { valor: "assigned", texto: t("gastos.filtro.puntuales") },
-  ];
-  const texto = opciones.find((o) => o.valor === valor)?.texto ?? t("gastos.filtro.todos");
   return (
-    <SelectorOpciones
+    <ControlSegmentado
       etiqueta={t("gastos.filtro")}
-      valor={texto}
-      opciones={opciones}
+      valor={valor}
+      opciones={[
+        { valor: "todos", texto: t("gastos.filtro.todos") },
+        { valor: "fixed", texto: t("gastos.filtro.fijos") },
+        { valor: "variable", texto: t("gastos.filtro.variables") },
+        { valor: "assigned", texto: t("gastos.filtro.puntuales") },
+      ]}
       onCambio={onCambio}
     />
   );
@@ -147,7 +153,7 @@ function FiltroTipo({ valor, onCambio }: { valor: string; onCambio: (valor: stri
  * «Todos» no es una categoría: por eso el filtro es de la vista y no del
  * núcleo.
  */
-function categoriaDelFiltro(filtro: string): Category | null {
+function categoriaDelFiltro(filtro: TipoFiltro): Category | null {
   if (filtro === "fixed" || filtro === "variable" || filtro === "assigned") return filtro;
   return null;
 }

@@ -15,6 +15,7 @@ import {
   BarraConVolver,
   Boton,
   Campo,
+  ControlSegmentado,
   Dialogo,
   DistintivoRol,
   Fila,
@@ -137,7 +138,15 @@ export function AnadirAlguien({ id }: { id: string }) {
         spellCheck={false}
         className="campo__entrada codigo"
       />
-      <Segmentos etiqueta={t("anadir.rol")} valor={rol} opciones={opcionesDeRol(t)} onCambio={setRol} />
+      {/* La etiqueta se pinta encima: el control segmentado solo la lleva en su
+          nombre accesible y el rol tiene que verse. */}
+      <p className="t-etiqueta">{t("anadir.rol")}</p>
+      <ControlSegmentado
+        etiqueta={t("anadir.rol")}
+        valor={rol}
+        opciones={opcionesDeRol(t)}
+        onCambio={setRol}
+      />
     </VentanaFormulario>
   );
 }

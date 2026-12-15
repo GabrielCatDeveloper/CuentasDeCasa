@@ -1,11 +1,11 @@
 ---
 id: UIX.2
 titulo: El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-test && make app-textos && grep -qF 'ControlSegmentado' app/src/pantallas/gastos.tsx && grep -qF 'ControlSegmentado' app/src/pantallas/nuevo-gasto.tsx && grep -qF 'ControlSegmentado' app/src/pantallas/miembros.tsx && grep -qF 'ControlSegmentado' app/src/pantallas/origen-pago.tsx && grep -q 'las pestañas de gastos y de pagos' app/e2e/gastos.spec.ts && grep -q 'se crea un gasto fijo' app/e2e/gastos.spec.ts && grep -q 'un pago entre varios' app/e2e/mes.spec.ts
 ---

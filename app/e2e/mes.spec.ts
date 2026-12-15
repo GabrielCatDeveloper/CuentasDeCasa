@@ -158,6 +158,19 @@ test("se marca un cargo como pagado", async ({ page }, info) => {
   await expect(page.getByText(t["pago.origen.libre"].replace("{importe}", euros(0, locale)))).toBeVisible();
   await revisar(page, "¿De dónde ha salido el dinero?");
 
+  // El origen se maneja con las flechas: con «Del bote» enfocado, la flecha
+  // derecha elige «De alguien».
+  const radioBote = page.getByRole("radio", { name: t["pago.origen.bote"] });
+  const radioAlguien = page.getByRole("radio", { name: t["pago.origen.alguien"] });
+  await radioBote.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(radioAlguien).toBeChecked();
+  await expect(radioAlguien).toBeFocused();
+  // Y la flecha izquierda vuelve al bote (el pago sale del bote).
+  await page.keyboard.press("ArrowLeft");
+  await expect(radioBote).toBeChecked();
+  await expect(radioBote).toBeFocused();
+
   // Se guarda: el pago sale del bote, con el importe del cargo.
   await page.getByRole("button", { name: t["comun.guardar"] }).click();
   await expect(page).toHaveURL(/#\/pagos$/);
@@ -259,6 +272,14 @@ test("un pago entre varios", async ({ page }, info) => {
   await expect(page.getByText(t["pago.origen.enElBote"], { exact: true })).toBeVisible();
   await expect(page.getByText(t["pago.origen.libre"].replace("{importe}", euros(0, locale)))).toBeVisible();
   await revisar(page, "¿De dónde ha salido el dinero?");
+
+  // Se elige «De alguien» con la flecha: el origen se maneja con las flechas.
+  const radioBote = page.getByRole("radio", { name: t["pago.origen.bote"] });
+  const radioAlguien = page.getByRole("radio", { name: t["pago.origen.alguien"] });
+  await radioBote.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(radioAlguien).toBeChecked();
+  await expect(radioAlguien).toBeFocused();
 
   // Se elige «De alguien»: sale «Pagado entre varios».
   await page.getByRole("radio", { name: t["pago.origen.alguien"] }).check();

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 14:45_
+_Actualizado: 15/12/26, 15:21_
 
-**Tareas:** 219 de 237 hechas (92 %).
-**Ahora:** UIX.1 — Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto (en_curso, paso ejecutar).
+**Tareas:** 220 de 237 hechas (93 %).
+**Ahora:** UIX.2 — El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,7 +29,6 @@ _Actualizado: 15/12/26, 14:45_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.2 — El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago _(depende de UIX.1)_
 - UIX.3 — Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo _(depende de UIX.1)_
 - UIX.4 — Los botones que dicen lo que hacen y el rojo solo para el peligro y el error _(depende de UIX.1)_
 - UIX.5 — El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire _(depende de UIX.1)_
@@ -42,14 +41,14 @@ _Actualizado: 15/12/26, 14:45_
 
 ### Últimos commits
 
+- `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
+- `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
 - `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
 - `f40a12f` UIX.1: el criterio con «grep -qF -- '--overlay-scrim'» (sin el -- el patrón se leía como una opción y fallaba siempre); vuelve a pendiente
 - `0fe7b67` plan(UIX): Épica · La app al día con la pasada de UX del prototipo (D13) - control segmentado, diálogos con velo, botones que dicen lo que hacen, formularios sin pestañas, rojo solo para el peligro y el inicio de la casa
 - `98b9334` feat(D13.8): Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire
 - `ad09750` feat(D13.7): Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo
 - `c369f1a` La app usable siempre: red de seguridad en cada pantalla, leer hasta el final, salida siempre y el e2e de alcance (en UIX); la regla en cdc-ux y en E-diseno
-- `fe196a5` UIX prepara los ajustes visuales: textos en tokens rem con escalas por parte (a 1, igual que hoy), sin altos fijos con texto y un e2e de estrés (200 %, escalas 1,5, 320 px, claro y oscuro); la fase de ajustes de accesibilidad en fases.md
-- `643e418` feat(D13.6): Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás
 
 <!-- estado:fin -->
 
@@ -63,6 +62,10 @@ _Actualizado: 15/12/26, 14:45_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.2 (15/12/26): los cuatro controles pasan a `ControlSegmentado` (el filtro de «Gastos», el tipo de «Nuevo gasto», el rol de «Añadir a alguien» y el origen del dinero del pago, los dos de `origen-pago.tsx`), con las mismas opciones, valores, textos y etiquetas; en `gastos.tsx` el filtro es ya del tipo `TipoFiltro` (exportado); «Rol» y «¿De dónde ha salido el dinero?» se pintan encima del control (como en el prototipo)
+  · los e2e comprueban las flechas (la opción siguiente queda marcada y enfocada) en el filtro, en el tipo de gasto y en el origen del dinero, y que el filtro sigue filtrando la lista (con «Fijos» sale el gasto fijo y no el variable) · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=gastos`/`E2E=mes` en verde (36 y 36 pruebas)
+  · dudas: el Enter del control, dentro de un formulario, lo envía también (el contrato de UIX.1 no lo anula y `app/src/ui/` no se toca en esta tarea); «Tipo de gasto» y el título de «Pagado entre varios» ya no se ven (el prototipo tampoco los pinta encima del control)
 
 - UIX.1 (15/12/26): corregido el intento 3: las flechas del control segmentado avanzan desde el radio que tiene el foco (no desde el elegido) y `indiceConFoco()` cae en el valor elegido o en la primera opción si el valor no está entre las opciones
   · comprobado en Chromium con un banco de pruebas temporal (borrado después): el elegido es el único con tabulador, las flechas envuelven, `Home`/`End` van al primero y al último, el espacio y el Enter eligen la opción enfocada y la flecha no se queda atascada si el padre reinicia el valor (con el código anterior esa prueba se ponía en rojo)

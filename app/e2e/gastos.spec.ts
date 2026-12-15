@@ -21,12 +21,20 @@ test("las pestañas de gastos y de pagos", async ({ page }, info) => {
   await expect(page.getByText(t["gastos.vacio.texto"])).toBeVisible();
   await revisar(page, "Gastos (vacío)");
 
-  // El filtro: el desplegable con sus cuatro tipos de gasto.
-  await page.getByRole("button", { name: t["gastos.filtro"] }).click();
-  await expect(page.getByRole("option", { name: t["gastos.filtro.todos"] })).toBeVisible();
-  await expect(page.getByRole("option", { name: t["gastos.filtro.fijos"] })).toBeVisible();
-  await expect(page.getByRole("option", { name: t["gastos.filtro.variables"] })).toBeVisible();
-  await expect(page.getByRole("option", { name: t["gastos.filtro.puntuales"] })).toBeVisible();
+  // El filtro: el control segmentado con sus cuatro tipos de gasto (un grupo
+  // de radios).
+  await expect(page.getByRole("radiogroup", { name: t["gastos.filtro"] })).toBeVisible();
+  const radioTodos = page.getByRole("radio", { name: t["gastos.filtro.todos"] });
+  const radioFijos = page.getByRole("radio", { name: t["gastos.filtro.fijos"] });
+  await expect(radioTodos).toBeChecked();
+  await expect(page.getByRole("radio", { name: t["gastos.filtro.variables"] })).toBeVisible();
+  await expect(page.getByRole("radio", { name: t["gastos.filtro.puntuales"] })).toBeVisible();
+  // El filtro se maneja con las flechas: con «Todos» enfocado, la flecha
+  // derecha elige «Fijos» y el foco va con ella.
+  await radioTodos.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(radioFijos).toBeChecked();
+  await expect(radioFijos).toBeFocused();
   await revisar(page, "Gastos (filtro)");
 
   // Sin casa: el estado vacío de «Mis casas».
@@ -68,7 +76,19 @@ test("se crea un gasto fijo", async ({ page }, info) => {
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gasto/nuevo$`));
   await expect(page.getByRole("heading", { name: t["gastos.nuevo.titulo"] })).toBeVisible();
   // El tipo de arriba: por defecto, el gasto es fijo.
-  await expect(page.getByRole("radio", { name: t["gastos.nuevo.tipo.fijo"] })).toBeChecked();
+  const radioFijo = page.getByRole("radio", { name: t["gastos.nuevo.tipo.fijo"] });
+  const radioVariable = page.getByRole("radio", { name: t["gastos.nuevo.tipo.variable"] });
+  await expect(radioFijo).toBeChecked();
+  // El tipo se maneja con las flechas: con «Fijo» enfocado, la flecha derecha
+  // elige «Variable» y el foco va con ella.
+  await radioFijo.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(radioVariable).toBeChecked();
+  await expect(radioVariable).toBeFocused();
+  // Y la flecha izquierda vuelve al fijo (el del gasto que se crea aquí).
+  await page.keyboard.press("ArrowLeft");
+  await expect(radioFijo).toBeChecked();
+  await expect(radioFijo).toBeFocused();
   await revisar(page, "Nuevo gasto");
 
   // Se escribe el nombre y el importe, y se elige «Cada año».
@@ -131,6 +151,19 @@ test("se crea un gasto fijo", async ({ page }, info) => {
   await expect(page.getByText(t["gastos.nuevo.unaVez"])).toBeVisible();
   await expect(page.getByRole("button", { name: t["gastos.nuevo.cadaCuanto"] })).toHaveCount(0);
   await revisar(page, "Nuevo gasto (puntual)");
+
+  // Se vuelve a la lista: el filtro segmentado deja salir solo un tipo de
+  // gasto (el fijo «IBI» y el variable «Luz»).
+  await page.getByRole("button", { name: t["comun.volver"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/gastos$`));
+  await expect(page.getByText("IBI")).toBeVisible();
+  await expect(page.getByText("Luz")).toBeVisible();
+  await page.getByRole("radio", { name: t["gastos.filtro.fijos"] }).check();
+  await expect(page.getByText("IBI")).toBeVisible();
+  await expect(page.getByText("Luz")).toHaveCount(0);
+  await page.getByRole("radio", { name: t["gastos.filtro.todos"] }).check();
+  await expect(page.getByText("Luz")).toBeVisible();
+  await revisar(page, "Gastos (filtrado)");
 
   sinErrores(errores);
 });

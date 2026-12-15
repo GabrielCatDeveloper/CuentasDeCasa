@@ -18,8 +18,8 @@ import {
   Aviso,
   BarraConVolver,
   Campo,
+  ControlSegmentado,
   Fila,
-  Segmentos,
   SelectorOpciones,
   Ventana,
   VentanaFormulario,
@@ -250,7 +250,7 @@ function FormularioNuevoGasto(
     >
       {error && <Aviso>{error}</Aviso>}
 
-      <Segmentos
+      <ControlSegmentado
         etiqueta={t("gastos.nuevo.tipo")}
         valor={tipo}
         opciones={[

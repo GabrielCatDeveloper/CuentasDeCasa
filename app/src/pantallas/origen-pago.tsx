@@ -16,9 +16,9 @@ import {
   BarraConVolver,
   Boton,
   Campo,
+  ControlSegmentado,
   DistintivoEstado,
   FilaPersona,
-  Segmentos,
   TarjetaImporte,
   Ventana,
   VentanaFormulario,
@@ -120,7 +120,10 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
     <>
       {error && <Aviso>{error}</Aviso>}
 
-      <Segmentos
+      {/* El título de la sección se pinta encima: el control segmentado solo lo
+          lleva en su nombre accesible y la pregunta tiene que verse. */}
+      <h2 className="t-titulo-seccion">{t("pago.origen.titulo")}</h2>
+      <ControlSegmentado
         etiqueta={t("pago.origen.titulo")}
         valor={origen}
         opciones={[
@@ -265,7 +268,7 @@ export function PagadoEntreVarios({ id, chargeId }: { id: string; chargeId: stri
     >
       {error && <Aviso>{error}</Aviso>}
 
-      <Segmentos
+      <ControlSegmentado
         etiqueta={t("pago.origen.titulo")}
         valor="alguien"
         opciones={[
