@@ -1000,10 +1000,13 @@ function crearAvatar(tamano) {
 
 /* ---------- Fila de lista ---------- */
 
-/* Las cinco filas: lo que cambia es lo que llevan a la derecha. */
+/* Las seis filas: lo que cambia es lo que llevan a la derecha. */
 const TIPOS_FILA = {
   Simple: { derecha: 'chevron' },
   'Con importe': { derecha: 'importe' },
+  /* La del bote: la de importe, pero con el icono del bote en vez del
+   * avatar, porque el bote no es una persona. */
+  'Con importe y bote': { derecha: 'importe' },
   'Con distintivo': { derecha: 'distintivo' },
   /* La fila de una persona: su distintivo de rol y el chevron de que se puede
    * pulsar. La fila solo lleva una cosa a la derecha, así que el chevron va
@@ -1038,6 +1041,8 @@ function crearFila(tipo) {
 
   if (tipo === 'Con importe') {
     iconoEn(izquierda, 'report', ESPACIO_6, tok('text/secondary'), 'Icono · Fila');
+  } else if (tipo === 'Con importe y bote') {
+    boteEn(izquierda, ESPACIO_6, tok('text/secondary'), 'Icono · Bote');
   } else {
     const avatar = variante('Avatar', { Tamaño: '32' }).createInstance();
     avatar.name = 'Avatar · Fila';
@@ -1851,6 +1856,17 @@ function crearBarraSuperior(tipo) {
       /* La flecha dice que el nombre se puede cambiar. */
       chevronEn(zona, 'abajo', ESPACIO_6, tok('text/secondary'), 'Icono · Cambiar casa');
     }
+  } else if (tipo === 'Cuenta') {
+    /* La cuenta personal no es una casa: su barra es solo el título, sin el
+     * selector de casa y sin la flecha de volver. Por eso la variante se
+     * llama «Tipo=Cuenta». */
+    texto(c, {
+      name: 'Texto · Título',
+      characters: 'Mis deudas',
+      size: 16,
+      weight: 'SemiBold',
+      fills: [tok('text/primary')],
+    }, 'Cuerpo/Fuerte');
   } else {
     /* Volver: la flecha a la izquierda y el título de la pantalla. */
     const zona = frame(c, {
@@ -1999,12 +2015,13 @@ function crearAviso(tipo) {
 /**
  * El estado vacío: su icono, el título, el texto y un botón.
  *
- * El icono va por variante: el de los gastos (las barras) y el de las deudas
- * (la balanza) son dibujos distintos, y dentro de una instancia no se puede
- * añadir una capa (tampoco un icono pintado encima).
+ * El icono va por variante: el de los gastos (las barras), el de las deudas
+ * (la balanza), la casa, el aviso y el hecho son dibujos distintos, y dentro
+ * de una instancia no se puede añadir una capa (tampoco un icono pintado
+ * encima).
  *
- * @param {string} propiedad  Gastos o Deudas (el eje de la variante)
- * @param {string} nombreIcono  report (las barras) o scale (la balanza)
+ * @param {string} propiedad  Gastos, Deudas, Casa, Aviso o Hecho (el eje de la variante)
+ * @param {string} nombreIcono  report (las barras), scale (la balanza), home (la casa), cruz (el aviso) o check (el hecho)
  */
 function crearEstadoVacio(propiedad, nombreIcono) {
   const c = comp('Icono=' + propiedad, true, ANCHO_CARD, null);
@@ -2023,9 +2040,17 @@ function crearEstadoVacio(propiedad, nombreIcono) {
     layoutMode: 'NONE',
     fills: [],
   });
-  const dibujo = icon(icono, nombreIcono, 8, 8, tok('text/secondary'), 1);
-  escalaIcono(dibujo, (ESPACIO_5 + ESPACIO_4) / 24);
-  dibujo.name = 'Trazo · Vacío';
+  if (nombreIcono === 'cruz') {
+    /* La cruz de los errores, con sus dos trazos: `cruzEn` crea su propio
+     * marco y aquí el marco del icono ya está hecho. */
+    const k = 36 / 24;
+    trazoGirado(icono, 'Trazo · Cruz', 18, 18, 16 * k, 2.5 * k, -45, tok('text/secondary'));
+    trazoGirado(icono, 'Trazo · Cruz', 18, 18, 16 * k, 2.5 * k, 45, tok('text/secondary'));
+  } else {
+    const dibujo = icon(icono, nombreIcono, 8, 8, tok('text/secondary'), 1);
+    escalaIcono(dibujo, (ESPACIO_5 + ESPACIO_4) / 24);
+    dibujo.name = 'Trazo · Vacío';
+  }
 
   texto(c, {
     name: 'Texto · Título',
@@ -2628,7 +2653,7 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Barra superior', 'Tipo');
     const variantes = [];
-    ['Principal', 'Con volver', 'Con volver y editar', 'Sin casa'].forEach((tipo) => {
+    ['Principal', 'Con volver', 'Con volver y editar', 'Sin casa', 'Cuenta'].forEach((tipo) => {
       const v = crearBarraSuperior(tipo);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 420);
@@ -2673,8 +2698,15 @@ function buildComponents(page) {
   {
     const { bloque, muestras } = bloqueComponente(lienzo, 'Estado vacío', 'Icono');
     const variantes = [];
-    /* Cada estado vacío con su icono: el de los gastos y el de las deudas. */
-    [['Gastos', 'report'], ['Deudas', 'scale']].forEach(([propiedad, nombreIcono]) => {
+    /* Cada estado vacío con su icono: el de los gastos, el de las deudas, la
+     * casa, el aviso y el hecho. */
+    [
+      ['Gastos', 'report'],
+      ['Deudas', 'scale'],
+      ['Casa', 'home'],
+      ['Aviso', 'cruz'],
+      ['Hecho', 'check'],
+    ].forEach(([propiedad, nombreIcono]) => {
       const v = crearEstadoVacio(propiedad, nombreIcono);
       variantes.push(v);
       const celda = celdaVariante(muestras, v.name, 340);

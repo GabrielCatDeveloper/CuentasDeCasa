@@ -185,7 +185,10 @@ function campoDeContrasenaEn(padre, etiqueta, opciones) {
  */
 function campoImporteEn(padre, etiqueta, opciones) {
   const o = opciones || {};
-  const campo = variante('Campo de importe', { Estado: o.estado || 'Vacío' }).createInstance();
+  /* Con un importe escrito y sin estado, el campo va «Lleno»: el gris es solo
+   * para el campo vacío, y un importe en gris parecía un texto de ejemplo. */
+  const estado = o.estado || (o.importe ? 'Lleno' : 'Vacío');
+  const campo = variante('Campo de importe', { Estado: estado }).createInstance();
   campo.name = 'Campo · ' + etiqueta;
   padre.appendChild(campo);
   campo.layoutSizingHorizontal = 'FILL';
@@ -196,7 +199,12 @@ function campoImporteEn(padre, etiqueta, opciones) {
   if (etiquetaTexto) etiquetaTexto.characters = etiqueta;
 
   const importe = campo.findOne((x) => x.name === 'Texto · Importe');
-  if (importe) importe.characters = o.importe || '0,00 €';
+  if (importe) {
+    /* Sin importe, el campo sale vacío: el «0,00 €» del componente es un
+     * texto de ejemplo, no un valor. */
+    if (o.importe) importe.characters = o.importe;
+    else importe.visible = false;
+  }
 
   const error = campo.findOne((x) => x.name === 'Texto · Error');
   if (error && o.error) {
@@ -471,10 +479,13 @@ function contenidoRegistro() {
     ayudaIngresos(c);
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
-    /* Con el aviso de la contraseña, el contenido va apretado (4 px entre
-     * cosas, en vez de los 12 que usa `contenido()`): si no, no cabe entero
-     * en la tarjeta del acceso, que siempre mide lo mismo. */
-    c.itemSpacing = ESPACIO_1;
+    /* El formulario respira: 16 entre un campo y el siguiente, y 16 por encima
+     * del título. El relleno de abajo va en 4 y no en 8: con 8 el botón
+     * «Crear la cuenta» quedaba fuera de la tarjeta, y con 4 tampoco cabe
+     * (está anotado en tasks/D13-notas.md). */
+    c.itemSpacing = ESPACIO_4;
+    c.paddingTop = ESPACIO_4;
+    c.paddingBottom = ESPACIO_1;
   });
 }
 
@@ -517,14 +528,13 @@ function contenidoRegistroConErrores() {
     ayudaIngresos(c);
     botonEn(c, 'Botón · Crear la cuenta', 'Primario', 'Crear la cuenta')
       .layoutSizingHorizontal = 'FILL';
-    /* Igual que en «Registro», pero más apretado: aquí, con los tres campos
-     * en error, el de repetir la contraseña y el aviso de la contraseña, el
-     * contenido va sin separación entre cosas y sin relleno propio. La
-     * tarjeta del acceso no crece por lo que lleva dentro: si no, el botón
-     * «Crear la cuenta» quedaba cortado. */
-    c.itemSpacing = 0;
-    c.paddingTop = 0;
-    c.paddingBottom = 0;
+    /* El formulario respira: 16 entre un campo y el siguiente, y 16 por encima
+     * del título. El relleno de abajo va en 4 y no en 8: con 8 el botón
+     * «Crear la cuenta» quedaba fuera de la tarjeta, y con 4 tampoco cabe
+     * (está anotado en tasks/D13-notas.md). */
+    c.itemSpacing = ESPACIO_4;
+    c.paddingTop = ESPACIO_4;
+    c.paddingBottom = ESPACIO_1;
   });
 }
 
@@ -557,7 +567,7 @@ function contenidoGuardaTuArchivo() {
 /** «Invitación no válida»: el estado vacío de una invitación que ya no vale. */
 function contenidoInvitacionNoValida() {
   return contenido('Contenido · Invitación no válida', ANCHO_ACCESO, (c) => {
-    const vacio = variante('Estado vacío', { Icono: 'Gastos' }).createInstance();
+    const vacio = variante('Estado vacío', { Icono: 'Aviso' }).createInstance();
     vacio.name = 'Estado vacío · Invitación';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';

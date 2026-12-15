@@ -305,7 +305,7 @@ function contenidoMisCasas() {
 /** «Sin casas»: la lista vacía, con el motivo y el botón de crearla. */
 function contenidoSinCasas() {
   return contenido('Contenido · Sin casas', ANCHO_FORMULARIO, (c) => {
-    const vacio = variante('Estado vacío', { Icono: 'Gastos' }).createInstance();
+    const vacio = variante('Estado vacío', { Icono: 'Casa' }).createInstance();
     vacio.name = 'Estado vacío · Sin casas';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';

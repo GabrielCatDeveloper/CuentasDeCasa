@@ -153,7 +153,7 @@ function contenidoSaldoDeUnaPersona() {
     haPuesto.counterAxisSizingMode = 'FIXED';
     haPuesto.primaryAxisSizingMode = 'AUTO';
 
-    const bote = filaEn(haPuesto, 'Fila · Bote', 'Con importe', 'Bote', '1 de diciembre');
+    const bote = filaEn(haPuesto, 'Fila · Bote', 'Con importe y bote', 'Bote', '1 de diciembre');
     const importeBote = bote.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Importe');
     if (importeBote) importeBote.characters = '50,00 €';
 
@@ -173,10 +173,14 @@ function contenidoSaldoDeUnaPersona() {
     suParte.counterAxisSizingMode = 'FIXED';
     suParte.primaryAxisSizingMode = 'AUTO';
 
-    const luz = filaEn(suParte, 'Fila · Luz', 'Con importe', 'Luz', 'diciembre');
+    const luz = filaEn(suParte, 'Fila · Luz', 'Simple', 'Luz', 'diciembre');
+    /* En estas filas no hay ninguna persona: el avatar de ejemplo («MG») no
+     * dice nada de nada. */
+    sinAvatar(luz);
     const importeLuz = luz.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Importe');
     if (importeLuz) importeLuz.characters = '27,43 €';
-    const internet = filaEn(suParte, 'Fila · Internet', 'Con importe', 'Internet', 'diciembre');
+    const internet = filaEn(suParte, 'Fila · Internet', 'Simple', 'Internet', 'diciembre');
+    sinAvatar(internet);
     const importeInternet = internet.findOne(
       (x) => x.type === 'TEXT' && x.name === 'Texto · Importe',
     );

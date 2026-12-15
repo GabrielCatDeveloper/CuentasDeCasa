@@ -245,9 +245,9 @@ function contenidoMisDeudas() {
  */
 function contenidoSinDeudas() {
   return contenido('Contenido · Sin deudas', ANCHO_FORMULARIO, (c) => {
-    /* Sin deudas no es lo mismo que sin gastos: el icono es la balanza, no
-     * las barras. */
-    const vacio = variante('Estado vacío', { Icono: 'Deudas' }).createInstance();
+    /* Sin deudas es una buena noticia: el icono es el ✓ de los distintivos
+     * de «Pagado», no la balanza ni las barras. */
+    const vacio = variante('Estado vacío', { Icono: 'Hecho' }).createInstance();
     vacio.name = 'Estado vacío · Sin deudas';
     c.appendChild(vacio);
     vacio.layoutSizingHorizontal = 'FILL';
@@ -278,10 +278,10 @@ function buildCuentaPersonal(page) {
   /* Cada pantalla, su ventana, su contenido, sus textos y la pestaña que va
    * activa. */
   const pantallas = [
-    ['Ventana · App', 'Mis deudas', contenidoMisDeudas, { Casa: 'Piso Gràcia' }, {
+    ['Ventana · App', 'Mis deudas', contenidoMisDeudas, {}, {
       'pestana': 'Cuenta',
     }],
-    ['Ventana · App', 'Sin deudas', contenidoSinDeudas, { Casa: 'Piso Gràcia' }, {
+    ['Ventana · App', 'Sin deudas', contenidoSinDeudas, {}, {
       'pestana': 'Cuenta',
       'centrado': true,
     }],
@@ -307,6 +307,16 @@ function buildCuentaPersonal(page) {
 
   pantallas.forEach(([ventana, nombre, , textos, opciones], indice) => {
     const instancia = pantalla(page, ventana, nombre, piezas[indice], textos, opciones);
+    /* Las dos son de la cuenta personal, no de una casa: su barra es la
+     * «Tipo=Cuenta», con el título y sin el selector de casa. Al cambiar el
+     * componente se pierde lo que se le había cambiado, así que el título se
+     * pone después. */
+    const barra = instanciaDe(instancia, 'Tipo=Principal');
+    if (barra) {
+      barra.swapComponent(variante('Barra superior', { Tipo: 'Cuenta' }));
+      const titulo = barra.findOne((x) => x.type === 'TEXT' && x.name === 'Texto · Título');
+      if (titulo) titulo.characters = 'Mis deudas';
+    }
     instancia.x = x;
     instancia.y = 0;
     x += ANCHO_PANTALLA + ESPACIO_8;

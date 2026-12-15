@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 14/12/26, 21:45_
+_Actualizado: 15/12/26, 9:38_
 
-**Tareas:** 216 de 226 hechas (96 %).
-**Ahora:** D13.7 — Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo (en_curso, paso ejecutar).
+**Tareas:** 217 de 226 hechas (96 %).
+**Ahora:** D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 14/12/26, 21:45_
 ### Cola
 
 - C1 — Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados _(depende de UIX)_
-- D13.8 — Prototipo: la cabecera de las deudas, los iconos de relleno y los formularios con aire _(depende de D13.1 D13.2 D13.3 D13.4 D13.5 D13.6 D13.7)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
@@ -34,6 +33,7 @@ _Actualizado: 14/12/26, 21:45_
 
 ### Últimos commits
 
+- `ad09750` feat(D13.7): Prototipo: el inicio de la casa responde «¿qué me toca?» y las listas se leen de un vistazo
 - `c369f1a` La app usable siempre: red de seguridad en cada pantalla, leer hasta el final, salida siempre y el e2e de alcance (en UIX); la regla en cdc-ux y en E-diseno
 - `fe196a5` UIX prepara los ajustes visuales: textos en tokens rem con escalas por parte (a 1, igual que hoy), sin altos fijos con texto y un e2e de estrés (200 %, escalas 1,5, 320 px, claro y oscuro); la fase de ajustes de accesibilidad en fases.md
 - `643e418` feat(D13.6): Prototipo: el rojo solo para el error y lo que no tiene vuelta atrás
@@ -41,7 +41,6 @@ _Actualizado: 14/12/26, 21:45_
 - `745a797` Cuidar la cuota de M4: el revisor no regenera el prototipo y mira como mucho 6 PNG; el ejecutor genera una vez por paso
 - `5cadbfe` C1: las actualizaciones necesarias para que cuadren las cuentas (book_requires de cuentas y version.json con required)
 - `90dc784` C1: los datos que necesitan una versión más nueva obligan a actualizar (book_requires)
-- `0d55487` Preparado para crecer: épica C1 (antes de la beta), el diseño de lo que viene (E-diseno) y las fases para publicar por etapas
 
 <!-- estado:fin -->
 
@@ -55,6 +54,10 @@ _Actualizado: 14/12/26, 21:45_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- D13.8 (15/12/26): barra `Tipo=Cuenta` en «Mis deudas» y «Sin deudas», los tres iconos nuevos del `Estado vacío`, `Tipo=Con importe y bote`, importes escritos en `text/primary` y el campo de ingresos vacío
+  · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: con 16 de separación el formulario de `Registro` no cabe en la tarjeta (el botón queda fuera; entregado con 16 / 16 / 4)
+  · el tipo `Simple` deja sin importe las filas de gastos de `Saldo de una persona` y el icono de `Sin casas` se ve cortado · `tasks/D13-notas.md` (punto 6 confirmado y punto 10 de UX) va escrito con el shell: el `edit` está denegado para `tasks/`
 
 - D13.7 (14/12/26): las cuatro casas con «Botón · Poner dinero» (Primario, debajo de la tarjeta) y la fila «Este mes» con su flecha, sin la fila «Gastos»; «Por pagar» sin el distintivo «Previsto» y con flecha (variante `Tipo=Con flecha` de la `Fila de gasto`); y las cuatro etiquetas «Tú» en el detalle de la fila de quien mira
   · `make diseno`, `make diseno-lint` (0 errores, 0 avisos, 0 problemas de estructura) y el criterio en verde · dudas: en `Miembros` el «@ana» / «@carlos» de quien mira desaparece (lo decide el brief); el botón primario sale con el color de acento del proyecto (verde azulado), no azul

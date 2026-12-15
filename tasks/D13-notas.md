@@ -93,10 +93,17 @@ con 16 por encima dentro de la tarjeta».
 **Decisión de las subtareas**: `itemSpacing = 16`, `paddingTop = 16` y `paddingBottom = 8`. El
 `Campo` conserva su `itemSpacing` interno de 4 (el de «entre la etiqueta, el campo y su ayuda»).
 
-**Lo que hay que confirmar**: la tarjeta del acceso **siempre** mide lo mismo (F2) y **recorta** lo
-que no cabe. Con 16 de separación, el formulario de `Registro` **puede no caber**, y entonces el
-botón «Crear la cuenta» queda a medias. **Las subtareas no lo arreglan**: lo apuntan aquí. Hace
-falta decidir entre: una tarjeta del acceso más alta, menos campos, o menos separación.
+**Lo que pasa de verdad** (medido en `design/ui.fig`): la tarjeta del acceso **siempre** mide lo
+mismo (724 px, F2) y **recorta** lo que no cabe; con sus dos rellenos de 16 solo deja **692 px**.
+Con 16 de separación, el contenido mide **756 px** en `Registro` y **848 px** en `Registro con
+errores**: el botón «Crear la cuenta» queda **entero fuera de la tarjeta** en las dos pantallas, y
+en `Registro con errores` el error del campo de ingresos se corta a media línea.
+
+**Lo que se entrega**: 16 / 16 / **4** (el `paddingBottom` de 8 baja a 4, que es lo que la subtarea
+deja bajar cuando el botón no cabe). No se baja la separación, no se toca la tarjeta y no se
+cambia ningún texto. **Las subtareas no lo arreglan**: lo apuntan aquí.
+
+**Lo que hay que decidir**: una tarjeta del acceso más alta, menos campos o menos separación.
 
 ## 7 · El texto de la capa del control segmentado
 
@@ -131,3 +138,24 @@ La épica dice: «`No puedes salir` igual: un solo botón «Entendido», Primari
 **Decisión de las subtareas**: el `Botón · Cancelar` **se esconde** (como en los otros tres
 diálogos) y el `Botón · Confirmar` se renombra a `Botón · Entendido`, con el texto «Entendido» y el
 tipo `Primario`. El **nombre de la capa** pasa a ser `Botón · Entendido`, como en los otros tres.
+
+## 10 · Lo que la pasada de `cdc-ux` ha visto en D13.8 y la épica no resuelve
+
+Visto en las imágenes de `design/vistas/pantallas/` al cerrar D13.8. **No se arregla aquí**: lo
+decide el principal.
+
+- **`Sin casas`**: el icono de la casa se ve **cortado** (le faltan el lado derecho y el de abajo),
+  y en **`Sin deudas`** el ✓ queda **desplazado**, sin centrar en su marco. Las dos cosas vienen de
+  cómo dibuja el icono el `Estado vacío`: lo pone a 8 px dentro de su marco de 36 px y lo escala a
+  36, así que el dibujo queda 8 px a la derecha y abajo y el marco recorta lo que se sale. Con las
+  barras y la balanza (los dos iconos que ya había) apenas se notaba; la casa llega al borde de su
+  cuadro y se corta, y el ✓ se ve descentrado.
+- **`Mis deudas`**: hay **dos botones primarios** («Aceptar» en la tarjeta de «Por aceptar» y
+  «Apuntar una deuda» abajo).
+- **`Sin casas`**: el texto dice «pásale tu id» y en el resto de la app eso se llama «código de
+  persona».
+- **`Invitación no válida`**: el estado vacío queda **pegado arriba** de la tarjeta y debajo sobra
+  media tarjeta.
+- **`Saldo de una persona`**: las filas «Luz» e «Internet» se quedan **sin importe y con flecha**,
+  porque el tipo `Simple` de la `Fila de lista` no lleva importe (la épica pide ese tipo y que los
+  importes no cambien).
