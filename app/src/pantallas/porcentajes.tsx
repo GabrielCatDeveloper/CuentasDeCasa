@@ -148,19 +148,22 @@ function FormularioPorcentajes(
           const nombre = nombreDe(persona, cuenta, t("comun.sinNombre"));
           return (
             <li key={persona.userId}>
-              <div className="fila">
+              <div className="fila fila--contador">
                 <span className="fila__texto">
                   <span className="fila__titulo">{nombre}</span>
                 </span>
-                <Contador
-                  valor={porcentajes[i]}
-                  onCambio={(nuevo) => cambia(i, nuevo)}
-                  etiqueta={nombre}
-                  min={0}
-                  max={maximo(porcentajes, fijados, i)}
-                />
-                {/* El «%» va fuera del contador: en sus 32 px solo cabe el número. */}
-                <span className="t-cuerpo-fuerte">%</span>
+                {/* El contador y su «%» van juntos: si no caben en una línea,
+                 * bajan los dos (el «%» solo, sin el número, no se entiende). */}
+                <span className="fila--contador__numero">
+                  <Contador
+                    valor={porcentajes[i]}
+                    onCambio={(nuevo) => cambia(i, nuevo)}
+                    etiqueta={nombre}
+                    min={0}
+                    max={maximo(porcentajes, fijados, i)}
+                  />
+                  <span className="t-cuerpo-fuerte">%</span>
+                </span>
                 <Boton
                   tipo={fijados[i] ? "secundario" : "fantasma"}
                   onClick={() => fija(i)}

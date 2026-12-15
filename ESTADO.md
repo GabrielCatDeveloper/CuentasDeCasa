@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 20:38_
+_Actualizado: 15/12/26, 22:51_
 
-**Tareas:** 226 de 237 hechas (95 %).
-**Ahora:** UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista (en_curso, paso ejecutar).
+**Tareas:** 227 de 237 hechas (96 %).
+**Ahora:** UIX.7 — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -32,12 +32,9 @@ _Actualizado: 15/12/26, 20:38_
 - UIX.10 — El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver _(depende de UIX.7 UIX.8 UIX.9)_
 - UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance _(depende de UIX.6 UIX.7 UIX.8 UIX.9 UIX.10)_
 
-### Paradas
-
-- UIX.7 (bloqueada) — El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
-
 ### Últimos commits
 
+- `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
 - `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
 - `e76325b` feat(UIX.6): Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
 - `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
@@ -45,7 +42,6 @@ _Actualizado: 15/12/26, 20:38_
 - `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
 - `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
 - `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
-- `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
 
 <!-- estado:fin -->
 
@@ -59,6 +55,10 @@ _Actualizado: 15/12/26, 20:38_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.7 (15/12/26): el recorrido de estrés visual (`app/e2e/estres-visual.spec.ts`): trece pantallas, todas pulsando, con la letra del sistema al 200 %, las escalas a 1,5 y a 320 px de ancho (y las dos cosas a la vez), en los seis proyectos; comprueba que no hay desplazamiento horizontal, que ningún texto queda cortado (ni en vertical ni en horizontal) y que los botones que se ven se pueden pulsar, también al final de cada pantalla; las tres comprobaciones y el `desbloquear` quedan en `app/e2e/ayudas.ts` (las necesita también el e2e de alcance)
+  · se arreglan seis defectos de la app: la barra de pestañas ya cabe a 320 px con la letra grande (si el nombre no cabe, la barra pasa a dos filas), las barras de abajo publican su alto real (el contenido lo reserva), la barra superior deja de ser pegajosa (tapaba el último botón de la pantalla), la barra de acciones, las opciones de los segmentos y las tres cifras del mes ya no se salen de ancho, el texto solo de lectores de pantalla no tiene alto fijo, y el número del contador y la fila de los porcentajes ya crecen con la letra (el «100» se veía cortado y el nombre salía invisible) · `make check`, `make app-check` y `make app-e2e` en verde (96 pruebas, los seis recorridos) y el criterio entero con 0
+  · dudas: a 390 px con la letra al 200 % las pestañas quedan 3+1 (la de «Cuenta» sola y centrada) y la fila de los porcentajes pasa a dos filas (el botón de «Fijar» debajo), porque con la letra grande no caben en una; si molesta, la barra podría ser 2×2 siempre
 
 - UIX.9 (15/12/26): los diálogos (`app/src/ui/componentes.tsx` y `app/src/estilos/componentes.css`): el contenido va en su propia caja (`.dialogo__contenido`), el diálogo tiene alto máximo (`min(85dvh, 640px)`) y es una columna, y lo único que se desplaza es el contenido: el título y los botones quedan siempre a la vista
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (90 pruebas, los cinco recorridos, con axe) y el criterio entero con 0

@@ -90,7 +90,9 @@ export function EsteMes() {
         <div
           role="group"
           aria-label={t("mes.titulo")}
-          style={{ display: "flex", gap: "var(--space-2)" }}
+          /* Las tres cifras caben en una fila, pero con la letra grande no:
+           * si no caben, la última baja a otra fila (nunca se salen de ancho). */
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}
         >
           <div style={{ flex: 1 }}>
             <TarjetaImporte

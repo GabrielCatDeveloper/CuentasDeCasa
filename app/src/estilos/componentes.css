@@ -24,9 +24,13 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: 0 0 0 2px var(--focus-ring-inner);
 }
 
+/* El texto que solo leen los lectores de pantalla: está en la página, pero no
+ * se ve ni ocupa sitio. Su alto es el del texto (no se corta: con la letra
+ * grande, un alto fijo lo dejaría a medias) y lo que se pinta se recorta
+ * entero. */
 .solo-lector {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
+  position: absolute; width: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
 /* ---------- Ventanas ---------- */
@@ -46,16 +50,18 @@ button, input, select { font: inherit; color: inherit; }
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  /* Lo que tapan las barras fijas de abajo. */
-  padding-bottom: calc(var(--alto-pestanas) + var(--space-4) + env(safe-area-inset-bottom));
+  /* Lo que tapan las barras fijas de abajo: su alto real, que publica la app
+   * (con la letra grande crecen). */
+  padding-bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--space-4));
 }
 /* El contenido de un formulario deja libre abajo solo la barra de acciones
- * (72 px): en un formulario no hay barra de pestañas que lo tape. */
+ * (su alto real, que publica la app): en un formulario no hay barra de
+ * pestañas que lo tape. */
 .ventana--formulario .ventana__contenido {
-  padding-bottom: calc(72px + var(--space-4) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--alto-acciones-medido, var(--sitio-acciones)) + var(--space-4));
 }
 .ventana--con-flotante .ventana__contenido {
-  padding-bottom: calc(var(--alto-pestanas) + var(--lado-flotante) + var(--space-8) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--lado-flotante) + var(--space-8));
 }
 .ventana__contenido--centrado { justify-content: center; }
 
@@ -79,9 +85,9 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- Barra superior ---------- */
 
+/* La barra va en el flujo (no es fija ni pegajosa): así el contenido nunca se
+ * mete debajo de ella y sus botones se pueden pulsar siempre. */
 .barra-superior {
-  position: sticky;
-  top: 0;
   z-index: 2;
   /* Con la letra grande la barra crece: el título no se corta nunca. */
   min-height: var(--alto-barra);
@@ -119,15 +125,25 @@ button, input, select { font: inherit; color: inherit; }
   width: 100%;
   max-width: 480px;
   z-index: 3;
-  /* Con la letra grande las pestañas crecen: su texto no se corta nunca. */
-  min-height: calc(var(--alto-pestanas) + env(safe-area-inset-bottom));
+  /* El alto mínimo de la barra (el de hoy); el real, con la letra grande, lo
+   * publica la app en `--alto-pestanas-medido` (el contenido lo reserva). */
+  min-height: var(--sitio-pestanas);
   padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Las cuatro pestañas caben siempre en el ancho de la ventana: si su
+   * nombre no cabe (con la letra grande), la barra pasa a dos filas en vez
+   * de salirse (el nombre se ve entero, nunca partido). */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
 }
 .pestana {
+  /* Cada pestaña es un cuarto de la barra; si su nombre no cabe, crece lo
+   * justo (y la barra pasa a dos filas antes que salirse del ancho). */
+  flex: 1 1 25%;
+  min-width: min-content;
+  max-width: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -157,13 +173,23 @@ button, input, select { font: inherit; color: inherit; }
   width: 100%;
   max-width: 480px;
   z-index: 3;
-  min-height: 72px;
+  /* El alto mínimo de la barra (el de hoy); el real, con la letra grande, lo
+   * publica la app en `--alto-acciones-medido` (el contenido lo reserva). */
+  min-height: var(--alto-acciones);
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Los dos botones caben en una fila si su texto cabe; si no (con la letra
+   * grande), el segundo baja a otra fila en vez de salirse del ancho. */
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
+}
+/* Cada botón ocupa la mitad de la barra (o toda, si el otro no cabe al lado). */
+.acciones .boton {
+  flex: 1 1 50%;
+  min-width: min-content;
+  max-width: 100%;
 }
 
 /* ---------- Botón ---------- */
@@ -196,7 +222,7 @@ button, input, select { font: inherit; color: inherit; }
   position: fixed;
   z-index: 3;
   right: max(var(--space-4), calc(50% - 240px + var(--space-4)));
-  bottom: calc(var(--alto-pestanas) + var(--space-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--space-4));
   width: var(--lado-flotante);
   height: var(--lado-flotante);
   border-radius: var(--radius-pill);
@@ -258,6 +284,16 @@ a.fila, button.fila { cursor: pointer; }
 .fila__titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
 .fila__chevron { color: var(--text-secondary); flex: none; }
+/* La fila de los porcentajes: con la letra grande no caben el contador, el «%»
+ * y el botón de «Fijar» en una línea. Si no caben, el botón baja a otra línea
+ * (así nada se sale del ancho de la ventana ni se corta). */
+.fila--contador { flex-wrap: wrap; }
+/* El nombre se queda con su sitio: si no, el nombre y el botón se pelean por el
+ * ancho y el nombre sale cortado con «…». */
+.fila--contador .fila__texto { flex: 1 1 auto; }
+/* El número y su «%» van juntos: el «%» solo, separado del número, no se
+ * entiende. */
+.fila--contador__numero { display: flex; align-items: center; gap: var(--space-1); flex: none; }
 
 .avatar {
   /* La inicial es texto: con min-height el círculo crece con la letra en vez
@@ -319,11 +355,13 @@ a.fila, button.fila { cursor: pointer; }
 
 .segmentos { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .segmentos legend { padding: 0; margin-bottom: var(--space-1); }
+/* Las opciones caben en una fila, pero con la letra grande no siempre: si no
+ * caben, la que no cabe baja a otra fila (nunca se salen de ancho). */
 .segmentos__opciones {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  display: flex; flex-wrap: wrap;
   background: var(--bg-inset); border-radius: var(--radius-sm); padding: 2px; gap: 2px;
 }
-.segmentos__opcion { position: relative; }
+.segmentos__opcion { position: relative; flex: 1 1 0; }
 .segmentos__opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .segmentos__opcion span {
   min-height: 40px; display: grid; place-items: center; padding: 0 var(--space-2);
@@ -582,10 +620,15 @@ a.fila, button.fila { cursor: pointer; }
 .contador { display: inline-flex; align-items: center; gap: var(--space-2); }
 /* Los dos botones miden 44 × 44: el área pulsable mínima. */
 .contador__boton { width: var(--alto-boton); height: var(--alto-boton); min-height: var(--alto-boton); padding: 0; }
-/* El número tiene ancho fijo: así los botones no bailan cuando cambian las cifras. */
+/* El número tiene un ancho mínimo (tres cifras, en unidades de la letra: así
+ * el ancho también crece con ella) y el campo se ajusta a lo escrito: con la
+ * letra del sistema al 200 % el «100» no cabía en los 32 px de antes y se veía
+ * cortado. El alto, el mínimo, por la misma razón. */
 .contador__valor {
-  width: var(--space-7);
-  height: var(--alto-boton);
+  min-width: 3ch;
+  min-height: var(--alto-boton);
+  field-sizing: content;
+  width: auto;
   padding: 0;
   border: 0;
   background: none;
@@ -593,6 +636,11 @@ a.fila, button.fila { cursor: pointer; }
   font-weight: 600;
   appearance: textfield;
   -moz-appearance: textfield;
+}
+/* Donde el campo no se sabe ajustar a lo escrito (sin `field-sizing`), el
+ * ancho es el de tres cifras: el número nunca se corta. */
+@supports not (field-sizing: content) {
+  .contador__valor { width: 3.25ch; }
 }
 .contador__valor::-webkit-outer-spin-button,
 .contador__valor::-webkit-inner-spin-button { appearance: none; margin: 0; }

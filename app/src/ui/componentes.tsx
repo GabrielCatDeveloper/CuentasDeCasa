@@ -5,6 +5,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useEffect,
   useId,
   useRef,
@@ -217,11 +218,46 @@ function pestanaDe(ruta: string): Clave {
   return "pestanas.inicio";
 }
 
+/**
+ * Publica el alto real de una barra fija en una variable de CSS.
+ *
+ * Las barras de abajo (las pestañas y las acciones del formulario) se
+ * mantienen a la vista, así que el contenido tiene que dejarles su sitio.
+ * Con la letra del sistema al 200 % (o con las escalas) las barras crecen, y
+ * un sitio reservado a medias deja el final del contenido debajo de ellas.
+ *
+ * El alto se publica aparte del mínimo de la barra (que está en los tokens):
+ * si se publicara en la misma variable, la barra no podría volver a bajar
+ * (gira el móvil y se queda alta).
+ */
+function useAltoPublicado(ref: RefObject<HTMLElement | null>, variable: string): void {
+  useEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    const publicar = () => {
+      // Una barra escondida no mide nada: no se publica (ni se pisa el alto
+      // de la otra).
+      if (el.offsetHeight === 0) return;
+      document.documentElement.style.setProperty(variable, `${el.offsetHeight}px`);
+    };
+    publicar();
+    // La barra cambia de alto con la letra del sistema: el observador lo
+    // nota y lo vuelve a publicar.
+    const observador = new ResizeObserver(publicar);
+    observador.observe(el);
+    return () => {
+      observador.disconnect();
+    };
+  }, [ref, variable]);
+}
+
 export function Pestanas() {
   const { t } = useT();
   const activa = pestanaDe(useRuta());
+  const barra = useRef<HTMLElement>(null);
+  useAltoPublicado(barra, "--alto-pestanas-medido");
   return (
-    <nav className="pestanas" aria-label={t("pestanas.etiqueta")}>
+    <nav className="pestanas" aria-label={t("pestanas.etiqueta")} ref={barra}>
       {PESTANAS.map(({ clave, a, Icono }) => (
         <Enlace key={clave} a={a} className="pestana" aria-current={clave === activa ? "page" : undefined}>
           <Icono />
@@ -282,6 +318,8 @@ export function VentanaFormulario(
 ) {
   const id = useId();
   const { t } = useT();
+  const acciones = useRef<HTMLDivElement>(null);
+  useAltoPublicado(acciones, "--alto-acciones-medido");
   return (
     <div className="ventana ventana--formulario">
       <Saltar />
@@ -301,7 +339,7 @@ export function VentanaFormulario(
         * pestañas es de las pantallas de la casa, así que en un formulario
         * no hay barra de pestañas: con las pestañas encima, los botones
         * quedaban encimados. */}
-      <div className="acciones">
+      <div className="acciones" ref={acciones}>
         <Boton tipo="secundario" onClick={() => volver(atras)}>{t("comun.cancelar")}</Boton>
         <Boton type="submit" form={id} disabled={ocupado} aria-busy={ocupado}>
           {guardar ?? t("comun.guardar")}

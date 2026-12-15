@@ -44,7 +44,16 @@
   --radius-pill: 9999px;
 
   --alto-barra: 56px;
+  /* El alto de la barra de pestañas: el mínimo de hoy. La app publica el
+   * alto real (con la letra grande las pestañas crecen y el contenido tiene
+   * que reservarlo) en `--alto-pestanas-medido`. */
   --alto-pestanas: 64px;
+  /* Lo mismo con la barra de acciones de los formularios. */
+  --alto-acciones: 72px;
+  /* El sitio que dejan las barras de abajo, por si la app todavía no ha
+   * publicado su alto real. */
+  --sitio-pestanas: calc(var(--alto-pestanas) + env(safe-area-inset-bottom));
+  --sitio-acciones: calc(var(--alto-acciones) + env(safe-area-inset-bottom));
   --alto-boton: 44px;
   --alto-fila: 64px;
   --lado-flotante: 56px;

@@ -1,13 +1,14 @@
 ---
 id: UIX.7
 titulo: El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
-estado: bloqueada
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.6
-intentos: 4
+intentos: 2
 reintentos: 3
 criterio: make check && make app-check && test -f app/e2e/estres-visual.spec.ts && grep -qF 'font-size: 200%' app/e2e/estres-visual.spec.ts && grep -qF -- '--escala-texto: 1.5' app/e2e/estres-visual.spec.ts && grep -qF 'scrollWidth' app/e2e/estres-visual.spec.ts && grep -qF 'scrollHeight' app/e2e/estres-visual.spec.ts && grep -qF 'elementFromPoint' app/e2e/estres-visual.spec.ts && grep -q 'la app aguanta la letra grande' app/e2e/estres-visual.spec.ts && make app-e2e E2E=estres-visual
+rondas: 1
 ---
 
 # El e2e de estrés visual
