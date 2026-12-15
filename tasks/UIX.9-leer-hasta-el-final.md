@@ -1,7 +1,7 @@
 ---
 id: UIX.9
 titulo: Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.1 UIX.6

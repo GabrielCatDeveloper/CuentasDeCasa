@@ -413,11 +413,28 @@ a.fila, button.fila { cursor: pointer; }
   border: 0; border-radius: var(--radius-lg); padding: var(--space-6) var(--space-4) var(--space-4);
   background: var(--bg-surface); color: var(--text-primary);
   width: min(358px, calc(100% - 32px));
+  /* El diálogo no crece sin límite: si el texto es mucho, se desplaza dentro. */
+  max-height: min(85dvh, 640px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
+/* El diálogo solo se pinta cuando está abierto: con «display: flex» (el
+ * diálogo es una columna) el cerrado se vería encima de la pantalla y
+ * taparía los botones de debajo. */
+.dialogo:not([open]) { display: none; }
 .dialogo::backdrop { background: var(--overlay-scrim); }
-.dialogo h2 { margin: 0 0 var(--space-2); }
+.dialogo h2 { margin: 0 0 var(--space-2); flex: none; }
 .dialogo p { margin: 0 0 var(--space-4); color: var(--text-secondary); }
-.dialogo__botones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.dialogo__contenido {
+  min-height: 0;
+  overflow-y: auto;
+  /* El texto del diálogo respira: el margen de abajo lo pone el último hijo. */
+}
+.dialogo__botones {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);
+  flex: none;
+}
 
 .codigo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--pequeno-size); word-break: break-all; }
 

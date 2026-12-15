@@ -515,7 +515,9 @@ export function Dialogo(
       }}
     >
       <h2 id={id} className="t-titulo-seccion">{titulo}</h2>
-      {children}
+      {/* El contenido va en su propia caja: es lo único que se desplaza
+          cuando el texto es mucho, para que los botones sigan a la vista. */}
+      <div className="dialogo__contenido">{children}</div>
       <div className="dialogo__botones">
         <Boton tipo="secundario" onClick={onCancelar}>{t("comun.cancelar")}</Boton>
         <Boton tipo={peligro ? "peligro" : "primario"} onClick={onConfirmar}>{confirmar}</Boton>

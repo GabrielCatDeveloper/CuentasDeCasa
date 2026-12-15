@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 15/12/26, 19:30_
+_Actualizado: 15/12/26, 20:38_
 
-**Tareas:** 225 de 237 hechas (95 %).
-**Ahora:** UIX.8 — La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s (en_curso, paso ejecutar).
+**Tareas:** 226 de 237 hechas (95 %).
+**Ahora:** UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,7 +29,6 @@ _Actualizado: 15/12/26, 19:30_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.9 — Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista _(depende de UIX.1 UIX.6)_
 - UIX.10 — El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver _(depende de UIX.7 UIX.8 UIX.9)_
 - UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance _(depende de UIX.6 UIX.7 UIX.8 UIX.9 UIX.10)_
 
@@ -39,6 +38,7 @@ _Actualizado: 15/12/26, 19:30_
 
 ### Últimos commits
 
+- `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
 - `e76325b` feat(UIX.6): Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
 - `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
 - `ea65a0d` feat(UIX.4): Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
@@ -46,7 +46,6 @@ _Actualizado: 15/12/26, 19:30_
 - `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
 - `8e07425` Planificador: los patrones de grep que empiezan por «-» van tras «--» (lo que bloqueó UIX.1)
 - `6c9675f` feat(UIX.1): Los componentes nuevos: el control segmentado, el botón de peligro secundario, el velo del diálogo y el importe en el color del texto
-- `f3246db` M4 solo cuando M3 no puede: ninguna subtarea lleva modelo: m4 por defecto (tampoco el prototipo); lo pide el revisor M3
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 15/12/26, 19:30_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.9 (15/12/26): los diálogos (`app/src/ui/componentes.tsx` y `app/src/estilos/componentes.css`): el contenido va en su propia caja (`.dialogo__contenido`), el diálogo tiene alto máximo (`min(85dvh, 640px)`) y es una columna, y lo único que se desplaza es el contenido: el título y los botones quedan siempre a la vista
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (90 pruebas, los cinco recorridos, con axe) y el criterio entero con 0
+  · dudas: el CSS del brief (`display: flex` en `.dialogo`) hace que el diálogo **cerrado** se pinte encima de la pantalla (la regla del navegador que lo oculta es del navegador y el `display: flex` de autor la gana): con solo ese CSS, los 36 tests de diálogos se colgaban esperando un clic que el diálogo cerrado tapaba; añadí `.dialogo:not([open]) { display: none; }`, que los deja ocultos otra vez
 
 - UIX.8 (15/12/26): la red de seguridad (`app/src/ui/limite-error.tsx`, nuevo): el `LimiteDeError` es una clase (con `componentDidCatch`) alrededor de cada pantalla (en `Dentro()`, las 26 ramas) y de toda la app (en `main.tsx`); el error se apunta en la consola y sale un aviso con salida («Volver al inicio» en cada pantalla, «Recargar» en la app); `Cargando` avisa a los 15 s con «Reintentar» y limpia el reloj al desmontarse
   · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e` en verde (90 pruebas, los cinco recorridos) y el criterio entero con 0
