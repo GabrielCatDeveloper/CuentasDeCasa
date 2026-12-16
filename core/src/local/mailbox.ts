@@ -35,6 +35,8 @@
 //
 // El resumen dice **de quién es**: lleva el `deviceId` de quien lo manda, su
 // nombre, la persona a la que pertenece y cuándo lo mandó (según su reloj).
+// También dice **qué versión es**: la de la app y el nivel del protocolo (para
+// que se sepa si quien lo manda entiende lo que se le manda).
 // Quien lo recibe guarda lo último que supo de ese dispositivo (en el
 // `Store`), que es lo que permite saber hasta dónde ha llegado cada cambio.
 import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
@@ -43,6 +45,7 @@ import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 import { recortaForeign } from "./foreign.ts";
 import { type PopdataClient } from "./popdata.ts";
+import { CORE_PROTOCOL } from "./registry.ts";
 import { type ForeignMessage, type Store } from "./store.ts";
 
 /** El máximo de destinatarios por popdata (el límite del protocolo). */
@@ -164,6 +167,14 @@ export function createMailbox(options: {
   deviceId?: string;
   /** El nombre de este dispositivo (el que va en sus resúmenes). */
   deviceName?: string;
+  /**
+   * La versión de la **app** (la que le pasa el cliente).
+   *
+   * Va en los resúmenes: es lo que permite saber que «Bea tiene una versión
+   * antigua». Sin ella, el resumen no la lleva (y quien lo recibe la toma
+   * como la de una versión anterior a esta).
+   */
+  appVersion?: string;
   /** El reloj: `() => Date.now()`. */
   now?: () => number;
   /** Los libros que el buzón lleva, por nombre. */
@@ -174,6 +185,8 @@ export function createMailbox(options: {
   const personId = options.personId;
   const deviceId = options.deviceId ?? "";
   const deviceName = options.deviceName ?? "";
+  /** La versión de la app (la que va en los resúmenes), si la hay. */
+  const appVersion = options.appVersion;
   const reloj = options.now ?? (() => Date.now());
   const libros = options.books ?? {};
   /** Los paquetes que no ha abierto ninguna clave (a la espera de ella). */
@@ -349,6 +362,10 @@ export function createMailbox(options: {
       deviceId: resumen.device,
       name: resumen.name !== "" ? resumen.name : (guardado?.name ?? ""),
       versions: versiones,
+      // El nivel del protocolo: el **mayor** que se sepa de ese dispositivo. Un
+      // resumen viejo (sin `proto`) que llega después de uno nuevo no lo baja
+      // (igual que con las versiones).
+      proto: Math.max(guardado?.proto ?? 0, resumen.proto ?? 0),
       // La última señal del dispositivo: la del resumen más reciente.
       at: Math.max(guardado?.at ?? 0, resumen.at),
       receivedAt: reloj(),
@@ -357,15 +374,23 @@ export function createMailbox(options: {
 
   /**
    * El resumen de un libro: qué tiene este dispositivo y de quién es.
+   *
+   * Lleva el nivel del protocolo de esta versión (para que quien lo recibe sepa
+   * si este dispositivo la entiende) y la versión de la app (si la hay).
    */
   function resumenDe(book: MailboxBook, at: number): DeviceSummary {
-    return {
+    const resumen: DeviceSummary = {
       device: deviceId,
       person: personId,
       name: deviceName,
       at,
       versions: { ...book.versions },
+      proto: CORE_PROTOCOL,
     };
+    // La versión de la app solo va si la hay (si no, el resumen no la lleva:
+    // es de una versión anterior a esta).
+    if (appVersion !== undefined) resumen.app = appVersion;
+    return resumen;
   }
 
   /** Pide un resumen (vacío) de un libro a sus miembros y a sí mismo. */
@@ -458,6 +483,8 @@ export function createMailbox(options: {
       deviceId,
       name: deviceName,
       versions: { ...versiones },
+      // El nivel del protocolo de este dispositivo: el de esta versión.
+      proto: CORE_PROTOCOL,
       at: ahora,
       receivedAt: ahora,
     });

@@ -220,7 +220,7 @@ import {
 } from "./registry.ts";
 import { emptyRefundState, foldRefunds, refundOut, type RefundState } from "./refunds.ts";
 import { emptyReserveState, foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
-import { type ForeignMessage, type Store } from "./store.ts";
+import { type ForeignMessage, type Store, type StoredDevice } from "./store.ts";
 
 /**
  * Un cambio **propio** que **no ha contado**: el reductor lo rechazó.
@@ -282,6 +282,8 @@ export interface LocalClient {
   readonly debts: LocalDebtsApi;
   /** El resumen de la cuenta personal. */
   readonly account: LocalAccountApi;
+  /** Lo que esta versión sabe de la versión de los demás: para los avisos de «actualizar». */
+  readonly compat: LocalCompatApi;
   /**
    * Descarta un grupo de posibles duplicados (los cambios **no** son
    * repetidos).
@@ -305,6 +307,28 @@ export interface LocalClient {
    * `member_profile`), así que en todas sus casas sale el nombre nuevo.
    */
   setName(name: string): Promise<void>;
+}
+
+/** El estado de compatibilidad de este dispositivo. */
+export interface LocalCompatApi {
+  /** El estado: qué hay de una versión más nueva y quién tiene una versión más antigua. */
+  status(): Promise<CompatStatus>;
+}
+
+/** El estado de compatibilidad de este dispositivo. */
+export interface CompatStatus {
+  /** Si hay algo de una versión más nueva (los tres primeros o la lista de libros). */
+  newerVersion: boolean;
+  /** Los eventos de tipos que esta versión no conoce (en libros que sí conoce). */
+  newerEvents: number;
+  /** Los libros de tipos que esta versión no conoce. */
+  unknownBooks: number;
+  /** Los mensajes del buzón o del canal guardados sin entender. */
+  storedMessages: number;
+  /** Las personas con las que se comparte algún libro y cuya versión es más antigua. */
+  olderPeers: { personId: string; name: string; deviceName: string }[];
+  /** Los libros que necesitan una versión más nueva para plegarse bien. */
+  booksNeedingUpdate: { book: string; name: string | null; since: number }[];
 }
 
 /** Los contactos de la cuenta personal, en local. */
@@ -722,6 +746,12 @@ export function createLocalClient(options: {
    */
   deviceName?: string;
   /**
+   * La versión de la **app** (la de `app/package.json`).
+   *
+   * Va en los resúmenes: es lo que permite saber que «Bea tiene una versión antigua».
+   */
+  appVersion?: string;
+  /**
    * El **nombre de la persona** en su cuenta (si el dispositivo lo sabe).
    *
    * Es el nombre que la persona **firma en cada casa** (con un
@@ -853,6 +883,9 @@ export function createLocalClient(options: {
       // pueden saber hasta dónde ha llegado cada cambio.
       deviceId: id,
       deviceName: nombreDispositivo,
+      // La versión de la app: va en los resúmenes (para que se sepa si este
+      // dispositivo entiende lo que se le manda).
+      appVersion: options.appVersion,
       books: libros,
       now: reloj,
     });
@@ -1476,6 +1509,8 @@ export function createLocalClient(options: {
       deviceId: await deviceIdDe(),
       name: nombreDispositivo,
       versions: { ...libro.versions() },
+      // El nivel del protocolo de este dispositivo: el de esta versión.
+      proto: CORE_PROTOCOL,
       at: ahora,
       receivedAt: ahora,
     });
@@ -1554,6 +1589,8 @@ export function createLocalClient(options: {
       deviceId: await deviceIdDe(),
       name: nombreDispositivo,
       versions: { ...versiones },
+      // El nivel del protocolo de este dispositivo: el de esta versión.
+      proto: CORE_PROTOCOL,
       at: ahora,
       receivedAt: ahora,
     });
@@ -3547,6 +3584,159 @@ export function createLocalClient(options: {
     },
   };
 
+  /**
+   * El estado de compatibilidad de este dispositivo: qué hay de una versión más
+   * nueva y quién tiene una versión más antigua.
+   */
+  const compat: LocalCompatApi = {
+    status: async () => {
+      const persona = await exigePersona();
+      // Los libros que se miran: las casas de las que es miembro, su libro
+      // propio y sus libros de pareja.
+      const libros = await librosParaCompat(persona);
+      // Los eventos de una versión más nueva: los de los libros que esta
+      // versión conoce (los de un tipo desconocido no se pliegan: son de C1.4).
+      let newerEvents = 0;
+      for (const libro of libros) {
+        newerEvents += newerEventsOf(libro.nombre, libro.conocidos).length;
+      }
+      // Los libros de un tipo que esta versión no conoce.
+      const unknownBooks = unknownBooksOf(await store.listBooks()).length;
+      // Los mensajes guardados sin entender.
+      const storedMessages = (await store.loadForeign()).length;
+      // Los libros que necesitan una versión más nueva para plegarse bien.
+      const booksNeedingUpdate: CompatStatus["booksNeedingUpdate"] = [];
+      for (const libro of libros) {
+        if (!needsUpdate(libro.nombre, libro.conocidos)) continue;
+        booksNeedingUpdate.push({
+          book: libro.nombre,
+          name: libro.nombreCasa,
+          since: bookRequiresAt(libro.conocidos) ?? 0,
+        });
+      }
+      // Las personas con las que se comparte algún libro y cuya versión es más
+      // antigua.
+      const olderPeers = await olderPeersDe(persona, libros);
+      return {
+        // Hay algo de una versión más nueva si hay eventos nuevos, libros
+        // desconocidos, mensajes guardados o libros que necesitan actualizar.
+        newerVersion: newerEvents > 0 || unknownBooks > 0 || storedMessages > 0 ||
+          booksNeedingUpdate.length > 0,
+        newerEvents,
+        unknownBooks,
+        storedMessages,
+        olderPeers,
+        booksNeedingUpdate,
+      };
+    },
+  };
+
+  /**
+   * Los libros que se miran para el estado de compatibilidad: las casas de las
+   * que es miembro, su libro propio y sus libros de pareja.
+   *
+   * Van en ese orden (y las casas en el orden en que las conoce): el orden es
+   * el de las listas que sale.
+   */
+  async function librosParaCompat(persona: Person): Promise<LibroParaCompat[]> {
+    const lista: LibroParaCompat[] = [];
+    // Las casas de las que es miembro.
+    for (const houseId of [...casasConocidas]) {
+      const casa = await casaDe(houseId, persona);
+      // Las casas de las que ya no es miembro no cuentan.
+      if (casa.estado.members[persona.personId] === undefined) continue;
+      const miembros: MiembroParaCompat[] = [];
+      for (const [personId, miembro] of Object.entries(casa.estado.members)) {
+        // El nombre de una persona es el que **firmó** en la casa (con un
+        // `member_profile`): si no lo firmó, no se sabe.
+        miembros.push({ personId, name: miembro.name ?? "" });
+      }
+      lista.push({
+        nombre: casa.libro.name,
+        conocidos: casa.libro.known(),
+        todos: casa.libro.all(),
+        miembros,
+        nombreCasa: casa.estado.name,
+      });
+    }
+    // Su libro propio: solo está ella (así que no hay nadie más que pueda
+    // tener una versión antigua).
+    const { libro: propio } = await libroPropio(persona);
+    lista.push({
+      nombre: propio.name,
+      conocidos: propio.known(),
+      todos: propio.all(),
+      miembros: [{ personId: persona.personId, name: nombreDeLaCuenta ?? "" }],
+      nombreCasa: null,
+    });
+    // Y sus libros de pareja (uno por cada persona que conoce).
+    for (const otra of await personasConocidas(persona)) {
+      // Sin las dos claves públicas no se puede abrir el libro de pareja.
+      if (otra.signingPublicKey === "" || otra.encryptionPublicKey === "") continue;
+      const { libro } = await libroDePareja(persona, otra);
+      lista.push({
+        nombre: libro.name,
+        conocidos: libro.known(),
+        todos: libro.all(),
+        miembros: [
+          { personId: persona.personId, name: nombreDeLaCuenta ?? "" },
+          { personId: otra.personId, name: otra.name },
+        ],
+        nombreCasa: null,
+      });
+    }
+    return lista;
+  }
+
+  /**
+   * Las personas con las que se comparte algún libro y cuya versión es más
+   * antigua (su último resumen es de un nivel de protocolo menor que el de
+   * esta versión).
+   *
+   * Una persona sale **una sola vez** (aunque comparta varios libros): si sale
+   * en dos libros, sale una fila (la primera).
+   */
+  async function olderPeersDe(
+    persona: Person,
+    libros: LibroParaCompat[],
+  ): Promise<CompatStatus["olderPeers"]> {
+    const peers: CompatStatus["olderPeers"] = [];
+    /** Las personas que ya han salido (para que salgan una sola vez). */
+    const vistas = new Set<string>();
+    for (const libro of libros) {
+      const estados = await store.loadDeviceStates(libro.nombre);
+      const conocidos = knownDevices(estados, libro.todos);
+      const activos = activeDevices(
+        conocidos,
+        libro.miembros.map((miembro) => miembro.personId),
+        reloj(),
+      );
+      for (const miembro of libro.miembros) {
+        // Quien pregunta no es un «older peer»: esta versión es la suya.
+        if (miembro.personId === persona.personId) continue;
+        // Una persona sale una sola vez.
+        if (vistas.has(miembro.personId)) continue;
+        // Los dispositivos **activos** de esa persona con una versión más
+        // antigua (su último resumen es de un nivel menor que el de aquí).
+        const viejos = activos.filter((activo) =>
+          activo.personId === miembro.personId &&
+          protoDe(estados, activo.deviceId) < CORE_PROTOCOL
+        );
+        if (viejos.length === 0) continue;
+        // El **más reciente** de los viejos: el que habló el último es el que
+        // decide si lo que se le manda lo entiende.
+        const elegido = viejos.reduce((a, b) => (b.at > a.at ? b : a));
+        peers.push({
+          personId: miembro.personId,
+          name: miembro.name,
+          deviceName: elegido.name,
+        });
+        vistas.add(miembro.personId);
+      }
+    }
+    return peers;
+  }
+
   /** Descarta un grupo de posibles duplicados (solo en este dispositivo). */
   const dismissDuplicate = async (ids: string[]): Promise<void> => {
     await store.saveDismissed(ids);
@@ -3600,6 +3790,7 @@ export function createLocalClient(options: {
     contacts,
     debts,
     account,
+    compat,
     dismissDuplicate,
     dismissRejected,
     setName,
@@ -3657,6 +3848,42 @@ interface Casa {
   needsUpdateSince: number | null;
   /** Por qué lo pide: `"feature"` o `"accounts"`, o `null` si no lo pide. */
   needsUpdateReason: BookRequiresReason | null;
+}
+
+/**
+ * Un libro que se mira para el estado de compatibilidad: qué eventos tiene,
+ * quién está en él y cómo se llama.
+ */
+interface LibroParaCompat {
+  /** El nombre del libro. */
+  nombre: string;
+  /** Los eventos del libro que cuentan (los que esta versión conoce). */
+  conocidos: Event[];
+  /** Todos los eventos del libro (los que cuentan y los que esperan un hueco). */
+  todos: Event[];
+  /** Los miembros del libro (en orden). */
+  miembros: MiembroParaCompat[];
+  /** El nombre de la casa (si el libro es de una casa), o `null`. */
+  nombreCasa: string | null;
+}
+
+/** Un miembro de un libro: su id y el nombre que firmó (si firmó alguno). */
+interface MiembroParaCompat {
+  /** Su `personId`. */
+  personId: string;
+  /** El nombre que firmó en la casa (o `""` si no firmó ninguno). */
+  name: string;
+}
+
+/**
+ * El nivel del protocolo de un dispositivo: el de su **último resumen**.
+ *
+ * Una fila guardada antes de que existiera el `proto` no lo tiene: es de una
+ * versión anterior a esta (su nivel es **0**).
+ */
+function protoDe(estados: StoredDevice[], deviceId: string): number {
+  const fila = estados.find((estado) => estado.deviceId === deviceId);
+  return fila?.proto ?? 0;
 }
 
 /**

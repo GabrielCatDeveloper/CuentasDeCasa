@@ -37,6 +37,12 @@ export interface StoredDevice {
   name: string;
   /** Las versiones de su último resumen: `{ "<autor>/<dispositivo>": seq }`. */
   versions: Record<string, number>;
+  /**
+   * El nivel del formato de datos (`CORE_PROTOCOL`) del **último resumen** de este dispositivo.
+   *
+   * **0** si el último resumen no lo traía (es de una versión anterior a esta).
+   */
+  proto: number;
   /** Cuándo se mandó ese resumen (el reloj de quien lo mandó). */
   at: number;
   /** Cuándo lo recibió este dispositivo (el reloj de este). */

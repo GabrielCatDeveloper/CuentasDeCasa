@@ -163,6 +163,7 @@ Deno.test("importarla en un dispositivo nuevo deja lo mismo", async () => {
     deviceId: "d2",
     name: "Ordenador de Bea",
     versions: { "p2/d2": 7 },
+    proto: 1,
     at: 1700000000000,
     receivedAt: 1700000001000,
   };

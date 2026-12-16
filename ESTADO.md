@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 5:42_
+_Actualizado: 16/12/26, 6:14_
 
-**Tareas:** 236 de 247 hechas (96 %).
-**Ahora:** C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar (en_curso, paso ejecutar).
+**Tareas:** 237 de 247 hechas (96 %).
+**Ahora:** C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 5:42_
 
 ### Cola
 
-- C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() _(depende de C1.2 C1.4 C1.5 C1.6)_
 - C1.8 — Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual _(depende de C1.2 C1.3)_
 - C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) _(depende de C1.3 C1.4 C1.7)_
 - C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md _(depende de C1.1 C1.2 C1.3 C1.4 C1.5 C1.6 C1.7 C1.8 C1.9)_
@@ -35,6 +34,7 @@ _Actualizado: 16/12/26, 5:42_
 
 ### Últimos commits
 
+- `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
 - `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
 - `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
@@ -42,7 +42,6 @@ _Actualizado: 16/12/26, 5:42_
 - `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
 - `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
 - `d7b1024` feat(UIX.11): El README de la app al día: las escalas de texto, el test de estrés y el de alcance
-- `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
 
 <!-- estado:fin -->
 
@@ -56,6 +55,10 @@ _Actualizado: 16/12/26, 5:42_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.7 (16/12/26): la versión en los resúmenes (`app` y `proto`), los `olderPeers` y `client.compat.status()` (los cuatro números y las dos listas); la copia de seguridad ya lleva también los mensajes que no se entienden (sin subir la `v` del bloque)
+  · `make check` y `make test` en verde (407 tests)
+  · dudas: el `deviceName` de un `olderPeer` es el del dispositivo **más reciente** con versión vieja, y su `name` sale del `member_profile` de la casa (vacío si la persona no firmó ninguno)
 
 - C1.6 (16/12/26): los mensajes que el dispositivo **no entiende**: el buzón y el canal directo los guardan (y después los confirman) en vez de descartarlos, `rereadForeign` los vuelve a leer al arrancar (lo que ahora se entiende se procesa y se borra) y el límite es de 1.000 mensajes o 20 MiB (`core/src/local/foreign.ts`)
   · `make check` y `make test` en verde (404 tests)

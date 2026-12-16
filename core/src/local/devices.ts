@@ -55,6 +55,18 @@ export interface DeviceSummary {
   at: number;
   /** Las versiones del libro: `{ "<autor>/<dispositivo>": seq }`. */
   versions: Record<string, number>;
+  /**
+   * La versión de la **app** de quien manda el resumen (la de `app/package.json`).
+   *
+   * **Opcional**: un resumen sin él es de una versión anterior a esta.
+   */
+  app?: string;
+  /**
+   * El nivel del formato de datos (`CORE_PROTOCOL`) de quien manda el resumen.
+   *
+   * **Opcional**: un resumen sin él es de una versión anterior a esta: su `proto` es **0**.
+   */
+  proto?: number;
 }
 
 /**
@@ -144,14 +156,19 @@ export interface HouseDevice {
  * se siga entendiendo.
  */
 export function formatSummary(book: string, resumen: DeviceSummary): string {
-  const json = JSON.stringify({
+  // Las dos claves nuevas (la versión de la app y el nivel del protocolo) solo
+  // van si las hay: un resumen sin ellas es de una versión anterior a esta (y
+  // se sigue entendiendo igual).
+  const datos: Record<string, unknown> = {
     device: resumen.device,
     person: resumen.person,
     name: resumen.name,
     at: resumen.at,
     versions: resumen.versions,
-  });
-  return `${VERSION_RESUMEN}|${book}|${json}`;
+  };
+  if (resumen.app !== undefined) datos["app"] = resumen.app;
+  if (resumen.proto !== undefined) datos["proto"] = resumen.proto;
+  return `${VERSION_RESUMEN}|${book}|${JSON.stringify(datos)}`;
 }
 
 /**
@@ -159,6 +176,10 @@ export function formatSummary(book: string, resumen: DeviceSummary): string {
  *
  * Se entienden los dos formatos: el nuevo (`"v2|<libro>|<json>"`) y el viejo
  * (`"<libro>|<versiones>"`), que no dice de qué dispositivo es.
+ *
+ * La versión de la app y el nivel del protocolo son **opcionales**: un resumen
+ * que no los trae (el viejo, o uno de una versión anterior a esta) se entiende
+ * igual, y su nivel de protocolo es **0**.
  *
  * El texto se parte **solo por las dos primeras barras** (y el JSON es lo que
  * queda detrás de la segunda): el nombre del dispositivo es texto libre (lo
@@ -216,7 +237,27 @@ function resumenDeJson(texto: string): DeviceSummary | null {
   if (device === null || person === null || name === null || at === null || versiones === null) {
     return null;
   }
-  return { device, person, name, at, versions: versiones };
+  // La versión de la app y el nivel del protocolo: **opcionales** (un resumen
+  // viejo no los trae), pero si vienen tienen que valer: si no, el resumen no
+  // se entiende (como con los otros campos).
+  let app: string | undefined;
+  const appCrudo: unknown = Reflect.get(datos, "app");
+  if (appCrudo !== undefined) {
+    if (typeof appCrudo !== "string") return null;
+    app = appCrudo;
+  }
+  let proto: number | undefined;
+  const protoCrudo: unknown = Reflect.get(datos, "proto");
+  if (protoCrudo !== undefined) {
+    if (typeof protoCrudo !== "number" || !Number.isFinite(protoCrudo)) return null;
+    proto = protoCrudo;
+  }
+  // Las claves que **no** se conocen se ignoran: un resumen con campos de más
+  // se entiende (es lo que permite que una versión más nueva hable con esta).
+  const resumen: DeviceSummary = { device, person, name, at, versions: versiones };
+  if (app !== undefined) resumen.app = app;
+  if (proto !== undefined) resumen.proto = proto;
+  return resumen;
 }
 
 /** Las versiones de un JSON, o `null` si no se entienden. */

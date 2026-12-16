@@ -1,6 +1,10 @@
 // La copia de seguridad: **todo** lo que tiene el dispositivo, en un texto
 // que solo se abre con la contraseña.
 //
+// Se lleva también los mensajes que el dispositivo **no entendía** (los que
+// llegaron de una versión más nueva): si no, al restaurar la copia en otro
+// dispositivo se perderían.
+//
 // El texto lleva una cabecera legible (la fecha y cuántos libros hay) y el
 // bloque cifrado. Lo que va en claro es **solo** la cabecera: ni los libros,
 // ni los eventos, ni las claves.
@@ -19,7 +23,12 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { ApiError } from "../errors.ts";
 import { canonicalJson, deriveKey, open, seal } from "./crypto.ts";
 import { type Event } from "./events.ts";
-import { type Store, type StoredDevice, type StoredIdentity } from "./store.ts";
+import {
+  type ForeignMessage,
+  type Store,
+  type StoredDevice,
+  type StoredIdentity,
+} from "./store.ts";
 
 /** La cabecera legible del archivo de copia. */
 export const BACKUP_HEADER = "CuentasDeCasa · copia de seguridad";
@@ -77,6 +86,8 @@ interface BackupContents {
   devices: BackupDevice[];
   /** Los ids de los cambios descartados. */
   dismissed: string[];
+  /** Los mensajes que este dispositivo **no entendía** (los de una versión más nueva). */
+  foreign: ForeignMessage[];
 }
 
 /**
@@ -122,6 +133,9 @@ export async function exportBackup(
     books: libros,
     devices: dispositivos,
     dismissed: await store.loadDismissed(),
+    // Los mensajes que el dispositivo **no entendía**: también se copian (si no,
+    // al restaurar en otro dispositivo se perderían).
+    foreign: await store.loadForeign(),
     createdAt,
   });
   const clave = deriveKey(password, salDeLaCopia(createdAt)).key;
@@ -186,11 +200,15 @@ export async function importBackup(
       deviceId: fila.deviceId,
       name: fila.name,
       versions: fila.versions,
+      proto: fila.proto,
       at: fila.at,
       receivedAt: fila.receivedAt,
     });
   }
   await store.saveDismissed(contenido.dismissed);
+  // Y los mensajes que el dispositivo no entendía: se **añaden** a los que ya
+  // hubiera (una copia de una versión anterior no los trae: no hay ninguno).
+  await store.saveForeign(contenido.foreign);
 }
 
 /**
@@ -270,7 +288,11 @@ function contenidoDe(datos: unknown): BackupContents | null {
   if (devices === null) return null;
   const dismissed = listaDeTextos(valorDe(datos, "dismissed"));
   if (dismissed === null) return null;
-  return { version, identity, books, devices, dismissed };
+  // Los mensajes guardados: **opcionales** (una copia de una versión anterior
+  // no los tiene: se restauran como una lista vacía).
+  const foreign = mensajesDe(valorDe(datos, "foreign"));
+  if (foreign === null) return null;
+  return { version, identity, books, devices, dismissed, foreign };
 }
 
 /**
@@ -350,9 +372,33 @@ function dispositivosDe(valor: unknown): BackupDevice[] | null {
     ) {
       return null;
     }
-    dispositivos.push({ book, personId, deviceId, name, versions, at, receivedAt });
+    // El nivel del protocolo: una fila guardada antes de que existiera no lo
+    // tiene (es de una versión anterior a esta: su nivel es 0).
+    const proto = numeroDeObjeto(bruto, "proto") ?? 0;
+    dispositivos.push({ book, personId, deviceId, name, versions, proto, at, receivedAt });
   }
   return dispositivos;
+}
+
+/**
+ * Los mensajes guardados del bloque, o `null` si no se entienden.
+ *
+ * La lista es **opcional**: una copia de una versión anterior a esta no los
+ * trae (y se restaura como una lista vacía).
+ */
+function mensajesDe(valor: unknown): ForeignMessage[] | null {
+  if (valor === undefined) return [];
+  if (!Array.isArray(valor)) return null;
+  const mensajes: ForeignMessage[] = [];
+  for (const bruto of valor) {
+    if (typeof bruto !== "object" || bruto === null) return null;
+    const id = textoDe(bruto, "id");
+    const text = textoDe(bruto, "text");
+    const at = numeroDeObjeto(bruto, "at");
+    if (id === null || text === null || at === null) return null;
+    mensajes.push({ id, text, at });
+  }
+  return mensajes;
 }
 
 /** Un evento es un evento si tiene todos sus campos. */

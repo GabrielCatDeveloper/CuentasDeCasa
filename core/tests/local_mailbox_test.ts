@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import {
+  CORE_PROTOCOL,
   createMailbox,
   createMemoryStore,
   createPerson,
@@ -353,7 +354,8 @@ Deno.test("el resumen se manda una vez al dia (y como mucho cada 30 s)", async (
   assertEquals(await buzon.sendSummaries(), 1);
   assertEquals(popdata.puts.length, 1);
   assertEquals(popdata.puts[0].to, [ana.personId, bea.personId, carlos.personId]);
-  // Y lleva de quién es y qué tiene, en JSON, en base64 estándar.
+  // Y lleva de quién es y qué tiene, en JSON, en base64 estándar (y el nivel
+  // del protocolo: el de esta versión).
   assertEquals(
     popdata.puts[0].blob,
     aBase64Estandar(
@@ -364,6 +366,7 @@ Deno.test("el resumen se manda una vez al dia (y como mucho cada 30 s)", async (
           name: "Móvil",
           at: ahora,
           versions: { [`${ana.personId}/d1`]: 1 },
+          proto: CORE_PROTOCOL,
         })
       }`,
     ),
