@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 1:18_
+_Actualizado: 16/12/26, 2:13_
 
-**Tareas:** 228 de 237 hechas (96 %).
-**Ahora:** UIX.10 — El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver (en_curso, paso ejecutar).
+**Tareas:** 229 de 237 hechas (97 %).
+**Ahora:** UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -29,10 +29,10 @@ _Actualizado: 16/12/26, 1:18_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
-- UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance _(depende de UIX.6 UIX.7 UIX.8 UIX.9 UIX.10)_
 
 ### Últimos commits
 
+- `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
 - `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
 - `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
 - `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
@@ -40,7 +40,6 @@ _Actualizado: 16/12/26, 1:18_
 - `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
 - `ea65a0d` feat(UIX.4): Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
 - `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
-- `cf29490` feat(UIX.2): El control segmentado en las pantallas que ya lo usan: el filtro de gastos, el tipo de gasto nuevo, el rol de añadir a alguien y el origen del dinero del pago
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 16/12/26, 1:18_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UIX.11 (16/12/26): el README de la app al día (`app/README.md`): el apartado nuevo «Las escalas de texto» (los seis tokens `--text-*`, las cuatro escalas, todas a 1, y que todavía no hay pantalla para cambiarlas), los tres recorridos nuevos en accesibilidad (el de estrés visual, el de alcance y el de la red de seguridad), los formularios sin la barra de pestañas con el control segmentado, y «Poner dinero» en lo que falta (de UI3)
+  · `make check` y `make app-check` en verde, y el criterio entero con 0
+  · dudas: ninguna; el README solo nombra ficheros que existen (comprobado con `ls`)
 
 - UIX.10 (16/12/26): corrección del revisor aplicada: `comprobarPantalla` ya solo pide lo que usa (`Pick<Pantalla, "id" | "nombre">`), así que la comprobación del «acceso» compila sin inventar un «cómo se llega» (era `TS2741`)
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (102 pruebas, los siete recorridos) y el criterio entero con 0

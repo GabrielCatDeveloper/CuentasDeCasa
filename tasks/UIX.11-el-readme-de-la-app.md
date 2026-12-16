@@ -1,7 +1,7 @@
 ---
 id: UIX.11
 titulo: El README de la app al día: las escalas de texto, el test de estrés y el de alcance
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.6 UIX.7 UIX.8 UIX.9 UIX.10

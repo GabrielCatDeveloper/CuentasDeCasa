@@ -19,7 +19,8 @@ make app-build      # app/dist
   saludar antes de desbloquear.
 - `src/ui/`: los componentes y las ventanas del prototipo (`design/build/20-componentes.js` y
   `30-ventanas.js`). Las pantallas solo usan esto.
-- `src/estilos/tokens.css`: los fundamentos del prototipo (`10-tokens.js`), claro y oscuro.
+- `src/estilos/tokens.css`: los fundamentos del prototipo (`10-tokens.js`), claro y oscuro, y los
+  tokens de texto (los tamaños y las escalas).
 - `src/pantallas/`: una por pantalla del prototipo.
 - `src/reparto/`: la lógica pura de la interfaz que no es del núcleo (los porcentajes de la casa y
   el reparto de lo que sobra de un pago), con sus tests (`make app-test`).
@@ -41,6 +42,11 @@ Cada pantalla es una del prototipo (`design/build/`): su imagen está en `design
 | 19 · Un plan de pagos | Plan de pagos, casa con plan de pagos |
 | Porcentajes | Porcentajes |
 
+Los formularios (crear una casa, nuevo gasto, añadir a alguien, los porcentajes, el plan de pagos…)
+**no llevan la barra de pestañas** de abajo: son una tarea, y sus botones están al pie. Para elegir
+entre pocas opciones (el tipo de gasto, el rol, el filtro de la lista, el origen del dinero) se usa
+el **control segmentado**, que se maneja con las flechas.
+
 Las dos pestañas de abajo son las de la casa actual:
 
 - **La lista de gastos** es la pestaña «Gastos» (`src/pantallas/gastos.tsx`): los gastos de la casa
@@ -59,6 +65,20 @@ Las dos pestañas de abajo son las de la casa actual:
   `cambiar`) y en `app/src/reparto/sobra.ts` (`reparteSobra`), con sus tests (`make app-test`).
 - La opción **«Cada uno ve solo lo suyo»** (`ownOnly`): con ella, cada persona ve **solo lo suyo** y
   la caja del bote, **también a los admins**.
+
+## Las escalas de texto
+
+- Los tamaños de letra son **tokens**, no números: `--text-xs` (12 px), `--text-sm` (14 px),
+  `--text-md` (16 px), `--text-lg` (18 px), `--text-xl` (24 px) y `--text-2xl` (32 px), en
+  `src/estilos/tokens.css`.
+- Las escalas por parte multiplican el token: `--escala-texto` (todo), `--escala-titulos`,
+  `--escala-importes` y `--escala-cuerpo`. **Todas valen 1**: la app se ve como se ve hoy.
+- **Todavía no hay pantalla para cambiarlas**: son la base para los ajustes de accesibilidad que
+  vendrán, y ningún ajuste visual puede romper la app.
+- **Ningún `font-size` va en `px`** fuera de `tokens.css`: lo comprueba `app/scripts/fuentes.ts`
+  (`deno run --allow-read --no-config app/scripts/fuentes.ts`), que **falla** si aparece uno.
+- Nada que lleva texto tiene un alto fijo: los `height` con texto son `min-height`, y nada de
+  `overflow: hidden` corta texto.
 
 ## Idiomas
 
@@ -86,6 +106,23 @@ También se comprueban los recorridos de los gastos (`app/e2e/gastos.spec.ts`), 
 (`app/e2e/mes.spec.ts`) y de los porcentajes (`app/e2e/porcentajes.spec.ts`), en los tres idiomas y
 en claro y oscuro: 0 fallos.
 
+Y dos recorridos más, que comprueban que la app **es usable siempre**:
+
+- **`app/e2e/estres-visual.spec.ts`** (la app aguanta la letra grande): recorre las pantallas con
+  la letra del sistema al **200 %**, con cada escala a **1,5** y a **320 px** de ancho, en claro y
+  en oscuro, y comprueba que **no hay desplazamiento horizontal**, que **ningún texto queda
+  cortado** y que **los botones se pueden pulsar** (nada los tapa).
+- **`app/e2e/alcance.spec.ts`** (se llega a todas las pantallas pulsando): desde el inicio, y solo
+  pulsando, llega a **cada pantalla** y a **cada diálogo**; comprueba que se puede **desplazar
+  hasta el final**, que la **acción principal se puede pulsar**, que con el **teclado** se llega a
+  todos los controles y que **se puede volver**. La lista de pantallas sale de `src/App.tsx`: una
+  pantalla nueva sin recorrido **hace fallar el test**.
+
+Y la **red de seguridad**: si algo falla al pintar, no se queda en blanco. Un error boundary
+rodea cada pantalla y toda la app (`src/ui/limite-error.tsx`): sale un aviso con salida («Volver al
+inicio», o «Recargar» si falla el inicio) y el error se apunta en la consola. Lo comprueba
+`app/e2e/red-de-seguridad.spec.ts`.
+
 ## Lo legal
 
 Los textos (privacidad, aviso legal y términos, en es, ca y en) salen de `../legal/borradores` y se
@@ -106,3 +143,5 @@ en cada build. Qué ley pide qué, y qué falta: [`../legal/README.md`](../legal
 - **La cuenta personal** (deudas, contactos y devoluciones): es de **UI3**.
 - **Los saldos y la cuota**: son de **UI3**.
 - Los precios por temporada de los gastos variables: son de **UI3**.
+- **Poner dinero** (aportar al bote): la pantalla es de **UI3**. Hasta que exista, la casa no
+  muestra el botón «Poner dinero».
