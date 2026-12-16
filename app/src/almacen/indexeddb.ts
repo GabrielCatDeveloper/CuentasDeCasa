@@ -16,11 +16,13 @@ import {
   type Store,
   type StoredDevice,
   type StoredIdentity,
+  type StoredSetAside,
   type StoredUpToDate,
+  type StoredUpToDateCandidate,
 } from "@core";
 
 const NOMBRE = "cuentasdecasa";
-const VERSION = 4;
+const VERSION = 5;
 
 /** Abre (o crea) la base de datos. */
 function abrir(nombre: string): Promise<IDBDatabase> {
@@ -41,6 +43,9 @@ function abrir(nombre: string): Promise<IDBDatabase> {
       crear("dispositivos");
       // Los mensajes que este dispositivo no entiende (los de una versión más nueva), por id.
       crear("extranjeros");
+      // Los mensajes apartados (los descartados, pero no borrados: se pueden recuperar), por id
+      // (versión 5).
+      crear("apartados");
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error);
@@ -283,6 +288,73 @@ export class IndexedDbStore implements Store {
   /** Cuántos mensajes no se pudieron guardar. */
   async loadForeignSaveErrors(): Promise<number> {
     return (await this.leer<number>("datos", "fallos_extranjeros")) ?? 0;
+  }
+
+  /**
+   * Guarda los mensajes que se apartan: se **añaden** a los que ya había.
+   *
+   * Un id que ya estaba no se repite ni se cambia: el primero que llegó se queda (con su texto, su
+   * momento y su `setAsideAt`), que es el que hay que volver a leer.
+   */
+  async saveSetAside(mensajes: StoredSetAside[]): Promise<void> {
+    // Los que ya están no se repiten: el primero que llegó se queda, así que
+    // solo se escriben los que no estaban.
+    const yaGuardados = new Set(
+      (await hecho(this.tabla("apartados", "readonly").getAllKeys())) as string[],
+    );
+    const nuevos: StoredSetAside[] = [];
+    for (const mensaje of mensajes) {
+      if (yaGuardados.has(mensaje.id)) continue;
+      yaGuardados.add(mensaje.id);
+      nuevos.push(mensaje);
+    }
+    if (nuevos.length === 0) return;
+    // Todos en la misma transacción: o se guardan todos, o no se guarda ninguno.
+    const tx = this.db.transaction("apartados", "readwrite");
+    const tabla = tx.objectStore("apartados");
+    for (const mensaje of nuevos) tabla.put({ ...mensaje }, mensaje.id);
+    await terminada(tx);
+  }
+
+  /** Los mensajes apartados, del más antiguo al más reciente. */
+  async loadSetAside(): Promise<StoredSetAside[]> {
+    const mensajes =
+      (await hecho(this.tabla("apartados", "readonly").getAll())) as StoredSetAside[];
+    // Del más antiguo al más reciente: por su `at` y, a igualdad, por su `id`
+    // (el orden de los bytes, el mismo en todas partes).
+    return mensajes.sort((a, b) => a.at - b.at || porBytes(a.id, b.id));
+  }
+
+  /** Quita de los apartados los mensajes indicados (los que ya se han borrado de verdad). */
+  async removeSetAside(ids: string[]): Promise<void> {
+    const tx = this.db.transaction("apartados", "readwrite");
+    const tabla = tx.objectStore("apartados");
+    for (const id of ids) tabla.delete(id);
+    await terminada(tx);
+  }
+
+  /** Guarda el candidato del «al día» (la nueva sustituye a la anterior). */
+  async saveUpToDateCandidate(datos: StoredUpToDateCandidate): Promise<void> {
+    await this.escribir("datos", "al_dia_candidato", {
+      version: datos.version,
+      proto: datos.proto,
+      coreProto: datos.coreProto,
+      serverAt: datos.serverAt,
+    });
+  }
+
+  /** El candidato del «al día», o `null` si no hay ninguno. */
+  async loadUpToDateCandidate(): Promise<StoredUpToDateCandidate | null> {
+    return (await this.leer<StoredUpToDateCandidate>("datos", "al_dia_candidato")) ?? null;
+  }
+
+  /**
+   * Borra el candidato del «al día».
+   *
+   * Si no hay ninguno, no es un error: no lanza.
+   */
+  async clearUpToDateCandidate(): Promise<void> {
+    await hecho(this.tabla("datos", "readwrite").delete("al_dia_candidato"));
   }
 
   /**

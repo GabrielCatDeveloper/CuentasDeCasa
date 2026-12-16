@@ -65,6 +65,27 @@ export interface ForeignMessage {
 }
 
 /**
+ * Un mensaje que este dispositivo **no entiende** y que se ha **apartado** (descartado, pero no
+ * borrado: se puede recuperar).
+ *
+ * Lleva `setAsideAt`: la **hora del servidor** de la lectura que lo apartó (nunca la del dispositivo,
+ * que puede estar muy mal).
+ */
+export interface StoredSetAside {
+  /** El id del mensaje (el de la popdata, o el que le dé el canal). */
+  id: string;
+  /** El texto del mensaje, **tal cual** llegó. */
+  text: string;
+  /** Cuándo llegó (en milisegundos desde 1970). */
+  at: number;
+  /**
+   * Cuándo se apartó (en milisegundos desde 1970): la **hora del servidor** de la lectura que lo
+   * apartó.
+   */
+  setAsideAt: number;
+}
+
+/**
  * Lo que la app sabe de que **está al día**: que ha leído el `version.json` y que la versión
  * publicada no es mayor que la suya.
  *
@@ -84,6 +105,31 @@ export interface StoredUpToDate {
   coreProto: number;
   /** Cuándo se confirmó (en milisegundos desde 1970). */
   at: number;
+}
+
+/**
+ * Lo que se ha leído del `version.json` **una vez** y todavía **no** está confirmado.
+ *
+ * El candidato **no** es una confirmación: es la **primera** de las dos lecturas que hacen falta
+ * para poder decir que la app está al día.
+ */
+export interface StoredUpToDateCandidate {
+  /** La versión publicada que se leyó (la de `version.json`). */
+  version: string;
+  /** El nivel del protocolo (`proto`) que se leyó en el `version.json`. */
+  proto: number;
+  /**
+   * El `CORE_PROTOCOL` de **esta** versión del núcleo (el de cuando se leyó).
+   *
+   * Si no es el de ahora, el candidato **no** vale (hay que volver a leerlo).
+   */
+  coreProto: number;
+  /**
+   * La **hora del servidor** de la lectura (la cabecera `Date` de la respuesta), en milisegundos.
+   *
+   * Es la **única** hora que usa esta épica: nunca la del dispositivo (que puede estar muy mal).
+   */
+  serverAt: number;
 }
 
 /**
@@ -218,6 +264,36 @@ export interface Store {
    * directo).
    */
   loadForeignSaveErrors(): Promise<number>;
+
+  /**
+   * Guarda los mensajes que se **apartan** (los que se descartan sin borrarlos).
+   *
+   * Se **añaden** a los que ya había: apartar uno nuevo no quita los viejos.
+   */
+  saveSetAside(mensajes: StoredSetAside[]): Promise<void>;
+
+  /** Los mensajes apartados, del más antiguo al más reciente. */
+  loadSetAside(): Promise<StoredSetAside[]>;
+
+  /** Quita de los apartados los mensajes indicados (los que ya se han borrado de verdad). */
+  removeSetAside(ids: string[]): Promise<void>;
+
+  /**
+   * Guarda el **candidato** del «al día» (la primera de las dos lecturas).
+   *
+   * Sustituye a la anterior: solo se guarda **uno**.
+   */
+  saveUpToDateCandidate(datos: StoredUpToDateCandidate): Promise<void>;
+
+  /**
+   * El candidato del «al día», o `null` si no hay ninguno.
+   *
+   * **No** comprueba si vale: eso lo decide el que la usa.
+   */
+  loadUpToDateCandidate(): Promise<StoredUpToDateCandidate | null>;
+
+  /** Borra el candidato del «al día» (ya no vale: ha habido un `clearUpToDate` o una lectura distinta). */
+  clearUpToDateCandidate(): Promise<void>;
 }
 
 /**
@@ -254,11 +330,26 @@ export class MemoryStore implements Store {
    */
   private readonly foreign: Map<string, ForeignMessage> = new Map();
   /**
+   * Los mensajes que se han **apartado** (descartados, pero no borrados: se pueden recuperar), por
+   * id.
+   *
+   * Un `Map` porque un id no se repite: el primero que llegó se queda (con su texto, su momento y
+   * su `setAsideAt`), que es el que hay que volver a leer.
+   */
+  private readonly setAside: Map<string, StoredSetAside> = new Map();
+  /**
    * La confirmación de que la app está al día: **una sola** (la nueva sustituye a la anterior).
    *
    * `null` si el dispositivo todavía no sabe si está al día.
    */
   private upToDate: StoredUpToDate | null = null;
+  /**
+   * El **candidato** del «al día» (la primera de las dos lecturas): **uno solo** (la nueva sustituye
+   * a la anterior).
+   *
+   * `null` si el dispositivo todavía no ha leído el `version.json`.
+   */
+  private upToDateCandidate: StoredUpToDateCandidate | null = null;
   /** Cuántos mensajes se han descartado por no entenderlos (un contador que no baja). */
   private discardedCount = 0;
   /** Cuántos mensajes no se pudieron guardar (los que están en la cola de reintentos). */
@@ -518,6 +609,65 @@ export class MemoryStore implements Store {
   async loadForeignSaveErrors(): Promise<number> {
     await this.turno();
     return this.foreignSaveErrors;
+  }
+
+  /**
+   * Guarda los mensajes que se apartan: se **añaden** a los que ya había.
+   *
+   * Un id que ya estaba no se repite ni se cambia: el primero que llegó se queda (con su texto, su
+   * momento y su `setAsideAt`), que es el que hay que volver a leer.
+   */
+  async saveSetAside(mensajes: StoredSetAside[]): Promise<void> {
+    await this.turno();
+    for (const mensaje of mensajes) {
+      if (this.setAside.has(mensaje.id)) continue;
+      // Una copia: quien llama no puede cambiar lo que hay guardado en el
+      // dispositivo por la puerta de atrás.
+      this.setAside.set(mensaje.id, { ...mensaje });
+    }
+  }
+
+  /** Los mensajes apartados, del más antiguo al más reciente. */
+  async loadSetAside(): Promise<StoredSetAside[]> {
+    await this.turno();
+    const mensajes = [...this.setAside.values()].map((mensaje) => ({ ...mensaje }));
+    // Del más antiguo al más reciente: por su `at` y, a igualdad, por su `id`
+    // (el orden de los bytes, el mismo en todas partes).
+    return mensajes.sort((a, b) => a.at - b.at || compararPorBytes(a.id, b.id));
+  }
+
+  /** Quita de los apartados los mensajes indicados (los que ya se han borrado de verdad). */
+  async removeSetAside(ids: string[]): Promise<void> {
+    await this.turno();
+    // Solo se quitan los indicados. Un id que no estaba no es un error: no
+    // cambia nada.
+    for (const id of ids) this.setAside.delete(id);
+  }
+
+  /**
+   * Guarda el candidato del «al día»: la nueva **sustituye** a la anterior (solo se guarda uno).
+   */
+  async saveUpToDateCandidate(datos: StoredUpToDateCandidate): Promise<void> {
+    await this.turno();
+    // Una copia: quien llama no puede cambiar lo que hay guardado en el
+    // dispositivo por la puerta de atrás.
+    this.upToDateCandidate = { ...datos };
+  }
+
+  /** El candidato del «al día», o `null` si no hay ninguno. */
+  async loadUpToDateCandidate(): Promise<StoredUpToDateCandidate | null> {
+    await this.turno();
+    return this.upToDateCandidate === null ? null : { ...this.upToDateCandidate };
+  }
+
+  /**
+   * Borra el candidato del «al día».
+   *
+   * Si no hay ninguno, no es un error: no lanza.
+   */
+  async clearUpToDateCandidate(): Promise<void> {
+    await this.turno();
+    this.upToDateCandidate = null;
   }
 }
 

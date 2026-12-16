@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 18:31_
+_Actualizado: 16/12/26, 19:38_
 
-**Tareas:** 257 de 268 hechas (96 %).
-**Ahora:** C4 — App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno (en_curso, paso ejecutar).
+**Tareas:** 259 de 277 hechas (94 %).
+**Ahora:** C5.1 — El Store guarda los mensajes apartados (saveSetAside, loadSetAside, removeSetAside) y el candidato del «al día» (saveUpToDateCandidate, loadUpToDateCandidate, clearUpToDateCandidate), en memoria y en IndexedDB (versión 5) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,27 +22,34 @@ _Actualizado: 16/12/26, 18:31_
 
 ### Cola
 
+- C5.2 — Núcleo local: la función única de «al día» con las contradicciones (un dispositivo o un libro con un protocolo más nuevo, la hora del servidor hacia atrás) y sin reloj del dispositivo _(depende de C5.1)_
+- C5.3 — Núcleo local: confirmar el «al día» necesita dos lecturas separadas una hora (la primera guarda el candidato, la segunda confirma) y la hora del servidor, nunca la del dispositivo _(depende de C5.2)_
+- C5.4 — Núcleo local: descartar es apartar (descartaLosQueNoEntienda mueve a apartados y no borra), los apartados se releen al arrancar y solo se borran a los 90 días con el «al día» confirmado _(depende de C5.3)_
+- C5.5 — Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged) _(depende de C5.4)_
+- C5.6 — App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app) _(depende de C5.3)_
+- C5.7 — Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días) _(depende de C5.1 C5.2 C5.3 C5.4 C5.5 C5.6)_
+- C6 — Épica · La hora del dispositivo puede estar mal - una hora fiable (la del servidor), el aviso de hora mal puesta, los eventos nuevos con la hora buena, el mes de cada aportación guardado y ninguna regla de plazos que una hora mala adelante _(depende de C5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
 - UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
 - UI3.11 — Las devoluciones de una deuda: la que se apunta, la que es demasiado grande y la que espera que se confirme _(depende de UI3.10)_
 - UI3.12 — El README de la app al día: los saldos, la cuota y la cuenta personal _(depende de UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11)_
-- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3 C4)_
+- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3 C6)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
 
 ### Últimos commits
 
+- `593f085` plan(C5): Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
+- `8621950` C6: la cabecera Date de popdata necesita Access-Control-Expose-Headers
+- `84237ad` La hora del dispositivo puede estar mal: C5 usa solo la hora del servidor y C6 protege las cuentas y los plazos (la hora fiable, el period de las aportaciones, el aviso); UI4 espera a C6
+- `cc4fa42` C5: ante la duda, no se borra (version.json sin caché y coherente, contradicciones, dos lecturas, descartar es apartar 90 días); UI4 espera a C5; UI5 no cachea version.json
+- `9a41260` feat(C4): App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno
 - `1f6a9c6` feat(C3): Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges)
 - `53edc47` feat(C2.6): Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md
 - `a6152b7` C3 y C4: lo que no se entiende se guarda sin límite y la app avisa «Tienes N cambios por ver» (decisión del 16/12); UI4 espera a C4
-- `eab4c0b` feat(C2.5): App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno
-- `c2e9568` feat(C2.4): Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito)
-- `2335cd5` feat(C2.3): Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta)
-- `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
-- `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 
 <!-- estado:fin -->
 
@@ -56,6 +63,10 @@ _Actualizado: 16/12/26, 18:31_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C5.1 (16/12/26): el `Store` guarda los apartados y el candidato del «al día» (memoria e IndexedDB, versión 5), con los dos tests del núcleo y el e2e de la subida desde la versión 4
+  · los e2e de las versiones 2 y 3 han pasado a esperar la versión 5 (si no, fallaban: la app sube la base de datos a su versión); «el almacen de la app guarda los apartados» está en el núcleo (el contrato) y en el e2e (IndexedDB de verdad)
+  · dudas: el brief dice que ese último test «no lo pongas aquí» (en el núcleo) y también que el fichero del núcleo tenga los dos nombres literales: están los dos
 
 - C4 (16/12/26): el aviso de los cambios por ver en las tres pantallas («Mis casas», «La casa» y «Tu cuenta»): las claves `compat.porVer.one/other` en es, ca y en (fuera `compat.lleno`), el botón «Actualizar la app» dentro del `Aviso` de tipo info y el e2e nuevo `cambios por ver: sale cuántos hay y el botón de actualizar` en `app/e2e/versiones.spec.ts`
   · `make app-check`, `make app-textos` y `make app-e2e` en verde (con axe sin fallos) y el criterio entero en verde

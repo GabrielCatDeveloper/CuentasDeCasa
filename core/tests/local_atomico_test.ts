@@ -17,7 +17,9 @@ import type {
   Store,
   StoredDevice,
   StoredIdentity,
+  StoredSetAside,
   StoredUpToDate,
+  StoredUpToDateCandidate,
 } from "../mod.ts";
 
 /** El nombre del libro de la casa de estos tests. */
@@ -176,6 +178,24 @@ class AlmacenQueFalla implements Store {
   }
   loadForeignSaveErrors(): Promise<number> {
     return this.dentro.loadForeignSaveErrors();
+  }
+  saveSetAside(mensajes: StoredSetAside[]): Promise<void> {
+    return this.dentro.saveSetAside(mensajes);
+  }
+  loadSetAside(): Promise<StoredSetAside[]> {
+    return this.dentro.loadSetAside();
+  }
+  removeSetAside(ids: string[]): Promise<void> {
+    return this.dentro.removeSetAside(ids);
+  }
+  saveUpToDateCandidate(datos: StoredUpToDateCandidate): Promise<void> {
+    return this.dentro.saveUpToDateCandidate(datos);
+  }
+  loadUpToDateCandidate(): Promise<StoredUpToDateCandidate | null> {
+    return this.dentro.loadUpToDateCandidate();
+  }
+  clearUpToDateCandidate(): Promise<void> {
+    return this.dentro.clearUpToDateCandidate();
   }
   /** Lo que llega se guarda de una vez: y aquí se corta a mitad. */
   async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {
