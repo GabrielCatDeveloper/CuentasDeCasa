@@ -84,6 +84,10 @@ export const en: Traduccion = {
     "An update is needed so that {casa}'s accounts add up. Update the app to continue.",
   "actualizar.espacio.titulo": "A new space",
   "actualizar.espacio": "Update the app to open it",
+  // The notice that the store is full: there's data this version can't read
+  // and there's no more room for it (if it isn't updated, it's lost).
+  "compat.lleno":
+    "There is data this version can't read and there's no more room for it. Update the app so you don't lose it.",
 
   "reparto.shares": "by percentages",
   "reparto.income": "fair",

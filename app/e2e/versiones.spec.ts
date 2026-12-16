@@ -149,6 +149,94 @@ test("un espacio de un tipo desconocido sale como un hueco en la lista de casas"
   sinErrores(errores);
 });
 
+test("la app se confirma al dia y se olvida cuando hay una version mayor", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  // El `version.json` se sustituye **antes** de que la app lo pida: si se
+  // pusiera después, la app ya habría leído el de verdad (el de
+  // `app/public/version.json`, que es el de la app) y se confirmaría el «al
+  // día» con ese.
+  let publicado = { version: "0.1.0", proto: 1, required: false, note: "" };
+  await page.route("**/version.json", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(publicado),
+    }));
+
+  // 1 · Con un `version.json` **igual** a la app, la app está al día: la
+  // confirmación se guarda en el almacén (al crear la cuenta, que es cuando se
+  // abre el cliente).
+  await crearCuenta(page, t);
+  const alDia = await leerAlDia(page);
+  expect(alDia?.version).toBe("0.1.0");
+  expect(alDia?.proto).toBe(1);
+
+  // 2 · Con un `version.json` **mayor**, la app ya no está al día: se borra la
+  // confirmación (al desbloquear la cuenta, que también abre el cliente).
+  publicado = { version: "99.0.0", proto: 2, required: false, note: "" };
+  await page.reload();
+  await desbloquear(page, t);
+  await esperarAbierta(page);
+  expect(await leerAlDia(page)).toBeNull();
+
+  // 3 · **Sin red** no se confirma nada (ni se borra lo que ya estaba
+  // confirmado: aquí no hay nada confirmado, así que sigue sin haberlo).
+  await page.route("**/version.json", (ruta) => ruta.abort());
+  await page.reload();
+  await desbloquear(page, t);
+  await esperarAbierta(page);
+  expect(await leerAlDia(page)).toBeNull();
+
+  // La petición abortada la apunta el navegador como un error en la consola
+  // (es justo lo que se prueba aquí), así que no cuenta como un fallo de la app.
+  sinErrores(errores.filter((e) => !/ERR_FAILED|Failed to load resource/.test(e)));
+});
+
+/* ---------- El «al día» del almacén ---------- */
+
+/**
+ * Lo que hay en la clave «al_dia» del almacén del dispositivo (la confirmación
+ * de que la app está al día), o `null` si no hay ninguna.
+ */
+async function leerAlDia(page: Page): Promise<{ version: string; proto: number } | null> {
+  const valor: unknown = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const guardado = await new Promise<unknown>((resolver, rechazar) => {
+      const peticion = db.transaction("datos", "readonly").objectStore("datos").get("al_dia");
+      peticion.onsuccess = () => resolver(peticion.result ?? null);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    db.close();
+    return guardado;
+  });
+  if (!esRegistro(valor)) return null;
+  return {
+    version: typeof valor.version === "string" ? valor.version : "",
+    proto: typeof valor.proto === "number" ? valor.proto : 0,
+  };
+}
+
+/** Si un valor es un objeto (con lo que se puede leer de él). */
+function esRegistro(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+
+/**
+ * Que la sesión esté abierta (la app ya ha abierto el cliente).
+ *
+ * Las pestañas solo salen con la sesión abierta, y el cliente se abre antes:
+ * así, cuando se ven, la comprobación del «al día» ya ha terminado.
+ */
+async function esperarAbierta(page: Page): Promise<void> {
+  await expect(page.locator(".pestanas")).toBeVisible();
+}
+
 /* ---------- El suceso que se mete en el libro de la casa ---------- */
 
 /** Un suceso del libro, tal y como se guarda en el almacén del dispositivo. */

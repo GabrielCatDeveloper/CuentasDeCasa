@@ -101,6 +101,10 @@ export const es = {
     "Hay una actualización necesaria para que las cuentas de {casa} cuadren. Actualiza la app para seguir.",
   "actualizar.espacio.titulo": "Un espacio nuevo",
   "actualizar.espacio": "Actualiza la app para abrirlo",
+  // El aviso de que el almacén está lleno: hay datos que esta versión no
+  // entiende y ya no caben (si no se actualiza, se pierden).
+  "compat.lleno":
+    "Hay datos que esta versión no entiende y ya no caben. Actualiza la app para no perderlos.",
 
   "teHanAnadido.titulo": "Mis casas",
   "teHanAnadido.aviso": "{nombre} te ha añadido a «{casa}».",

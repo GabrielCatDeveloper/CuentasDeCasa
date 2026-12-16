@@ -200,6 +200,8 @@ export function Casa({ id }: { id: string }) {
       mes,
       /** Si hay algo de una versión más nueva (el aviso suave). */
       nuevo: compat?.newerVersion ?? false,
+      /** Si el almacén está lleno: hay datos que no se entienden y no caben. */
+      lleno: compat?.foreignFull ?? false,
       /** Si esta casa necesita una versión más nueva (el aviso fijo). */
       bloqueada: pendiente !== undefined,
       /** Por qué la necesita: algo nuevo (`feature`) o las cuentas (`accounts`). */
@@ -239,7 +241,7 @@ export function Casa({ id }: { id: string }) {
       </Ventana>
     );
   }
-  const { casa, falta, plan, mes, nuevo, bloqueada, razon, desde } = carga.datos;
+  const { casa, falta, plan, mes, nuevo, lleno, bloqueada, razon, desde } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
   // Una casa que hay que actualizar: no se puede cambiar nada de ella, así que
   // las filas que llevan a donde se cambia salen desactivadas (y avisan).
@@ -261,8 +263,12 @@ export function Casa({ id }: { id: string }) {
             : t("actualizar.casa", { casa: casa.name, fecha: textoDeFecha(desde, idioma) })}
         </Aviso>
       )}
-      {/* El aviso suave: hay cambios de una versión más nueva. */}
-      {nuevo && <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>}
+      {/* El aviso suave: hay cambios de una versión más nueva. Si el almacén
+          está lleno, el texto es otro (hay datos que esta versión no
+          entiende y ya no caben). */}
+      {nuevo && (
+        <Aviso tipo="info">{lleno ? t("compat.lleno") : t("actualizar.aviso")}</Aviso>
+      )}
       {mensaje && <Aviso>{mensaje}</Aviso>}
       {falta > 0
         ? (

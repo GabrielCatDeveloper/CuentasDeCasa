@@ -72,9 +72,12 @@ export function TuCuenta() {
   return (
     <Ventana barra={<BarraPrincipal titulo={t("cuenta.titulo")} />} pantalla="cuenta">
       {/* El aviso de que hay cambios de una versión más nueva: arriba, sin
-          tapar nada. */}
+          tapar nada. Si el almacén está lleno, el texto es otro (hay datos
+          que esta versión no entiende y ya no caben). */}
       {compat.estado === "lista" && compat.datos.newerVersion && (
-        <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>
+        <Aviso tipo="info">
+          {compat.datos.foreignFull ? t("compat.lleno") : t("actualizar.aviso")}
+        </Aviso>
       )}
       <section className="tarjeta" aria-labelledby="cuenta-codigo">
         <h2 id="cuenta-codigo" className="t-cuerpo-fuerte" style={{ margin: 0 }}>{t("cuenta.codigo")}</h2>

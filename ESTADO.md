@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 16:28_
+_Actualizado: 16/12/26, 17:12_
 
-**Tareas:** 253 de 266 hechas (95 %).
-**Ahora:** C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) (en_curso, paso ejecutar).
+**Tareas:** 254 de 266 hechas (95 %).
+**Ahora:** C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 16:28_
 
 ### Cola
 
-- C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno _(depende de C2.2 C2.3)_
 - C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md _(depende de C2.1 C2.2 C2.3 C2.4 C2.5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
@@ -37,6 +36,7 @@ _Actualizado: 16/12/26, 16:28_
 
 ### Últimos commits
 
+- `c2e9568` feat(C2.4): Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito)
 - `2335cd5` feat(C2.3): Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta)
 - `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
@@ -44,7 +44,6 @@ _Actualizado: 16/12/26, 16:28_
 - `faee984` UI4 espera a C2
 - `a689c04` C2: solo se descarta lo que no se entiende cuando se ha comprobado que la app está al día (regla 5b en E-diseno; la épica y fases)
 - `c650383` feat(UI3.7): La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
-- `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 16/12/26, 16:28_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.5 (16/12/26): la app confirma el «al día» al abrir la sesión (`confirmarElAlDia`, dentro de `abrirCliente`: `confirmUpToDate` si la versión publicada no es mayor que la de la app, `clearUpToDate` si lo es y **nada** sin red o con un `version.json` que no se entiende) y el aviso de «hay una versión más nueva» sale con el texto de `compat.lleno` cuando el almacén está lleno (en la casa y en tu cuenta); la clave nueva en es, ca y en, y el e2e nuevo en `app/e2e/versiones.spec.ts`
+  · corrección del revisor aplicada: el texto catalán de `compat.lleno` dice ahora «…per no perdre-les.» (era «perder-les»); `make check`, `make app-check`, `make app-textos` y el criterio en verde, y `make app-e2e E2E=versiones` con 30 pruebas en verde (el e2e nuevo en es, ca y en, claro y oscuro)
+  · dudas: el brief se pisa en los campos maltipados (un campo **presente** de otro tipo se toma por «no se entiende» → no se hace nada; uno **ausente** toma su valor de reserva: versión "" y proto 0) y el «al día» solo se renueva al abrir la sesión (la consulta del `useEffect`, cada hora, no lo renueva: es lo que decide el brief)
 
 - C2.4 (16/12/26): `rereadForeign` **no borra nada** (devuelve los mensajes que se entienden y los deja guardados) y `arrancaUnaVez` borra cada uno **después** de procesarlo con éxito (`removeForeign`); si no se puede procesar (un paquete sin clave), el mensaje se queda guardado y **no** se vuelve a guardar; los dos tests nuevos en `core/tests/local_descartar_test.ts` y el de C1.6 actualizado a la regla nueva (el releer no borra y los límites no borran sin un «al día» válido)
   · `make check` y `make test` en verde (420 tests); los tests se han comprobado con el código roto (volver a borrar en el releer, o no borrar tras procesar, los pone rojos)

@@ -83,6 +83,10 @@ export const ca: Traduccion = {
     "Hi ha una actualització necessària perquè els comptes de {casa} quadrin. Actualitza l'app per continuar.",
   "actualizar.espacio.titulo": "Un espai nou",
   "actualizar.espacio": "Actualitza l'app per obrir-lo",
+  // L'avís que l'emmagatzematge és ple: hi ha dades que aquesta versió no
+  // entén i ja no hi caben (si no s'actualitza, es perden).
+  "compat.lleno":
+    "Hi ha dades que aquesta versió no entén i ja no hi caben. Actualitza l'app per no perdre-les.",
 
   "reparto.shares": "per percentatges",
   "reparto.income": "equitatiu",

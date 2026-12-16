@@ -97,7 +97,48 @@ async function abrirCliente(almacen: IndexedDbStore, cuenta: Account): Promise<L
   for (const houseId of await almacen.casasConocidas()) {
     await cliente.houses.get(houseId).catch(() => undefined);
   }
+  // Al abrir la sesión se comprueba si la app está al día (así el núcleo sabe
+  // qué se puede descartar).
+  await confirmarElAlDia(cliente);
   return conCasasApuntadas(cliente, almacen);
+}
+
+/**
+ * Lee el `version.json` y le dice al cliente si la app está al día (o que lo
+ * olvide).
+ *
+ * - Si la versión publicada **no** es mayor que la de esta app: `confirmUpToDate`.
+ * - Si la versión publicada **es** mayor: `clearUpToDate` (ya no está al día).
+ * - **Sin conexión**, con un error o con un `version.json` que **no** se entiende: **no** se
+ *   hace **nada** (y **no** se borra lo que ya estaba confirmado).
+ */
+async function confirmarElAlDia(cliente: LocalClient): Promise<void> {
+  try {
+    const respuesta = await fetch("/version.json");
+    if (!respuesta.ok) return;
+    const datos: unknown = await respuesta.json();
+    if (!esObjeto(datos)) return;
+    // Un `version.json` con los campos de otro tipo no se entiende: no se
+    // confirma nada (ni se borra lo que ya estaba confirmado).
+    if (datos.version !== undefined && typeof datos.version !== "string") return;
+    if (datos.proto !== undefined && typeof datos.proto !== "number") return;
+    const version = String(datos.version ?? "");
+    const proto = typeof datos.proto === "number" ? datos.proto : 0;
+    if (versionMayor(version, VERSION_APP)) {
+      // La publicada es mayor: esta app ya no está al día.
+      await cliente.compat.clearUpToDate();
+      return;
+    }
+    await cliente.compat.confirmUpToDate({ version, proto });
+  } catch {
+    // Sin conexión (o un `version.json` que no se entiende): no se confirma nada
+    // y no se borra lo que ya estaba confirmado.
+  }
+}
+
+/** Si un valor es un objeto (con lo que se puede leer de él). */
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
 /** El cliente, pero apuntando en el almacén cada casa que se crea o en la que se entra. */
