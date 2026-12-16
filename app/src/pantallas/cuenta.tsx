@@ -5,9 +5,10 @@
 // datos (acceso y portabilidad) y borrarlo todo de este dispositivo (supresión).
 import { type LocalClient, personCode, type Account } from "@core";
 import { useState } from "react";
+import { useCarga } from "../carga.ts";
 import { IDIOMAS, type Idioma, useT } from "../i18n/index.tsx";
 import { useAbierta, useSesion } from "../sesion.tsx";
-import { BarraPrincipal, Boton, Dialogo, Fila, Segmentos, Ventana } from "../ui/componentes.tsx";
+import { Aviso, BarraPrincipal, Boton, Dialogo, Fila, Segmentos, Ventana } from "../ui/componentes.tsx";
 
 /** Todo lo que la app sabe de ti, en un JSON que se puede leer y llevar a otro sitio. */
 async function misDatos(cuenta: Account, cliente: LocalClient, codigo: string) {
@@ -48,6 +49,9 @@ export function TuCuenta() {
   const [borrar, setBorrar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const codigo = almacen ? personCode({ store: almacen }) : "";
+  // Si hay algo de una versión más nueva (de los demás o de un tipo de libro
+  // que esta versión no conoce), sale el aviso arriba.
+  const [compat] = useCarga(() => cliente.compat.status(), [cliente]);
 
   async function copiar() {
     await navigator.clipboard.writeText(codigo);
@@ -67,6 +71,11 @@ export function TuCuenta() {
 
   return (
     <Ventana barra={<BarraPrincipal titulo={t("cuenta.titulo")} />} pantalla="cuenta">
+      {/* El aviso de que hay cambios de una versión más nueva: arriba, sin
+          tapar nada. */}
+      {compat.estado === "lista" && compat.datos.newerVersion && (
+        <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>
+      )}
       <section className="tarjeta" aria-labelledby="cuenta-codigo">
         <h2 id="cuenta-codigo" className="t-cuerpo-fuerte" style={{ margin: 0 }}>{t("cuenta.codigo")}</h2>
         <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("cuenta.codigo.explicacion")}</p>

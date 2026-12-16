@@ -81,6 +81,21 @@ export const es = {
   "casa.reparto": "Reparto de los gastos nuevos",
   "casa.reparto.detalle": "Fijos {fijos} · Variables {variables}",
 
+  // Los avisos de las versiones: el suave (hay cambios de una versión más
+  // nueva), el fijo de la casa que hay que actualizar, el espacio nuevo y el
+  // botón para actualizar la app.
+  "actualizar.boton": "Actualizar la app",
+  "actualizar.necesaria.titulo": "Actualización necesaria",
+  "actualizar.necesaria.texto":
+    "Esta versión arregla algo importante para que las cuentas cuadren. Actualiza la app para seguir usándola.",
+  "actualizar.aviso":
+    "Hay cambios hechos con una versión más nueva de la app. Actualiza la app para verlos.",
+  "actualizar.casa": "Para ver {casa} al día, actualiza la app. Mientras, ves cómo estaba el {fecha}.",
+  "actualizar.casa.cuentas":
+    "Hay una actualización necesaria para que las cuentas de {casa} cuadren. Actualiza la app para seguir.",
+  "actualizar.espacio.titulo": "Un espacio nuevo",
+  "actualizar.espacio": "Actualiza la app para abrirlo",
+
   "teHanAnadido.titulo": "Mis casas",
   "teHanAnadido.aviso": "{nombre} te ha añadido a «{casa}».",
   "teHanAnadido.aviso.sinAdmin": "Te han añadido a «{casa}».",
@@ -346,6 +361,7 @@ export const es = {
   "error.already_member": "Esa persona ya es miembro de la casa",
   "error.member_not_found": "Esa persona no es miembro de la casa",
   "error.member_has_balance": "No se puede salir de la casa con saldo pendiente",
+  "error.update_required": "Actualiza la app para hacer cambios aquí.",
   "registro.edad.minima": "Esta app es solo para mayores de 18 años, o de 16 si estás emancipado o emancipada",
   "registro.legal": "Al crear la cuenta aceptas los {terminos} y confirmas que has leído la {privacidad}.",
   "legal.privacidad": "Política de privacidad",

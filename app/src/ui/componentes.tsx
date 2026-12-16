@@ -61,6 +61,21 @@ export function BotonFlotante({ a, etiqueta, children }: { a: string; etiqueta: 
   );
 }
 
+/**
+ * El botón «Actualizar la app»: recarga la página (hasta UI5).
+ *
+ * No es un enlace: recarga la página, así que es un botón (y su texto visible
+ * es su nombre accesible).
+ */
+export function BotonActualizar({ tipo = "primario" }: { tipo?: "primario" | "secundario" }) {
+  const { t } = useT();
+  return (
+    <Boton tipo={tipo} onClick={() => window.location.reload()}>
+      {t("actualizar.boton")}
+    </Boton>
+  );
+}
+
 /* ---------- Campo ---------- */
 
 export function Campo(
@@ -104,7 +119,7 @@ export function Campo(
 /* ---------- Fila de lista ---------- */
 
 export function Fila(
-  { titulo, detalle, a, onClick, izquierda, derecha, chevron }: {
+  { titulo, detalle, a, onClick, izquierda, derecha, chevron, deshabilitada = false }: {
     titulo: ReactNode;
     detalle?: ReactNode;
     /** Si la fila lleva a otra pantalla. */
@@ -114,6 +129,15 @@ export function Fila(
     derecha?: ReactNode;
     /** El chevron de «se puede pulsar»; por defecto, si la fila lleva a algún sitio. */
     chevron?: boolean;
+    /**
+     * Si la fila está desactivada (una casa que hay que actualizar): no deja
+     * ir a otro sitio, pero avisa de por qué (así se sabe que hay que
+     * actualizar la app, no que la fila esté rota).
+     *
+     * Solo tiene sentido en una fila con `onClick` (sin `a`): una fila con
+     * `a` sigue siendo un enlace.
+     */
+    deshabilitada?: boolean;
   },
 ) {
   const conChevron = chevron ?? (a !== undefined || onClick !== undefined);
@@ -130,7 +154,16 @@ export function Fila(
   );
   if (a !== undefined) return <Enlace a={a} className="fila">{dentro}</Enlace>;
   if (onClick !== undefined) {
-    return <button type="button" className="fila" onClick={onClick}>{dentro}</button>;
+    return (
+      <button
+        type="button"
+        className="fila"
+        aria-disabled={deshabilitada ? true : undefined}
+        onClick={onClick}
+      >
+        {dentro}
+      </button>
+    );
   }
   return <div className="fila">{dentro}</div>;
 }

@@ -28,14 +28,19 @@ import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
 import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
+import { ActualizacionNecesaria } from "./pantallas/versiones.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
 import { LimiteDeError } from "./ui/limite-error.tsx";
 
 export function App() {
-  const { estado } = useSesion();
+  const { estado, actualizacionRequerida } = useSesion();
   const [creando, setCreando] = useState(false);
   const ruta = useRuta();
+
+  // La versión publicada obliga a actualizar: esa pantalla sale por encima de
+  // todo (no se ve la app, ni siquiera sin cuenta).
+  if (actualizacionRequerida !== null) return <ActualizacionNecesaria />;
 
   // Los textos legales se leen también sin cuenta (desde el registro).
   const legal = encaja("/legal/:doc", ruta);

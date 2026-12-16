@@ -1,0 +1,312 @@
+// Los avisos de las versiones: el aviso suave (hay cambios hechos con una
+// versión más nueva), la pantalla de «Actualización necesaria» (la versión
+// publicada obliga a actualizar), el aviso fijo de la casa que hay que
+// actualizar (con sus botones desactivados) y el «espacio nuevo» de la lista
+// de casas.
+//
+// Los sucesos que se meten en el libro de la casa (un `kind` inventado y el
+// `book_requires`) van **firmados**, como los firma el núcleo: si no, el
+// núcleo no los cuenta (comprueba la firma al plegar el libro).
+import { expect, type Page, test } from "@playwright/test";
+import { ed25519 } from "@noble/curves/ed25519.js";
+import {
+  cerrarAvisoCookies,
+  crearCasa,
+  crearCuenta,
+  desbloquear,
+  revisar,
+  sinErrores,
+  textos,
+  vigilar,
+} from "./ayudas.ts";
+
+/** El nombre de la casa del recorrido. */
+const CASA = "Piso de la playa";
+
+test("el aviso de una version mas nueva sale en la casa y en la cuenta", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const casaId = await crearCasa(page, t);
+
+  // Sin nada de una versión más nueva, el aviso no sale.
+  await page.goto(`/#/casa/${casaId}`);
+  await expect(page.getByText(t["actualizar.aviso"])).toHaveCount(0);
+  await page.goto("/#/cuenta");
+  await expect(page.getByText(t["actualizar.aviso"])).toHaveCount(0);
+
+  // En el libro de la casa, un suceso de un `kind` inventado (de una versión
+  // más nueva): esta versión no lo entiende, pero lo guarda.
+  await meterEvento(page, casaId, "zz_future", { "_futuro": 1 });
+
+  // Se recarga la página (la cuenta pide la contraseña) y se entra.
+  await page.reload();
+  await desbloquear(page, t);
+
+  // En la casa, el aviso sale arriba (sin tapar nada).
+  await page.goto(`/#/casa/${casaId}`);
+  await expect(page.getByText(t["actualizar.aviso"])).toBeVisible();
+  await revisar(page, "La casa (con el aviso de la versión)");
+
+  // Y en «Tu cuenta» también.
+  await page.goto("/#/cuenta");
+  await expect(page.getByText(t["actualizar.aviso"])).toBeVisible();
+  await revisar(page, "Tu cuenta (con el aviso de la versión)");
+
+  sinErrores(errores);
+});
+
+test("una version nueva obligatoria para las cuentas para la app", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  // El aviso de cookies (la primera vez) se cierra: así el único botón de la
+  // pantalla es el de actualizar.
+  await page.goto("/");
+  await cerrarAvisoCookies(page, t);
+
+  // Sin un `version.json` que obligue a actualizar, esa pantalla no sale.
+  await expect(page.getByRole("heading", { name: t["actualizar.necesaria.titulo"] })).toHaveCount(0);
+
+  // Con un `version.json` que obliga a actualizar (y con una versión mayor que
+  // la de la app), sale la pantalla entera.
+  await page.route("**/version.json", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ version: "99.0.0", proto: 2, required: true, note: "" }),
+    }));
+  await page.reload();
+
+  await expect(page.getByRole("heading", { name: t["actualizar.necesaria.titulo"] })).toBeVisible();
+  await expect(page.getByText(t["actualizar.necesaria.texto"])).toBeVisible();
+  // Y el único botón es el de «Actualizar la app».
+  await expect(page.getByRole("button", { name: t["actualizar.boton"] })).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(1);
+  await revisar(page, "Actualización necesaria");
+
+  sinErrores(errores);
+});
+
+test("una casa que necesita una version mas nueva no deja cambiar nada", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const casaId = await crearCasa(page, t);
+
+  // En el libro de la casa, un `book_requires` de una versión más nueva: la
+  // casa se ve como estaba antes de él.
+  await meterEvento(page, casaId, "book_requires", { proto: 99, reason: "feature" });
+
+  await page.reload();
+  await desbloquear(page, t);
+
+  await page.goto(`/#/casa/${casaId}`);
+  // El aviso fijo de la casa: con el nombre de la casa y no se puede cerrar.
+  const aviso = page.getByRole("status").filter({ hasText: CASA });
+  await expect(aviso).toBeVisible();
+  await expect(aviso.getByRole("button")).toHaveCount(0);
+
+  // Los botones que cambian algo de esa casa salen desactivados: al pulsarlos
+  // sale el mensaje de `update_required` (y no dejan cambiar nada).
+  const miembros = page.getByRole("button", { name: t["casa.miembros"] });
+  await expect(miembros).toHaveAttribute("aria-disabled", "true");
+  // El botón sale desactivado con `aria-disabled` (así avisa de por qué al
+  // pulsarlo), así que el navegador sí lo pulsa: Playwright lo tiene por
+  // desactivado y hay que forzarlo.
+  await miembros.click({ force: true });
+  await expect(page.getByText(t["error.update_required"])).toBeVisible();
+  // Y sigue en la casa: no se ha ido a ninguna parte.
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${casaId}$`));
+
+  await revisar(page, "La casa (con el aviso fijo)");
+
+  sinErrores(errores);
+});
+
+test("un espacio de un tipo desconocido sale como un hueco en la lista de casas", async ({
+  page,
+}, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+
+  // Un libro de un tipo que esta versión no conoce (es de una versión más
+  // nueva): se guarda, pero no se puede abrir.
+  await meterLibroDesconocido(page, "plan:xyz");
+
+  await page.reload();
+  await desbloquear(page, t);
+
+  await page.goto("/#/casas");
+  await expect(page.getByText(t["actualizar.espacio.titulo"])).toBeVisible();
+  await expect(page.getByText(t["actualizar.espacio"])).toBeVisible();
+  await revisar(page, "Mis casas (con el espacio nuevo)");
+
+  sinErrores(errores);
+});
+
+/* ---------- El suceso que se mete en el libro de la casa ---------- */
+
+/** Un suceso del libro, tal y como se guarda en el almacén del dispositivo. */
+interface Evento {
+  v: 1;
+  id: string;
+  book: string;
+  author: string;
+  device: string;
+  seq: number;
+  lamport: number;
+  at: number;
+  kind: string;
+  data: Record<string, unknown>;
+  sig: string;
+}
+
+/**
+ * Mete un suceso en el libro de una casa, **firmado** como lo firma el núcleo.
+ *
+ * El núcleo comprueba la firma de los sucesos al plegar el libro (los que no
+ * la tienen no cuentan), así que el suceso se firma aquí con la clave de la
+ * persona del dispositivo: la misma firma Ed25519 y el mismo JSON canónico que
+ * usa el núcleo.
+ */
+async function meterEvento(
+  page: Page,
+  casaId: string,
+  kind: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  const libro = `house:${casaId}`;
+  // Del navegador: la identidad (la clave de firma) y los sucesos del libro.
+  const leido = await page.evaluate(async (nombre) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const leer = async <T>(tabla: string, clave: IDBValidKey): Promise<T> =>
+      await new Promise((resolver, rechazar) => {
+        const peticion = db.transaction(tabla, "readonly").objectStore(tabla).get(clave);
+        peticion.onsuccess = () => resolver(peticion.result as T);
+        peticion.onerror = () => rechazar(peticion.error);
+      });
+    const identidad = await leer<{ personId: string; deviceId: string; signingKey: string }>(
+      "datos",
+      "identidad",
+    );
+    const eventos = await leer<Evento[]>("eventos", nombre);
+    db.close();
+    return { identidad, eventos: eventos ?? [] };
+  }, libro);
+
+  // El suceso: el siguiente del autor en este libro (sin huecos) y con el
+  // reloj lógico siguiente.
+  const seq = leido.eventos
+    .filter((e) => e.author === leido.identidad.personId)
+    .reduce((max, e) => Math.max(max, e.seq), 0) + 1;
+  const lamport = leido.eventos.reduce((max, e) => Math.max(max, e.lamport), 0) + 1;
+  const sinFirmar = {
+    v: 1,
+    id: crypto.randomUUID(),
+    book: libro,
+    author: leido.identidad.personId,
+    device: leido.identidad.deviceId,
+    seq,
+    lamport,
+    at: Date.now(),
+    kind,
+    data,
+  };
+  const evento: Evento = { ...sinFirmar, sig: firmar(sinFirmar, leido.identidad.signingKey) };
+
+  // Al almacén del dispositivo, con el resto de los sucesos del libro.
+  await page.evaluate(async ({ nombre, nuevo }) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const guardados = await new Promise<Evento[]>((resolver, rechazar) => {
+      const peticion = db.transaction("eventos", "readonly").objectStore("eventos").get(nombre);
+      peticion.onsuccess = () => resolver((peticion.result ?? []) as Evento[]);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const tx = db.transaction("eventos", "readwrite");
+    tx.objectStore("eventos").put([...guardados, nuevo], nombre);
+    await new Promise<void>((resolver, rechazar) => {
+      tx.oncomplete = () => resolver();
+      tx.onerror = () => rechazar(tx.error);
+      tx.onabort = () => rechazar(tx.error ?? new Error("transacción abortada"));
+    });
+    db.close();
+  }, { nombre: libro, nuevo: evento });
+}
+
+/**
+ * Mete un libro de un tipo que esta versión **no conoce** en el almacén del
+ * dispositivo (como el de un espacio de una versión más nueva).
+ */
+async function meterLibroDesconocido(page: Page, nombre: string): Promise<void> {
+  await page.evaluate(async (libro) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const tx = db.transaction("eventos", "readwrite");
+    tx.objectStore("eventos").put([], libro);
+    await new Promise<void>((resolver, rechazar) => {
+      tx.oncomplete = () => resolver();
+      tx.onerror = () => rechazar(tx.error);
+      tx.onabort = () => rechazar(tx.error ?? new Error("transacción abortada"));
+    });
+    db.close();
+  }, nombre);
+}
+
+/**
+ * La firma de un suceso: la firma Ed25519 de su JSON canónico (las claves
+ * ordenadas y sin espacios), en base64url sin relleno.
+ */
+function firmar(evento: Omit<Evento, "sig">, clave: string): string {
+  const mensaje = new TextEncoder().encode(canonico(evento));
+  return base64Url(ed25519.sign(mensaje, deBase64Url(clave)));
+}
+
+/** El JSON canónico del núcleo: las claves ordenadas y sin espacios. */
+function canonico(valor: unknown): string {
+  if (valor === null) return "null";
+  if (typeof valor === "boolean") return valor ? "true" : "false";
+  if (typeof valor === "number" || typeof valor === "string") return JSON.stringify(valor);
+  if (Array.isArray(valor)) return `[${valor.map((uno) => canonico(uno)).join(",")}]`;
+  if (typeof valor === "object") {
+    const claves = Object.keys(valor).sort();
+    const partes = claves.map((clave) =>
+      `${JSON.stringify(clave)}:${canonico((valor as Record<string, unknown>)[clave])}`
+    );
+    return `{${partes.join(",")}}`;
+  }
+  throw new Error("el valor no se puede canonizar");
+}
+
+/** Los bytes de un texto en base64url (sin relleno). */
+function deBase64Url(texto: string): Uint8Array {
+  const conRelleno = texto.replace(/-/g, "+").replace(/_/g, "/");
+  const relleno = (4 - (conRelleno.length % 4)) % 4;
+  const binario = atob(conRelleno + "=".repeat(relleno));
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+  return bytes;
+}
+
+/** Un texto en base64url (sin relleno). */
+function base64Url(bytes: Uint8Array): string {
+  return Buffer.from(bytes).toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}

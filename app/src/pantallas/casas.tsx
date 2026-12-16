@@ -1,11 +1,17 @@
 // Las casas: la lista, crear una y la casa (lo que te queda por poner, el mes
 // en curso y las secciones de la casa).
-import { type House, periodOf } from "@core";
+import {
+  bookRequiresOf,
+  type House,
+  houseBookName,
+  periodOf,
+  unknownBooksOf,
+} from "@core";
 import { useState } from "react";
 import { useCarga } from "../carga.ts";
-import { useT } from "../i18n/index.tsx";
+import { type Idioma, useT } from "../i18n/index.tsx";
 import { ir } from "../rutas.tsx";
-import { useAbierta } from "../sesion.tsx";
+import { useAbierta, useSesion } from "../sesion.tsx";
 import {
   Aviso,
   Avatar,
@@ -24,6 +30,9 @@ import { textoDePlazo } from "./plan-pagos.tsx";
 
 const CASA_ACTUAL = "cuentasdecasa.casa";
 
+/** El `locale` de cada idioma: el mismo que usa el `Intl` de la app. */
+const LOCALE: Record<Idioma, string> = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
+
 export function casaActual(): string | null {
   return localStorage.getItem(CASA_ACTUAL);
 }
@@ -36,8 +45,14 @@ function abrirCasa(id: string) {
 /** «Mis casas» (o «Sin casas»). */
 export function MisCasas() {
   const { cliente } = useAbierta();
+  const { almacen } = useSesion();
   const { t, tn } = useT();
-  const [carga, recargar] = useCarga(() => cliente.houses.list(), [cliente]);
+  const [carga, recargar] = useCarga(async () => ({
+    casas: await cliente.houses.list(),
+    // Los libros de un tipo que esta versión no conoce: no se pueden abrir, así
+    // que salen como un hueco (con lo que hay que hacer para abrirlos).
+    huecos: almacen === null ? [] : unknownBooksOf(await almacen.listBooks()),
+  }), [cliente, almacen]);
 
   const barra = <BarraPrincipal titulo={t("casas.titulo")} />;
   if (carga.estado === "cargando") {
@@ -51,8 +66,8 @@ export function MisCasas() {
     );
   }
 
-  const casas = carga.datos;
-  if (casas.length === 0) {
+  const { casas, huecos } = carga.datos;
+  if (casas.length === 0 && huecos.length === 0) {
     return (
       <Ventana barra={barra} centrado pantalla="mis-casas">
         <div className="vacio">
@@ -83,6 +98,18 @@ export function MisCasas() {
               izquierda={<Avatar letra={casa.name.trim()[0]?.toLocaleUpperCase() ?? "?"} />}
               derecha={casa.myRole === "admin" ? <DistintivoRol rol="admin" /> : undefined}
               onClick={() => abrirCasa(casa.id)}
+            />
+          </li>
+        ))}
+        {/* Los libros que esta versión no conoce: no se enseñan (su nombre es
+            un id), solo que hay algo nuevo y cómo abrirlo. */}
+        {huecos.map((hueco) => (
+          <li key={hueco}>
+            <Fila
+              titulo={t("actualizar.espacio.titulo")}
+              detalle={t("actualizar.espacio")}
+              chevron={false}
+              onClick={() => window.location.reload()}
             />
           </li>
         ))}
@@ -139,9 +166,12 @@ export function CrearCasa() {
 /** «Casa»: lo que te queda por poner en el bote y las secciones de la casa. */
 export function Casa({ id }: { id: string }) {
   const { cliente, cuenta } = useAbierta();
+  const { almacen } = useSesion();
   const { t, tn, euros, idioma } = useT();
+  const [mensaje, setMensaje] = useState<string | null>(null);
   const [carga, recargar] = useCarga(async () => {
-    const [casa, saldo, plan, mes] = await Promise.all([
+    const libro = houseBookName(id);
+    const [casa, saldo, plan, mes, eventos] = await Promise.all([
       cliente.houses.get(id),
       cliente.balances.house(id),
       // El plan de pagos de quien mira: el de otra persona no lo ve.
@@ -149,10 +179,32 @@ export function Casa({ id }: { id: string }) {
       // El mes en curso: es lo que dice la fila «Este mes» (los mismos datos
       // que la pantalla «Este mes»).
       cliente.balances.month(id, periodOf(new Date())),
+      // Los eventos del libro de la casa: el `book_requires` que dice por qué
+      // hay que actualizar (el núcleo no lo enseña en `compat.status()`).
+      almacen === null ? [] : almacen.loadEvents(libro),
     ]);
     const mio = saldo.people.find((p) => p.userId === cuenta.person.personId);
-    return { casa, debe: Math.max(0, mio?.balanceCents ?? 0), plan, mes };
-  }, [cliente, id]);
+    // Lo que hay de una versión más nueva (y los libros que hay que
+    // actualizar). Si no se puede mirar (una casa que no se abre), no se avisa
+    // de nada: la casa se ve igual.
+    const compat = await cliente.compat.status().catch(() => null);
+    // El libro de la casa que necesita una versión más nueva (si lo hay).
+    const pendiente = compat?.booksNeedingUpdate.find((b) => b.book === libro);
+    return {
+      casa,
+      debe: Math.max(0, mio?.balanceCents ?? 0),
+      plan,
+      mes,
+      /** Si hay algo de una versión más nueva (el aviso suave). */
+      nuevo: compat?.newerVersion ?? false,
+      /** Si esta casa necesita una versión más nueva (el aviso fijo). */
+      bloqueada: pendiente !== undefined,
+      /** Por qué la necesita: algo nuevo (`feature`) o las cuentas (`accounts`). */
+      razon: bookRequiresOf(eventos)?.reason ?? "feature",
+      /** Desde cuándo la necesita (el `at` del `book_requires`). */
+      desde: pendiente?.since ?? null,
+    };
+  }, [cliente, id, almacen]);
 
   const titulo = carga.estado === "lista" ? carga.datos.casa.name : t("comun.cargando");
   const barra = (
@@ -184,11 +236,31 @@ export function Casa({ id }: { id: string }) {
       </Ventana>
     );
   }
-  const { casa, debe, plan, mes } = carga.datos;
+  const { casa, debe, plan, mes, nuevo, bloqueada, razon, desde } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
+  // Una casa que hay que actualizar: no se puede cambiar nada de ella, así que
+  // las filas que llevan a donde se cambia salen desactivadas (y avisan).
+  const avisar = () => setMensaje(t("error.update_required"));
+  /**
+   * Las props de una fila que lleva a otra pantalla: si la casa hay que
+   * actualizarla, la fila no deja ir (y dice por qué).
+   */
+  const propsDeFila = (a: string) =>
+    bloqueada ? { onClick: avisar, deshabilitada: true, chevron: false } : { a };
 
   return (
     <Ventana barra={barra} pantalla="casa">
+      {/* El aviso fijo de la casa que hay que actualizar: no se puede cerrar. */}
+      {bloqueada && (
+        <Aviso tipo="info">
+          {razon === "accounts"
+            ? t("actualizar.casa.cuentas", { casa: casa.name })
+            : t("actualizar.casa", { casa: casa.name, fecha: textoDeFecha(desde, idioma) })}
+        </Aviso>
+      )}
+      {/* El aviso suave: hay cambios de una versión más nueva. */}
+      {nuevo && <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>}
+      {mensaje && <Aviso>{mensaje}</Aviso>}
       {debe > 0
         ? (
           <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">
@@ -225,11 +297,15 @@ export function Casa({ id }: { id: string }) {
                 falta: euros(mes.unpaidChargesCents),
                 total: euros(mes.chargedCents),
               })}
-            a="/pagos"
+            {...propsDeFila("/pagos")}
           />
         </li>
         <li>
-          <Fila titulo={t("casa.miembros")} detalle={tn("casas.personas", casa.memberCount)} a={`${base}/miembros`} />
+          <Fila
+            titulo={t("casa.miembros")}
+            detalle={tn("casas.personas", casa.memberCount)}
+            {...propsDeFila(`${base}/miembros`)}
+          />
         </li>
         <li>
           <Fila titulo={t("casa.reparto")} detalle={detalleReparto(casa, t)} chevron={false} />
@@ -237,6 +313,21 @@ export function Casa({ id }: { id: string }) {
       </ul>
     </Ventana>
   );
+}
+
+/**
+ * La fecha de un `book_requires`: el día, «de» y el mes (con el año si no es
+ * este año), como la pone el prototipo.
+ */
+export function textoDeFecha(momento: number | null, idioma: Idioma): string {
+  if (momento === null) return "";
+  const fecha = new Date(momento);
+  const esEsteAnyo = fecha.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat(LOCALE[idioma], {
+    day: "numeric",
+    month: "long",
+    ...(esEsteAnyo ? {} : { year: "numeric" }),
+  }).format(fecha);
 }
 
 export function detalleReparto(casa: House, t: ReturnType<typeof useT>["t"]): string {

@@ -69,6 +69,21 @@ export const ca: Traduccion = {
   "casa.reparto": "Repartiment de les despeses noves",
   "casa.reparto.detalle": "Fixes {fijos} · Variables {variables}",
 
+  // Els avisos de les versions: el suau (hi ha canvis d'una versió més nova),
+  // el fix de la casa que cal actualitzar, l'espai nou i el botó per actualitzar
+  // l'app.
+  "actualizar.boton": "Actualitzar l'app",
+  "actualizar.necesaria.titulo": "Actualització necessària",
+  "actualizar.necesaria.texto":
+    "Aquesta versió arregla una cosa important perquè els comptes quadrin. Actualitza l'app per continuar fent-la servir.",
+  "actualizar.aviso":
+    "Hi ha canvis fets amb una versió més nova de l'app. Actualitza l'app per veure'ls.",
+  "actualizar.casa": "Per veure {casa} al dia, actualitza l'app. Mentrestant, veus com estava el {fecha}.",
+  "actualizar.casa.cuentas":
+    "Hi ha una actualització necessària perquè els comptes de {casa} quadrin. Actualitza l'app per continuar.",
+  "actualizar.espacio.titulo": "Un espai nou",
+  "actualizar.espacio": "Actualitza l'app per obrir-lo",
+
   "reparto.shares": "per percentatges",
   "reparto.income": "equitatiu",
   "reparto.shares.opcion": "Per percentatges",
@@ -125,6 +140,7 @@ export const ca: Traduccion = {
   "error.already_member": "Aquesta persona ja és membre de la casa",
   "error.member_not_found": "Aquesta persona no és membre de la casa",
   "error.member_has_balance": "No es pot sortir de la casa amb saldo pendent",
+  "error.update_required": "Actualitza l'app per fer canvis aquí.",
   "registro.edad.minima": "Aquesta app és només per a majors de 18 anys, o de 16 si estàs emancipat o emancipada",
   "registro.legal": "En crear el compte acceptes els {terminos} i confirmes que has llegit la {privacidad}.",
   "legal.privacidad": "Política de privacitat",

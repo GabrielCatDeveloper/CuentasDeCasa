@@ -217,6 +217,11 @@ button, input, select { font: inherit; color: inherit; }
 .boton--fantasma { background: none; color: var(--accent); }
 .boton:active { filter: brightness(0.92); }
 .boton:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Un botón o una fila desactivados (una casa que hay que actualizar): se ven
+ * apagados, pero se pueden pulsar para que digan por qué (el mensaje de
+ * `update_required`). */
+.boton[aria-disabled="true"],
+.fila[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 
 .boton-flotante {
   position: fixed;

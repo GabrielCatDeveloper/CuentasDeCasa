@@ -69,6 +69,7 @@ const PANTALLAS: string[] = [
   "miembro",
   "te-han-anadido",
   "legal",
+  "actualizacion-necesaria",
 ];
 
 /**
@@ -83,6 +84,7 @@ const SIN_VOLVER = new Set([
   "gastos",
   "mes",
   "te-han-anadido",
+  "actualizacion-necesaria",
 ]);
 
 /**
@@ -457,6 +459,34 @@ const RECORRIDO: Pantalla[] = [
     ir: async (ctx) => {
       await pestanas(ctx.page, ctx.t).getByRole("link", { name: ctx.t["pestanas.cuenta"] }).click();
       await ctx.page.getByRole("link", { name: ctx.t["legal.privacidad"] }).click();
+    },
+  },
+  {
+    id: "actualizacion-necesaria",
+    nombre: "Actualización necesaria",
+    ir: async (ctx) => {
+      // No hay forma de llegar a esta pantalla pulsando: sale por encima de
+      // todo cuando la versión publicada obliga a actualizar. Se sirve un
+      // `version.json` que lo dice y se recarga la página.
+      //
+      // Solo la primera petición (la del arranque) es la de mentira: las
+      // siguientes van al `version.json` de verdad (así la app vuelve a
+      // funcionar para el resto del recorrido).
+      await ctx.page.unroute("**/version.json");
+      let primero = true;
+      await ctx.page.route("**/version.json", async (ruta) => {
+        if (!primero) {
+          await ruta.continue();
+          return;
+        }
+        primero = false;
+        await ruta.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ version: "99.0.0", proto: 2, required: true, note: "" }),
+        });
+      });
+      await ctx.page.reload();
     },
   },
 ];

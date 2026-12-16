@@ -69,6 +69,22 @@ export const en: Traduccion = {
   "casa.reparto": "Split for new expenses",
   "casa.reparto.detalle": "Fixed {fijos} · Variable {variables}",
 
+  // The version notices: the soft one (there are changes from a newer
+  // version), the fixed one for the home that needs updating, the new space
+  // and the button to update the app.
+  "actualizar.boton": "Update the app",
+  "actualizar.necesaria.titulo": "Update required",
+  "actualizar.necesaria.texto":
+    "This version fixes something important so that the accounts add up. Update the app to keep using it.",
+  "actualizar.aviso":
+    "There are changes made with a newer version of the app. Update the app to see them.",
+  "actualizar.casa":
+    "To see {casa} up to date, update the app. Until then, you are seeing it as it was on {fecha}.",
+  "actualizar.casa.cuentas":
+    "An update is needed so that {casa}'s accounts add up. Update the app to continue.",
+  "actualizar.espacio.titulo": "A new space",
+  "actualizar.espacio": "Update the app to open it",
+
   "reparto.shares": "by percentages",
   "reparto.income": "fair",
   "reparto.shares.opcion": "By percentages",
@@ -125,6 +141,7 @@ export const en: Traduccion = {
   "error.already_member": "That person is already a member of the home",
   "error.member_not_found": "That person isn't a member of the home",
   "error.member_has_balance": "You can't leave the home with an outstanding balance",
+  "error.update_required": "Update the app to make changes here.",
   "registro.edad.minima": "This app is only for people aged 18 or over, or 16 if you're legally emancipated",
   "registro.legal": "By creating the account you accept the {terminos} and confirm you've read the {privacidad}.",
   "legal.privacidad": "Privacy policy",

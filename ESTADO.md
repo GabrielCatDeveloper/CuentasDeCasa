@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 7:28_
+_Actualizado: 16/12/26, 8:31_
 
-**Tareas:** 238 de 247 hechas (96 %).
-**Ahora:** C1.8 — Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual (en_curso, paso ejecutar).
+**Tareas:** 239 de 247 hechas (97 %).
+**Ahora:** C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 7:28_
 
 ### Cola
 
-- C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) _(depende de C1.3 C1.4 C1.7)_
 - C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md _(depende de C1.1 C1.2 C1.3 C1.4 C1.5 C1.6 C1.7 C1.8 C1.9)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
@@ -33,6 +32,7 @@ _Actualizado: 16/12/26, 7:28_
 
 ### Últimos commits
 
+- `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
 - `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 - `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
 - `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
@@ -40,7 +40,6 @@ _Actualizado: 16/12/26, 7:28_
 - `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
 - `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
 - `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
-- `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
 
 <!-- estado:fin -->
 
@@ -54,6 +53,10 @@ _Actualizado: 16/12/26, 7:28_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.9 (16/12/26): los avisos de la versión en la app: el aviso suave (en la casa y en tu cuenta), el aviso fijo de la casa que hay que actualizar (con sus botones desactivados y el mensaje de `update_required`), el «espacio nuevo» en la lista de casas, el botón «Actualizar la app» y la pantalla entera de «Actualización necesaria» (con el `version.json`, que se consulta al arrancar y cada hora)
+  · e2e: `app/e2e/versiones.spec.ts` (los tres del brief y uno más del «espacio nuevo»); `make app-e2e` entero en verde
+  · dudas: el `reason` del `book_requires` no lo da `compat.status()`, así que la app lo lee del almacén con el `bookRequiresOf` del núcleo; y los botones de las *otras* pantallas de la casa (el «+» de «Nuevo gasto», «Editar la casa») son de UI4: aquí solo se desactivan las filas de la pantalla de la casa
 
 - C1.8 (16/12/26): los libros de ejemplo congelados (`core/tests/congelados/v0.1/`): el script que los genera (`core/tests/congelar.ts`, con `make congelar`), el estado esperado de cada libro y el test que los pliega y los compara (`core/tests/local_congelados_test.ts`)
   · `make check` y `make test` en verde (409 tests); el libro se vuelve a firmar con la **última** clave que el libro conoce de cada autor (`PERSONAS_REKEY`), y el test comprueba que entran los mismos sucesos que en el original

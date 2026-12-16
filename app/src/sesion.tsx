@@ -41,6 +41,11 @@ const popdataSinRed = { connect: async () => {} } as unknown as PopdataClient;
 interface Sesion {
   estado: EstadoSesion;
   almacen: IndexedDbStore | null;
+  /**
+   * La versión publicada que obliga a actualizar (si la hay): sale la pantalla
+   * entera de «Actualización necesaria» y no se ve la app.
+   */
+  actualizacionRequerida: { version: string } | null;
   crearCuenta(datos: Omit<CreateAccountInput, "invite">): Promise<void>;
   desbloquear(contrasena: string): Promise<void>;
   bloquear(): Promise<void>;
@@ -51,6 +56,38 @@ interface Sesion {
 }
 
 const ContextoSesion = createContext<Sesion | null>(null);
+
+/**
+ * La versión de esta app (la de `app/package.json`).
+ *
+ * Con ella se compara la versión publicada (la del `version.json`): si la
+ * publicada es mayor y obliga a actualizar, la app no se puede usar.
+ */
+const VERSION_APP = "0.1.0";
+
+/**
+ * Si una versión publicada es **mayor** que la de esta app.
+ *
+ * Se comparan **por partes** (números separados por puntos, de tres partes como
+ * máximo; una parte que no es un número vale `0`): así «0.10.0» es mayor que
+ * «0.9.0» (si se compararan como texto, no).
+ */
+function versionMayor(publicada: string, propia: string): boolean {
+  const partes = (version: string) => {
+    const numeros = version.split(".").slice(0, 3).map((parte) => {
+      const numero = Number.parseInt(parte, 10);
+      return Number.isFinite(numero) ? numero : 0;
+    });
+    // Siempre tres partes: las que falten valen `0`.
+    return [0, 1, 2].map((i) => numeros[i] ?? 0);
+  };
+  const a = partes(publicada);
+  const b = partes(propia);
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  return false;
+}
 
 /** El cliente local de la cuenta, con las casas que conoce el dispositivo ya cargadas. */
 async function abrirCliente(almacen: IndexedDbStore, cuenta: Account): Promise<LocalClient> {
@@ -79,6 +116,41 @@ function conCasasApuntadas(cliente: LocalClient, almacen: IndexedDbStore): Local
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [almacen, setAlmacen] = useState<IndexedDbStore | null>(null);
   const [estado, setEstado] = useState<EstadoSesion>({ tipo: "cargando" });
+  const [actualizacionRequerida, setActualizacionRequerida] = useState<{ version: string } | null>(
+    null,
+  );
+
+  /**
+   * El `version.json` de donde se publica la app: se consulta al arrancar y
+   * cada hora.
+   *
+   * Si dice `required` y su versión es mayor que la de esta app, hay que
+   * actualizar (sale la pantalla de «Actualización necesaria»). Sin conexión
+   * **no se sabe** (para eso está el `book_requires`, que llega de los demás
+   * al sincronizar): así que si la petición falla, no pasa nada.
+   */
+  useEffect(() => {
+    let vivo = true;
+    const consulta = async () => {
+      try {
+        const respuesta = await fetch("/version.json");
+        if (!respuesta.ok) return;
+        const datos = await respuesta.json() as { version?: string; required?: boolean };
+        if (datos.required !== true) return;
+        const version = String(datos.version ?? "");
+        if (!versionMayor(version, VERSION_APP)) return;
+        if (vivo) setActualizacionRequerida({ version });
+      } catch {
+        // Sin conexión no se avisa de nada: la app sigue como estaba.
+      }
+    };
+    void consulta();
+    const reloj = setInterval(() => void consulta(), 3_600_000);
+    return () => {
+      vivo = false;
+      clearInterval(reloj);
+    };
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -99,6 +171,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const sesion = useMemo<Sesion>(() => ({
     estado,
     almacen,
+    actualizacionRequerida,
     async crearCuenta(datos) {
       if (almacen === null) return;
       // La invitación de popdata llega en el enlace de la beta; sin red no se usa.
@@ -144,7 +217,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       await lock({ store: almacen });
       setEstado({ tipo: "bloqueada", nombre: await almacen.nombre() });
     },
-  }), [estado, almacen]);
+  }), [estado, almacen, actualizacionRequerida]);
 
   return <ContextoSesion.Provider value={sesion}>{children}</ContextoSesion.Provider>;
 }
