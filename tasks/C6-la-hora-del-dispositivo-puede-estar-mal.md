@@ -42,7 +42,9 @@ nuevo opcional, sí; cambiar lo que significa uno que existe, no).**
 
 - Nuevo `core/src/local/clock.ts` con `createTrustedClock(store, deviceNow)`:
   - **la referencia es la hora del servidor**: la cabecera `Date` de las respuestas de popdata y de
-    `version.json`. Cada vez que llega una, se guarda en el `Store` el **desfase**
+    `version.json`. Ojo: popdata está en otro origen, y el navegador solo deja leer `Date` si
+    el servidor manda `Access-Control-Expose-Headers: Date` (lo pondrá el principal en el servidor
+    de popdata). Si no se puede leer, se usa solo la de `version.json` (mismo origen), sin fallar. Cada vez que llega una, se guarda en el `Store` el **desfase**
     (`serverAt - deviceNow()`) y la hora del servidor (`saveClockOffset` / `loadClockOffset`, en
     memoria y en IndexedDB, subiendo la versión del esquema con el test de la migración);
   - `now()` = `deviceNow() + desfase` si hay desfase guardado;
