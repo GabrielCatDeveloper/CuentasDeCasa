@@ -76,6 +76,9 @@ reorganizar cuanto haga falta; **los datos no**.
    - **ante la duda, no está al día** (C5): `version.json` se lee sin caché, tiene que coincidir con
      la app, dos lecturas separadas una hora, y cualquier contradicción (otro dispositivo o un libro
      con un protocolo más nuevo, el reloj hacia atrás) lo anula;
+   - **la hora del dispositivo puede estar mal** (pila de la BIOS, cambios a mano): ningún plazo
+     que borre o que cambie cuentas, miembros o permisos depende de ella; se usa la hora del
+     servidor, y ante la duda se espera más (C5 y C6);
    - **descartar es apartar** (C5): lo descartado se guarda aparte, va en la copia de seguridad, se
      relee al actualizar y solo se borra a los 90 días y con la app al día.
 6. **Las reglas de un tipo de evento no cambian** una vez publicado.
