@@ -271,14 +271,17 @@ El suceso **`book_requires`**:
 `client.compat.status()` (en `core/src/local/client.ts`) dice qué hay de una versión más nueva en
 este dispositivo y quién tiene una versión más antigua.
 
-| Campo                | Qué significa                                                                    |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `newerVersion`       | Si hay algo de una versión más nueva (los tres que siguen o la lista de libros). |
-| `newerEvents`        | Los eventos de tipos que esta versión no conoce (en libros que sí conoce).       |
-| `unknownBooks`       | Los libros de tipos que esta versión no conoce.                                  |
-| `storedMessages`     | Los mensajes del buzón o del canal guardados sin entender.                       |
-| `olderPeers`         | Las personas con las que se comparte algún libro y cuya versión es más antigua.  |
-| `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.               |
+| Campo                | Qué significa                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `newerVersion`       | Si hay algo de una versión más nueva (los tres que siguen o la lista de libros).                                         |
+| `newerEvents`        | Los eventos de tipos que esta versión no conoce (en libros que sí conoce).                                               |
+| `unknownBooks`       | Los libros de tipos que esta versión no conoce.                                                                          |
+| `storedMessages`     | Los mensajes del buzón o del canal guardados sin entender.                                                               |
+| `olderPeers`         | Las personas con las que se comparte algún libro y cuya versión es más antigua.                                          |
+| `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.                                                       |
+| `foreignFull`        | Si los mensajes guardados **pasan del límite** y **no** se puede borrar nada (porque no se sabe que la app esté al día). |
+| `upToDate`           | La confirmación de que la app está **al día** (`{ version, proto, at }`), o `null` si no la hay o no vale.               |
+| `foreignSaveErrors`  | Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal directo).                  |
 
 `olderPeers` son filas `{ personId, name, deviceName }` y `booksNeedingUpdate` son filas
 `{ book, name, since }` (el `since` es la fecha del `book_requires`, en milisegundos). Los
@@ -286,13 +289,82 @@ este dispositivo y quién tiene una versión más antigua.
 su resumen (`core/src/local/devices.ts`), y si el último resumen de una persona es de un nivel menor
 que el de esta, esa persona usa una versión más antigua.
 
+**La regla 5b**: un dato que la app **no entiende** solo se descarta si se ha comprobado que la app
+está **al día** y, aun así, no lo entiende. Mientras no se sepa, puede ser de una versión más nueva:
+borrarlo lo perdería para siempre. Por eso:
+
+- **Los límites no borran**: sin un «al día» válido, `recortaForeign` **no borra nada**; el buzón
+  deja los mensajes nuevos **en la popdata** (sin confirmarlos) y la app avisa (`compat.lleno`).
+- **Los eventos de un libro no se descartan nunca**, aunque no se entiendan: son la historia firmada
+  de otra persona. Tampoco los libros de un tipo que esta versión no conoce.
+- **Si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde (el buzón no lo
+  confirma y el canal directo lo guarda en su cola de reintentos).
+
 **Para qué lo usa la app**:
 
 - el aviso de «hay una versión más nueva» (con `newerVersion`), en las pantallas de casa y de
   cuenta;
 - el aviso fijo de la casa que necesita una versión más nueva (con `booksNeedingUpdate`);
 - el «espacio nuevo» de la lista de casas (los libros de un tipo que esta versión no conoce: lo que
-  cuenta `unknownBooks`).
+  cuenta `unknownBooks`);
+- el aviso de que el almacén está lleno (con `foreignFull`), en las pantallas de casa y de cuenta.
+
+### El «al día»
+
+El «al día» es la **confirmación** de que la app ha comprobado su `version.json` y de que la versión
+publicada no es mayor que la suya: solo con esa comprobación se puede descartar lo que no se
+entiende. La guarda el dispositivo (`core/src/local/store.ts`) y la confirma o la borra el cliente
+(`core/src/local/client.ts`).
+
+| Función                                       | Qué hace                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `saveUpToDate(datos)`                         | Guarda la confirmación de que la app está al día (la versión publicada y el `proto`; el `CORE_PROTOCOL` de ahora y la hora los pone el cliente). |
+| `loadUpToDate()`                              | La confirmación, o `null`.                                                                                                                       |
+| `clearUpToDate()` (del `Store`)               | Borra la confirmación (ya no está: hay una versión mayor).                                                                                       |
+| `confirmUpToDate({ version, proto })`         | Confirma que la app está al día (y descarta lo que no se entiende).                                                                              |
+| `clearUpToDate()` (de `client.compat`)        | Borra la confirmación desde el cliente.                                                                                                          |
+| `descartaLoQueNoEsDelFuturo(store, entiende)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender.                                                                    |
+
+Las reglas del «al día» (las mira `alDiaValido`, en `core/src/local/foreign.ts`):
+
+1. **Solo vale si el `CORE_PROTOCOL` guardado es el de ahora**: si la app se ha actualizado desde
+   que se confirmó, no vale (hay que volver a comprobarlo).
+2. **Caduca a los 7 días** (604 800 000 ms): pasado ese tiempo sin volver a comprobarlo, ya no se
+   sabe si la app está al día.
+3. **Sin conexión**, con un error o con un `version.json` que no se entiende, **no se confirma
+   nada** (y no se borra lo que ya estaba confirmado).
+4. Si el `version.json` dice que hay una **versión mayor**, se borra la confirmación (ya no está al
+   día).
+
+Quien lo comprueba es la **app**: al abrir la sesión lee su `version.json` (`app/src/sesion.tsx`) y
+llama a `client.compat.confirmUpToDate` (o a `client.compat.clearUpToDate`, si la versión publicada
+es mayor).
+
+### Los mensajes que no se entienden
+
+`core/src/local/foreign.ts`
+
+Los mensajes que este dispositivo **no entiende** (los de una versión más nueva) se guardan tal cual
+en el almacén, para que al actualizar la app se vuelvan a leer. Los límites de lo guardado (los
+**1.000** mensajes y los **20 MiB**) viven aquí, y **no borran nada por su cuenta**: lo que no se
+entiende puede ser de una versión más nueva, y borrarlo lo perdería para siempre.
+
+| Función                                             | Qué hace                                                                                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `recortaForeign(store, now?)`                       | Quita los mensajes más antiguos hasta que caben en el límite, **pero solo si hay un «al día» válido**: sin él, no borra nada. |
+| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha descartado.                   |
+| `alDiaValido(confirmacion, now?)`                   | Si la confirmación de «al día» vale (el `CORE_PROTOCOL` de ahora y que no hayan pasado los 7 días).                           |
+| `foreignPasaDelLimite(mensajes)`                    | Si los mensajes guardados pasan del límite (más de 1.000 mensajes o más de 20 MiB).                                           |
+
+Quién los guarda:
+
+- el **buzón** (`core/src/local/mailbox.ts`): si lo guardado **no cabe** y no hay un «al día»
+  válido, el mensaje **no se guarda ni se confirma**: se queda en la popdata para la próxima
+  recogida. Si el **almacén falla**, tampoco se confirma (se vuelve a intentarlo en la siguiente
+  recogida).
+- el **canal directo** (`core/src/local/sync.ts`): si guardar falla, el mensaje se queda en la
+  **cola de reintentos** (se reintenta al siguiente mensaje o al cerrar el motor) y
+  `compat.status().foreignSaveErrors` dice cuántos hay.
 
 ### Los libros de ejemplo congelados
 

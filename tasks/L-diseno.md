@@ -270,6 +270,12 @@ Las de los **datos** (las 1 a 8), resumidas:
 4. Un **libro de un tipo que no se conoce** se guarda sin plegar: al actualizar, aparece.
 5. Un **mensaje del buzón que no se entiende** se guarda tal cual y se confirma: al actualizar, se
    vuelve a leer.
+5b. **Solo se descarta algo que no se entiende cuando se ha comprobado que la app está al día y, aun
+   así, no lo entiende.** Mientras no se sepa, no se borra nada: sin conexión no se sabe, y los
+   límites (1.000 mensajes, 20 MiB) no borran lo antiguo si no se sabe que la app está al día. Pasado
+   el límite, el buzón deja los mensajes nuevos en la popdata, sin confirmarlos, y la app pide
+   actualizar. Los eventos de un libro no se descartan nunca. Si guardar falla, el mensaje no se da
+   por recibido: se reintenta, no se pierde.
 6. Las **reglas de un tipo de evento no cambian** una vez publicado. La **única excepción** es
    arreglar un error en las cuentas: esa versión sube `CORE_PROTOCOL` marcada **de cuentas** y es una
    **actualización necesaria**.
@@ -283,3 +289,9 @@ Dónde está puesto en el código:
   `core/src/local/registry.ts`.
 - El `book_requires` (el suceso que pide una versión más nueva): en ese mismo módulo, y lo firma el
   **núcleo** (`core/src/local/client.ts`), nunca la persona.
+- El «al día» (`saveUpToDate` / `loadUpToDate` / `clearUpToDate`) y el contador de descartados: en
+  `core/src/local/store.ts`.
+- El descarte de lo que se sabe que no es del futuro (`descartaLoQueNoEsDelFuturo`) y el recorte que
+  no borra (`recortaForeign`): en `core/src/local/foreign.ts`.
+- La confirmación desde el cliente (`confirmUpToDate` / `clearUpToDate`) y el estado
+  (`compat.status()`): en `core/src/local/client.ts`.

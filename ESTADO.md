@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 17:12_
+_Actualizado: 16/12/26, 17:39_
 
-**Tareas:** 254 de 266 hechas (95 %).
-**Ahora:** C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno (en_curso, paso ejecutar).
+**Tareas:** 255 de 268 hechas (95 %).
+**Ahora:** C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,28 +22,29 @@ _Actualizado: 16/12/26, 17:12_
 
 ### Cola
 
-- C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md _(depende de C2.1 C2.2 C2.3 C2.4 C2.5)_
+- C3 — Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges) _(depende de C2)_
+- C4 — App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno _(depende de C3)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
 - UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
 - UI3.11 — Las devoluciones de una deuda: la que se apunta, la que es demasiado grande y la que espera que se confirme _(depende de UI3.10)_
 - UI3.12 — El README de la app al día: los saldos, la cuota y la cuenta personal _(depende de UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11)_
-- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3 C2)_
+- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3 C4)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
 
 ### Últimos commits
 
+- `a6152b7` C3 y C4: lo que no se entiende se guarda sin límite y la app avisa «Tienes N cambios por ver» (decisión del 16/12); UI4 espera a C4
+- `eab4c0b` feat(C2.5): App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno
 - `c2e9568` feat(C2.4): Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito)
 - `2335cd5` feat(C2.3): Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta)
 - `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 - `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
 - `faee984` UI4 espera a C2
-- `a689c04` C2: solo se descarta lo que no se entiende cuando se ha comprobado que la app está al día (regla 5b en E-diseno; la épica y fases)
-- `c650383` feat(UI3.7): La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
 
 <!-- estado:fin -->
 
@@ -57,6 +58,10 @@ _Actualizado: 16/12/26, 17:12_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.6 (16/12/26): la documentación de C2: `core/README.md` explica la regla 5b (los límites que no borran, los eventos que no se descartan y el reintento al fallar el guardado), el «al día» (el `CORE_PROTOCOL`, los 7 días, el sin conexión y la versión mayor) y los tres campos nuevos de `compat.status()` (`foreignFull`, `upToDate` y `foreignSaveErrors`); en `tasks/L-diseno.md` la 5b va después de la 5, sin renumerar las demás, y «Dónde está puesto en el código» gana las tres líneas de `store.ts`, `foreign.ts` y `client.ts`
+  · `make check` y `make test` en verde (420 tests) y el criterio entero en verde
+  · dudas: `clearUpToDate` sale dos veces (la del `Store` y la de `client.compat`): en la tabla del README van en filas distintas, cada una con su sitio; y lo escrito es el estado de C2 (con los límites de 1.000 mensajes y 20 MiB): **C3** los quita y cambia el README (y `foreignFull` pasa a `pendingChanges`)
 
 - C2.5 (16/12/26): la app confirma el «al día» al abrir la sesión (`confirmarElAlDia`, dentro de `abrirCliente`: `confirmUpToDate` si la versión publicada no es mayor que la de la app, `clearUpToDate` si lo es y **nada** sin red o con un `version.json` que no se entiende) y el aviso de «hay una versión más nueva» sale con el texto de `compat.lleno` cuando el almacén está lleno (en la casa y en tu cuenta); la clave nueva en es, ca y en, y el e2e nuevo en `app/e2e/versiones.spec.ts`
   · corrección del revisor aplicada: el texto catalán de `compat.lleno` dice ahora «…per no perdre-les.» (era «perder-les»); `make check`, `make app-check`, `make app-textos` y el criterio en verde, y `make app-e2e E2E=versiones` con 30 pruebas en verde (el e2e nuevo en es, ca y en, claro y oscuro)
