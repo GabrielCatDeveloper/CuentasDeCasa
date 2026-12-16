@@ -51,6 +51,7 @@ la cola.
 | **C5 (ante la duda, no se borra)**: un fallo al saber si hay actualización no pierde datos; descartar es apartar 90 días | en cola |
 | **C6 (la hora puede estar mal)**: una hora mal puesta (BIOS, cambios a mano) no descuadra las cuentas ni se salta plazos; aviso de hora mal | en cola |
 | UI3 (saldos, cuota, cuenta personal) | en cola |
+| **C7 (el contacto que ya usa la app)**: vincular un contacto con una persona de tus casas; su nombre queda como apodo privado y sus deudas abiertas pasan como propuestas | en cola |
 | UI4 (otro dispositivo, invitaciones, sincronizar) | en cola |
 | UI5 (instalable y sin conexión) | en cola |
 | UI6 (sincronizar en la red local, por QR) | en cola |
