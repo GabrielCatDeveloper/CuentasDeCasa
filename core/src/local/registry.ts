@@ -169,6 +169,16 @@ export function bookType(name: string): BookType | null {
   return null;
 }
 
+/**
+ * Los libros de un tipo que esta versión **no conoce**.
+ *
+ * `books` son los nombres de los libros del dispositivo. Devuelve los nombres de los que son de un
+ * tipo desconocido (su `bookType` es `null`), **en el mismo orden** en que vinieron.
+ */
+export function unknownBooksOf(books: string[]): string[] {
+  return books.filter((nombre) => bookType(nombre) === null);
+}
+
 /** Si esta versión conoce un `kind` en un tipo de libro. */
 export function knowsKind(type: BookType, kind: string): boolean {
   return REGISTRY[type].some((conocido) => conocido.kind === kind);

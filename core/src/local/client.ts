@@ -91,11 +91,17 @@ import {
   chargeOut,
   type ChargeState,
   effectivePeriod,
+  emptyChargeState,
   foldCharges,
   type HouseCharge,
   looseChargeIdOf,
 } from "./charges.ts";
-import { contributionOut, type ContributionState, foldContributions } from "./contributions.ts";
+import {
+  contributionOut,
+  type ContributionState,
+  emptyContributionState,
+  foldContributions,
+} from "./contributions.ts";
 import { parsePeriod } from "./domain/period.ts";
 import {
   type Cambio,
@@ -110,6 +116,7 @@ import {
 import { versionsDe } from "./eventkey.ts";
 import { type Event } from "./events.ts";
 import {
+  emptyExpenseState,
   expenseOut,
   type ExpenseResponsible,
   type ExpenseState,
@@ -122,6 +129,7 @@ import { validateShares } from "./domain/shares.ts";
 import {
   applyDueDemotions,
   demotionDate,
+  emptyHouseState,
   foldHouse,
   type HouseMember,
   type HouseState,
@@ -147,18 +155,26 @@ import {
 } from "./join.ts";
 import { createMailbox, type Mailbox, type MailboxBook, type MailboxBooks } from "./mailbox.ts";
 import {
+  emptyNameCorrectionState,
   foldNameCorrections,
   nameCorrectionOut,
   type NameCorrectionState,
 } from "./name-corrections.ts";
 import {
+  emptyPaymentPlanState,
   foldPaymentPlans,
   type HousePaymentPlan,
   paymentPlanOut,
   type PaymentPlanState,
   paymentPlanVigente,
 } from "./payment-plans.ts";
-import { foldPayments, type HousePayment, paymentOut, type PaymentState } from "./payments.ts";
+import {
+  emptyPaymentState,
+  foldPayments,
+  type HousePayment,
+  paymentOut,
+  type PaymentState,
+} from "./payments.ts";
 import {
   accountOf,
   contactOut,
@@ -174,7 +190,7 @@ import {
   remainingOf,
 } from "./personal.ts";
 import { type PopdataClient } from "./popdata.ts";
-import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
+import { emptyPurchaseState, foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { houseQuota } from "./quota.ts";
 import {
   accountsProto,
@@ -191,9 +207,10 @@ import {
   newerEventsOf,
   PROTOCOL_HISTORY,
   REGISTRY,
+  unknownBooksOf,
 } from "./registry.ts";
-import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
-import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
+import { emptyRefundState, foldRefunds, refundOut, type RefundState } from "./refunds.ts";
+import { emptyReserveState, foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
 
 /**
@@ -767,7 +784,49 @@ export function createLocalClient(options: {
     const popdata = options.popdata;
     if (popdata === undefined) return null;
     if (buzonPromesa === null) buzonPromesa = creaElBuzon(popdata, persona);
-    return await buzonPromesa;
+    const buzon = await buzonPromesa;
+    // Los libros de un tipo que esta versión no conoce también se mandan: el
+    // buzón solo manda los libros que lleva, así que hay que añadirlos.
+    await anadeLosLibrosDesconocidos();
+    return buzon;
+  }
+
+  /**
+   * Los libros de un tipo que esta versión **no conoce**.
+   *
+   * Se guardan, se sincronizan y van en la copia de seguridad, pero **no** se
+   * pliegan.
+   */
+  async function librosDesconocidos(): Promise<string[]> {
+    return unknownBooksOf(await store.listBooks());
+  }
+
+  /**
+   * Mete los libros de un tipo desconocido en el buzón (para que se manden).
+   *
+   * No se pliegan (esta versión no sabe qué son), pero se mandan: sus resúmenes
+   * y su reenvío son los que los mantienen vivos entre los dispositivos. No se
+   * sabe de quién son los miembros de un libro que no se conoce, así que **no
+   * se inventa**: se mandan solo a los dispositivos de quien los tiene (la lista
+   * de miembros va vacía).
+   */
+  async function anadeLosLibrosDesconocidos(): Promise<void> {
+    for (const nombre of await librosDesconocidos()) {
+      // Los libros que ya lleva el buzón no se tocan (tienen sus miembros).
+      if (Object.hasOwn(libros, nombre)) continue;
+      const claves = await store.loadBookKeys(nombre);
+      // Sin clave no se puede cifrar: el buzón no lo mandaría.
+      if (claves.length === 0) continue;
+      const eventos = await store.loadEvents(nombre);
+      libros[nombre] = {
+        name: nombre,
+        // La época de la clave más nueva del dispositivo (la que se usa ahora).
+        epoch: claves[0].epoch,
+        events: eventos,
+        versions: versionsDe(eventos),
+        members: [],
+      };
+    }
   }
 
   /** Crea el buzón del dispositivo (una sola vez). */
@@ -3539,6 +3598,10 @@ async function estadoDe(
   ahora: number,
   store: Store,
 ): Promise<Omit<Casa, "houseId" | "libro" | "persona">> {
+  // Un libro de un tipo que esta versión **no conoce** no se pliega: no hay
+  // reductores que lo entiendan (y plegarlo dejaría sus sucesos con el `code`
+  // de «no conozco este suceso»).
+  if (bookType(libro.name) === null) return estadoDeLibroDesconocido();
   // El libro con el que se plega: si el libro necesita una versión más nueva,
   // se pliega **solo** con los sucesos de hasta el `book_requires` (los de
   // después no cuentan: el libro se ve como estaba, que es correcto aunque
@@ -3570,6 +3633,46 @@ async function estadoDe(
     needsUpdate: updating,
     needsUpdateSince: updating ? bookRequiresAt(conocidos) : null,
     needsUpdateReason: updating && pide !== null ? pide.reason : null,
+  };
+}
+
+/**
+ * El estado de un libro de un tipo que esta versión **no conoce**.
+ *
+ * No se pliega (no hay reductores que lo entiendan), así que no hay estado que
+ * sacar: el que sale es el de un libro **vacío** (nada cuenta, nada se
+ * rechaza y no hay nada nuevo).
+ */
+function estadoDeLibroDesconocido(): Omit<Casa, "houseId" | "libro" | "persona"> {
+  const estado = emptyHouseState();
+  const gastos = emptyExpenseState();
+  const cargos = emptyChargeState();
+  const aportaciones = emptyContributionState();
+  const pagos = emptyPaymentState();
+  const compras = emptyPurchaseState();
+  const devoluciones = emptyRefundState();
+  const reservas = emptyReserveState();
+  const planes = emptyPaymentPlanState();
+  const correcciones = emptyNameCorrectionState();
+  const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
+  return {
+    estado,
+    gastos,
+    cargos,
+    aportaciones,
+    pagos,
+    compras,
+    devoluciones,
+    reservas,
+    planes,
+    correcciones,
+    saldos,
+    ingresos: {},
+    rechazos: [],
+    eventosNuevos: [],
+    needsUpdate: false,
+    needsUpdateSince: null,
+    needsUpdateReason: null,
   };
 }
 

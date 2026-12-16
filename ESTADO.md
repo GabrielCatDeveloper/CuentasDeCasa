@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 4:02_
+_Actualizado: 16/12/26, 4:36_
 
-**Tareas:** 233 de 247 hechas (94 %).
-**Ahora:** C1.3 — Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico) (en_curso, paso ejecutar).
+**Tareas:** 234 de 247 hechas (95 %).
+**Ahora:** C1.4 — Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 4:02_
 
 ### Cola
 
-- C1.4 — Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version) _(depende de C1.1 C1.2 C1.3)_
 - C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar _(depende de C1.5)_
 - C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() _(depende de C1.2 C1.4 C1.5 C1.6)_
@@ -38,6 +37,7 @@ _Actualizado: 16/12/26, 4:02_
 
 ### Últimos commits
 
+- `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
 - `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
 - `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
 - `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
@@ -45,7 +45,6 @@ _Actualizado: 16/12/26, 4:02_
 - `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
 - `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
 - `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
-- `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 16/12/26, 4:02_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.4 (16/12/26): los libros de un tipo desconocido: `unknownBooksOf` en `core/src/local/registry.ts`, el cliente los mete en el buzón (con `members` vacío: solo a los dispositivos de quien los tiene) y `estadoDe` no los pliega; y la copia con una `v` mayor lanza `backup_newer_version` (409) sin aplicarse a medias
+  · `make check` y `make test` en verde (401 tests)
+  · dudas: el guard de `estadoDe` es defensivo (hoy solo se llama con libros de casa, así que no se puede llegar a él desde fuera); y `librosDesconocidos()` es interna, para el `compat.status()` de C1.7
 
 - C1.3 (16/12/26): el suceso `book_requires`: en `core/src/local/registry.ts` (`bookRequiresOf`, `bookRequiresAt`, `needsUpdate` y el registro de prueba) y en `core/src/local/client.ts` (el corte del plegado, `Casa.needsUpdate` y el `update_required` al escribir, y la emisión automática, que va **antes** del suceso); el `book_requires` no lo plega ningún reductor
   · `make check` y `make test` en verde (398 tests)

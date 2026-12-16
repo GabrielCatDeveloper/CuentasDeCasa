@@ -16,12 +16,22 @@
 // export function exportBackup(
 // export function importBackup(
 import { sha256 } from "@noble/hashes/sha2.js";
+import { ApiError } from "../errors.ts";
 import { canonicalJson, deriveKey, open, seal } from "./crypto.ts";
 import { type Event } from "./events.ts";
 import { type Store, type StoredDevice, type StoredIdentity } from "./store.ts";
 
 /** La cabecera legible del archivo de copia. */
 export const BACKUP_HEADER = "CuentasDeCasa · copia de seguridad";
+
+/**
+ * El formato de la copia que conoce esta versión.
+ *
+ * Sube cada vez que la copia lleva algo que esta versión **no entiende** (un
+ * libro de un tipo nuevo, un mensaje guardado…). Una copia con un `v` mayor
+ * **no se abre**: es de una versión más nueva de la app.
+ */
+export const BACKUP_VERSION = 1;
 
 /** El AAD con el que se cifra el bloque de la copia. */
 const BACKUP_AAD = "cdc-backup-v1";
@@ -57,6 +67,8 @@ interface BackupHeader {
 
 /** Lo que lleva el bloque de la copia. */
 interface BackupContents {
+  /** La `v` del formato de la copia (la que se entiende). */
+  version: number;
   /** La identidad del dispositivo que hizo la copia. */
   identity: StoredIdentity;
   /** Las entradas de los libros (una por libro y por época). */
@@ -105,7 +117,7 @@ export async function exportBackup(
   }
   const createdAt = deps.now ? deps.now() : Date.now();
   const bloque = canonicalJson({
-    v: 1,
+    v: BACKUP_VERSION,
     identity: identidad,
     books: libros,
     devices: dispositivos,
@@ -139,6 +151,20 @@ export async function importBackup(
   // Primero se abre y se entiende **todo**: si algo falla, el almacén queda
   // como estaba (la copia no se aplica a medias).
   const contenido = abreLaCopia(cabecera, password);
+  // Una copia de una versión **más nueva**: esta versión no sabe qué hay
+  // dentro, así que **no se abre** (y el almacén sigue como estaba).
+  if (contenido.version > BACKUP_VERSION) {
+    throw new ApiError(
+      409,
+      "backup_newer_version",
+      "Esta copia es de una versión más nueva de la app. Actualiza la app para abrirla.",
+    );
+  }
+  // Una copia de una versión **más vieja** tampoco se entiende (esta versión es
+  // la primera, así que no puede pasar: pero por si acaso).
+  if (contenido.version < BACKUP_VERSION) {
+    throw new Error("la contrasena no abre esta copia");
+  }
   const store = deps.store;
   await store.saveIdentity(contenido.identity);
   for (const libro of contenido.books) {
@@ -232,6 +258,10 @@ function salDeLaCopia(createdAt: number): Uint8Array {
 /** Lo que lleva el bloque de la copia, o `null` si no se entiende. */
 function contenidoDe(datos: unknown): BackupContents | null {
   if (typeof datos !== "object" || datos === null) return null;
+  // La `v` del formato: sin ella (o si no es un entero) la copia no se
+  // entiende (es de antes de que existiera, o está tocada).
+  const version = versionDe(valorDe(datos, "v"));
+  if (version === null) return null;
   const identity = identidadDe(valorDe(datos, "identity"));
   if (identity === null) return null;
   const books = librosDe(valorDe(datos, "books"));
@@ -240,7 +270,17 @@ function contenidoDe(datos: unknown): BackupContents | null {
   if (devices === null) return null;
   const dismissed = listaDeTextos(valorDe(datos, "dismissed"));
   if (dismissed === null) return null;
-  return { identity, books, devices, dismissed };
+  return { version, identity, books, devices, dismissed };
+}
+
+/**
+ * La `v` del formato de la copia: un entero de uno para arriba (o `null` si no
+ * lo es, o si es una copia de antes de que existiera).
+ */
+function versionDe(valor: unknown): number | null {
+  if (typeof valor !== "number" || !Number.isInteger(valor)) return null;
+  if (valor < 1) return null;
+  return valor;
 }
 
 /** La identidad del bloque, o `null` si no se entiende. */
