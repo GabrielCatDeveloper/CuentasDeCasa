@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 11:31_
+_Actualizado: 16/12/26, 12:07_
 
-**Tareas:** 246 de 259 hechas (95 %).
-**Ahora:** UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa (en_curso, paso ejecutar).
+**Tareas:** 247 de 259 hechas (95 %).
+**Ahora:** UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 16/12/26, 11:31_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos _(depende de UI3.1)_
 - UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» _(depende de UI3.1)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
@@ -37,6 +36,7 @@ _Actualizado: 16/12/26, 11:31_
 
 ### Últimos commits
 
+- `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
 - `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
 - `a65c7fc` feat(UI3.3): Poner dinero en el bote y confirmar (o rechazar) una aportación
 - `1f6254c` feat(UI3.2): La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra
@@ -44,7 +44,6 @@ _Actualizado: 16/12/26, 11:31_
 - `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
 - `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
 - `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
-- `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 16/12/26, 11:31_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.6 (16/12/26): las dos pantallas del recorrido 13 que faltaban en `app/src/pantallas/roles.tsx` («Mi rol»: el distintivo de su rol, la baja de admin pendiente con su aviso y su «Seguir siendo admin», y el diálogo de confirmación de salir; «Salir de la casa»: la misma acción como pantalla), los tres diálogos de «no puedes…» pintados a mano con un solo botón («Entendido»), sus dos rutas en `App.tsx`, la fila de quien mira de «Miembros» (que ahora lleva a «Mi rol»), las catorce claves nuevas en `es.ts` y el recorrido «salir de la casa» en `app/e2e/saldos.spec.ts`
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas («mi-rol» desde la fila de quien mira y «salir» por su ruta)
+  · dudas: el brief no lista el control de rol en «Mi rol», pero el diálogo «No puedes dejar de ser admin» solo se abre si quien mira cambia su propio rol (el núcleo solo da `last_admin` al único admin que se degrada a sí mismo), así que lo he puesto como el de la ficha de un miembro; y con la fila de quien mira yendo a «Mi rol», su ficha ya no se llega desde «Miembros»: los recorridos que la necesitan («alcance» y el del plan de pagos de «mes») la llegan por su ruta, con el id que sale de su fila en «Saldos» (por eso he tocado también `app/e2e/ayudas.ts` y `app/e2e/mes.spec.ts`)
 
 - UI3.5 (16/12/26): las dos pantallas del recorrido 11 que faltaban: «Saldo de una persona» en `app/src/pantallas/saldos.tsx` (la tarjeta del saldo con el signo delante y sin etiqueta, «Ha puesto» con la fecha de cada aportación y «Su parte de lo pagado» con el mes de cada parte, todo en el orden del núcleo) y «Devolver lo que sobra» en `app/src/pantallas/devolver.tsx` (el importe con lo que tiene a favor, el texto de ayuda, la nota «Sale del bote.» y el botón «Devolver»), sus dos rutas en `App.tsx`, las ocho claves nuevas en `es.ts` y el recorrido «el saldo de una persona» en `app/e2e/saldos.spec.ts`
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (156 pruebas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas («saldo» desde la fila de una persona de «Saldos» y «devolver» por su ruta)

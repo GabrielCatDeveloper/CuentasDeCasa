@@ -71,13 +71,26 @@ export function Miembros({ id }: { id: string }) {
               // En local, la casa aún no guarda el nombre de quien la crea: el mío lo sé yo.
               miembro={m.userId === yo && !m.name ? { ...m, name: cuenta.name } : m}
               soyYo={m.userId === yo}
-              a={esAdmin ? `${ruta(id)}/miembro/${encodeURIComponent(m.userId)}` : undefined}
+              a={enlaceDe(m, esAdmin, m.userId === yo, id)}
             />
           </li>
         ))}
       </ul>
     </Ventana>
   );
+}
+
+/**
+ * La fila de un miembro: a dónde lleva.
+ *
+ * La de quien mira lleva a «Mi rol» (su rol y lo único que puede cancelar);
+ * las de los demás, a su ficha (solo si quien mira es admin: los demás no
+ * pueden cambiar a nadie).
+ */
+function enlaceDe(miembro: Member, esAdmin: boolean, soyYo: boolean, id: string): string | undefined {
+  if (soyYo) return `${ruta(id)}/mi-rol`;
+  if (!esAdmin) return undefined;
+  return `${ruta(id)}/miembro/${encodeURIComponent(miembro.userId)}`;
 }
 
 function FilaMiembro({ miembro, soyYo, a }: { miembro: Member; soyYo: boolean; a?: string }) {

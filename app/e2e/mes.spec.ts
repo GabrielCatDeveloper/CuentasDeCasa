@@ -3,7 +3,16 @@
 // mes y, sin casa, el estado vacío de «Mis casas». axe en cada pantalla y
 // ningún error en la consola.
 import { expect, type Page, test } from "@playwright/test";
-import { crearCasa, crearCuenta, revisar, sinErrores, textos, type Textos, vigilar } from "./ayudas.ts";
+import {
+  crearCasa,
+  crearCuenta,
+  idDeQuienMira,
+  revisar,
+  sinErrores,
+  textos,
+  type Textos,
+  vigilar,
+} from "./ayudas.ts";
 
 /** El periodo (YYYY-MM) del mes en curso, en el huso de la casa (Europe/Madrid). */
 function periodoEnCurso(): string {
@@ -383,8 +392,11 @@ test("el plan de pagos de una persona", async ({ page }, info) => {
   await crearCuenta(page, t);
   const id = await crearCasa(page, t);
 
-  // La ficha de Ana (la única de la casa), desde «Miembros».
-  await page.getByRole("link", { name: t["miembros.tu"].replace("{nombre}", "Ana") }).click();
+  // La ficha de Ana (la única de la casa): su fila en «Miembros» ya no lleva
+  // a la ficha (lleva a «Mi rol»), así que se llega por su ruta (con el id
+  // que sale de su fila en «Saldos»).
+  const userId = await idDeQuienMira(page, t, id);
+  await page.goto(`/#/casa/${id}/miembro/${userId}`);
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/miembro/[^/]+$`));
 
   // La fila del plan de pagos: sin plan todavía.

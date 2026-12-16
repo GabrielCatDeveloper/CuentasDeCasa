@@ -16,6 +16,7 @@ import {
   crearCuenta,
   desbloquear,
   esperarLayout,
+  idDeQuienMira,
   pantallaActual,
   sinErrores,
   textos,
@@ -42,6 +43,8 @@ const PANTALLAS: string[] = [
   "crear-casa",
   "casa",
   "miembros",
+  "mi-rol",
+  "salir",
   "editar-casa",
   "anadir",
   "porcentajes",
@@ -218,6 +221,29 @@ const RECORRIDO: Pantalla[] = [
     nombre: "Miembros",
     ir: async (ctx) => {
       await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
+    },
+  },
+  {
+    id: "mi-rol",
+    nombre: "Mi rol",
+    ir: async (ctx) => {
+      // La fila de quien mira (la que lleva «Tú») lleva a «Mi rol».
+      await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
+      await ctx.page
+        .getByRole("link", { name: ctx.t["miembros.tu"].replace("{nombre}", "Ana") })
+        .click();
+    },
+    dialogos: [{
+      nombre: "Salir de la casa",
+      abrir: (ctx) => ctx.page.getByRole("button", { name: ctx.t["salir.boton"] }),
+    }],
+  },
+  {
+    id: "salir",
+    nombre: "Salir de la casa",
+    ir: async (ctx) => {
+      // No hay enlace a esta pantalla: se llega por su ruta.
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/salir`);
     },
   },
   {
@@ -421,13 +447,8 @@ const RECORRIDO: Pantalla[] = [
     nombre: "Devolver lo que sobra",
     ir: async (ctx) => {
       // No hay enlace a esta pantalla: se llega por su ruta. El id de la
-      // persona sale del enlace de su fila en «Miembros».
-      await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
-      const href = await ctx.page
-        .getByRole("link", { name: ctx.t["miembros.tu"].replace("{nombre}", "Ana") })
-        .getAttribute("href");
-      expect(href, "el enlace del miembro de la casa").not.toBeNull();
-      const userId = href!.split("/miembro/")[1];
+      // persona sale del enlace de su fila en «Saldos».
+      const userId = await idDeQuienMira(ctx.page, ctx.t, ctx.casaId);
       await ctx.page.goto(`/#/casa/${ctx.casaId}/devolver/${userId}`);
     },
   },
@@ -507,17 +528,19 @@ const RECORRIDO: Pantalla[] = [
     id: "plan-pagos",
     nombre: "Plan de pagos",
     ir: async (ctx) => {
-      await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
-      await ctx.page.getByRole("link", { name: ctx.t["miembros.tu"].replace("{nombre}", "Ana") }).click();
-      await ctx.page.getByRole("link", { name: new RegExp(ctx.t["plan.titulo"]) }).click();
+      // La fila de quien mira ya no lleva a su ficha (lleva a «Mi rol»): el
+      // id de la persona sale del enlace de su fila en «Saldos».
+      const userId = await idDeQuienMira(ctx.page, ctx.t, ctx.casaId);
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/miembro/${userId}/plan`);
     },
   },
   {
     id: "miembro",
     nombre: "Miembro",
     ir: async (ctx) => {
-      await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
-      await ctx.page.getByRole("link", { name: ctx.t["miembros.tu"].replace("{nombre}", "Ana") }).click();
+      // Igual que el plan de pagos: la ficha se llega por su ruta.
+      const userId = await idDeQuienMira(ctx.page, ctx.t, ctx.casaId);
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/miembro/${userId}`);
     },
     dialogos: [{
       nombre: "Quitar de la casa",

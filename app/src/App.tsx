@@ -30,6 +30,7 @@ import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
+import { MiRol, SalirDeLaCasa } from "./pantallas/roles.tsx";
 import { SaldoDeUnaPersona, Saldos } from "./pantallas/saldos.tsx";
 import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
 import { ActualizacionNecesaria } from "./pantallas/versiones.tsx";
@@ -182,6 +183,9 @@ function pantallaDe(ruta: string): ReactNode {
     return <UsarEnUnaEmergencia id={p.id} reserveId={p.reserveId} />;
   }
   if ((p = encaja("/casa/:id/miembros", ruta))) return <Miembros id={p.id} />;
+  // El rol de quien mira («Mi rol») y salir de la casa.
+  if ((p = encaja("/casa/:id/mi-rol", ruta))) return <MiRol id={p.id} />;
+  if ((p = encaja("/casa/:id/salir", ruta))) return <SalirDeLaCasa id={p.id} />;
   if ((p = encaja("/casa/:id/porcentajes", ruta))) return <Porcentajes id={p.id} />;
   if ((p = encaja("/casa/:id/editar", ruta))) return <EditarCasa id={p.id} />;
   if ((p = encaja("/casa/:id/anadir", ruta))) return <AnadirAlguien id={p.id} />;

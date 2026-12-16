@@ -290,3 +290,17 @@ export async function crearCasa(page: Page, t: Textos, nombre = "Piso de la play
   await expect(page).toHaveURL(/#\/casa\/[^/]+\/miembros$/);
   return page.url().match(/#\/casa\/([^/]+)\/miembros$/)![1];
 }
+
+/**
+ * El id de la persona que mira (Ana): sale del enlace de su fila en «Saldos».
+ *
+ * Su fila en «Miembros» lleva a «Mi rol» (no a su ficha), así que el id sale
+ * de la fila de su saldo.
+ */
+export async function idDeQuienMira(page: Page, t: Textos, casaId: string): Promise<string> {
+  await page.goto(`/#/casa/${casaId}/saldos`);
+  const href = await page.getByRole("listitem").filter({ hasText: t["saldos.tu"] })
+    .getByRole("link").getAttribute("href");
+  expect(href, "el enlace del saldo de la persona").not.toBeNull();
+  return href!.split("/saldo/")[1];
+}

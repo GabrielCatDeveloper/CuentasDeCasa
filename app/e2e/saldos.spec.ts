@@ -351,3 +351,45 @@ test("los saldos de la casa", async ({ page }, info) => {
 
   sinErrores(errores);
 });
+
+/**
+ * «Mi rol» y salir de la casa: la fila de quien mira lleva a «Mi rol», y al
+ * salir, el núcleo dice que no se puede (Ana es la única admin de la casa).
+ */
+test("salir de la casa", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // «Miembros»: la fila de Ana (la de quien mira) lleva a «Mi rol».
+  await page.getByRole("link", { name: t["miembros.tu"].replace("{nombre}", "Ana") }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/mi-rol$`));
+  // Su rol (el distintivo) y el botón de salir de la casa.
+  await expect(page.locator(".distintivo").getByText(t["rol.admin"], { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: t["salir.boton"] })).toBeVisible();
+  await revisar(page, "Mi rol");
+
+  // Se pulsa «Salir de la casa»: se abre el diálogo de confirmación, con el
+  // aviso de las 24 h (Ana es admin).
+  await page.getByRole("button", { name: t["salir.boton"] }).click();
+  const dialogo = page.getByRole("dialog");
+  await expect(dialogo.getByText(t["salir.avisoAdmin"], { exact: true })).toBeVisible();
+  await expect(dialogo.getByRole("button", { name: t["salir.boton"] })).toBeVisible();
+  await revisar(page, "Salir de la casa");
+
+  // Se confirma: el núcleo responde que no (la casa necesita un admin) y sale
+  // el diálogo de un solo botón.
+  await dialogo.getByRole("button", { name: t["salir.boton"] }).click();
+  await expect(dialogo.getByRole("heading", { name: t["salir.noPuedes.titulo"] })).toBeVisible();
+  await expect(dialogo.getByText(t["salir.noPuedes.texto"], { exact: true })).toBeVisible();
+  await expect(dialogo.getByRole("button", { name: t["comun.entendido"] })).toBeVisible();
+  await revisar(page, "No puedes salir");
+
+  // Se pulsa «Entendido»: el diálogo se cierra.
+  await dialogo.getByRole("button", { name: t["comun.entendido"] }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  sinErrores(errores);
+});

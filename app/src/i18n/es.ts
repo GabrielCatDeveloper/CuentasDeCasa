@@ -14,6 +14,8 @@ export const es = {
   "comun.sinNombre": "Sin nombre",
   "comun.pronto": "Esta parte de la app llegará pronto.",
   "comun.error.prefijo": "Error:",
+  // El botón de los diálogos que solo tienen un botón: los de «no puedes…».
+  "comun.entendido": "Entendido",
 
   // La red de seguridad: lo que sale cuando algo falla al pintar.
   "error.pantalla": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
@@ -377,6 +379,26 @@ export const es = {
   "miembro.quitar.titulo": "¿Quitar de la casa?",
   "miembro.quitar.texto": "{nombre} dejará de ver la casa.",
   "miembro.quitar.textoAdmin": "Como es admin, saldrá dentro de 24 h. Hasta entonces se puede cancelar.",
+
+  // «Mi rol»: lo que ve quien mira de sí mismo (su rol y su baja de admin).
+  "miRol.titulo": "Mi rol",
+  "miRol.aviso": "Has decidido dejar de ser admin: dejarás de serlo en 24 h. Solo tú puedes cancelarlo.",
+  "miRol.seguirComoAdmin": "Seguir siendo admin",
+
+  // Salir de la casa: el diálogo de confirmación y la pantalla.
+  "salir.titulo": "¿Salir de la casa?",
+  "salir.pantalla": "Salir de la casa",
+  "salir.aviso": "Dejarás de ver la casa.",
+  "salir.avisoAdmin": "Como eres admin, saldrás dentro de 24 h. Hasta entonces puedes cancelarlo.",
+  "salir.boton": "Salir de la casa",
+  // Los dos «no puedes…» de salir de la casa.
+  "salir.noPuedes.titulo": "No puedes salir",
+  "salir.noPuedes.texto": "Eres el único admin de la casa. Nombra a otra persona admin antes de salir.",
+  "salir.conSaldo.titulo": "No puedes salir con saldo",
+  // El «no puedes…» de dejar de ser admin (el del texto del error del núcleo
+  // es `error.member_has_balance`).
+  "bajaAdmin.noPuedes.titulo": "No puedes dejar de ser admin",
+  "bajaAdmin.noPuedes.texto": "Eres el único admin de la casa. Nombra a otra persona admin antes.",
 
   "plan.titulo": "Plan de pagos",
   "plan.titulo.de": "Plan de pagos de {nombre}",

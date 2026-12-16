@@ -1,7 +1,7 @@
 ---
 id: UI3.6
 titulo: Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.1
