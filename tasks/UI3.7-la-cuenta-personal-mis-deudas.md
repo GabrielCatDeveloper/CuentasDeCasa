@@ -1,7 +1,7 @@
 ---
 id: UI3.7
 titulo: La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.1

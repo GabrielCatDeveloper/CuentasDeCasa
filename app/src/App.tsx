@@ -1,6 +1,7 @@
 // La app: según el estado del dispositivo (sin cuenta, bloqueado, abierto), el
 // acceso o las pantallas de dentro; y dentro, la pantalla de la ruta.
 import { type ReactNode, useState } from "react";
+import { useT } from "./i18n/index.tsx";
 import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
 import { AportacionPorConfirmar, PonerDinero } from "./pantallas/aportar.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
@@ -10,9 +11,10 @@ import {
   CorreccionPorAprobar,
 } from "./pantallas/corregir-nombre.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
+import { MisDeudas } from "./pantallas/cuenta-personal.tsx";
 import { LoQueMeSobre, TuCuota } from "./pantallas/cuota.tsx";
 import { DevolverLoQueSobra } from "./pantallas/devolver.tsx";
-import { Cargando } from "./pantallas/estados.tsx";
+import { Cargando, Pronto } from "./pantallas/estados.tsx";
 import { EditarGasto, Gasto, GastoPagado } from "./pantallas/gasto.tsx";
 import { Gastos } from "./pantallas/gastos.tsx";
 import { EsteMes } from "./pantallas/mes.tsx";
@@ -36,6 +38,7 @@ import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
 import { ActualizacionNecesaria } from "./pantallas/versiones.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
 import { useSesion } from "./sesion.tsx";
+import { BarraConVolver, Ventana } from "./ui/componentes.tsx";
 import { LimiteDeError } from "./ui/limite-error.tsx";
 
 export function App() {
@@ -76,6 +79,20 @@ function Dentro() {
   return <LimiteDeError>{pantallaDe(ruta)}</LimiteDeError>;
 }
 
+/**
+ * La pantalla de una ruta de la cuenta personal que todavía no está (la de
+ * «Apuntar una deuda» y la de «Contactos»): se avisa de que aún no está y se
+ * puede volver a «Mis deudas».
+ */
+function AunNo({ clave }: { clave: "deudas.apuntar" | "deudas.contactos" }) {
+  const { t } = useT();
+  return (
+    <Ventana barra={<BarraConVolver titulo={t(clave)} atras="/cuenta/deudas" />}>
+      <Pronto />
+    </Ventana>
+  );
+}
+
 /** La pantalla de la ruta. */
 function pantallaDe(ruta: string): ReactNode {
   if (ruta === "/") {
@@ -86,6 +103,12 @@ function pantallaDe(ruta: string): ReactNode {
   if (ruta === "/casas") return <MisCasas />;
   if (ruta === "/crear-casa") return <CrearCasa />;
   if (ruta === "/cuenta") return <TuCuenta />;
+  // La cuenta personal: «Mis deudas» (o «Sin deudas», si no hay ninguna).
+  if (ruta === "/cuenta/deudas") return <MisDeudas />;
+  // Las dos rutas de la cuenta personal que todavía no tienen pantalla (las
+  // crean las subtareas que vienen): se avisa de que aún no está.
+  if (ruta === "/cuenta/deudas/nueva") return <AunNo clave="deudas.apuntar" />;
+  if (ruta === "/cuenta/contactos") return <AunNo clave="deudas.contactos" />;
   if (ruta === "/gastos") return <Gastos />;
   // La pestaña «Pagos» es el mes de la casa actual.
   if (ruta === "/pagos") return <EsteMes />;

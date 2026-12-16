@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 12:07_
+_Actualizado: 16/12/26, 13:01_
 
-**Tareas:** 247 de 259 hechas (95 %).
-**Ahora:** UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos (en_curso, paso ejecutar).
+**Tareas:** 248 de 259 hechas (96 %).
+**Ahora:** UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 16/12/26, 12:07_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» _(depende de UI3.1)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
 - UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
@@ -36,6 +35,7 @@ _Actualizado: 16/12/26, 12:07_
 
 ### Últimos commits
 
+- `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
 - `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
 - `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
 - `a65c7fc` feat(UI3.3): Poner dinero en el bote y confirmar (o rechazar) una aportación
@@ -43,7 +43,6 @@ _Actualizado: 16/12/26, 12:07_
 - `2732a65` feat(UI3.1): Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
 - `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
 - `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
-- `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 16/12/26, 12:07_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.7 (16/12/26): las dos pantallas de la cuenta personal en `app/src/pantallas/cuenta-personal.tsx` («Mis deudas»: las dos tarjetas de los totales, el texto «Solo lo ves tú.», las secciones «Por aceptar» (con su tarjeta, la fila de la persona y los botones «Aceptar» y «Rechazar») y «Abiertas» (las filas con el importe y el detalle «nota · De 45,00 €») y los dos botones de abajo; «Sin deudas»: el estado vacío centrado con el icono del check), su ruta en `App.tsx` (más las de «Apuntar una deuda» y «Contactos», que aún no tienen pantalla), la fila «Mis deudas» de «Tu cuenta», las diecisiete claves nuevas en `es.ts` y el recorrido «mis deudas» en `app/e2e/cuenta-personal.spec.ts`
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (168 pruebas, con axe sin fallos; las seis pasadas de «mis deudas» y las de «alcance»); en `alcance.spec.ts` las dos pantallas nuevas («mis-deudas» y «sin-deudas»)
+  · dudas: la app todavía no puede apuntar deudas (es de UI3.9), así que el recorrido de alcance las escribe en el libro propio del dispositivo (`me:<personId>`) y las firma con la clave del propio dispositivo (la que está en su almacén), para poder ver «Mis deudas» con algo que enseñar y «Sin deudas» sin nada; y las rutas de «Apuntar una deuda» y «Contactos» avisan de que aún no están (con el `Pronto` que ya tiene la app)
 
 - UI3.6 (16/12/26): las dos pantallas del recorrido 13 que faltaban en `app/src/pantallas/roles.tsx` («Mi rol»: el distintivo de su rol, la baja de admin pendiente con su aviso y su «Seguir siendo admin», y el diálogo de confirmación de salir; «Salir de la casa»: la misma acción como pantalla), los tres diálogos de «no puedes…» pintados a mano con un solo botón («Entendido»), sus dos rutas en `App.tsx`, la fila de quien mira de «Miembros» (que ahora lleva a «Mi rol»), las catorce claves nuevas en `es.ts` y el recorrido «salir de la casa» en `app/e2e/saldos.spec.ts`
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas («mi-rol» desde la fila de quien mira y «salir» por su ruta)

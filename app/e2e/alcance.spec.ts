@@ -5,6 +5,7 @@
 // las escalas a 1,5 y los 320 px de ancho) y además 640 × 360 en horizontal.
 // El modo (claro y oscuro) ya está en los seis proyectos de Playwright.
 import { readdirSync, readFileSync } from "node:fs";
+import { createPrivateKey, sign as firmarBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
@@ -49,6 +50,8 @@ const PANTALLAS: string[] = [
   "anadir",
   "porcentajes",
   "cuenta",
+  "mis-deudas",
+  "sin-deudas",
   "gastos",
   "nuevo-gasto",
   "reparto",
@@ -91,6 +94,10 @@ const SIN_VOLVER = new Set([
   "mis-casas",
   "casa",
   "cuenta",
+  // La cuenta personal es una pantalla de primer nivel de la pestaña
+  // «Cuenta» (como «Tu cuenta»): su salida es la barra de pestañas.
+  "mis-deudas",
+  "sin-deudas",
   "gastos",
   "mes",
   // «Tu cuota» es una pantalla de la casa (con la barra de la casa): no tiene
@@ -283,6 +290,25 @@ const RECORRIDO: Pantalla[] = [
       nombre: "Borrar todo de este dispositivo",
       abrir: (ctx) => ctx.page.getByRole("button", { name: ctx.t["cuenta.borrar"] }),
     }],
+  },
+  {
+    id: "mis-deudas",
+    nombre: "Mis deudas",
+    ir: async (ctx) => {
+      // Sin deudas, la pantalla es el estado vacío: para llegar a «Mis deudas»
+      // con algo que enseñar se apunta una deuda (la app todavía no puede).
+      await apuntarDeuda(ctx.page, "Marta", 4500);
+      await ctx.page.goto("/#/cuenta/deudas");
+    },
+  },
+  {
+    id: "sin-deudas",
+    nombre: "Sin deudas",
+    ir: async (ctx) => {
+      // Se quita la deuda: sin ninguna, la pantalla es el estado vacío.
+      await quitarDeuda(ctx.page);
+      await ctx.page.goto("/#/cuenta/deudas");
+    },
   },
   {
     id: "gastos",
@@ -1116,4 +1142,211 @@ function periodoEnCurso(): string {
     year: "numeric",
     month: "2-digit",
   }).format(new Date());
+}
+
+/* ---------- La deuda del recorrido ---------- */
+
+/** Los ids del contacto y de la deuda que apunta el recorrido. */
+const CONTACTO = "contacto-del-recorrido";
+const DEUDA = "deuda-del-recorrido";
+
+/** Un suceso del libro del dispositivo (los mismos campos que los del núcleo). */
+interface Suceso {
+  v: 1;
+  id: string;
+  book: string;
+  author: string;
+  device: string;
+  seq: number;
+  lamport: number;
+  at: number;
+  kind: string;
+  data: Record<string, unknown>;
+  sig: string;
+}
+
+/** La identidad del dispositivo (lo que hay en su almacén). */
+interface Identidad {
+  personId: string;
+  deviceId: string;
+  /** La clave privada de firma, en base64url. */
+  signingKey: string;
+}
+
+/**
+ * Apunta una deuda con un contacto en el dispositivo, como si la hubiera
+ * apuntado la app.
+ *
+ * La app todavía no puede apuntar deudas (eso es de la subtarea de «Apuntar
+ * una deuda»), así que el recorrido escribe los sucesos en el libro propio del
+ * dispositivo (`me:<personId>`) y los firma con la clave del propio
+ * dispositivo (la que está en su almacén: el libro no acepta un suceso sin
+ * firma).
+ */
+async function apuntarDeuda(page: Page, nombre: string, importeCents: number): Promise<void> {
+  const { identidad, eventos } = await leerDispositivo(page);
+  const libro = `me:${identidad.personId}`;
+  const at = Date.now();
+  const nuevos: Suceso[] = [
+    suceso(
+      CONTACTO,
+      libro,
+      identidad,
+      siguienteSeq(eventos, identidad),
+      siguienteLamport(eventos),
+      at,
+      "contact_created",
+      { contactId: CONTACTO, name: nombre },
+    ),
+    suceso(
+      DEUDA,
+      libro,
+      identidad,
+      siguienteSeq(eventos, identidad) + 1,
+      siguienteLamport(eventos) + 1,
+      at + 1,
+      "debt_created",
+      {
+        debtId: DEUDA,
+        counterpartyId: CONTACTO,
+        direction: "owes_me",
+        amountCents: importeCents,
+      },
+    ),
+  ];
+  await escribirEventos(page, libro, [...eventos, ...nuevos]);
+}
+
+/**
+ * Quita la deuda del recorrido (y su contacto): el dispositivo vuelve a estar
+ * sin ninguna deuda.
+ */
+async function quitarDeuda(page: Page): Promise<void> {
+  const { identidad, eventos } = await leerDispositivo(page);
+  const libro = `me:${identidad.personId}`;
+  const ids = new Set([CONTACTO, DEUDA]);
+  await escribirEventos(page, libro, eventos.filter((evento) => !ids.has(evento.id)));
+}
+
+/** Lo que el dispositivo tiene guardado: su identidad y los sucesos de su libro. */
+async function leerDispositivo(page: Page): Promise<{ identidad: Identidad; eventos: Suceso[] }> {
+  return await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const leer = async (tabla: string, clave: IDBValidKey): Promise<unknown> =>
+      await new Promise((resolver, rechazar) => {
+        const peticion = db.transaction(tabla, "readonly").objectStore(tabla).get(clave);
+        peticion.onsuccess = () => resolver(peticion.result ?? null);
+        peticion.onerror = () => rechazar(peticion.error);
+      });
+    const identidad = (await leer("datos", "identidad")) as Identidad;
+    const eventos = (await leer("eventos", `me:${identidad.personId}`) ?? []) as Suceso[];
+    db.close();
+    return { identidad, eventos };
+  });
+}
+
+/** Escribe los sucesos de un libro en el almacén del dispositivo. */
+async function escribirEventos(page: Page, libro: string, eventos: Suceso[]): Promise<void> {
+  await page.evaluate(async ({ libro, eventos }) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    await new Promise<void>((resolver, rechazar) => {
+      const transaccion = db.transaction("eventos", "readwrite");
+      transaccion.objectStore("eventos").put(eventos, libro);
+      transaccion.oncomplete = () => resolver();
+      transaccion.onerror = () => rechazar(transaccion.error);
+    });
+    db.close();
+  }, { libro, eventos });
+}
+
+/** Un suceso del libro del dispositivo, firmado con la clave de su dueño. */
+function suceso(
+  id: string,
+  libro: string,
+  identidad: Identidad,
+  seq: number,
+  lamport: number,
+  at: number,
+  kind: string,
+  data: Record<string, unknown>,
+): Suceso {
+  const sinFirma = {
+    v: 1 as const,
+    id,
+    book: libro,
+    author: identidad.personId,
+    device: identidad.deviceId,
+    seq,
+    lamport,
+    at,
+    kind,
+    data,
+  };
+  return { ...sinFirma, sig: firmar(identidad.signingKey, canonico(sinFirma)) };
+}
+
+/** El `seq` siguiente del autor y el dispositivo en el libro (sin huecos). */
+function siguienteSeq(eventos: Suceso[], identidad: Identidad): number {
+  const suyos = eventos
+    .filter((evento) => evento.author === identidad.personId && evento.device === identidad.deviceId)
+    .map((evento) => evento.seq);
+  return suyos.length === 0 ? 1 : Math.max(...suyos) + 1;
+}
+
+/** El `lamport` siguiente del libro (uno más que el mayor que se ha visto). */
+function siguienteLamport(eventos: Suceso[]): number {
+  const lamports = eventos.map((evento) => evento.lamport);
+  return lamports.length === 0 ? 1 : Math.max(...lamports) + 1;
+}
+
+/**
+ * La firma Ed25519 de un texto, con la clave privada del dispositivo.
+ *
+ * La clave del almacén va en base64url: se pasa a los bytes que Node
+ * entiende (la semilla de Ed25519) y se firma con ellos.
+ */
+function firmar(clavePrivada: string, texto: string): string {
+  const semilla = Buffer.from(deBase64Url(clavePrivada));
+  const clave = createPrivateKey({
+    key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), semilla]),
+    format: "der",
+    type: "pkcs8",
+  });
+  return Buffer.from(firmarBytes(null, Buffer.from(texto, "utf8"), clave)).toString("base64url");
+}
+
+/** Los bytes de un texto en base64url (sin relleno). */
+function deBase64Url(texto: string): Uint8Array {
+  const conRelleno = texto.replace(/-/g, "+").replace(/_/g, "/");
+  const relleno = (4 - (conRelleno.length % 4)) % 4;
+  return new Uint8Array(Buffer.from(conRelleno + "=".repeat(relleno), "base64"));
+}
+
+/**
+ * El JSON canónico: las claves ordenadas y sin espacios (lo que se firma).
+ *
+ * Es el mismo que el del núcleo (`core/src/local/crypto.ts`): aquí se
+ * reescribe porque el recorrido no puede importar el núcleo.
+ */
+function canonico(valor: unknown): string {
+  if (valor === null) return "null";
+  if (typeof valor === "boolean") return valor ? "true" : "false";
+  if (typeof valor === "number" || typeof valor === "string") return JSON.stringify(valor);
+  if (Array.isArray(valor)) return `[${valor.map((elemento) => canonico(elemento)).join(",")}]`;
+  if (typeof valor === "object") {
+    const claves = Object.keys(valor as Record<string, unknown>).sort();
+    const partes = claves.map((clave) =>
+      `${JSON.stringify(clave)}:${canonico((valor as Record<string, unknown>)[clave])}`
+    );
+    return `{${partes.join(",")}}`;
+  }
+  throw new Error("el valor no se puede canonizar");
 }

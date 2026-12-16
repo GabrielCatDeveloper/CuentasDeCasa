@@ -426,6 +426,27 @@ export const es = {
   "cuenta.idioma": "Idioma",
   "cuenta.bloquear": "Bloquear la app",
 
+  // La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que
+  // está por aceptar) y «Sin deudas» (el estado vacío).
+  "deudas.titulo": "Mis deudas",
+  "deudas.teDeben": "Te deben",
+  "deudas.debes": "Debes",
+  "deudas.de": "De {importe}",
+  "deudas.privado": "Solo lo ves tú.",
+  "deudas.porAceptar": "Por aceptar",
+  "deudas.aceptar": "Aceptar",
+  "deudas.rechazar": "Rechazar",
+  "deudas.abiertas": "Abiertas",
+  "deudas.teDebe": "{nombre} te debe",
+  "deudas.debesA": "Debes a {nombre}",
+  "deudas.diceQueTeDebes": "{nombre} dice que le debes {importe}",
+  "deudas.diceQueTeDebe": "{nombre} dice que te debe {importe}",
+  "deudas.apuntar": "Apuntar una deuda",
+  "deudas.contactos": "Contactos",
+  "deudas.sinDeudas.titulo": "No debes nada ni te deben nada",
+  "deudas.sinDeudas.texto":
+    "Apunta lo que prestas o lo que te prestan, con gente de tus casas o con quien quieras.",
+
   "error.not_found": "Casa no encontrada",
   "error.forbidden": "No tienes permiso para esto",
   "error.last_admin": "La casa necesita al menos un admin",

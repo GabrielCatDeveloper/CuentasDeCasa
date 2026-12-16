@@ -88,6 +88,9 @@ export function TuCuenta() {
         </span>
       </section>
       <ul className="lista">
+        {/* La cuenta personal va en la pestaña «Cuenta», como en el prototipo:
+            es una pantalla hermana de «Tu cuenta», no una sección suya. */}
+        <li><Fila titulo={t("deudas.titulo")} a="/cuenta/deudas" /></li>
         <li><Fila titulo={t("cuenta.nombre")} detalle={cuenta.name} /></li>
         <li><Fila titulo={t("cuenta.edad")} detalle={String(cuenta.age)} /></li>
         <li>
