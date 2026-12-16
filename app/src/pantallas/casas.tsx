@@ -40,15 +40,21 @@ export function MisCasas() {
   const [carga, recargar] = useCarga(() => cliente.houses.list(), [cliente]);
 
   const barra = <BarraPrincipal titulo={t("casas.titulo")} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="mis-casas"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="mis-casas">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const casas = carga.datos;
   if (casas.length === 0) {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="mis-casas">
         <div className="vacio">
           <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
           <p className="t-cuerpo t-secundario">{t("casas.vacio.texto")}</p>
@@ -61,6 +67,7 @@ export function MisCasas() {
   return (
     <Ventana
       barra={barra}
+      pantalla="mis-casas"
       flotante={
         <BotonFlotante a="/crear-casa" etiqueta={t("casas.crear")}>
           <IconoMas />
@@ -114,6 +121,7 @@ export function CrearCasa() {
       onGuardar={() => void crear()}
       guardar={t("crearCasa.crear")}
       ocupado={ocupado}
+      pantalla="crear-casa"
     >
       <Campo
         etiqueta={t("crearCasa.nombre")}
@@ -166,15 +174,21 @@ export function Casa({ id }: { id: string }) {
     />
   );
 
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="casa"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="casa">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { casa, debe, plan, mes } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="casa">
       {debe > 0
         ? (
           <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">

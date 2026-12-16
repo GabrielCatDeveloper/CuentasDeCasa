@@ -69,9 +69,15 @@ export function CorregirElNombre({ id, expenseId }: { id: string; expenseId: str
   );
 
   const barra = <BarraConVolver titulo={t("comun.cargando")} atras={rutaGasto(id, expenseId)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="corregir-nombre"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="corregir-nombre">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   return (
@@ -135,6 +141,7 @@ function FormularioCorregirNombre(
       atras={rutaGasto(id, gasto.id)}
       onGuardar={() => void guardar()}
       ocupado={ocupado}
+      pantalla="corregir-nombre"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -190,9 +197,15 @@ export function CorreccionPendiente({ id, expenseId }: { id: string; expenseId: 
       atras={rutaGasto(id, expenseId)}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="correccion-pendiente"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="correccion-pendiente">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { gasto, cargos, correcciones } = carga.datos;
@@ -206,7 +219,7 @@ export function CorreccionPendiente({ id, expenseId }: { id: string; expenseId: 
     : correcciones.find((correccion) => correccion.id === pendienteId);
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="correccion-pendiente">
       {pendiente !== undefined && (
         <>
           {/* El distintivo del estado de la corrección. El `DistintivoEstado`
@@ -265,9 +278,15 @@ export function CorreccionPorAprobar({ id, correctionId }: { id: string; correct
   const [ocupado, setOcupado] = useState(false);
 
   const barra = <BarraConVolver titulo={t("corregir.porAprobar.titulo")} atras={rutaGastos(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="correccion-por-aprobar"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="correccion-por-aprobar">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const correccion = carga.datos;
@@ -305,7 +324,7 @@ export function CorreccionPorAprobar({ id, correctionId }: { id: string; correct
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="correccion-por-aprobar">
       {error && <Aviso>{error}</Aviso>}
 
       <div className="tarjeta">
@@ -314,7 +333,7 @@ export function CorreccionPorAprobar({ id, correctionId }: { id: string; correct
           <p className="t-cuerpo" style={{ margin: 0 }}>{texto}</p>
         </div>
 
-        <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <div className="fila-reparto">
           {/* Quien pidió la corrección no puede aprobarla: no se le enseña el
            * botón (el núcleo lo rechazaría). */}
           {!esMia && (

@@ -59,13 +59,23 @@ export function EsteMes() {
   const barra = <BarraPrincipal titulo={t("pestanas.pagos")} />;
 
   // Sin casa: el estado vacío de «Mis casas».
-  if (casaId === null) return <Ventana barra={barra} centrado><SinCasa /></Ventana>;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (casaId === null) {
+    return <Ventana barra={barra} centrado pantalla="mes"><SinCasa /></Ventana>;
+  }
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="mes"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="mes">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const datos = carga.datos;
-  if (datos === null) return <Ventana barra={barra} centrado><SinCasa /></Ventana>;
+  if (datos === null) {
+    return <Ventana barra={barra} centrado pantalla="mes"><SinCasa /></Ventana>;
+  }
 
   const locale = LOCALE[idioma];
   const porPagar = datos.cargos.filter((cargo) => cargo.status === "planned");
@@ -78,7 +88,7 @@ export function EsteMes() {
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="mes">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <CabeceraMes
           texto={textoDelMes(mes, locale)}
@@ -91,30 +101,24 @@ export function EsteMes() {
           role="group"
           aria-label={t("mes.titulo")}
           /* Las tres cifras caben en una fila, pero con la letra grande no:
-           * si no caben, la última baja a otra fila (nunca se salen de ancho). */
-          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}
+           * si no caben, cada una baja a otra fila (nunca se salen de ancho). */
+          className="fila-reparto"
         >
-          <div style={{ flex: 1 }}>
-            <TarjetaImporte
-              etiqueta={t("mes.previsto")}
-              importe={euros(datos.resumen.chargedCents)}
-              tamano="pequeno"
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <TarjetaImporte
-              etiqueta={t("mes.pagado")}
-              importe={euros(datos.resumen.paidCents)}
-              tamano="pequeno"
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <TarjetaImporte
-              etiqueta={t("mes.falta")}
-              importe={euros(datos.resumen.unpaidChargesCents)}
-              tamano="pequeno"
-            />
-          </div>
+          <TarjetaImporte
+            etiqueta={t("mes.previsto")}
+            importe={euros(datos.resumen.chargedCents)}
+            tamano="pequeno"
+          />
+          <TarjetaImporte
+            etiqueta={t("mes.pagado")}
+            importe={euros(datos.resumen.paidCents)}
+            tamano="pequeno"
+          />
+          <TarjetaImporte
+            etiqueta={t("mes.falta")}
+            importe={euros(datos.resumen.unpaidChargesCents)}
+            tamano="pequeno"
+          />
         </div>
         {porPagar.length > 0 && (
           <Seccion titulo={t("mes.porPagar")}>

@@ -281,15 +281,20 @@ function Saltar() {
 
 /** La ventana de la app (y la de detalle): barra arriba, contenido y pestañas. */
 export function Ventana(
-  { barra, children, flotante, centrado = false }: {
+  { barra, children, flotante, centrado = false, pantalla }: {
     barra: ReactNode;
     children: ReactNode;
     flotante?: ReactNode;
     centrado?: boolean;
+    /** El identificador de la pantalla (para las pruebas de alcance). */
+    pantalla?: string;
   },
 ) {
   return (
-    <div className={`ventana${flotante ? " ventana--con-flotante" : ""}`}>
+    <div
+      className={`ventana${flotante ? " ventana--con-flotante" : ""}`}
+      data-pantalla={pantalla}
+    >
       <Saltar />
       {barra}
       <main
@@ -307,13 +312,15 @@ export function Ventana(
 
 /** La ventana de formulario: la de detalle, con «Cancelar» y «Guardar» fijos abajo. */
 export function VentanaFormulario(
-  { titulo, atras, children, onGuardar, guardar, ocupado = false }: {
+  { titulo, atras, children, onGuardar, guardar, ocupado = false, pantalla }: {
     titulo: string;
     atras: string;
     children: ReactNode;
     onGuardar: () => void;
     guardar?: string;
     ocupado?: boolean;
+    /** El identificador de la pantalla (para las pruebas de alcance). */
+    pantalla?: string;
   },
 ) {
   const id = useId();
@@ -321,7 +328,7 @@ export function VentanaFormulario(
   const acciones = useRef<HTMLDivElement>(null);
   useAltoPublicado(acciones, "--alto-acciones-medido");
   return (
-    <div className="ventana ventana--formulario">
+    <div className="ventana ventana--formulario" data-pantalla={pantalla}>
       <Saltar />
       <BarraConVolver titulo={titulo} atras={atras} />
       <form
@@ -350,9 +357,9 @@ export function VentanaFormulario(
 }
 
 /** La ventana de acceso: una tarjeta centrada, sin pestañas. */
-export function VentanaAcceso({ children }: { children: ReactNode }) {
+export function VentanaAcceso({ children, pantalla }: { children: ReactNode; pantalla?: string }) {
   return (
-    <div className="ventana ventana--acceso">
+    <div className="ventana ventana--acceso" data-pantalla={pantalla}>
       <main className="tarjeta-acceso">{children}</main>
     </div>
   );
@@ -565,9 +572,11 @@ export function Dialogo(
 }
 
 /** La ventana de leer (los textos legales): barra con volver y el texto, sin pestañas. */
-export function VentanaLectura({ barra, children }: { barra: ReactNode; children: ReactNode }) {
+export function VentanaLectura(
+  { barra, children, pantalla }: { barra: ReactNode; children: ReactNode; pantalla?: string },
+) {
   return (
-    <div className="ventana ventana--lectura">
+    <div className="ventana ventana--lectura" data-pantalla={pantalla}>
       <Saltar />
       {barra}
       <main id="contenido" tabIndex={-1} className="ventana__contenido">{children}</main>

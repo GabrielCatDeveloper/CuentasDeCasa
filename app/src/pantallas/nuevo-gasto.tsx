@@ -80,9 +80,15 @@ export function NuevoGasto({ id }: { id: string }) {
   );
 
   const barra = <BarraConVolver titulo={t("gastos.nuevo.titulo")} atras={rutaGastos(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="nuevo-gasto"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="nuevo-gasto">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   return (
     <FormularioNuevoGasto
@@ -250,6 +256,7 @@ function FormularioNuevoGasto(
       // añadir un gasto.
       guardar={t("gastos.nuevo.añadir")}
       ocupado={ocupado}
+      pantalla="nuevo-gasto"
     >
       {error && <Aviso>{error}</Aviso>}
 

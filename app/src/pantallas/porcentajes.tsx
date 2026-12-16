@@ -73,9 +73,15 @@ export function Porcentajes({ id }: { id: string }) {
   }, [cliente, id]);
 
   const barra = <BarraConVolver titulo={t("porcentajes.titulo")} atras={`${ruta(id)}/editar`} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="porcentajes"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="porcentajes">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   return <FormularioPorcentajes id={id} casa={carga.datos.casa} miembros={carga.datos.miembros} />;
 }
@@ -187,7 +193,7 @@ function FormularioPorcentajes(
   // Nadie participa en el reparto: no hay porcentajes que enseñar.
   if (personas.length === 0) {
     return (
-      <Ventana barra={<BarraConVolver titulo={t("porcentajes.titulo")} atras={atras} />}>
+      <Ventana barra={<BarraConVolver titulo={t("porcentajes.titulo")} atras={atras} />} pantalla="porcentajes">
         <div className="vacio">
           <p className="t-cuerpo t-secundario">{t("porcentajes.ayuda")}</p>
         </div>
@@ -199,7 +205,10 @@ function FormularioPorcentajes(
   // y no hay botón de guardar.
   if (!esAdmin) {
     return (
-      <Ventana barra={<BarraConVolver titulo={t("porcentajes.titulo")} atras={atras} />}>
+      <Ventana
+        barra={<BarraConVolver titulo={t("porcentajes.titulo")} atras={atras} />}
+        pantalla="porcentajes"
+      >
         <fieldset disabled style={{ border: 0, margin: 0, padding: 0 }}>{contenido}</fieldset>
       </Ventana>
     );
@@ -211,6 +220,7 @@ function FormularioPorcentajes(
       atras={atras}
       onGuardar={() => void guardar()}
       ocupado={ocupado}
+      pantalla="porcentajes"
     >
       {contenido}
     </VentanaFormulario>
@@ -227,7 +237,10 @@ export function EditarCasa({ id }: { id: string }) {
   }, [cliente, id]);
   if (carga.estado !== "lista") {
     return (
-      <Ventana barra={<BarraConVolver titulo={t("editar.titulo")} atras={`${ruta(id)}/miembros`} />}>
+      <Ventana
+        barra={<BarraConVolver titulo={t("editar.titulo")} atras={`${ruta(id)}/miembros`} />}
+        pantalla="editar-casa"
+      >
         {carga.estado === "cargando"
           ? <Cargando />
           : <ErrorDeCarga error={carga.error} onReintentar={recargar} />}
@@ -322,6 +335,7 @@ function FormularioCasa(
       atras={`${ruta(casa.id)}/miembros`}
       onGuardar={() => void guardar()}
       ocupado={ocupado}
+      pantalla="editar-casa"
     >
       <Campo
         etiqueta={t("crearCasa.nombre")}

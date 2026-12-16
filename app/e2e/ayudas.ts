@@ -50,6 +50,19 @@ export async function cerrarAvisoCookies(page: Page, t: Textos): Promise<void> {
 }
 
 /**
+ * El identificador de la pantalla que se ve (el `data-pantalla` de su ventana).
+ *
+ * Cada pantalla de la app lleva el suyo (estable: si cambia una pantalla, el
+ * identificador no cambia). Con esto el recorrido de alcance sabe en qué
+ * pantalla está y puede comprobar que no se queda ninguna sin recorrer.
+ */
+export async function pantallaActual(page: Page): Promise<string | null> {
+  return await page.evaluate(() =>
+    document.querySelector("[data-pantalla]")?.getAttribute("data-pantalla") ?? null
+  );
+}
+
+/**
  * Vuelve a entrar en la app: al recargar, la cuenta pide la contraseña (la
  * clave de persona sale de ella y no se guarda en el dispositivo).
  *

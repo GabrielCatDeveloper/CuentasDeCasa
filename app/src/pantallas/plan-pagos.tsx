@@ -59,9 +59,15 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
   const atras = rutaMiembro(id, userId);
   const barra = <BarraConVolver titulo={titulo} atras={atras} />;
 
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="plan-pagos"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="plan-pagos">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { cuota, plan } = carga.datos;
@@ -115,7 +121,7 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
   // El plan que ya hay: el formulario no se pinta (el núcleo no deja poner otro).
   if (plan !== null) {
     return (
-      <Ventana barra={barra}>
+      <Ventana barra={barra} pantalla="plan-pagos">
         {error && <Aviso>{error}</Aviso>}
         <ul className="lista">
           {plan.installments.map((plazo) => (
@@ -138,7 +144,7 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
   }
 
   // Sin nada que poner no hay nada que repartir en plazos: la pantalla no se pinta.
-  if (debe === 0) return <Ventana barra={barra}>{null}</Ventana>;
+  if (debe === 0) return <Ventana barra={barra} pantalla="plan-pagos">{null}</Ventana>;
 
   return (
     <VentanaFormulario
@@ -147,6 +153,7 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
       onGuardar={() => void guardar()}
       // Mientras lo escrito no suma lo que tiene que poner no se puede guardar.
       ocupado={ocupado || !cuadra}
+      pantalla="plan-pagos"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -157,24 +164,21 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
       {lista.map((plazo, i) => (
         <div key={i}>
           <h2 className="t-titulo-seccion seccion">{t("plan.plazo", { n: i + 1 })}</h2>
-          {/* Los dos campos del plazo van en una fila, como en el prototipo. */}
-          <div style={{ display: "flex", gap: "var(--space-3)" }}>
-            <div style={{ flex: 1 }}>
-              <Campo
-                etiqueta={t("plan.importe")}
-                inputMode="decimal"
-                value={plazo.texto}
-                onChange={(e) => cambia(i, { texto: e.target.value })}
-              />
-            </div>
-            <div style={{ flex: 1 }}>
-              <Campo
-                etiqueta={t("plan.antesDel")}
-                type="date"
-                value={plazo.dueOn}
-                onChange={(e) => cambia(i, { dueOn: e.target.value })}
-              />
-            </div>
+          {/* Los dos campos del plazo van en una fila, como en el prototipo
+              (si no caben, con la letra grande, cada uno baja a su fila). */}
+          <div className="fila-campos">
+            <Campo
+              etiqueta={t("plan.importe")}
+              inputMode="decimal"
+              value={plazo.texto}
+              onChange={(e) => cambia(i, { texto: e.target.value })}
+            />
+            <Campo
+              etiqueta={t("plan.antesDel")}
+              type="date"
+              value={plazo.dueOn}
+              onChange={(e) => cambia(i, { dueOn: e.target.value })}
+            />
           </div>
         </div>
       ))}

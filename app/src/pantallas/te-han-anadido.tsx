@@ -53,15 +53,23 @@ export function TeHanAnadido({ id }: { id: string }) {
     />
   );
 
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="te-han-anadido"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="te-han-anadido">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { casa, miembros } = carga.datos;
 
   // Vacío: la casa no tiene nombre (en local el nombre puede quedar vacío):
   // no hay nada que anunciar ni que listar.
-  if (casa.name.trim() === "") return <Ventana barra={barra} centrado><SinCasas /></Ventana>;
+  if (casa.name.trim() === "") {
+    return <Ventana barra={barra} centrado pantalla="te-han-anadido"><SinCasas /></Ventana>;
+  }
 
   // Quien creó la casa es su admin: el primero con ese rol (el núcleo no dice
   // quién la creó, así que se busca en los miembros).
@@ -72,7 +80,7 @@ export function TeHanAnadido({ id }: { id: string }) {
     : t("teHanAnadido.aviso", { nombre, casa: casa.name });
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="te-han-anadido">
       <Aviso tipo="info">{aviso}</Aviso>
       <ul className="lista">
         <li>

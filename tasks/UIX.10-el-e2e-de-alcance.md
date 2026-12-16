@@ -1,11 +1,11 @@
 ---
 id: UIX.10
 titulo: El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UIX
 depende: UIX.7 UIX.8 UIX.9
-intentos: 0
+intentos: 2
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/e2e/alcance.spec.ts && grep -qF 'se llega a todas las pantallas' app/e2e/alcance.spec.ts && grep -qF 'elementFromPoint' app/e2e/alcance.spec.ts && grep -qF 'data-pantalla' app/e2e/alcance.spec.ts && grep -qF '640' app/e2e/alcance.spec.ts && make app-e2e E2E=alcance
 ---

@@ -265,6 +265,40 @@ button, input, select { font: inherit; color: inherit; }
 
 .lista { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 
+/* Una fila de trozos que se reparten el ancho (los dos botones de una
+ * pantalla, las tres cifras de un mes): si no caben juntos, cada uno baja a
+ * su propia fila en vez de salirse del ancho de la ventana. */
+.fila-reparto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.fila-reparto > * {
+  flex: 1 1 auto;
+  /* Cada trozo se hace tan pequeño como su texto más largo: nada se corta. */
+  min-width: min-content;
+  max-width: 100%;
+}
+/* Un botón en una fila repartida ocupa lo que necesita (no todo el ancho):
+ * si no, cada uno se iría a su propia fila siempre. */
+.fila-reparto .boton { width: auto; }
+
+/* Los dos campos de un plazo: se reparten el ancho, pero el mínimo va en la
+ * medida de su propia letra (con la letra del sistema al 200 %, o con las
+ * escalas, es el doble): así los dos campos no caben en una fila y bajan. */
+.fila-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--cuerpo-size);
+}
+.fila-campos > * {
+  flex: 1 1 8em;
+  /* El campo se ajusta al ancho que le toca: el de dentro (la fecha) es más
+   * ancho de lo que su texto necesita y no debe empujar al otro. */
+  min-width: 0;
+}
+
 .fila {
   min-height: var(--alto-fila);
   display: flex;
@@ -469,9 +503,21 @@ a.fila, button.fila { cursor: pointer; }
   overflow-y: auto;
   /* El texto del diálogo respira: el margen de abajo lo pone el último hijo. */
 }
+/* Los dos botones del diálogo se reparten el ancho: si su texto no cabe en
+ * una fila (con la letra grande, «Este y los siguientes» no cabe), el segundo
+ * baja a otra fila en vez de salirse del ancho de la ventana. */
 .dialogo__botones {
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   flex: none;
+}
+.dialogo__botones .boton {
+  flex: 1 1 auto;
+  /* El texto se ve entero: el botón no se hace más pequeño que su palabra
+   * más larga. */
+  min-width: min-content;
+  max-width: 100%;
 }
 
 .codigo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--pequeno-size); word-break: break-all; }
@@ -492,6 +538,11 @@ a.fila, button.fila { cursor: pointer; }
   color: inherit;
 }
 
+/* La fila de un gasto: con la letra grande el estado (que es una frase
+ * larga) no cabe al lado del nombre; la fila se parte en dos líneas (el
+ * estado debajo) en vez de salirse del ancho de la ventana. */
+.fila-gasto { flex-wrap: wrap; }
+
 .fila-gasto__texto, .fila-mes__texto, .fila-persona__texto {
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1);
 }
@@ -503,10 +554,15 @@ a.fila, button.fila { cursor: pointer; }
 /* El importe y, debajo, el distintivo: el estado es largo y al lado del
  * importe la fila se saldría de ancho. */
 .fila-gasto__derecha {
-  flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1);
+  /* La columna se encoge (así el estado se parte en dos líneas) pero nunca
+   * más pequeña de lo que su texto necesita. */
+  flex: 0 1 auto; min-width: 0;
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1);
 }
 .fila-gasto__importe, .fila-mes__importe {
   font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums;
+  /* Un importe no se parte nunca en dos líneas (ni se corta). */
+  white-space: nowrap;
 }
 .fila-mes__estado { flex: none; }
 

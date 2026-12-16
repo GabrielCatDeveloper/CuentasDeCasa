@@ -52,14 +52,20 @@ export function Reservas({ id }: { id: string }) {
   }, [cliente, id]);
 
   const barra = <BarraConVolver titulo={t("reservas.titulo")} atras="/pagos" />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="reservas"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="reservas">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { reservas, saldo } = carga.datos;
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="reservas">
       <p className="t-cuerpo t-secundario" style={{ margin: 0 }}>{t("reservas.explicacion")}</p>
 
       <TarjetaImporte
@@ -130,9 +136,15 @@ export function ApartarDinero({ id, reserveId }: { id: string; reserveId?: strin
     : t("comun.cargando");
 
   const barra = <BarraConVolver titulo={titulo} atras={rutaReservas(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="apartar"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="apartar">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { reservas, saldo } = carga.datos;
 
@@ -219,6 +231,7 @@ function FormularioApartar(
       // dinero del bote.
       guardar={t("reservas.apartar.confirmar")}
       ocupado={ocupado}
+      pantalla="apartar"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -283,9 +296,15 @@ export function UsarEnUnaEmergencia({ id, reserveId }: { id: string; reserveId: 
     : t("comun.cargando");
 
   const barra = <BarraConVolver titulo={titulo} atras={rutaReservas(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="emergencia"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="emergencia">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   return (
@@ -343,6 +362,7 @@ function FormularioEmergencia(
       // eso el botón va deshabilitado (el componente solo deshabilita con
       // `ocupado`).
       ocupado={ocupado || excede}
+      pantalla="emergencia"
     >
       {error && <Aviso>{error}</Aviso>}
 

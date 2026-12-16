@@ -113,9 +113,15 @@ export function RepartoDelGasto({ id }: { id: string }) {
   const [split, setSplit] = useState<ExpenseSplit | null>(inicial?.split ?? null);
 
   const barra = <BarraConVolver titulo={t("gastos.nuevo.reparto")} atras={rutaNuevoGasto(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="reparto"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="reparto">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { casa, miembros } = carga.datos;
@@ -126,7 +132,7 @@ export function RepartoDelGasto({ id }: { id: string }) {
   // Nadie participa en la casa: no hay a quién ponerlo de responsable.
   if (personas.length === 0) {
     return (
-      <Ventana barra={barra}>
+      <Ventana barra={barra} pantalla="reparto">
         <div className="vacio">
           <p className="t-cuerpo t-secundario">{t("responsables.explicacion")}</p>
         </div>
@@ -166,6 +172,7 @@ export function RepartoDelGasto({ id }: { id: string }) {
       atras={rutaNuevoGasto(id)}
       onGuardar={() => void guardar()}
       ocupado={ocupado}
+      pantalla="reparto"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -233,9 +240,15 @@ export function TeTocaAceptar({ id, expenseId }: { id: string; expenseId: string
   const [error, setError] = useState<string | null>(null);
 
   const barra = <BarraConVolver titulo={t("responsables.titulo")} atras={rutaGastos(id)} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="aceptar"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="aceptar">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { gasto, cargos } = carga.datos;
@@ -264,7 +277,7 @@ export function TeTocaAceptar({ id, expenseId }: { id: string; expenseId: string
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="aceptar">
       {error && <Aviso>{error}</Aviso>}
 
       <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
@@ -304,7 +317,7 @@ export function TeTocaAceptar({ id, expenseId }: { id: string; expenseId: string
 
       {mio !== undefined && (
         <>
-          <div style={{ display: "flex", gap: "var(--space-2)" }}>
+          <div className="fila-reparto">
             <Boton ancho disabled={ocupado} onClick={() => void contesta(true)}>
               {t("responsables.aceptar")}
             </Boton>

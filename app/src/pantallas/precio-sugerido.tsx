@@ -49,9 +49,15 @@ export function PrecioSugerido({ id, expenseId }: { id: string; expenseId: strin
       atras={rutaGastos(id)}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="precio-sugerido"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="precio-sugerido">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { gasto, cargos } = carga.datos;
@@ -72,7 +78,7 @@ export function PrecioSugerido({ id, expenseId }: { id: string; expenseId: strin
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="precio-sugerido">
       {error && <Aviso>{error}</Aviso>}
 
       {/* El aviso y el botón solo si el núcleo sugiere un precio (en local no

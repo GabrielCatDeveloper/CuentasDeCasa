@@ -42,7 +42,7 @@ export function Gastos({ id }: { id?: string }) {
   // Sin casa: el estado vacío de «Mis casas».
   if (casaId === null) {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="gastos">
         <div className="vacio">
           <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
           <p className="t-cuerpo t-secundario">{t("casas.vacio.texto")}</p>
@@ -51,9 +51,15 @@ export function Gastos({ id }: { id?: string }) {
       </Ventana>
     );
   }
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="gastos"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="gastos">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const gastos = carga.datos ?? [];
@@ -69,6 +75,7 @@ export function Gastos({ id }: { id?: string }) {
   return (
     <Ventana
       barra={barra}
+      pantalla="gastos"
       flotante={
         <BotonFlotante a={nuevo} etiqueta={t("gastos.nuevo")}>
           <IconoMas />
@@ -113,7 +120,11 @@ export function SinGastos({ id }: { id?: string }) {
   const casaId = id ?? casaActual();
   const nuevo = casaId === null ? null : urlDeNuevoGasto(casaId);
   return (
-    <Ventana barra={<BarraPrincipal titulo={t("pestanas.gastos")} />} centrado>
+    <Ventana
+      barra={<BarraPrincipal titulo={t("pestanas.gastos")} />}
+      centrado
+      pantalla="gastos"
+    >
       <FiltroTipo valor={filtro} onCambio={setFiltro} />
       <div className="vacio">
         <h2 className="t-titulo-seccion">{t("gastos.vacio.titulo")}</h2>

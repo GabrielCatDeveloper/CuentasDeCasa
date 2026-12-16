@@ -57,7 +57,7 @@ export function PaginaLegal({ doc }: { doc: DocumentoLegal }) {
   const fuente = texto(doc, idioma);
   const titulo = fuente.match(/^# (.+)$/m)?.[1] ?? "";
   return (
-    <VentanaLectura barra={<BarraConVolver titulo={titulo} atras="/" />}>
+    <VentanaLectura barra={<BarraConVolver titulo={titulo} atras="/" />} pantalla="legal">
       <article className="texto-legal" lang={idioma} aria-label={titulo}>
         <Markdown fuente={fuente} />
       </article>

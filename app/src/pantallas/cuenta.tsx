@@ -66,7 +66,7 @@ export function TuCuenta() {
   }
 
   return (
-    <Ventana barra={<BarraPrincipal titulo={t("cuenta.titulo")} />}>
+    <Ventana barra={<BarraPrincipal titulo={t("cuenta.titulo")} />} pantalla="cuenta">
       <section className="tarjeta" aria-labelledby="cuenta-codigo">
         <h2 id="cuenta-codigo" className="t-cuerpo-fuerte" style={{ margin: 0 }}>{t("cuenta.codigo")}</h2>
         <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("cuenta.codigo.explicacion")}</p>

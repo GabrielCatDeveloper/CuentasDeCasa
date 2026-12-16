@@ -50,14 +50,20 @@ export function Miembros({ id }: { id: string }) {
     />
   );
 
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="miembros"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="miembros">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const yo = cuenta.person.personId;
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="miembros">
       <ul className="lista">
         {carga.datos.miembros.map((m) => (
           <li key={m.userId}>
@@ -134,6 +140,7 @@ export function AnadirAlguien({ id }: { id: string }) {
       // alguien a la casa.
       guardar={t("anadir.aLaCasa")}
       ocupado={ocupado}
+      pantalla="anadir"
     >
       <Campo
         etiqueta={t("anadir.codigo")}
@@ -181,9 +188,15 @@ export function FichaMiembro({ id, userId }: { id: string; userId: string }) {
 
   const nombre = carga.estado === "lista" ? carga.datos.m.name || t("comun.sinNombre") : "";
   const barra = <BarraConVolver titulo={nombre || t("comun.cargando")} atras={`${ruta(id)}/miembros`} />;
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="miembro"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="miembro">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const m = carga.datos.m;
 
@@ -208,7 +221,7 @@ export function FichaMiembro({ id, userId }: { id: string; userId: string }) {
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="miembro">
       <Segmentos
         etiqueta={t("miembro.rol")}
         valor={m.role}

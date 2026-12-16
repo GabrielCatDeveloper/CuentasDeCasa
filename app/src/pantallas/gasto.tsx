@@ -99,13 +99,19 @@ export function Gasto({ id, expenseId }: { id: string; expenseId: string }) {
       atras={rutaGastos(id)}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="gasto"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="gasto">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="gasto">
       <DetalleGasto
         id={id}
         expenseId={expenseId}
@@ -215,7 +221,7 @@ export function DetalleGasto(
         </>
       )}
 
-      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+      <div className="fila-reparto">
         <Boton tipo="secundario" ancho onClick={() => ir(rutaEditarGasto(id, expenseId))}>
           {t("gasto.editar")}
         </Boton>
@@ -261,9 +267,15 @@ export function EditarGasto({ id, expenseId }: { id: string; expenseId: string }
   const barra = (
     <BarraConVolver titulo={t("comun.cargando")} atras={rutaGasto(id, expenseId)} />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="editar-gasto"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="editar-gasto">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   return <FormularioEditarGasto id={id} gasto={carga.datos.gasto} cargos={carga.datos.cargos} />;
@@ -368,6 +380,7 @@ function FormularioEditarGasto(
       atras={rutaGasto(id, gasto.id)}
       onGuardar={() => void guardar()}
       ocupado={ocupado}
+      pantalla="editar-gasto"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -485,9 +498,15 @@ export function GastoPagado(
       atras={rutaGasto(id, expenseId)}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="gasto-pagado"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="gasto-pagado">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
 
   const { gasto, cargos, pagos } = carga.datos;
@@ -503,7 +522,7 @@ export function GastoPagado(
   const delBote = pago?.payers.some((pagador) => pagador.userId === null) ?? false;
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="gasto-pagado">
       {cargo !== undefined && (
         <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
           {euros(cargo.amountCents)}

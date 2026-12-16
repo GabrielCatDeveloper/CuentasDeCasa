@@ -71,16 +71,22 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
       atras={`${rutaCargo(id, chargeId)}/pagar`}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="origen-pago"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="origen-pago">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { cargo, saldo, casa } = carga.datos;
 
   // El cargo ya está resuelto: no hay nada que decidir de dónde sale el dinero.
   if (cargo.status !== "planned") {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="origen-pago">
         <div className="vacio">
           <DistintivoEstado estado={cargo.status === "paid" ? "pagado" : "noSePaga"} />
         </div>
@@ -149,7 +155,9 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
   );
 
   // Quien no es tesorero no puede pagar desde el bote: no hay botón «Guardar».
-  if (delBote && !esTesorero) return <Ventana barra={barra}>{contenido}</Ventana>;
+  if (delBote && !esTesorero) {
+    return <Ventana barra={barra} pantalla="origen-pago">{contenido}</Ventana>;
+  }
 
   return (
     <VentanaFormulario
@@ -160,6 +168,7 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
       // cargo como pagado.
       guardar={t("pago.marcar.confirmar")}
       ocupado={ocupado}
+      pantalla="origen-pago"
     >
       {contenido}
     </VentanaFormulario>
@@ -195,16 +204,22 @@ export function PagadoEntreVarios({ id, chargeId }: { id: string; chargeId: stri
       atras={rutaOrigen(id, chargeId)}
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="entre-varios"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="entre-varios">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { cargo, miembros } = carga.datos;
 
   // El cargo ya está resuelto: no hay nada que pagar entre varios.
   if (cargo.status !== "planned") {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="entre-varios">
         <div className="vacio">
           <DistintivoEstado estado={cargo.status === "paid" ? "pagado" : "noSePaga"} />
         </div>
@@ -271,6 +286,7 @@ export function PagadoEntreVarios({ id, chargeId }: { id: string; chargeId: stri
       // Mientras lo escrito no suma lo previsto no se puede guardar: por eso el
       // botón va deshabilitado (el componente solo deshabilita con `ocupado`).
       ocupado={ocupado || !cuadra}
+      pantalla="entre-varios"
     >
       {error && <Aviso>{error}</Aviso>}
 
@@ -339,9 +355,15 @@ export function HaSobrado({ id, chargeId }: { id: string; chargeId: string }) {
       atras="/pagos"
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="sobra"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="sobra">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const { cargo, pagos } = carga.datos;
   const pago = pagos.find((p) => p.id === cargo.paymentId);
@@ -349,7 +371,7 @@ export function HaSobrado({ id, chargeId }: { id: string; chargeId: string }) {
   // El cargo no está pagado: no hay nada que haya sobrado.
   if (pago === undefined) {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="sobra">
         <div className="vacio">
           <DistintivoEstado estado="pendiente" />
         </div>
@@ -368,7 +390,7 @@ export function HaSobrado({ id, chargeId }: { id: string; chargeId: string }) {
   const partes = reparteSobra(sobra, cargo.shares.map((parte) => parte.amountCents));
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="sobra">
       <Aviso tipo="info">{t("pago.sobra.aviso", { importe: euros(pagado) })}</Aviso>
 
       {sobra > 0 && (

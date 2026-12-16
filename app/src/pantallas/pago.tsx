@@ -58,9 +58,15 @@ export function QueHacemosConElPago({ id, chargeId }: { id: string; chargeId: st
       atras="/pagos"
     />
   );
-  if (carga.estado === "cargando") return <Ventana barra={barra}><Cargando /></Ventana>;
+  if (carga.estado === "cargando") {
+    return <Ventana barra={barra} pantalla="que-hacemos"><Cargando /></Ventana>;
+  }
   if (carga.estado === "error") {
-    return <Ventana barra={barra}><ErrorDeCarga error={carga.error} onReintentar={recargar} /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="que-hacemos">
+        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      </Ventana>
+    );
   }
   const cargo = carga.datos;
 
@@ -68,7 +74,7 @@ export function QueHacemosConElPago({ id, chargeId }: { id: string; chargeId: st
   // con él (lo pagado no se deshace, lo dice el núcleo).
   if (cargo.status !== "planned") {
     return (
-      <Ventana barra={barra} centrado>
+      <Ventana barra={barra} centrado pantalla="que-hacemos">
         <div className="vacio">
           <DistintivoEstado estado={cargo.status === "paid" ? "pagado" : "noSePaga"} />
         </div>
@@ -77,7 +83,7 @@ export function QueHacemosConElPago({ id, chargeId }: { id: string; chargeId: st
   }
 
   return (
-    <Ventana barra={barra}>
+    <Ventana barra={barra} pantalla="que-hacemos">
       <p className="t-cuerpo t-cuerpo-fuerte" style={{ margin: 0 }}>
         {t("pago.previsto", { importe: euros(cargo.amountCents) })}
       </p>

@@ -51,7 +51,7 @@ export function Entrar({ nombre, onCrear }: { nombre: string | null; onCrear: ()
   }
 
   return (
-    <VentanaAcceso>
+    <VentanaAcceso pantalla="acceso">
       <h1 className="t-titulo-pantalla" style={{ textAlign: "center" }}>
         {nombre ? t("acceso.holaNombre", { nombre }) : t("acceso.hola")}
       </h1>
@@ -139,7 +139,7 @@ export function CrearCuenta({ onEntrar }: { onEntrar?: () => void }) {
   }
 
   return (
-    <VentanaAcceso>
+    <VentanaAcceso pantalla="acceso">
       <h1 className="t-titulo-pantalla" style={{ textAlign: "center" }}>{t("registro.titulo")}</h1>
       <form
         style={{ display: "contents" }}
@@ -224,7 +224,7 @@ export function GuardaTuArchivo({ archivo, nombre }: { archivo: string; nombre: 
   }
 
   return (
-    <VentanaAcceso>
+    <VentanaAcceso pantalla="acceso">
       <h1 className="t-titulo-pantalla" style={{ textAlign: "center" }}>
         {t("archivo.titulo")}
       </h1>
