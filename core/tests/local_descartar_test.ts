@@ -2,8 +2,16 @@
 // nueva (que es cuando la app está **al día**), y los límites no borran nada sin esa comprobación.
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
 import { assertEquals, assertExists } from "@std/assert";
-import { CORE_PROTOCOL, createLocalClient, createMemoryStore, createPerson } from "../mod.ts";
-import type { ForeignMessage } from "../mod.ts";
+import {
+  CORE_PROTOCOL,
+  createLocalClient,
+  createMailbox,
+  createMemoryStore,
+  createPerson,
+  createSyncEngine,
+  MemoryStore,
+} from "../mod.ts";
+import type { ForeignMessage, MailItem, PopdataClient, PopdataEvent, Store } from "../mod.ts";
 import { descartaLoQueNoEsDelFuturo, recortaForeign } from "../src/local/foreign.ts";
 
 /** El reloj de estos tests: un instante **fijo** (el módulo no mira el reloj). */
@@ -184,3 +192,202 @@ Deno.test("una version mayor publicada quita el al dia", async () => {
   await recortaForeign(store);
   assertEquals((await store.loadForeign()).length, 3);
 });
+
+Deno.test("el buzon lleno deja el mensaje en la popdata", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const popdata = new PopdataFalso();
+  popdata.store = store;
+
+  // Mil y un mensajes que **no** se entienden: lo guardado ya pasa del límite
+  // de 1.000.
+  const muchos: ForeignMessage[] = [];
+  for (let i = 0; i < 1001; i++) {
+    muchos.push({ id: `f${i}`, text: DESCONOCIDO, at: i });
+  }
+  await store.saveForeign(muchos);
+
+  // Y en la popdata hay un mensaje que **tampoco** se entiende.
+  const texto = 'v9|plan:1234|{"tipo":"foto"}';
+  popdata.buzon = [{ id: "p1", blob: aBase64Estandar(texto), at: 0 }];
+  const buzon = createMailbox({
+    popdata,
+    store,
+    personId: ana.personId,
+    now: () => 1234,
+  });
+
+  // Sin un «al día» **válido** no se puede hacer sitio (lo guardado puede ser de
+  // una versión más nueva): el mensaje **no se guarda**...
+  assertEquals(await buzon.collect(), 0);
+  assertEquals((await store.loadForeign()).length, 1001);
+
+  // ...y **no se confirma**: se queda en la popdata para la próxima recogida
+  // (cuando la app se actualice o quede sitio).
+  assertEquals(popdata.acks.length, 0);
+});
+
+Deno.test("si guardar falla el buzon no confirma", async () => {
+  // Un almacén cuyo `saveForeign` **lanza** (como si el dispositivo no pudiera
+  // guardar).
+  const store = new AlmacenQueFalla();
+  const ana = createPerson();
+  const popdata = new PopdataFalso();
+  popdata.store = store;
+
+  // En la popdata hay un mensaje que **no** se entiende.
+  const texto = 'v9|plan:1234|{"tipo":"foto"}';
+  popdata.buzon = [{ id: "p1", blob: aBase64Estandar(texto), at: 0 }];
+  const buzon = createMailbox({
+    popdata,
+    store,
+    personId: ana.personId,
+    now: () => 1234,
+  });
+
+  // El `collect` **no se rompe** (no lanza)...
+  assertEquals(await buzon.collect(), 0);
+
+  // ...y **no confirma** el mensaje: lo que no se ha guardado no se da por
+  // recibido (se queda en la popdata).
+  assertEquals(popdata.acks.length, 0);
+  assertEquals(store.guardados, []);
+});
+
+Deno.test("el canal directo reintenta lo que no pudo guardar", async () => {
+  // Un almacén cuyo `saveForeign` **falla** (como si el dispositivo no pudiera
+  // guardar).
+  const store = new AlmacenQueFalla();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
+  const motor = createSyncEngine({ store, deviceId: "d1", now: () => 500 });
+
+  // El mensaje no se entiende: se intenta guardar (en segundo plano) y **falla**.
+  assertEquals(motor.receive("esto no es json"), []);
+  await esperaAlGuardado();
+
+  // No se ha guardado, pero **no se pierde**: se queda en la cola de reintentos
+  // (y el estado del cliente dice cuántos son).
+  assertEquals(store.guardados, []);
+  assertEquals((await cliente.compat.status()).foreignSaveErrors, 1);
+
+  // Ahora el almacén funciona: al cerrar el motor se reintenta lo que **no** se
+  // pudo guardar.
+  store.falla = false;
+  motor.close();
+  await esperaAlGuardado();
+
+  // El mensaje **sí** está guardado, tal cual llegó.
+  const guardados = await store.loadForeign();
+  assertEquals(guardados.length, 1);
+  assertEquals(guardados[0].text, "esto no es json");
+
+  // Y ya no queda nada en la cola (el contador vuelve a cero).
+  assertEquals((await cliente.compat.status()).foreignSaveErrors, 0);
+
+  // Los reintentos van **en orden**: el primero que falló es el primero que se
+  // reintenta (y los que se guardan bien **salen** de la cola).
+  const store2 = new AlmacenQueFalla();
+  const motor2 = createSyncEngine({ store: store2, deviceId: "d1", now: () => 500 });
+  motor2.receive("primero");
+  await esperaAlGuardado();
+  motor2.receive("segundo");
+  await esperaAlGuardado();
+
+  // Los dos están en la cola: ninguno se ha guardado.
+  assertEquals(store2.guardados, []);
+  assertEquals(await store2.loadForeignSaveErrors(), 2);
+
+  // Ahora el almacén funciona: al cerrar se reintentan **en orden**.
+  store2.falla = false;
+  motor2.close();
+  await esperaAlGuardado();
+  assertEquals(store2.guardados, ["primero", "segundo"]);
+  assertEquals(await store2.loadForeignSaveErrors(), 0);
+});
+
+/**
+ * Un cliente de popdata falso: guarda lo que se le manda y devuelve lo que se le da.
+ */
+class PopdataFalso implements PopdataClient {
+  readonly puts: { to: string[]; blob: string }[] = [];
+  readonly acks: string[][] = [];
+  buzon: MailItem[] = [];
+  /** El almacén del dispositivo (para ver qué había guardado al confirmar). */
+  store: Store | null = null;
+  /** Cuántos mensajesExtranjeros había guardados en cada confirmación. */
+  readonly extranjerosAlConfirmar: number[] = [];
+
+  put(to: string[], blob: string): Promise<{ id: string; expires: number }> {
+    this.puts.push({ to, blob });
+    return Promise.resolve({ id: `p${this.puts.length}`, expires: 0 });
+  }
+  fetch(): Promise<{ items: MailItem[]; more: boolean }> {
+    return Promise.resolve({ items: this.buzon, more: false });
+  }
+  async ack(ids: string[]): Promise<void> {
+    this.acks.push([...ids]);
+    // Lo que había guardado en el almacén al confirmar: el `ack` va **después**
+    // de guardar, así que esto ya está.
+    if (this.store !== null) {
+      this.extranjerosAlConfirmar.push((await this.store.loadForeign()).length);
+    }
+  }
+  connect(): Promise<void> {
+    return Promise.resolve();
+  }
+  close(): Promise<void> {
+    return Promise.resolve();
+  }
+  signal(): Promise<void> {
+    return Promise.resolve();
+  }
+  turn(): Promise<{ urls: string[]; username: string; credential: string; ttl: number }> {
+    return Promise.resolve({ urls: [], username: "", credential: "", ttl: 0 });
+  }
+  ping(): Promise<void> {
+    return Promise.resolve();
+  }
+  events(): AsyncIterable<PopdataEvent> {
+    return (async function* () {})();
+  }
+}
+
+/**
+ * Un almacén cuyo `saveForeign` **falla** (como si el dispositivo no pudiera
+ * guardar).
+ *
+ * Con `falla` a `false` vuelve a funcionar: así se ve el reintento.
+ */
+class AlmacenQueFalla extends MemoryStore {
+  /** Si es `true`, `saveForeign` **lanza** en vez de guardar. */
+  falla = true;
+  /** El texto de cada mensaje que **sí** se ha guardado (en orden). */
+  readonly guardados: string[] = [];
+
+  override async saveForeign(messages: ForeignMessage[]): Promise<void> {
+    if (this.falla) throw new Error("el almacen no pudo guardar");
+    for (const mensaje of messages) this.guardados.push(mensaje.text);
+    await super.saveForeign(messages);
+  }
+}
+
+/**
+ * Espera a que termine el guardado del canal directo.
+ *
+ * El motor guarda en segundo plano (su contrato no cambia: sigue devolviendo
+ * los eventos nuevos): se espera un turno para que la promesa termine.
+ */
+async function esperaAlGuardado(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setTimeout(() => resolve(), 0);
+  });
+}
+
+/** El texto en base64 estándar (lo que habla el protocolo de popdata). */
+function aBase64Estandar(texto: string): string {
+  const bytes = new TextEncoder().encode(texto);
+  let binario = "";
+  for (const byte of bytes) binario += String.fromCharCode(byte);
+  return btoa(binario);
+}

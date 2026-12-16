@@ -9,12 +9,18 @@
 // Lo que llega por el canal y **no se entiende** (es de una versión más
 // nueva) **no se descarta**: se guarda **tal cual** en el almacén del
 // dispositivo, para que al actualizar la app se vuelva a leer.
+//
+// Si guardar **falla**, el mensaje **no se pierde**: se queda en una cola en
+// memoria (la de los que no se pudieron guardar) y se **reintenta** al
+// siguiente mensaje que llegue o al cerrar el motor. Cuántos quedan en la cola
+// se guarda en el almacén del dispositivo (así el número sobrevive a que la app
+// se cierre).
 
 import { type PeerChannel } from "./channel.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 import { recortaForeign } from "./foreign.ts";
-import { type Store } from "./store.ts";
+import { type ForeignMessage, type Store } from "./store.ts";
 
 /** Un mensaje del motor, tal y como viaja por el canal. */
 export type SyncMessage =
@@ -108,6 +114,12 @@ export function createSyncEngine(options?: {
    * así dos mensajes con el mismo texto son distintos.
    */
   let contador = 0;
+  /**
+   * Los mensajes que **no** se pudieron guardar (a la espera de reintento).
+   *
+   * Van **en orden**: el primero que falló es el primero que se reintenta.
+   */
+  const cola: ForeignMessage[] = [];
   /** El canal por el que se habla (si está abierto). */
   let canal: PeerChannel | null = null;
   /** Los libros que lleva el motor (los que le pasaron en `open`). */
@@ -137,6 +149,11 @@ export function createSyncEngine(options?: {
   }
 
   function receive(mensaje: string): Event[] {
+    // Antes de mirar el mensaje nuevo: se reintenta lo que **no** se pudo
+    // guardar la última vez (así no se queda esperando).
+    reintentaLaCola().catch(() => {
+      // Los fallos se atajan dentro: aquí no queda nada que hacer.
+    });
     let datos: unknown;
     try {
       datos = JSON.parse(mensaje);
@@ -177,36 +194,85 @@ export function createSyncEngine(options?: {
    * Guarda un mensaje que este dispositivo **no entiende**.
    *
    * El guardado va en **segundo plano**: el contrato de `receive` no cambia
-   * (sigue devolviendo los eventos nuevos y ya está). Si el almacén falla, el
-   * mensaje se pierde: no es un error para quien habla por el canal (y su
-   * texto no sale de aquí).
+   * (sigue devolviendo los eventos nuevos y ya está).
+   *
+   * Si el almacén falla, el mensaje **no se pierde**: se queda en la cola de
+   * reintentos (se vuelve a intentar al siguiente mensaje o al cerrar el
+   * motor). El texto del mensaje **no** sale de aquí (ni en un error ni en un
+   * `console`).
    */
   function guardaElDesconocido(texto: string): void {
     // Sin almacén no hay dónde guardarlo: se descarta (como antes).
+    // **Esto solo pasa en tests**: la app siempre le pasa el almacén al motor
+    // (que hoy ni siquiera crea: el canal directo llega con la UI4).
     if (store === undefined) return;
     // El id del mensaje: con `deviceId`, el del dispositivo y un contador
     // (así dos mensajes con el mismo texto son distintos); sin él, el reloj
     // (el `at` del mensaje).
     const id = deviceId === "" ? String(reloj()) : `${deviceId}:${++contador}`;
-    guardaEnElAlmacen(store, texto, id).catch(() => {
-      // Si el almacén falla, el mensaje se pierde (no es un error para quien
-      // habla por el canal).
+    const mensaje: ForeignMessage = { id, text: texto, at: reloj() };
+    guardaEnElAlmacen(store, mensaje).catch(async () => {
+      // Si el almacén falla, el mensaje **se queda en la cola** (no se pierde):
+      // se reintentará al siguiente mensaje o al cerrar.
+      cola.push(mensaje);
+      await anotaLosFallos();
     });
   }
 
   /** Guarda el mensaje que no se entiende en el almacén del dispositivo. */
-  async function guardaEnElAlmacen(
-    almacen: Store,
-    texto: string,
-    id: string,
-  ): Promise<void> {
-    await almacen.saveForeign([{ id, text: texto, at: reloj() }]);
+  async function guardaEnElAlmacen(almacen: Store, mensaje: ForeignMessage): Promise<void> {
+    await almacen.saveForeign([mensaje]);
     await recortaForeign(almacen);
+  }
+
+  /**
+   * Reintenta los mensajes que **no** se pudieron guardar, **en orden**.
+   *
+   * Los que se guardan bien **salen** de la cola; los que vuelven a fallar
+   * **se quedan** (para el siguiente reintento).
+   */
+  async function reintentaLaCola(): Promise<void> {
+    if (store === undefined) return;
+    while (cola.length > 0) {
+      const primero = cola[0];
+      try {
+        await guardaEnElAlmacen(store, primero);
+      } catch {
+        // Sigue fallando: el mensaje **se queda** en la cola (para el próximo
+        // reintento).
+        return;
+      }
+      cola.shift();
+      await anotaLosFallos();
+    }
+  }
+
+  /**
+   * Apunta en el almacén **cuántos** mensajes hay en la cola de reintentos.
+   *
+   * El contador está en el `Store` (así sobrevive a que la app se cierre): lo
+   * que se guarda es el **tamaño** de la cola (no una suma). Es el mismo número
+   * que devuelve `client.compat.status().foreignSaveErrors` (el cliente y el
+   * motor son cosas separadas: los dos lo leen del almacén).
+   */
+  async function anotaLosFallos(): Promise<void> {
+    if (store === undefined) return;
+    try {
+      await store.setForeignSaveErrors(cola.length);
+    } catch {
+      // Si el almacén falla al apuntar el contador, no pasa nada: los mensajes
+      // siguen en la cola (se reintentarán).
+    }
   }
 
   function close(): void {
     canal?.close();
     canal = null;
+    // Al cerrar se reintenta lo que **no** se pudo guardar: puede que ahora sí
+    // (el almacén puede haberse vaciado).
+    reintentaLaCola().catch(() => {
+      // Los fallos se atajan dentro: aquí no queda nada que hacer.
+    });
   }
 
   /** Manda, por cada libro, lo que al otro le falta y este tiene. */

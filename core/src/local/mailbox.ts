@@ -24,6 +24,11 @@
 // pierde: al actualizar la app se vuelve a leer (y lo que ahora se entiende, se
 // procesa).
 //
+// Pero solo si **cabe** y si el almacén **funciona**: si lo guardado ya pasa del
+// límite y no hay un «al día» **válido** (que es lo único que permite hacer
+// sitio), o si guardar falla, el mensaje **no se guarda ni se confirma**: se
+// queda en la popdata para la próxima recogida (nada se borra y nada se pierde).
+//
 // Los **resúmenes**: por cada libro, un paquete pequeño con las versiones de
 // cada autor y dispositivo. Quien lo recibe y tiene algo que al otro le falta,
 // se lo manda.
@@ -43,7 +48,7 @@ import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
 import { type DeviceSummary, formatSummary, parseSummary } from "./devices.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { esPaquete, recortaForeign } from "./foreign.ts";
+import { alDiaValido, esPaquete, foreignPasaDelLimite, recortaForeign } from "./foreign.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { CORE_PROTOCOL } from "./registry.ts";
 import { type ForeignMessage, type Store } from "./store.ts";
@@ -235,9 +240,9 @@ export function createMailbox(options: {
         // Un blob que no es base64 no se puede abrir: se guarda **tal cual**
         // (es de una versión más nueva) y **después** se confirma, para que no
         // vuelva a venir en cada recogida.
-        await store.saveForeign([{ id: item.id, text: item.blob, at: reloj() }]);
-        await recortaForeign(store);
-        await popdata.ack([item.id]);
+        if (await guardaElDesconocido(item.id, item.blob)) {
+          await popdata.ack([item.id]);
+        }
         continue;
       }
       // Un resumen nuevo ("v2|<libro>|<json>") o el viejo ("<libro>|<versiones>").
@@ -276,14 +281,45 @@ export function createMailbox(options: {
       // Otra cosa no es nuestra: es de una versión más nueva. **No se
       // descarta**: se guarda **tal cual** (para que al actualizar la app se
       // vuelva a leer) y **después** se confirma, como los paquetes.
-      await store.saveForeign([{ id: item.id, text: texto, at: reloj() }]);
-      await recortaForeign(store);
-      await popdata.ack([item.id]);
+      if (await guardaElDesconocido(item.id, texto)) {
+        await popdata.ack([item.id]);
+      }
     }
     // Con eventos nuevos se manda el resumen: así los demás saben que ya
     // llegaron (y no tienen que esperar al día siguiente).
     if (nuevos > 0) await sendSummaries();
     return nuevos;
+  }
+
+  /**
+   * Guarda un mensaje que **no se entiende** y dice si se ha guardado.
+   *
+   * - Si **no cabe** (lo guardado ya pasa del límite y no hay un «al día» **válido** que permita
+   *   hacer sitio), el mensaje **no se guarda** y **no se confirma**: se queda en la popdata para la
+   *   próxima recogida (cuando la app se actualice o quede sitio).
+   * - Si el almacén **falla**, tampoco: lo que no se ha guardado **no** se da por recibido (se
+   *   vuelve a intentar en la próxima recogida).
+   *
+   * En los dos casos `collect` **sigue** con el siguiente mensaje (no se rompe).
+   */
+  async function guardaElDesconocido(id: string, texto: string): Promise<boolean> {
+    // Sin un «al día» **válido** no se puede borrar nada: lo guardado puede ser de una versión más
+    // nueva (y borrarlo lo perdería para siempre). Así que, si ya no cabe, el mensaje **se queda
+    // en la popdata**.
+    if (
+      foreignPasaDelLimite(await store.loadForeign()) &&
+      !alDiaValido(await store.loadUpToDate(), reloj)
+    ) {
+      return false;
+    }
+    try {
+      await store.saveForeign([{ id, text: texto, at: reloj() }]);
+      await recortaForeign(store);
+    } catch {
+      // El almacén ha fallado: el mensaje **no** se da por recibido (se queda en la popdata).
+      return false;
+    }
+    return true;
   }
 
   /** Manda el resumen de cada libro a sus miembros y a sí mismo. */

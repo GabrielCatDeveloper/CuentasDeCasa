@@ -355,6 +355,11 @@ export interface CompatStatus {
    * Cuántos mensajes se han **descartado** por no entenderlos (acumulado en el dispositivo).
    */
   discarded: number;
+  /**
+   * Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal
+   * directo).
+   */
+  foreignSaveErrors: number;
 }
 
 /** Los contactos de la cuenta personal, en local. */
@@ -3669,6 +3674,10 @@ export function createLocalClient(options: {
         // Cuántos se han descartado por no entenderlos (el contador del
         // dispositivo, que no baja nunca).
         discarded: await store.loadDiscardedCount(),
+        // Cuántos **no** se pudieron guardar (los que están en la cola de
+        // reintentos del canal directo): el contador vive en el almacén (así el
+        // cliente y el motor ven el mismo número).
+        foreignSaveErrors: await store.loadForeignSaveErrors(),
       };
     },
     /**

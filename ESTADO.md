@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 15:37_
+_Actualizado: 16/12/26, 16:06_
 
-**Tareas:** 251 de 266 hechas (94 %).
-**Ahora:** C2.2 — Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded (en_curso, paso ejecutar).
+**Tareas:** 252 de 266 hechas (95 %).
+**Ahora:** C2.3 — Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 15:37_
 
 ### Cola
 
-- C2.3 — Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta) _(depende de C2.2)_
 - C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) _(depende de C2.2 C2.3)_
 - C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno _(depende de C2.2 C2.3)_
 - C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md _(depende de C2.1 C2.2 C2.3 C2.4 C2.5)_
@@ -39,6 +38,7 @@ _Actualizado: 16/12/26, 15:37_
 
 ### Últimos commits
 
+- `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 - `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
 - `faee984` UI4 espera a C2
@@ -46,7 +46,6 @@ _Actualizado: 16/12/26, 15:37_
 - `c650383` feat(UI3.7): La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
 - `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
 - `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
-- `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 16/12/26, 15:37_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.3 (16/12/26): el buzón (`mailbox.ts`) **no confirma** lo que no entiende cuando **no cabe** (lo guardado ya pasa del límite y no hay un «al día» válido que permita hacer sitio) ni cuando `saveForeign` **lanza** (el `collect` no se rompe: sigue con el siguiente mensaje); el canal directo (`sync.ts`) **no traga** el error del guardado: cola en memoria, reintento **en orden** al siguiente mensaje o al cerrar, y el tamaño de la cola en el `Store` (`compat.status().foreignSaveErrors`); los tres tests nuevos en `core/tests/local_descartar_test.ts`
+  · `make check` y `make test` en verde (418 tests); los tres tests se han comprobado con el código roto (quitar el «no cabe», el `try`/`catch` o la cola los pone rojos)
+  · dudas: «no cabe» se mira con `foreignPasaDelLimite` (los **dos**: más de 1.000 mensajes **o** más de 20 MiB) y el «al día» con `alDiaValido(store.loadUpToDate(), reloj)` (vale solo si es de este `CORE_PROTOCOL` y no ha caducado a los 7 días) · el reintento va **al principio** de `receive` (antes de mirar el mensaje nuevo) y al `close()`, siempre en segundo plano (el contrato de `receive` no cambia) · `grep -rn "createSyncEngine" app/src/` **no da nada**: la app todavía no crea el motor del canal directo (llega con la UI4), así que el caso sin almacén (que **descarta**, con el comentario de que solo pasa en tests) solo se da en los tests
 
 - C2.2 (16/12/26): el «al día» del núcleo (`client.compat.confirmUpToDate` y `clearUpToDate`, con `alDiaValido`: solo vale para esta versión del núcleo y caduca a los 7 días), `descartaLoQueNoEsDelFuturo` (borra solo lo que esta versión, al día, sigue sin entender, y lo cuenta), `recortaForeign` (sin un «al día» válido no borra **nada**) y `compat.status()` con `foreignFull`, `upToDate` y `discarded`; el `esPaquete` se ha mudado a `foreign.ts` (el buzón lo re-exporta) y el test nuevo es `core/tests/local_descartar_test.ts`
   · `make check` y `make test` en verde (415 tests); al mudarse el `esPaquete`, su `esNumero` privado de `mailbox.ts` se ha ido con él (solo lo usaba)
