@@ -45,7 +45,8 @@ la cola.
 | UI2 | hecha |
 | D13 (repaso de UX del prototipo) | en marcha |
 | UIX (la app al día con D13) | en cola |
-| **C1 (preparado para crecer)**: lo que venga de versiones nuevas se guarda y no se pierde; cada dispositivo dice su versión; libros de ejemplo congelados | en cola |
+| **C1 (preparado para crecer)**: lo que venga de versiones nuevas se guarda y no se pierde; cada dispositivo dice su versión; libros de ejemplo congelados | hecha |
+| **C2 (solo se descarta lo que se sabe)**: lo que no se entiende solo se borra si la app ha comprobado que está al día; los límites no borran, guardar y releer sin perder | en cola |
 | UI3 (saldos, cuota, cuenta personal) | en cola |
 | UI4 (otro dispositivo, invitaciones, sincronizar) | en cola |
 | UI5 (instalable y sin conexión) | en cola |
@@ -53,7 +54,7 @@ la cola.
 
 **Antes de publicar**:
 
-- **C1 tiene que estar**: la primera versión publicada es la «vieja» que recibirá datos de todas las demás (ver «Crecer sin rehacer» en `E-diseno.md`).
+- **C1 y C2 tienen que estar**: la primera versión publicada es la «vieja» que recibirá datos de todas las demás (ver «Crecer sin rehacer» en `E-diseno.md`).
 - **UI6 tiene que estar**: los términos ya prometen la sincronización en red local, con un
   `[[PENDIENTE`.
 - popdata desplegado en España con su STUN propio (3478/udp).

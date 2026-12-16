@@ -62,6 +62,16 @@ reorganizar cuanto haga falta; **los datos no**.
    sin plegar. Al actualizar, aparece.
 5. **Un mensaje del buzón que no se entiende se guarda tal cual** y se confirma. Al actualizar, se
    vuelve a leer. Hoy se descarta, y eso perdería datos del futuro.
+5b. **Solo se descarta algo que no se entiende cuando se ha comprobado que la app está al día y,
+   aun así, no lo entiende** (decisión del 16/12/2026). Mientras no se sepa, no se borra nada:
+   - **sin conexión** o sin haber podido leer `version.json`, no se sabe si está al día, y nada se
+     borra;
+   - **los límites** (1.000 mensajes, 20 MiB) no borran lo antiguo si no se sabe que la app está al
+     día. Pasado el límite, el buzón deja los mensajes nuevos en la popdata, sin confirmarlos, y la
+     app pide actualizar;
+   - **los eventos de un libro** no se descartan nunca, aunque no se entiendan: son la historia
+     firmada de otra persona. Tampoco los libros de un tipo desconocido;
+   - **si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde. Ver C2.
 6. **Las reglas de un tipo de evento no cambian** una vez publicado.
    - Si hace falta otra regla, va con **un campo o un tipo nuevo**, y solo afecta a lo nuevo.
    - Si no, dos versiones plegarían distinto el mismo libro, y la gente vería cosas diferentes.
