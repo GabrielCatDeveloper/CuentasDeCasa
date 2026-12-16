@@ -103,6 +103,24 @@ por fregar los platos esta semana.»
    pendiente.
 3. **Un solo trato en marcha por deuda.** Si ya hay uno aceptado, una propuesta nueva es
    **renegociar**: el aceptado sigue valiendo hasta que la otra parte acepte el nuevo.
+3b. **Lo que no está hecho se puede cambiar, si las dos partes aceptan** (lo pide el principal,
+   16/12/2026: «que quede todo orgánico»). Renegociar un trato en marcha:
+   - **lo hecho no se toca**: las partes ya cumplidas (con su devolución **confirmada**) se quedan
+     como están y **no** entran en la propuesta nueva;
+   - **lo que está por confirmar** (una devolución enlazada pendiente) tampoco: hay que esperar a
+     que se confirme o se rechace (si se rechaza, esa parte vuelve a estar por hacer y sí se puede
+     cambiar);
+   - **lo que está por hacer** se puede cambiar como se quiera: otro importe, pasar de dinero a otra
+     cosa o al revés, partirlo en más partes, juntarlas, cambiar la fecha o quitarla;
+   - la pantalla de renegociar **empieza con las partes por hacer** del trato en marcha, y enseña
+     aparte lo ya hecho;
+   - la suma de lo nuevo cabe en **lo que queda** en ese momento (lo hecho ya está descontado);
+   - se puede renegociar las veces que haga falta, y cada cambio lo acepta la otra parte (si no,
+     sigue el trato de antes).
+   En el núcleo: `replaces` de un trato **aceptado** solo vale si la propuesta nueva **no trae** las
+   partes hechas ni las por confirmar (`deal_part_locked` si las trae o si queda alguna por
+   confirmar entre las que cambia), y el historial de la deuda guarda **todos** los tratos, el de
+   antes y el de ahora, para ver cómo se fue acordando.
 4. **Un trato aceptado no paga nada por sí solo.** Cada parte se va cumpliendo con una
    **devolución** (de dinero o en especie, la de arriba) enlazada a esa parte; y la devolución, como
    siempre, la confirma la otra persona. Así nadie se da por pagado solo, ni siquiera con trato.
@@ -131,6 +149,8 @@ por fregar los platos esta semana.»
   `debts.repay(..., { dealPartId })`.
 - Tests en `core/tests/local_tratos_test.ts`, como mínimo: `propone uno y decide el otro`,
   `contraproponer sustituye y pasa el turno`, `renegociar no quita el trato hasta que se acepta`,
+  `renegociar cambia solo lo que está por hacer`, `lo hecho no se toca`, `lo que está por confirmar
+  no se puede cambiar hasta que se decida`,
   `un trato no paga nada solo`, `cada parte se cumple con una devolución que confirma la otra
   persona`, `nunca más de lo que queda`, `con un contacto se acepta al momento`.
 
@@ -170,6 +190,9 @@ por fregar los platos esta semana.»
 | `trato.parte.hecho` | `Ya está hecho` |
 | `trato.renegociar` | `Proponer otro trato` |
 | `trato.error.vacio` | `Añade al menos una parte` |
+| `trato.renegociar.texto` | `Lo hecho se queda como está. Cambia lo que falta: {nombre} tendrá que aceptarlo.` |
+| `trato.renegociar.hecho` | `Ya hecho` |
+| `trato.renegociar.bloqueada` | `Esta parte está por confirmar: no se puede cambiar hasta que {nombre} la confirme o la rechace.` |
 | `trato.error.grande` | `El trato no puede cubrir más de lo que queda` |
 
 ## Lo que no entra
