@@ -17,6 +17,7 @@ import type {
   Store,
   StoredDevice,
   StoredIdentity,
+  StoredUpToDate,
 } from "../mod.ts";
 
 /** El nombre del libro de la casa de estos tests. */
@@ -154,6 +155,27 @@ class AlmacenQueFalla implements Store {
   }
   removeForeign(ids: string[]): Promise<void> {
     return this.dentro.removeForeign(ids);
+  }
+  saveUpToDate(datos: StoredUpToDate): Promise<void> {
+    return this.dentro.saveUpToDate(datos);
+  }
+  loadUpToDate(): Promise<StoredUpToDate | null> {
+    return this.dentro.loadUpToDate();
+  }
+  clearUpToDate(): Promise<void> {
+    return this.dentro.clearUpToDate();
+  }
+  addDiscarded(cuantos: number): Promise<void> {
+    return this.dentro.addDiscarded(cuantos);
+  }
+  loadDiscardedCount(): Promise<number> {
+    return this.dentro.loadDiscardedCount();
+  }
+  setForeignSaveErrors(cuantos: number): Promise<void> {
+    return this.dentro.setForeignSaveErrors(cuantos);
+  }
+  loadForeignSaveErrors(): Promise<number> {
+    return this.dentro.loadForeignSaveErrors();
   }
   /** Lo que llega se guarda de una vez: y aquí se corta a mitad. */
   async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {

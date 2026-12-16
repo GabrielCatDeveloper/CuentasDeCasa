@@ -65,6 +65,28 @@ export interface ForeignMessage {
 }
 
 /**
+ * Lo que la app sabe de que **está al día**: que ha leído el `version.json` y que la versión
+ * publicada no es mayor que la suya.
+ *
+ * Solo vale **para esta versión del núcleo**: si el `proto` guardado no es el de ahora (se ha
+ * actualizado la app), no vale (hay que volver a comprobarlo).
+ */
+export interface StoredUpToDate {
+  /** La versión publicada que se leyó (la de `version.json`). */
+  version: string;
+  /** El nivel del protocolo (`proto`) que se leyó en el `version.json`. */
+  proto: number;
+  /**
+   * El `CORE_PROTOCOL` de **esta** versión del núcleo (el de cuando se confirmó).
+   *
+   * Si no es el de ahora, el «al día» **no vale**: la app se ha actualizado desde entonces.
+   */
+  coreProto: number;
+  /** Cuándo se confirmó (en milisegundos desde 1970). */
+  at: number;
+}
+
+/**
  * El almacén: lo que guarda el dispositivo.
  *
  * **Todos los métodos son `async`**: el de IndexedDB (que hará la interfaz más
@@ -158,6 +180,44 @@ export interface Store {
 
   /** Quita de los guardados los mensajes indicados (los que ya se han entendido). */
   removeForeign(ids: string[]): Promise<void>;
+
+  /**
+   * Guarda la confirmación de que la app está **al día** (la que se acaba de leer del
+   * `version.json`).
+   *
+   * Sustituye a la anterior: solo se guarda **una**.
+   */
+  saveUpToDate(datos: StoredUpToDate): Promise<void>;
+
+  /**
+   * La confirmación de que la app está al día, o `null` si no hay ninguna.
+   *
+   * **No** comprueba si vale: eso lo decide el que la usa (mira el `coreProto` y la fecha).
+   */
+  loadUpToDate(): Promise<StoredUpToDate | null>;
+
+  /** Borra la confirmación de que la app está al día (ya no está: hay una versión mayor). */
+  clearUpToDate(): Promise<void>;
+
+  /** Suma al contador de mensajes descartados (los que se han echado por no entenderlos). */
+  addDiscarded(cuantos: number): Promise<void>;
+
+  /** Cuántos mensajes se han descartado por no entenderlos (el contador, acumulado). */
+  loadDiscardedCount(): Promise<number>;
+
+  /**
+   * Guarda **cuántos** mensajes **no** se pudieron guardar (los que están en la cola de reintentos
+   * del canal directo).
+   *
+   * Es un **valor**, no una suma: quien lo llama sabe cuántos hay en su cola y lo **pone**.
+   */
+  setForeignSaveErrors(cuantos: number): Promise<void>;
+
+  /**
+   * Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal
+   * directo).
+   */
+  loadForeignSaveErrors(): Promise<number>;
 }
 
 /**
@@ -193,6 +253,16 @@ export class MemoryStore implements Store {
    * texto y su momento), tal cual llegó.
    */
   private readonly foreign: Map<string, ForeignMessage> = new Map();
+  /**
+   * La confirmación de que la app está al día: **una sola** (la nueva sustituye a la anterior).
+   *
+   * `null` si el dispositivo todavía no sabe si está al día.
+   */
+  private upToDate: StoredUpToDate | null = null;
+  /** Cuántos mensajes se han descartado por no entenderlos (un contador que no baja). */
+  private discardedCount = 0;
+  /** Cuántos mensajes no se pudieron guardar (los que están en la cola de reintentos). */
+  private foreignSaveErrors = 0;
 
   /** Guarda la identidad propia: la nueva sustituye a la anterior. */
   async saveIdentity(identity: StoredIdentity): Promise<void> {
@@ -389,6 +459,65 @@ export class MemoryStore implements Store {
     // Solo se quitan los indicados. Un id que no estaba no es un error: no
     // cambia nada.
     for (const id of ids) this.foreign.delete(id);
+  }
+
+  /**
+   * Guarda la confirmación de que la app está al día: la nueva **sustituye** a
+   * la anterior (solo se guarda una).
+   */
+  async saveUpToDate(datos: StoredUpToDate): Promise<void> {
+    await this.turno();
+    // Una copia: quien llama no puede cambiar lo que hay guardado en el
+    // dispositivo por la puerta de atrás.
+    this.upToDate = { ...datos };
+  }
+
+  /** La confirmación de que la app está al día, o `null` si no hay ninguna. */
+  async loadUpToDate(): Promise<StoredUpToDate | null> {
+    await this.turno();
+    return this.upToDate === null ? null : { ...this.upToDate };
+  }
+
+  /**
+   * Borra la confirmación de que la app está al día.
+   *
+   * Si no hay ninguna, no es un error: no lanza.
+   */
+  async clearUpToDate(): Promise<void> {
+    await this.turno();
+    this.upToDate = null;
+  }
+
+  /**
+   * Suma al contador de mensajes descartados.
+   *
+   * El contador **no baja nunca**: con cero (o con un número negativo) no cambia.
+   */
+  async addDiscarded(cuantos: number): Promise<void> {
+    await this.turno();
+    this.discardedCount += Math.max(0, cuantos);
+  }
+
+  /** Cuántos mensajes se han descartado por no entenderlos. */
+  async loadDiscardedCount(): Promise<number> {
+    await this.turno();
+    return this.discardedCount;
+  }
+
+  /**
+   * Guarda cuántos mensajes no se pudieron guardar: es un **valor**, no una
+   * suma (quien lo llama sabe cuántos hay en su cola y los pone).
+   */
+  async setForeignSaveErrors(cuantos: number): Promise<void> {
+    await this.turno();
+    // El contador no puede ser negativo.
+    this.foreignSaveErrors = Math.max(0, cuantos);
+  }
+
+  /** Cuántos mensajes no se pudieron guardar. */
+  async loadForeignSaveErrors(): Promise<number> {
+    await this.turno();
+    return this.foreignSaveErrors;
   }
 }
 

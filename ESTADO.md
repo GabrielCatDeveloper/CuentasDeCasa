@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 13:01_
+_Actualizado: 16/12/26, 15:10_
 
-**Tareas:** 248 de 259 hechas (96 %).
-**Ahora:** UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» (en_curso, paso ejecutar).
+**Tareas:** 250 de 266 hechas (94 %).
+**Ahora:** C2.1 — El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,27 +22,32 @@ _Actualizado: 16/12/26, 13:01_
 
 ### Cola
 
+- C2.2 — Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded _(depende de C2.1)_
+- C2.3 — Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta) _(depende de C2.2)_
+- C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) _(depende de C2.2 C2.3)_
+- C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno _(depende de C2.2 C2.3)_
+- C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md _(depende de C2.1 C2.2 C2.3 C2.4 C2.5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
 - UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
 - UI3.11 — Las devoluciones de una deuda: la que se apunta, la que es demasiado grande y la que espera que se confirme _(depende de UI3.10)_
 - UI3.12 — El README de la app al día: los saldos, la cuota y la cuenta personal _(depende de UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11)_
-- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
+- UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3 C2)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
 - UI7 — Épica · Leer tickets en foto o PDF, en el dispositivo - cada producto a una casa, los nombres que se recuerdan y una compra por casa _(depende de L8)_
 
 ### Últimos commits
 
+- `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
+- `faee984` UI4 espera a C2
+- `a689c04` C2: solo se descarta lo que no se entiende cuando se ha comprobado que la app está al día (regla 5b en E-diseno; la épica y fases)
+- `c650383` feat(UI3.7): La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
 - `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
 - `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
 - `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
 - `a65c7fc` feat(UI3.3): Poner dinero en el bote y confirmar (o rechazar) una aportación
-- `1f6254c` feat(UI3.2): La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra
-- `2732a65` feat(UI3.1): Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
-- `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
-- `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
 
 <!-- estado:fin -->
 
@@ -56,6 +61,10 @@ _Actualizado: 16/12/26, 13:01_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.1 (16/12/26): el «al día» y los dos contadores en el `Store`: `StoredUpToDate` y los siete métodos (`saveUpToDate`, `loadUpToDate`, `clearUpToDate`, `addDiscarded`, `loadDiscardedCount`, `setForeignSaveErrors`, `loadForeignSaveErrors`) en la interfaz y en el `MemoryStore` (`core/src/local/store.ts`) y en el almacén de la app (`app/src/almacen/indexeddb.ts`: versión 4 y las claves `al_dia`, `descartados_ajenos` y `fallos_extranjeros` de la tabla `datos`), el test del núcleo (`core/tests/local_al_dia_test.ts`) y los e2e de la versión 3 y del almacén de la app (`app/e2e/almacen.spec.ts`)
+  · `make check`, `make test` (410 tests), `make app-check` y `make app-e2e` (180, en verde) · los siete métodos de la app se prueban en el navegador (el módulo de la app, compilado con su `tsc`): mutando el código (las claves o la suma) se ponen rojos
+  · dudas: el e2e de la versión 2 (el que ya estaba) comprueba ahora la versión 4, porque la app sube siempre la base hasta su versión; lo que comprueba —que una base de la 2 se abre y conserva la identidad, el evento y la clave— sigue igual · al crecer el `Store`, el almacén falso de `core/tests/local_atomico_test.ts` ha tenido que delegar los siete métodos (fuera de los ficheros del brief, pero sin eso no compila)
 
 - UI3.7 (16/12/26): las dos pantallas de la cuenta personal en `app/src/pantallas/cuenta-personal.tsx` («Mis deudas»: las dos tarjetas de los totales, el texto «Solo lo ves tú.», las secciones «Por aceptar» (con su tarjeta, la fila de la persona y los botones «Aceptar» y «Rechazar») y «Abiertas» (las filas con el importe y el detalle «nota · De 45,00 €») y los dos botones de abajo; «Sin deudas»: el estado vacío centrado con el icono del check), su ruta en `App.tsx` (más las de «Apuntar una deuda» y «Contactos», que aún no tienen pantalla), la fila «Mis deudas» de «Tu cuenta», las diecisiete claves nuevas en `es.ts` y el recorrido «mis deudas» en `app/e2e/cuenta-personal.spec.ts`
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (168 pruebas, con axe sin fallos; las seis pasadas de «mis deudas» y las de «alcance»); en `alcance.spec.ts` las dos pantallas nuevas («mis-deudas» y «sin-deudas»)

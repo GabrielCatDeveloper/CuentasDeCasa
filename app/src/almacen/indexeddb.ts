@@ -6,7 +6,9 @@
 // tal cual, por id, en su propia tabla.
 //
 // Además guarda qué casas conoce este dispositivo, para volver a abrirlas al
-// desbloquear, y el nombre para saludar.
+// desbloquear, y el nombre para saludar. Y en la tabla `datos`, la
+// confirmación de que la app está al día y los dos contadores (los mensajes
+// descartados por no entenderlos y los que no se pudieron guardar).
 import {
   type Event,
   type ForeignMessage,
@@ -14,10 +16,11 @@ import {
   type Store,
   type StoredDevice,
   type StoredIdentity,
+  type StoredUpToDate,
 } from "@core";
 
 const NOMBRE = "cuentasdecasa";
-const VERSION = 3;
+const VERSION = 4;
 
 /** Abre (o crea) la base de datos. */
 function abrir(nombre: string): Promise<IDBDatabase> {
@@ -232,6 +235,54 @@ export class IndexedDbStore implements Store {
     const tabla = tx.objectStore("extranjeros");
     for (const id of ids) tabla.delete(id);
     await terminada(tx);
+  }
+
+  /** Guarda la confirmación de que la app está al día (la nueva sustituye a la anterior). */
+  async saveUpToDate(datos: StoredUpToDate): Promise<void> {
+    await this.escribir("datos", "al_dia", { ...datos });
+  }
+
+  /** La confirmación de que la app está al día, o `null` si no hay ninguna. */
+  async loadUpToDate(): Promise<StoredUpToDate | null> {
+    return (await this.leer<StoredUpToDate>("datos", "al_dia")) ?? null;
+  }
+
+  /**
+   * Borra la confirmación de que la app está al día.
+   *
+   * Si no hay ninguna, no es un error: no lanza.
+   */
+  async clearUpToDate(): Promise<void> {
+    await hecho(this.tabla("datos", "readwrite").delete("al_dia"));
+  }
+
+  /**
+   * Suma al contador de mensajes descartados.
+   *
+   * El contador **no baja nunca**: con cero (o con un número negativo) no cambia.
+   */
+  async addDiscarded(cuantos: number): Promise<void> {
+    const actual = await this.loadDiscardedCount();
+    await this.escribir("datos", "descartados_ajenos", actual + Math.max(0, cuantos));
+  }
+
+  /** Cuántos mensajes se han descartado por no entenderlos. */
+  async loadDiscardedCount(): Promise<number> {
+    return (await this.leer<number>("datos", "descartados_ajenos")) ?? 0;
+  }
+
+  /**
+   * Guarda cuántos mensajes no se pudieron guardar: es un **valor**, no una
+   * suma (quien lo llama sabe cuántos hay en su cola y los pone).
+   */
+  async setForeignSaveErrors(cuantos: number): Promise<void> {
+    // El contador no puede ser negativo.
+    await this.escribir("datos", "fallos_extranjeros", Math.max(0, cuantos));
+  }
+
+  /** Cuántos mensajes no se pudieron guardar. */
+  async loadForeignSaveErrors(): Promise<number> {
+    return (await this.leer<number>("datos", "fallos_extranjeros")) ?? 0;
   }
 
   /**
