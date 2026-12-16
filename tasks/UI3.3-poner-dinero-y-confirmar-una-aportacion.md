@@ -1,7 +1,7 @@
 ---
 id: UI3.3
 titulo: Poner dinero en el bote y confirmar (o rechazar) una aportación
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.2

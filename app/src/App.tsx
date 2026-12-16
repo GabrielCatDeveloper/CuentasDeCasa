@@ -2,6 +2,7 @@
 // acceso o las pantallas de dentro; y dentro, la pantalla de la ruta.
 import { type ReactNode, useState } from "react";
 import { CrearCuenta, Entrar, GuardaTuArchivo } from "./pantallas/acceso.tsx";
+import { AportacionPorConfirmar, PonerDinero } from "./pantallas/aportar.tsx";
 import { Casa, casaActual, CrearCasa, MisCasas } from "./pantallas/casas.tsx";
 import {
   CorregirElNombre,
@@ -95,6 +96,11 @@ function pantallaDe(ruta: string): ReactNode {
   // de lo que sobra tiene más partes en la ruta, así que va antes.
   if ((p = encaja("/casa/:id/cuota/sobre", ruta))) return <LoQueMeSobre id={p.id} />;
   if ((p = encaja("/casa/:id/cuota", ruta))) return <TuCuota id={p.id} />;
+  // Poner dinero en el bote y la aportación que el tesorero tiene que decidir.
+  if ((p = encaja("/casa/:id/poner-dinero", ruta))) return <PonerDinero id={p.id} />;
+  if ((p = encaja("/casa/:id/aportacion/:contributionId", ruta))) {
+    return <AportacionPorConfirmar id={p.id} contributionId={p.contributionId} />;
+  }
   if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
   // Las rutas del gasto nuevo van antes que las del gasto: «nuevo» y el id de
   // un gasto tienen el mismo número de partes.

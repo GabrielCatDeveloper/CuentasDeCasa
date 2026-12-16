@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 9:57_
+_Actualizado: 16/12/26, 10:38_
 
-**Tareas:** 243 de 259 hechas (94 %).
-**Ahora:** UI3.2 — La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra (en_curso, paso ejecutar).
+**Tareas:** 244 de 259 hechas (94 %).
+**Ahora:** UI3.3 — Poner dinero en el bote y confirmar (o rechazar) una aportación (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 16/12/26, 9:57_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.3 — Poner dinero en el bote y confirmar (o rechazar) una aportación _(depende de UI3.2)_
 - UI3.4 — La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos _(depende de UI3.3)_
 - UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa _(depende de UI3.4)_
 - UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos _(depende de UI3.1)_
@@ -40,6 +39,7 @@ _Actualizado: 16/12/26, 9:57_
 
 ### Últimos commits
 
+- `1f6254c` feat(UI3.2): La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra
 - `2732a65` feat(UI3.1): Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
 - `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
 - `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
@@ -47,7 +47,6 @@ _Actualizado: 16/12/26, 9:57_
 - `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
 - `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 - `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
-- `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 16/12/26, 9:57_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.3 (16/12/26): las dos pantallas de las aportaciones en `app/src/pantallas/aportar.tsx` («Poner dinero en el bote»: el importe en euros con coma y sin el euro (vacío si no debe nada), la nota, el aviso y el botón «Poner dinero» deshabilitado si el importe no vale o es 0; «Aportación por confirmar»: el importe grande, la fecha con «hoy», la nota, el distintivo «Pendiente» y los botones «Confirmar» y «Rechazar», solo si quien mira es tesorero), sus dos rutas en `App.tsx`, las nueve claves nuevas en `es.ts` y el recorrido «una aportación por confirmar» en `app/e2e/saldos.spec.ts`
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=saldos` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas («poner-dinero» desde «Tu cuota» y «aportacion» por su ruta, con una aportación pendiente de verdad)
+  · dudas: en local la casa no guarda el nombre de quien la crea (`createLocalClient` no recibe `accountName`, así que nadie firma un `member_profile`) y el `name` de la aportación sale vacío: el título usa el `nombreDeResponsable` de «Gasto» (el nombre de la cuenta si la aportación es de quien mira, o «Sin nombre»); y el contrato pide `balances.house(id)` sin decir qué hacer con sus cifras (el aviso es un texto fijo y el importe por defecto es el `dueCents` de la cuota), así que la caja del bote se pide y no se pinta
 
 - UI3.2 (16/12/26): las dos pantallas de la cuota en `app/src/pantallas/cuota.tsx` («Tu cuota»: la tarjeta neutra, el desglose de los cargos del mes con la parte de cada uno y los dos botones; «Lo que me sobre»: las dos opciones del modo de excedente con `members.setSurplus`), sus dos rutas en `App.tsx`, las diez claves nuevas en `es.ts` y el recorrido de `app/e2e/saldos.spec.ts`
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=saldos` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas, «cuota» sin «atrás» como las demás de la casa

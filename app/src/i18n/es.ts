@@ -223,6 +223,17 @@ export const es = {
   "cuota.sobre.descontarlo": "Descontarlo del mes siguiente",
   "cuota.sobre.devolverlo": "Que me lo devuelvan del bote a final de mes",
 
+  // Poner dinero en el bote y la aportación que el tesorero tiene que decidir.
+  "aportar.titulo": "Poner dinero en el bote",
+  "aportar.importe": "¿Cuánto has puesto?",
+  "aportar.nota": "Nota (opcional)",
+  "aportar.aviso": "El tesorero tiene que confirmarlo. Hasta entonces no cuenta.",
+  "aportar.poner": "Poner dinero",
+  "aportacion.titulo": "Aportación de {nombre}",
+  "aportacion.hoy": "hoy",
+  "aportacion.confirmar": "Confirmar",
+  "aportacion.rechazar": "Rechazar",
+
   "pago.titulo": "Qué hacemos con este pago",
   "pago.previsto": "Se previeron {importe}.",
   "pago.pagado": "Pagado",

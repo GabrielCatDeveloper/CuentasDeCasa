@@ -1,6 +1,8 @@
 // El recorrido de UI3.2: la cuota del mes («Tu cuota»: lo que le toca poner,
 // con el desglose de los cargos del mes) y qué hacer con lo que sobra en el
-// bote («Lo que me sobre»). axe en cada pantalla y ningún error en la consola.
+// bote («Lo que me sobre»). Y el de UI3.3: poner dinero en el bote y
+// confirmar la aportación que queda pendiente. axe en cada pantalla y ningún
+// error en la consola.
 import { expect, type Page, test } from "@playwright/test";
 import {
   crearCasa,
@@ -90,6 +92,76 @@ test("tu cuota", async ({ page }, info) => {
   await page.getByRole("link", { name: t["cuota.sobre"] }).click();
   await expect(page.getByRole("radio", { name: t["cuota.sobre.devolverlo"] })).toBeChecked();
   await expect(page.getByRole("radio", { name: t["cuota.sobre.descontarlo"] })).not.toBeChecked();
+
+  sinErrores(errores);
+});
+
+/**
+ * El id de la aportación: la app no lo enseña, pero está en el libro de la
+ * casa (en el almacén del dispositivo), como la corrección del nombre.
+ */
+async function idDeAportacion(page: Page, casaId: string): Promise<string> {
+  const id = await page.evaluate(async (casa) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const eventos = await new Promise<{ kind: string; data: { contributionId?: string } }[]>(
+      (resolver, rechazar) => {
+        const peticion = db
+          .transaction("eventos", "readonly")
+          .objectStore("eventos")
+          .get(`house:${casa}`);
+        peticion.onsuccess = () => resolver(peticion.result ?? []);
+        peticion.onerror = () => rechazar(peticion.error);
+      },
+    );
+    db.close();
+    const evento = eventos.find((e) => e.kind === "contribution_created");
+    return evento?.data.contributionId ?? "";
+  }, casaId);
+  expect(id, "la aportación").not.toBe("");
+  return id;
+}
+
+test("una aportación por confirmar", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // «Poner dinero en el bote»: se llega por su ruta (a la lista de las
+  // aportaciones pendientes se llega en UI3.4).
+  await page.goto(`/#/casa/${id}/poner-dinero`);
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/poner-dinero$`));
+  await expect(page.getByLabel(t["aportar.importe"], { exact: true })).toBeVisible();
+  await expect(page.getByLabel(t["aportar.nota"], { exact: true })).toBeVisible();
+  await expect(page.getByText(t["aportar.aviso"], { exact: true })).toBeVisible();
+  await revisar(page, "Poner dinero");
+
+  // Se pone el dinero: se vuelve a «Tu cuota».
+  await page.getByLabel(t["aportar.importe"], { exact: true }).fill("20");
+  await page.getByRole("button", { name: t["aportar.poner"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+
+  // En el libro de la casa hay una aportación pendiente: su id sale del
+  // almacén del dispositivo.
+  const aportacion = await idDeAportacion(page, id);
+  await page.goto(`/#/casa/${id}/aportacion/${aportacion}`);
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/aportacion/[^/]+$`));
+  // El importe, el distintivo y los dos botones (que solo ve el tesorero).
+  await expect(page.getByText(euros(2000, locale), { exact: true })).toBeVisible();
+  await expect(page.getByText(t["estado.pendiente"], { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: t["aportacion.confirmar"] })).toBeVisible();
+  await expect(page.getByRole("button", { name: t["aportacion.rechazar"] })).toBeVisible();
+  await revisar(page, "Aportación por confirmar");
+
+  // Se confirma la aportación: se vuelve a «Tu cuota».
+  await page.getByRole("button", { name: t["aportacion.confirmar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
 
   sinErrores(errores);
 });

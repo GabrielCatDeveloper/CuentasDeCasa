@@ -60,6 +60,8 @@ const PANTALLAS: string[] = [
   "mes",
   "cuota",
   "sobre",
+  "poner-dinero",
+  "aportacion",
   "que-hacemos",
   "origen-pago",
   "entre-varios",
@@ -127,6 +129,8 @@ interface Datos {
   pendientes: string;
   /** La reserva del bote. */
   reserva: string;
+  /** La aportación pendiente de confirmar. */
+  aportacion: string;
   /** La corrección del nombre pendiente de aprobar. */
   correccion: string;
   /** El mes en curso («YYYY-MM»). */
@@ -372,6 +376,23 @@ const RECORRIDO: Pantalla[] = [
       await ctx.page.goto(`/#/casa/${ctx.casaId}/cuota`);
       // El botón «Lo que me sobre» de «Tu cuota».
       await ctx.page.getByRole("link", { name: ctx.t["cuota.sobre"] }).click();
+    },
+  },
+  {
+    id: "poner-dinero",
+    nombre: "Poner dinero en el bote",
+    ir: async (ctx) => {
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/cuota`);
+      // El botón «Poner dinero» de «Tu cuota».
+      await ctx.page.getByRole("link", { name: ctx.t["cuota.ponerDinero"] }).click();
+    },
+  },
+  {
+    id: "aportacion",
+    nombre: "Aportación por confirmar",
+    ir: async (ctx) => {
+      // No hay enlace a esta pantalla: se llega por su ruta.
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/aportacion/${ctx.datos.aportacion}`);
     },
   },
   {
@@ -911,6 +932,14 @@ async function prepararDatos(page: Page, t: Textos, casaId: string): Promise<Dat
   await expect(page).toHaveURL(new RegExp(`/#/casa/${casaId}/reservas/[^/]+/apartar$`));
   const reserva = page.url().split("/reservas/")[1].split("/")[0];
 
+  // Una aportación pendiente al bote (para «Aportación por confirmar»): se
+  // pone el dinero y su id sale del libro de la casa.
+  await page.goto(`/#/casa/${casaId}/poner-dinero`);
+  await page.getByLabel(t["aportar.importe"], { exact: true }).fill("20");
+  await page.getByRole("button", { name: t["aportar.poner"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${casaId}/cuota$`));
+  const aportacion = await idDeAportacion(page, casaId);
+
   // La corrección del nombre de lo pagado: la pide Ana y la aprueba otra
   // persona de la casa (aquí solo se pide).
   await page.goto(`/#/casa/${casaId}/gastos`);
@@ -929,6 +958,7 @@ async function prepararDatos(page: Page, t: Textos, casaId: string): Promise<Dat
     agua,
     pendientes,
     reserva,
+    aportacion,
     correccion: await idDeCorreccion(page, casaId),
     periodo: periodoEnCurso(),
   };
@@ -984,6 +1014,35 @@ async function idDeCorreccion(page: Page, casaId: string): Promise<string> {
     return evento?.data.correctionId ?? "";
   }, casaId);
   expect(id, "la corrección del nombre").not.toBe("");
+  return id;
+}
+
+/**
+ * El id de la aportación: la app no lo enseña, pero está en el libro de la
+ * casa (en el almacén del dispositivo).
+ */
+async function idDeAportacion(page: Page, casaId: string): Promise<string> {
+  const id = await page.evaluate(async (casa) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const eventos = await new Promise<{ kind: string; data: { contributionId?: string } }[]>(
+      (resolver, rechazar) => {
+        const peticion = db
+          .transaction("eventos", "readonly")
+          .objectStore("eventos")
+          .get(`house:${casa}`);
+        peticion.onsuccess = () => resolver(peticion.result ?? []);
+        peticion.onerror = () => rechazar(peticion.error);
+      },
+    );
+    db.close();
+    const evento = eventos.find((e) => e.kind === "contribution_created");
+    return evento?.data.contributionId ?? "";
+  }, casaId);
+  expect(id, "la aportación").not.toBe("");
   return id;
 }
 
