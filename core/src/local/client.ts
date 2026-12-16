@@ -176,6 +176,7 @@ import {
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { houseQuota } from "./quota.ts";
+import { newerEventsOf } from "./registry.ts";
 import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
 import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
@@ -3415,6 +3416,13 @@ interface Casa {
   /** Los rechazos del plegado (con el `code` de cada uno). */
   rechazos: RejectedEvent[];
   /**
+   * Los ids de los eventos del libro que son **de una versión más nueva**.
+   *
+   * Son los que esta versión no conoce (su `kind` no está en el registro): se
+   * guardan, pero no cuentan. Los cuenta la app (esto es de C1.7).
+   */
+  eventosNuevos: string[];
+  /**
    * Los ingresos **descifrados** de cada persona (`personId` → ingresos).
    *
    * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
@@ -3506,6 +3514,10 @@ async function estadoDe(
   const rechazosCorrecciones = libro.rejected.slice();
   // Los saldos no se pliegan: se calculan con lo que ya está plegado.
   const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
+  // Los eventos **de una versión más nueva**: los que esta versión no conoce.
+  // Se guardan (no se pierden), pero no cuentan: la app los enseña aparte
+  // (esto es de C1.7).
+  const eventosNuevos = newerEventsOf(libro.name, libro.known());
   return {
     estado,
     ingresos,
@@ -3519,6 +3531,7 @@ async function estadoDe(
     planes,
     correcciones,
     saldos,
+    eventosNuevos,
     // Cada plegado vacía los rechazos del libro: se guardan los de todos.
     rechazos: [
       ...rechazosCasa,

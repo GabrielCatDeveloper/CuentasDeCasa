@@ -293,7 +293,11 @@ function creaGasto(
   const reparto = listaDe(evento.data, "allocations");
   if (category === "assigned") {
     if (reparto === null || reparto.length === 0) throw new Rejected("not_assigned");
-  } else if (trae(evento.data, "allocations")) {
+  } else if (reparto !== null && reparto.length > 0) {
+    // Un gasto que no es `assigned` no lleva reparto. La regla se mira por el
+    // **valor**: un reparto de verdad no puede ser de un gasto que no lo lleva
+    // (el suceso no vale), pero un campo de más que no trae nada se ignora (un
+    // campo que no se conoce no rechaza el evento).
     throw new Rejected("not_assigned");
   }
 
@@ -375,8 +379,14 @@ function cambiaGasto(
   const actual = estado.expenses[expenseId];
   if (actual === undefined) throw new Rejected("expense_not_found");
 
-  // La categoría de un gasto no se puede cambiar.
-  if (trae(evento.data, "category")) throw new Rejected("expense_not_found");
+  // La categoría de un gasto no se puede cambiar. Un `category` de más se
+  // ignora si es el mismo y se rechaza si quiere cambiarlo: la regla se mira
+  // por el **valor**, no por su presencia (un campo que no se conoce no
+  // rechaza el evento).
+  if (trae(evento.data, "category")) {
+    const nueva = categoriaDe(evento.data);
+    if (nueva === null || nueva !== actual.category) throw new Rejected("expense_not_found");
+  }
 
   let name = actual.name;
   if (trae(evento.data, "name")) {
@@ -428,10 +438,16 @@ function cambiaGasto(
   // El reparto, si viene, sustituye el entero (y solo lo tienen los `assigned`).
   let allocations = actual.allocations;
   if (trae(evento.data, "allocations")) {
-    if (actual.category !== "assigned") throw new Rejected("not_assigned");
     const lista = listaDe(evento.data, "allocations");
-    if (lista === null) throw new Rejected("allocation_not_member");
-    allocations = conPorcentajes(repartoDe(lista, houseState));
+    if (actual.category === "assigned") {
+      if (lista === null) throw new Rejected("allocation_not_member");
+      allocations = conPorcentajes(repartoDe(lista, houseState));
+    } else if (lista !== null && lista.length > 0) {
+      // Un gasto que no es `assigned` no lleva reparto. La regla se mira por el
+      // **valor**: un reparto de verdad no puede ser de un gasto que no lo lleva
+      // (el suceso no vale), pero un campo de más que no trae nada se ignora.
+      throw new Rejected("not_assigned");
+    }
   }
 
   // Los responsables, si vienen, sustituyen la lista (y solo los llevan los

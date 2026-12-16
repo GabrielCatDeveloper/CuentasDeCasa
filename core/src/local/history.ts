@@ -17,6 +17,7 @@ import { type Book, type RejectedEvent } from "./book.ts";
 import { type Event } from "./events.ts";
 import { type ExpenseState, foldExpenses } from "./expenses.ts";
 import { foldHouse, type HouseState } from "./house.ts";
+import { isNewerKind } from "./registry.ts";
 
 /**
  * El nombre de una persona que todavía **no ha firmado** su nombre en la casa.
@@ -97,6 +98,11 @@ export function history(
   const events: HouseEvent[] = [];
   for (const evento of deps.book.known().reverse()) {
     if (noCuentan.has(evento.id)) continue;
+    // Un suceso de una **versión más nueva** (un `kind` que esta versión no
+    // conoce) no sale: esta versión no sabe qué pasó y no lo inventa. Se mira
+    // el **registro**, no el `code` del reductor: un `kind` que esta versión
+    // conoce sigue saliendo, aunque otro reductor no lo conozca.
+    if (isNewerKind("house", evento.kind)) continue;
     events.push(sucesoDe(evento, deps.state ?? null));
   }
 

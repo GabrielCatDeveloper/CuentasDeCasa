@@ -6,8 +6,10 @@
 // propia lista) y para saber **qué libros** no se pueden plegar bien (eso es de
 // la épica C1).
 //
-// El módulo es **puro**: no importa nada, no mira el reloj y no habla con nadie.
-// Solo tiene la tabla y las preguntas que se le hacen.
+// El módulo es **puro**: no mira el reloj y no habla con nadie. Solo tiene la
+// tabla y las preguntas que se le hacen (y el **tipo** del evento, que es lo
+// único que necesita de fuera).
+import { type Event } from "./events.ts";
 
 /** El tipo de libro: el prefijo del nombre. */
 export type BookType = "house" | "me" | "pair";
@@ -170,6 +172,41 @@ export function bookType(name: string): BookType | null {
 /** Si esta versión conoce un `kind` en un tipo de libro. */
 export function knowsKind(type: BookType, kind: string): boolean {
   return REGISTRY[type].some((conocido) => conocido.kind === kind);
+}
+
+/**
+ * Si un `kind` de suceso es **de una versión más nueva** en un tipo de libro.
+ *
+ * Es `true` si esta versión **no conoce** ese `kind` en ese tipo de libro.
+ *
+ * Un suceso así **no es un rechazo**: se guarda, no cuenta y no se enseña (esta
+ * versión no sabe qué pasó). Solo se cuenta como «de una versión más nueva».
+ */
+export function isNewerKind(type: BookType, kind: string): boolean {
+  return !knowsKind(type, kind);
+}
+
+/**
+ * Los eventos de un libro que son **de una versión más nueva**.
+ *
+ * Son los que esta versión **no conoce** (su `kind` no está en el registro de ese
+ * tipo de libro).
+ *
+ * `book` es el nombre del libro (para saber su tipo) y `events` los eventos (los del libro, en el
+ * orden que sea). Devuelve **los ids** de los que son nuevos, **en el orden de `events`**.
+ *
+ * Un libro de un tipo que esta versión **no conoce** (`bookType` devuelve `null`)
+ * no se pliega: sus eventos no se cuentan como «de una versión más nueva» (eso
+ * es de C1.4), así que aquí se devuelve una lista vacía.
+ */
+export function newerEventsOf(book: string, events: Event[]): string[] {
+  const type = bookType(book);
+  if (type === null) return [];
+  const nuevos: string[] = [];
+  for (const evento of events) {
+    if (isNewerKind(type, evento.kind)) nuevos.push(evento.id);
+  }
+  return nuevos;
 }
 
 /** Los `kind` que esta versión conoce en un tipo de libro (con su `proto` y si son críticos). */

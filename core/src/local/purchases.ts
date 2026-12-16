@@ -164,9 +164,16 @@ export function canEmitPurchase(
       }
       // El periodo: un mes que vale.
       if (parsePeriod(period) === null) return "purchase_not_found";
-      // El reparto: solo los `assigned` lo llevan, y lo necesitan.
+      // El reparto: solo los `assigned` lo llevan, y lo necesitan. La regla se
+      // mira por el **valor**: un reparto de verdad solo puede ser de un cargo
+      // `assigned`, pero un campo de más que no trae nada se ignora (un campo
+      // que no se conoce no rechaza el evento).
       const allocations = listaDe(data, "allocations");
-      if ((category === "assigned") !== (allocations !== null)) return "validation";
+      if (category === "assigned") {
+        if (allocations === null) return "validation";
+      } else if (allocations !== null && allocations.length > 0) {
+        return "validation";
+      }
       const reparto = repartoDe(allocations ?? []);
       if (reparto === null) return "allocation_not_member";
       // En el reparto solo puede haber gente de la casa.
