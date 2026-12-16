@@ -191,6 +191,132 @@ El **código de persona** (`encodePersonCode`, en `core/src/local/identity.ts`) 
 las **dos claves públicas** (la de firma y la de cifrado), en base64url: es lo que sustituye al «id»
 que se pasaba para entrar en una casa.
 
+## Las versiones
+
+Cada versión publicada se queda instalada en algún móvil que no actualiza, y esa versión vieja va a
+recibir datos de las nuevas. Por eso lo que permite crecer tiene que ir en la **primera** versión
+que se publica: los **datos** no se rehacen, solo se añaden. Las reglas completas están en
+[`tasks/E-diseno.md`](../tasks/E-diseno.md) («Crecer sin rehacer»).
+
+### El registro de tipos
+
+`core/src/local/registry.ts`
+
+El **registro** es la lista de los `kind` de suceso que **conoce esta versión**, por **tipo de
+libro** (`house`, `me` y `pair`): de cada uno dice el `proto` (el nivel de los formatos de datos) en
+el que apareció y si es **crítico** (si una versión que no lo conoce enseñaría algo falso: dinero,
+saldos, miembros o permisos).
+
+Un suceso de un `kind` que **no** está en el registro **no es un rechazo**: **se guarda**, **no
+cuenta** en el estado y se cuenta como «de una versión más nueva». Un **campo** que no se conoce se
+**ignora**: ningún suceso se rechaza por traer un campo de más.
+
+| Función                       | Qué hace                                                            |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `bookType(name)`              | El tipo de libro de un nombre: `null` si esta versión no lo conoce. |
+| `knowsKind(type, kind)`       | Si esta versión conoce ese `kind` en ese tipo de libro.             |
+| `isNewerKind(type, kind)`     | Si ese `kind` es **de una versión más nueva** en ese tipo de libro. |
+| `newerEventsOf(book, events)` | Los ids de los sucesos del libro que son de una versión más nueva.  |
+| `unknownBooksOf(books)`       | Los libros de un tipo que esta versión no conoce.                   |
+| `kindsOf(type)`               | Los `kind` que esta versión conoce en un tipo de libro.             |
+| `criticalKinds(type)`         | Los `kind` **críticos** de un tipo de libro.                        |
+| `maxProto(type)`              | El `proto` mayor que esta versión conoce de un tipo de libro.       |
+
+El `book_requires` (el suceso que pide una versión más nueva) también está en este módulo, con el
+nivel del protocolo (abajo).
+
+### El nivel del protocolo
+
+`CORE_PROTOCOL` (en `core/src/local/registry.ts`) es el **nivel de los formatos de datos** de esta
+versión: ahora es **1**.
+
+**Cuándo sube**: cada vez que una versión **añade un tipo de evento, de libro o de mensaje**. Las
+subidas están en `PROTOCOL_HISTORY` (de la más antigua a la más nueva), con si cada una es **de
+cuentas** (`accounts: true`: si arregla cómo se calculan cargos, repartos, saldos o pagos) y su
+`note`.
+
+| Función                | Qué hace                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `accountsProto()`      | El `proto` mayor que es una subida **de cuentas** (`0` si no hay ninguna).   |
+| `isAccountsProtocol()` | Si el nivel de esta versión es **de cuentas** (si esta versión los arregla). |
+
+**Qué pasa cuando sube**:
+
+- **Si es de cuentas** (arregla cómo se calculan cargos, repartos, saldos o pagos): la versión
+  **marca los libros** con `book_requires { proto, reason: "accounts" }` y el `version.json` que va
+  con la app (`app/public/version.json`) lleva `required: true`: las versiones viejas **no dejan
+  seguir** hasta actualizar.
+- **Si no es de cuentas**: la versión marca los libros con
+  `book_requires { proto, reason: "feature" }` **antes** del primer evento crítico del `proto` nuevo
+  (`necesitaBookRequires`, en `core/src/local/client.ts`).
+
+El suceso **`book_requires`**:
+
+- **Qué dice**: «desde este evento, este libro solo se pliega bien con `CORE_PROTOCOL` ≥ `proto`».
+- **Quién lo firma**: el **núcleo** (nunca la persona).
+- **Qué pasa en una versión vieja que lo encuentra**: **pliega solo hasta ese evento** (el libro se
+  ve **como estaba**), marca el libro con `needsUpdate` y **no deja escribir** en él (el error
+  `update_required`).
+
+| Función                     | Qué hace                                                            |
+| --------------------------- | ------------------------------------------------------------------- |
+| `bookRequiresOf(events)`    | El `book_requires` que **manda** en un libro (el de mayor `proto`). |
+| `bookRequiresAt(events)`    | La fecha (el `at`) del `book_requires` que manda.                   |
+| `needsUpdate(book, events)` | Si el libro **necesita** una versión más nueva para plegarse bien.  |
+| `necesitaBookRequires(…)`   | El aviso que hay que escribir antes de unos sucesos nuevos.         |
+| `bookRequiresDeCuentas(…)`  | El aviso de una versión **de cuentas** al abrir un libro.           |
+
+### La compatibilidad de las versiones
+
+`client.compat.status()` (en `core/src/local/client.ts`) dice qué hay de una versión más nueva en
+este dispositivo y quién tiene una versión más antigua.
+
+| Campo                | Qué significa                                                                    |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `newerVersion`       | Si hay algo de una versión más nueva (los tres que siguen o la lista de libros). |
+| `newerEvents`        | Los eventos de tipos que esta versión no conoce (en libros que sí conoce).       |
+| `unknownBooks`       | Los libros de tipos que esta versión no conoce.                                  |
+| `storedMessages`     | Los mensajes del buzón o del canal guardados sin entender.                       |
+| `olderPeers`         | Las personas con las que se comparte algún libro y cuya versión es más antigua.  |
+| `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.               |
+
+`olderPeers` son filas `{ personId, name, deviceName }` y `booksNeedingUpdate` son filas
+`{ book, name, since }` (el `since` es la fecha del `book_requires`, en milisegundos). Los
+`olderPeers` salen de los **resúmenes**: cada dispositivo dice su nivel de protocolo (el `proto`) en
+su resumen (`core/src/local/devices.ts`), y si el último resumen de una persona es de un nivel menor
+que el de esta, esa persona usa una versión más antigua.
+
+**Para qué lo usa la app**:
+
+- el aviso de «hay una versión más nueva» (con `newerVersion`), en las pantallas de casa y de
+  cuenta;
+- el aviso fijo de la casa que necesita una versión más nueva (con `booksNeedingUpdate`);
+- el «espacio nuevo» de la lista de casas (los libros de un tipo que esta versión no conoce: lo que
+  cuenta `unknownBooks`).
+
+### Los libros de ejemplo congelados
+
+Los **libros congelados** son unos **libros de ejemplo** con el **estado que deben dar**, guardados
+en el repositorio: cada versión publicada deja los suyos en su carpeta y **no toca** las de antes.
+
+- **Dónde**: `core/tests/congelados/v0.1/` (y la carpeta de cada versión publicada).
+- **Qué hay en cada carpeta**: el libro de la casa, el propio y el de pareja (`casa.json`, `me.json`
+  y `pair.json`), el estado que tienen que dar (`*.esperado.json`) y su `LEEME.md`.
+- **El test** (`core/tests/local_congelados_test.ts`) pliega cada libro de cada carpeta y lo compara
+  con su estado esperado: **falla** si una versión nueva da otro estado.
+
+**Cómo se congela una versión nueva** (al publicar):
+
+1. Se copia la carpeta de la versión anterior a la nueva (`v0.1` → `v0.2`).
+2. Se corre `make congelar` (que regenera la carpeta **de esta versión**: el script tiene apuntada
+   la suya, la `VERSION` de `core/tests/congelar.ts`).
+3. Se **revisa** el diff: si el estado ha cambiado, **algo se ha roto**: no se publica.
+4. Los ficheros de las versiones anteriores **no se tocan nunca**.
+
+`make congelar` corre `core/tests/congelar.ts`, que es **determinista** (el reloj, las personas y
+los ids de los sucesos están escritos en el código): al correrlo dos veces los ficheros salen
+**idénticos**.
+
 ## La sincronización y el acceso
 
 La sincronización entre dispositivos y el acceso a la cuenta: los libros con clave (de casa, propios

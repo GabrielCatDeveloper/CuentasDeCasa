@@ -251,3 +251,35 @@ crees que ha fallado y lo repites. Para que no pase:
 - Sin DOM. Sin más dependencias que las tres de `@noble`.
 - Los textos que enseña la app los da el principal en cada épica; si falta uno, a las notas.
 - La **última** subtarea de cada épica pone al día `core/README.md` y `ESTADO.md`.
+
+## Versiones
+
+Cada versión publicada se queda instalada en algún móvil que no actualiza, y esa versión vieja va a
+recibir datos de las nuevas. Por eso lo que permite crecer tiene que ir en la **primera** versión que
+se publica: los **datos** no se rehacen, solo se añaden. Las reglas completas están en
+[E-diseno.md](E-diseno.md), en «Crecer sin rehacer».
+
+Las de los **datos** (las 1 a 8), resumidas:
+
+1. **Los eventos no se cambian nunca**: para hacer algo nuevo, un **tipo de evento nuevo** o un
+   **campo nuevo opcional**.
+2. Un **campo que no se conoce se ignora**, no se rechaza.
+3. Un **tipo de evento que no se conoce se guarda y no cuenta**: se marca «de una versión más
+   nueva». Si es **crítico** (cambia dinero, saldos, miembros o permisos), la versión nueva marca
+   antes el libro con `book_requires`.
+4. Un **libro de un tipo que no se conoce** se guarda sin plegar: al actualizar, aparece.
+5. Un **mensaje del buzón que no se entiende** se guarda tal cual y se confirma: al actualizar, se
+   vuelve a leer.
+6. Las **reglas de un tipo de evento no cambian** una vez publicado. La **única excepción** es
+   arreglar un error en las cuentas: esa versión sube `CORE_PROTOCOL` marcada **de cuentas** y es una
+   **actualización necesaria**.
+7. **Cada dispositivo dice su versión** en sus resúmenes.
+8. **Libros de ejemplo congelados**: cada versión publicada deja unos libros de ejemplo con el
+   estado que deben dar, y toda versión nueva los tiene que plegar igual.
+
+Dónde está puesto en el código:
+
+- El **registro** de los tipos de suceso que conoce cada versión y el `CORE_PROTOCOL`:
+  `core/src/local/registry.ts`.
+- El `book_requires` (el suceso que pide una versión más nueva): en ese mismo módulo, y lo firma el
+  **núcleo** (`core/src/local/client.ts`), nunca la persona.

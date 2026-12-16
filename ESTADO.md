@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 8:31_
+_Actualizado: 16/12/26, 8:59_
 
-**Tareas:** 239 de 247 hechas (97 %).
-**Ahora:** C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) (en_curso, paso ejecutar).
+**Tareas:** 240 de 247 hechas (97 %).
+**Ahora:** C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md (en_curso, paso criterio).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 8:31_
 
 ### Cola
 
-- C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md _(depende de C1.1 C1.2 C1.3 C1.4 C1.5 C1.6 C1.7 C1.8 C1.9)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
@@ -32,6 +31,7 @@ _Actualizado: 16/12/26, 8:31_
 
 ### Últimos commits
 
+- `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
 - `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
 - `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 - `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
@@ -39,7 +39,6 @@ _Actualizado: 16/12/26, 8:31_
 - `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
 - `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
 - `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
-- `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
 
 <!-- estado:fin -->
 
@@ -53,6 +52,10 @@ _Actualizado: 16/12/26, 8:31_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.10 (16/12/26): la documentación de C1: el apartado «Versiones» de L-diseno.md (las ocho reglas de los datos y el enlace a E-diseno.md) y el apartado «Las versiones» de core/README.md (el registro, el CORE_PROTOCOL y cuándo sube, el book_requires, client.compat y los libros congelados)
+  · ESTADO.md regenerado con `make estado-escribir`; no se ha tocado código
+  · dudas: el `version.json` que lleva la app es del sitio donde se publica (`app/public/version.json` es la plantilla del repo), y para congelar otra versión hay que apuntar la `VERSION` de `core/tests/congelar.ts` a la carpeta nueva
 
 - C1.9 (16/12/26): los avisos de la versión en la app: el aviso suave (en la casa y en tu cuenta), el aviso fijo de la casa que hay que actualizar (con sus botones desactivados y el mensaje de `update_required`), el «espacio nuevo» en la lista de casas, el botón «Actualizar la app» y la pantalla entera de «Actualización necesaria» (con el `version.json`, que se consulta al arrancar y cada hora)
   · e2e: `app/e2e/versiones.spec.ts` (los tres del brief y uno más del «espacio nuevo»); `make app-e2e` entero en verde
