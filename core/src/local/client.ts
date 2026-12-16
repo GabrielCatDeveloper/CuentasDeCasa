@@ -84,6 +84,7 @@ import {
   meBookKey,
   meBookName,
   newHouseKey,
+  openPackageWithKeys,
   pairBookKey,
   pairBookName,
 } from "./books.ts";
@@ -113,8 +114,8 @@ import {
   type SimilarDraft,
   sonParecidos,
 } from "./duplicates.ts";
-import { versionsDe } from "./eventkey.ts";
-import { type Event } from "./events.ts";
+import { sameEvent, versionsDe } from "./eventkey.ts";
+import { type Event, sortEvents } from "./events.ts";
 import {
   emptyExpenseState,
   expenseOut,
@@ -144,6 +145,7 @@ import {
   type EventDelivery,
   type HouseDevice,
   knownDevices,
+  parseSummary,
 } from "./devices.ts";
 import { createDeviceId, decodePersonCode, type Person } from "./identity.ts";
 import {
@@ -153,7 +155,14 @@ import {
   listInvites,
   revokeInvite,
 } from "./join.ts";
-import { createMailbox, type Mailbox, type MailboxBook, type MailboxBooks } from "./mailbox.ts";
+import {
+  createMailbox,
+  esPaquete,
+  type Mailbox,
+  type MailboxBook,
+  type MailboxBooks,
+  rereadForeign,
+} from "./mailbox.ts";
 import {
   emptyNameCorrectionState,
   foldNameCorrections,
@@ -211,7 +220,7 @@ import {
 } from "./registry.ts";
 import { emptyRefundState, foldRefunds, refundOut, type RefundState } from "./refunds.ts";
 import { emptyReserveState, foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
-import { type Store } from "./store.ts";
+import { type ForeignMessage, type Store } from "./store.ts";
 
 /**
  * Un cambio **propio** que **no ha contado**: el reductor lo rechazó.
@@ -876,11 +885,115 @@ export function createLocalClient(options: {
     };
   }
 
+  /**
+   * El arranque del cliente: **una sola vez** por ejecución.
+   *
+   * Es cuando se releen los mensajes que el dispositivo **no entendía** (los
+   * que llegaron de una versión más nueva): los que ahora se entienden se
+   * procesan y se borran, y los demás se quedan.
+   */
+  let arranque: Promise<void> | null = null;
+
+  /** El arranque (la primera vez que se usa el cliente). */
+  async function arranca(): Promise<void> {
+    if (arranque === null) arranque = arrancaUnaVez();
+    await arranque;
+  }
+
   /** La persona de este dispositivo, o un error si el dispositivo no tiene cuenta. */
   async function exigePersona(): Promise<Person> {
+    // La primera vez que se usa el cliente se releen los mensajes guardados
+    // (los que el dispositivo no entendía): al actualizar la app, lo que ahora
+    // se entiende se procesa.
+    await arranca();
     const persona = await personaDelDispositivo();
     if (persona === null) throw errorDe("unauthorized");
     return persona;
+  }
+
+  /** El arranque, una vez: relee los guardados y procesa los que se entienden. */
+  async function arrancaUnaVez(): Promise<void> {
+    try {
+      const persona = await personaDelDispositivo();
+      const entendidos = await rereadForeign(store, (texto) => ahoraSeEntiende(texto));
+      for (const mensaje of entendidos) {
+        if (await procesaElEntendido(mensaje, persona)) continue;
+        // Si no se ha podido procesar (un paquete sin clave), el mensaje se
+        // vuelve a guardar: así no se pierde (por si la clave llega después).
+        await store.saveForeign([mensaje]);
+      }
+    } catch {
+      // Si algo falla al releer, el cliente sigue: los mensajes se quedan
+      // guardados (para el próximo arranque) y no se dice nada de ellos.
+    }
+  }
+
+  /**
+   * Si un texto guardado se entiende **ahora**.
+   *
+   * Hoy se entienden un **resumen** (el de los dispositivos) y un **paquete**
+   * ("<libro>|<época>|<sobre>"): lo demás es de una versión más nueva.
+   */
+  function ahoraSeEntiende(texto: string): boolean {
+    if (parseSummary(texto) !== null) return true;
+    return esPaquete(texto);
+  }
+
+  /**
+   * Procesa un mensaje guardado que **ahora** se entiende: un resumen (se
+   * aplica) o un paquete (se abre y se guarda).
+   *
+   * Devuelve si se ha podido procesar (si no, el mensaje se queda guardado).
+   */
+  async function procesaElEntendido(
+    mensaje: ForeignMessage,
+    persona: Person | null,
+  ): Promise<boolean> {
+    // Un resumen: se aplica (como el que llega por el buzón).
+    const resumen = parseSummary(mensaje.text);
+    if (resumen !== null) {
+      if (persona === null) return false;
+      const buzon = await buzonDe(persona);
+      if (buzon === null) return false;
+      await buzon.applySummary({ [resumen.book]: resumen.resumen });
+      return true;
+    }
+    // Un paquete: se abre con las claves de su libro y se guarda.
+    return guardaElPaquete(mensaje.text);
+  }
+
+  /**
+   * Abre un paquete guardado con las claves de su libro y guarda sus eventos.
+   *
+   * Es lo mismo que hace el buzón con el paquete que llega: si ninguna clave
+   * lo abre, no se puede guardar (y el mensaje se queda guardado).
+   */
+  async function guardaElPaquete(texto: string): Promise<boolean> {
+    if (!esPaquete(texto)) return false;
+    const [nombre, , sobre] = texto.split("|");
+    const claves = await store.loadBookKeys(nombre);
+    if (claves.length === 0) return false;
+    let eventos: Event[];
+    try {
+      eventos = openPackageWithKeys(sobre, claves, nombre).pkg.events;
+    } catch {
+      // Ninguna clave lo abre: se queda guardado (por si la clave llega
+      // después).
+      return false;
+    }
+    const actuales = await store.loadEvents(nombre);
+    const nuevos = eventos.filter((evento) => !actuales.some((otro) => sameEvent(otro, evento)));
+    if (nuevos.length === 0) return true;
+    const guardados = sortEvents([...actuales, ...nuevos]);
+    await store.saveEvents(nombre, guardados);
+    // El libro del buzón (si lo lleva) queda al día: lo que manda en los
+    // resúmenes es lo que tiene.
+    const delLibro = libros[nombre];
+    if (delLibro !== undefined) {
+      delLibro.events = guardados;
+      delLibro.versions = versionsDe(guardados);
+    }
+    return true;
   }
 
   /**

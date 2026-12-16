@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 5:00_
+_Actualizado: 16/12/26, 5:42_
 
-**Tareas:** 235 de 247 hechas (95 %).
-**Ahora:** C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2 (en_curso, paso ejecutar).
+**Tareas:** 236 de 247 hechas (96 %).
+**Ahora:** C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 5:00_
 
 ### Cola
 
-- C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar _(depende de C1.5)_
 - C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() _(depende de C1.2 C1.4 C1.5 C1.6)_
 - C1.8 — Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual _(depende de C1.2 C1.3)_
 - C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) _(depende de C1.3 C1.4 C1.7)_
@@ -36,6 +35,7 @@ _Actualizado: 16/12/26, 5:00_
 
 ### Últimos commits
 
+- `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
 - `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
 - `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
@@ -43,7 +43,6 @@ _Actualizado: 16/12/26, 5:00_
 - `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
 - `d7b1024` feat(UIX.11): El README de la app al día: las escalas de texto, el test de estrés y el de alcance
 - `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
-- `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 16/12/26, 5:00_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.6 (16/12/26): los mensajes que el dispositivo **no entiende**: el buzón y el canal directo los guardan (y después los confirman) en vez de descartarlos, `rereadForeign` los vuelve a leer al arrancar (lo que ahora se entiende se procesa y se borra) y el límite es de 1.000 mensajes o 20 MiB (`core/src/local/foreign.ts`)
+  · `make check` y `make test` en verde (404 tests)
+  · dudas: el ejemplo del brief (`"v9|plan:1234|{...}"`) tiene tres partes, así que el buzón lo tomaba por un paquete y no llegaba al caso que había que cambiar; ahora un paquete es el que además tiene la época en número y el sobre en base64url (`esPaquete`, la misma regla en el buzón y en el cliente), y el motor del canal guarda en segundo plano porque su contrato de `receive` no cambia
 
 - C1.5 (16/12/26): los mensajes que este dispositivo no entiende: `ForeignMessage` y los tres métodos (`saveForeign`, `loadForeign`, `removeForeign`) en la interfaz `Store` y en el `MemoryStore` (`core/src/local/store.ts`), y en el almacén de la app (`app/src/almacen/indexeddb.ts`: tabla `extranjeros`, `VERSION` de 2 a 3); el test del núcleo (`core/tests/local_extranjeros_test.ts`) y el e2e de la versión 2 (`app/e2e/almacen.spec.ts`)
   · `make check`, `make test` (402 tests) y `make app-check` en verde; el e2e nuevo pasa en los seis proyectos (y se ha comprobado que falla si la app no sube la versión)

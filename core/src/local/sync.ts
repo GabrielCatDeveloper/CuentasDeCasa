@@ -5,10 +5,16 @@
 // en un paquete pequeño) y `signal` (la señalización WebRTC).
 // El motor no cifra nada: el canal directo ya va cifrado (DTLS) y el cifrado
 // de los paquetes es cosa del buzón.
+//
+// Lo que llega por el canal y **no se entiende** (es de una versión más
+// nueva) **no se descarta**: se guarda **tal cual** en el almacén del
+// dispositivo, para que al actualizar la app se vuelva a leer.
 
 import { type PeerChannel } from "./channel.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
+import { recortaForeign } from "./foreign.ts";
+import { type Store } from "./store.ts";
 
 /** Un mensaje del motor, tal y como viaja por el canal. */
 export type SyncMessage =
@@ -76,9 +82,32 @@ const relojes = new WeakMap<SyncEngine, () => number>();
  * `now` es el reloj (`() => Date.now()`): lo usa para el `at` de los eventos que
  * él mismo firma (que no son ninguno: el motor **no** escribe eventos, solo
  * los mueve).
+ *
+ * `store` es el almacén del dispositivo: en él se guardan los mensajes que
+ * **no se entienden** (los de una versión más nueva). Sin él, lo que no se
+ * entiende se descarta (como antes).
+ *
+ * `deviceId` es el `deviceId` de este dispositivo: lo que se guarda lleva el
+ * id del mensaje ("<deviceId>:<número>"), para que dos mensajes con el mismo
+ * texto sean distintos.
  */
-export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
+export function createSyncEngine(options?: {
+  now?: () => number;
+  store?: Store;
+  deviceId?: string;
+}): SyncEngine {
   const reloj = options?.now ?? (() => Date.now());
+  /** El almacén del dispositivo (si lo hay: sin él no se guarda nada). */
+  const store = options?.store;
+  /** El `deviceId` de este dispositivo (el de los ids de lo que se guarda). */
+  const deviceId = options?.deviceId ?? "";
+  /**
+   * El contador de los mensajes guardados.
+   *
+   * Con `deviceId`, el id de cada mensaje guardado es "<deviceId>:<contador>":
+   * así dos mensajes con el mismo texto son distintos.
+   */
+  let contador = 0;
   /** El canal por el que se habla (si está abierto). */
   let canal: PeerChannel | null = null;
   /** Los libros que lleva el motor (los que le pasaron en `open`). */
@@ -112,10 +141,17 @@ export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
     try {
       datos = JSON.parse(mensaje);
     } catch {
-      // Un mensaje que no es JSON no vale: se descarta (no es un error).
+      // Un mensaje que no es JSON no se entiende: se guarda (si hay almacén)
+      // y no es un error.
+      guardaElDesconocido(mensaje);
       return [];
     }
-    if (!esObjeto(datos)) return [];
+    if (!esObjeto(datos)) {
+      // Lo que es JSON pero no es un mensaje (una lista, un `null`): tampoco
+      // se entiende: se guarda tal cual.
+      guardaElDesconocido(mensaje);
+      return [];
+    }
     const tipo = datos.t;
     if (tipo === "versions" || tipo === "summary") {
       // El resumen es lo mismo que las versiones (solo que va por el buzón):
@@ -127,8 +163,45 @@ export function createSyncEngine(options?: { now?: () => number }): SyncEngine {
     if (tipo === "events") {
       return meteEventos(datos);
     }
-    // La señalización es de la interfaz: el motor no la toca (ni la contesta).
+    if (tipo === "signal") {
+      // La señalización es de la interfaz: el motor no la toca (ni la contesta).
+      return [];
+    }
+    // Un tipo que no se conoce: es de una versión más nueva. **No se
+    // descarta**: se guarda tal cual (al actualizar la app se vuelve a leer).
+    guardaElDesconocido(mensaje);
     return [];
+  }
+
+  /**
+   * Guarda un mensaje que este dispositivo **no entiende**.
+   *
+   * El guardado va en **segundo plano**: el contrato de `receive` no cambia
+   * (sigue devolviendo los eventos nuevos y ya está). Si el almacén falla, el
+   * mensaje se pierde: no es un error para quien habla por el canal (y su
+   * texto no sale de aquí).
+   */
+  function guardaElDesconocido(texto: string): void {
+    // Sin almacén no hay dónde guardarlo: se descarta (como antes).
+    if (store === undefined) return;
+    // El id del mensaje: con `deviceId`, el del dispositivo y un contador
+    // (así dos mensajes con el mismo texto son distintos); sin él, el reloj
+    // (el `at` del mensaje).
+    const id = deviceId === "" ? String(reloj()) : `${deviceId}:${++contador}`;
+    guardaEnElAlmacen(store, texto, id).catch(() => {
+      // Si el almacén falla, el mensaje se pierde (no es un error para quien
+      // habla por el canal).
+    });
+  }
+
+  /** Guarda el mensaje que no se entiende en el almacén del dispositivo. */
+  async function guardaEnElAlmacen(
+    almacen: Store,
+    texto: string,
+    id: string,
+  ): Promise<void> {
+    await almacen.saveForeign([{ id, text: texto, at: reloj() }]);
+    await recortaForeign(almacen);
   }
 
   function close(): void {

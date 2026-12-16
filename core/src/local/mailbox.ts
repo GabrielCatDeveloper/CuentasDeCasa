@@ -18,6 +18,12 @@
 // **no abre ninguna clave** se guarda **aparte**, **sin confirmar** (por si llega
 // la clave después).
 //
+// Lo que **no se entiende** (lo que llega de una versión más nueva: una foto,
+// una invitación a un plan, lo que venga) **no se descarta**: se guarda **tal
+// cual** en el almacén y **después** se confirma, como los paquetes. Así no se
+// pierde: al actualizar la app se vuelve a leer (y lo que ahora se entiende, se
+// procesa).
+//
 // Los **resúmenes**: por cada libro, un paquete pequeño con las versiones de
 // cada autor y dispositivo. Quien lo recibe y tiene algo que al otro le falta,
 // se lo manda.
@@ -35,8 +41,9 @@ import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
 import { type DeviceSummary, formatSummary, parseSummary } from "./devices.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
+import { recortaForeign } from "./foreign.ts";
 import { type PopdataClient } from "./popdata.ts";
-import { type Store } from "./store.ts";
+import { type ForeignMessage, type Store } from "./store.ts";
 
 /** El máximo de destinatarios por popdata (el límite del protocolo). */
 const DESTINATARIOS = 50;
@@ -212,8 +219,11 @@ export function createMailbox(options: {
     for (const item of items) {
       const texto = deTexto(item.blob);
       if (texto === null) {
-        // Un blob que no es base64 no es nuestro: se descarta (y se confirma,
-        // para que no vuelva a venir en cada recogida).
+        // Un blob que no es base64 no se puede abrir: se guarda **tal cual**
+        // (es de una versión más nueva) y **después** se confirma, para que no
+        // vuelva a venir en cada recogida.
+        await store.saveForeign([{ id: item.id, text: item.blob, at: reloj() }]);
+        await recortaForeign(store);
         await popdata.ack([item.id]);
         continue;
       }
@@ -226,7 +236,7 @@ export function createMailbox(options: {
         continue;
       }
       const partes = texto.split("|");
-      if (partes.length === 3) {
+      if (esPaquete(texto)) {
         // Es un paquete: "<book>|<epoch>|<sobre>".
         const [nombre, epoca, sobre] = partes;
         const abierto = await abre(sobre, nombre);
@@ -236,7 +246,7 @@ export function createMailbox(options: {
           guardaPendiente({
             id: item.id,
             book: nombre === "" ? null : nombre,
-            epoch: esNumero(epoca) ? Number(epoca) : null,
+            epoch: Number(epoca),
             envelope: sobre,
           });
           continue;
@@ -250,7 +260,11 @@ export function createMailbox(options: {
         quitaPendiente(item.id);
         continue;
       }
-      // Otra cosa no es nuestra: se descarta (y se confirma).
+      // Otra cosa no es nuestra: es de una versión más nueva. **No se
+      // descarta**: se guarda **tal cual** (para que al actualizar la app se
+      // vuelva a leer) y **después** se confirma, como los paquetes.
+      await store.saveForeign([{ id: item.id, text: texto, at: reloj() }]);
+      await recortaForeign(store);
       await popdata.ack([item.id]);
     }
     // Con eventos nuevos se manda el resumen: así los demás saben que ya
@@ -473,6 +487,67 @@ export function createMailbox(options: {
     },
   };
   return buzon;
+}
+
+/**
+ * Vuelve a leer los mensajes que este dispositivo **no entendía** y los que ahora entiende.
+ *
+ * `entiende` dice si un texto se entiende **ahora** (la persona que lo llama decide: depende de la
+ * versión de la app).
+ *
+ * - Lo que se entiende: se devuelve (para que el que llama lo procese) y se **borra** del almacén.
+ * - Lo que no: se queda guardado.
+ *
+ * Devuelve los mensajes que se entendieron (en el orden en que estaban guardados).
+ */
+export function rereadForeign(
+  store: Store,
+  entiende: (text: string) => boolean,
+): Promise<ForeignMessage[]> {
+  return releeLosGuardados(store, entiende);
+}
+
+/**
+ * Lo que hay que hacer al releer los guardados.
+ *
+ * Los que se entendieron se borran **todos de una vez** (más rápido y no deja
+ * nada a medias) y los que quedan se recortan (el límite también se aplica al
+ * releer).
+ */
+async function releeLosGuardados(
+  store: Store,
+  entiende: (text: string) => boolean,
+): Promise<ForeignMessage[]> {
+  const mensajes = await store.loadForeign();
+  const entendidos: ForeignMessage[] = [];
+  for (const mensaje of mensajes) {
+    if (!entiende(mensaje.text)) continue;
+    entendidos.push(mensaje);
+  }
+  if (entendidos.length > 0) {
+    await store.removeForeign(entendidos.map((mensaje) => mensaje.id));
+  }
+  await recortaForeign(store);
+  return entendidos;
+}
+
+/**
+ * Si un texto es un **paquete**: `"<libro>|<época>|<sobre>"`.
+ *
+ * La época tiene que ser un **número** y el sobre tiene que ser **base64url**
+ * (lo que viaja en el buzón): si no, el texto **no** es un paquete (es de otra
+ * versión) y se guarda como mensaje extranjero (para que no se pierda).
+ *
+ * El buzón y el cliente usan la misma regla: así los dos saben lo que es un
+ * paquete y lo que es de una versión más nueva.
+ */
+export function esPaquete(texto: string): boolean {
+  const partes = texto.split("|");
+  if (partes.length !== 3) return false;
+  // La época de un paquete es un número.
+  if (!esNumero(partes[1])) return false;
+  // Y el sobre es base64url (lo que viaja en el buzón).
+  return deBase64Url(partes[2]) !== null;
 }
 
 /**
