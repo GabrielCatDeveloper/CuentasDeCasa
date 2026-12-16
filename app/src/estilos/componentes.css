@@ -215,6 +215,20 @@ button, input, select { font: inherit; color: inherit; }
  * en rojo. */
 .boton--peligro-secundario { background: none; color: var(--danger); border-color: var(--danger); }
 .boton--fantasma { background: none; color: var(--accent); }
+/* El botón pequeño: el de «Aceptar» y «Rechazar», que van uno al lado del
+ * otro. Es más estrecho que el botón (texto de etiqueta) y no se estira:
+ * lo que manda es su texto. */
+.boton--pequeno {
+  height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--pequeno-size);
+  font-weight: 500;
+}
+/* El selector lleva dos clases para que gane a las reglas que estiran los
+ * botones de una fila repartida (`.fila-reparto > *`): un «Aceptar» al lado
+ * de un «Rechazar» no tiene por qué ocupar media fila cada uno. */
+.boton.boton--pequeno { flex: none; width: auto; }
 .boton:active { filter: brightness(0.92); }
 .boton:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Un botón o una fila desactivados (una casa que hay que actualizar): se ven
@@ -387,6 +401,31 @@ a.fila, button.fila { cursor: pointer; }
 .vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); }
 .vacio h2 { margin: 0; }
 .vacio p { margin: 0; }
+
+/* El estado vacío del prototipo: una tarjeta con el icono, el título, el
+ * texto y el botón. */
+.estado-vacio {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+.estado-vacio__icono {
+  display: grid;
+  place-items: center;
+  /* El icono del prototipo: 36 px (20 + 16). */
+  width: calc(var(--space-5) + var(--space-4));
+  height: calc(var(--space-5) + var(--space-4));
+  color: var(--text-secondary);
+}
+.estado-vacio__icono svg { width: 100%; height: 100%; }
+.estado-vacio__titulo { margin: 0; }
+.estado-vacio__texto { margin: 0; }
 
 .seccion { margin: var(--space-2) 0 0; }
 
@@ -574,6 +613,36 @@ a.fila, button.fila { cursor: pointer; }
 .fila-persona__derecha { flex: none; display: flex; align-items: center; gap: var(--space-2); }
 .fila-persona__estado { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
 
+/* ---------- Fila de saldo ---------- */
+
+/* La fila de un saldo: como la «Fila de persona», con el saldo (con signo)
+ * en el sitio donde va el estado. */
+.fila-saldo {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+a.fila-saldo { cursor: pointer; }
+.fila-saldo__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.fila-saldo__nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-saldo__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+/* El saldo va a la derecha, donde la «Fila de persona» lleva el estado: es
+ * el signo lo que dice si la persona debe o tiene a favor (el estado no se
+ * dice solo con el color). */
+.fila-saldo__saldo {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  white-space: nowrap;
+}
+
 /* ---------- Distintivo de estado ---------- */
 
 /* El icono va con el texto: el estado no se dice solo con el color. */
@@ -621,6 +690,63 @@ a.fila, button.fila { cursor: pointer; }
   cursor: pointer;
 }
 .casilla__entrada:focus-visible + .casilla__marca {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+
+/* ---------- Opción (el radio) ---------- */
+
+/* La opción: el círculo y, al lado, su texto. Sin fondo ni borde propios:
+ * los lleva la tarjeta donde se ponga. */
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* El alto mínimo es el del área pulsable. */
+  min-height: var(--alto-boton);
+  cursor: pointer;
+}
+.opcion__texto { flex: 1; min-width: 0; }
+/* El círculo: 24 × 24 (como en el prototipo). */
+.opcion__marco {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+/* La marcada: el fondo y el borde en el color de acento. */
+.opcion__entrada:checked + .opcion__marco {
+  background: var(--accent);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+/* El punto de dentro: lo que dice que la opción está marcada (el estado no
+ * se dice solo con el color). Es 10 de los 24 del círculo (como en el
+ * prototipo), así que su tamaño sale del token del círculo y no de su caja
+ * de contenido (que es más pequeña: el `100%` de aquí se resolvería contra
+ * los 20 px que dejan los bordes del círculo marcado). */
+.opcion__punto {
+  width: calc(var(--space-6) * 10 / 24);
+  height: calc(var(--space-6) * 10 / 24);
+  border-radius: var(--radius-pill);
+  background: var(--text-on-accent);
+}
+/* El radio de verdad, invisible: el que se ve es el círculo. */
+.opcion__entrada {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* El foco se ve en el círculo (el radio es invisible). */
+.opcion__entrada:focus-visible + .opcion__marco {
   outline: 2px solid var(--focus-ring-outer);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--focus-ring-inner);
@@ -745,11 +871,15 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; box-shadow: 
 /* Alto contraste del sistema (Windows): los bordes que el diseño hace con fondo se ven igual. */
 @media (forced-colors: active) {
   .boton, .fila, .tarjeta, .distintivo, .segmentos__opcion span, .boton-flotante,
-  .fila-gasto, .fila-mes, .fila-persona, .casilla, .selector-opciones__campo {
+  .fila-gasto, .fila-mes, .fila-persona, .fila-saldo, .estado-vacio, .casilla,
+  .selector-opciones__campo {
     border: 1px solid CanvasText;
   }
   .segmentos__opcion input:checked + span { outline: 2px solid Highlight; }
   .casilla--marcada { outline: 2px solid Highlight; }
+  /* La opción marcada se distingue por el contorno: en alto contraste, el
+   * punto de dentro no se ve. */
+  .opcion__entrada:checked + .opcion__marco { outline: 2px solid Highlight; }
 }
 
 /* ---------- Textos legales ---------- */

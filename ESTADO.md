@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 8:59_
+_Actualizado: 16/12/26, 9:35_
 
-**Tareas:** 240 de 247 hechas (97 %).
-**Ahora:** C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md (en_curso, paso criterio).
+**Tareas:** 242 de 259 hechas (93 %).
+**Ahora:** UI3.1 — Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,17 @@ _Actualizado: 16/12/26, 8:59_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
+- UI3.2 — La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra _(depende de UI3.1)_
+- UI3.3 — Poner dinero en el bote y confirmar (o rechazar) una aportación _(depende de UI3.2)_
+- UI3.4 — La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos _(depende de UI3.3)_
+- UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa _(depende de UI3.4)_
+- UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos _(depende de UI3.1)_
+- UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» _(depende de UI3.1)_
+- UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
+- UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
+- UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
+- UI3.11 — Las devoluciones de una deuda: la que se apunta, la que es demasiado grande y la que espera que se confirme _(depende de UI3.10)_
+- UI3.12 — El README de la app al día: los saldos, la cuota y la cuenta personal _(depende de UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
 - UI5 — Épica · La app instalable (PWA) y sin conexión - manifiesto, iconos, service worker propio, instalar, actualizar y aviso sin conexión _(depende de UI4)_
 - UI6 — Épica · Sincronizar sin el servidor - dos dispositivos en la misma red local (o en Tailscale) se conectan por WebRTC con la oferta y la respuesta en un QR _(depende de UI5)_
@@ -31,14 +41,14 @@ _Actualizado: 16/12/26, 8:59_
 
 ### Últimos commits
 
+- `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
+- `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
 - `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
 - `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
 - `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 - `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
 - `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
-- `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
-- `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
 
 <!-- estado:fin -->
 
@@ -52,6 +62,10 @@ _Actualizado: 16/12/26, 8:59_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.1 (16/12/26): los cuatro componentes que faltaban (`Opcion`, `BotonPequeno`, `EstadoVacio` y `FilaSaldo`) con su CSS y los tres iconos nuevos (`IconoBalanza`, `IconoBarras` e `IconoAviso`); `IconoCasa` sin tocar
+  · corregido el punto del radio: ahora mide 10 × 10 px (medido en Chromium; antes 8,33, porque el `100%` se resolvía contra la caja de contenido del círculo); `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=acceso-y-casas` en verde y el criterio entero con 0
+  · dudas: el contrato no da un `name` para el grupo de radios de la `Opcion`, así que el grupo se busca en el DOM (el ancestro más cercano con más de una opción) y a sus radios se les pone el mismo nombre (las flechas y el tabulador son los del navegador); en el CSS hay `.opcion__texto` (el texto al lado del círculo) y el chevron de la fila de saldo reutiliza `.fila__chevron`
 
 - C1.10 (16/12/26): la documentación de C1: el apartado «Versiones» de L-diseno.md (las ocho reglas de los datos y el enlace a E-diseno.md) y el apartado «Las versiones» de core/README.md (el registro, el CORE_PROTOCOL y cuándo sube, el book_requires, client.compat y los libros congelados)
   · ESTADO.md regenerado con `make estado-escribir`; no se ha tocado código

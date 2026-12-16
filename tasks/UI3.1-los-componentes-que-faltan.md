@@ -1,11 +1,11 @@
 ---
 id: UI3.1
 titulo: Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende:
-intentos: 0
+intentos: 1
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/ui/componentes.tsx && grep -qF 'export function Opcion' app/src/ui/componentes.tsx && grep -qF 'export function BotonPequeno' app/src/ui/componentes.tsx && grep -qF 'export function EstadoVacio' app/src/ui/componentes.tsx && grep -qF 'export function FilaSaldo' app/src/ui/componentes.tsx && grep -qF '.opcion' app/src/estilos/componentes.css && grep -qF '.boton--pequeno' app/src/estilos/componentes.css && grep -qF '.estado-vacio' app/src/estilos/componentes.css && grep -qF '.fila-saldo' app/src/estilos/componentes.css
 ---

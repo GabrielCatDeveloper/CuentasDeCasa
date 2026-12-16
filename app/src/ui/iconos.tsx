@@ -71,3 +71,22 @@ export const IconoError = ({ tam = 16 }: { tam?: number }) => (
     <path d="M12 7v6M12 16.5v.5" />
   </Svg>
 );
+/** La balanza: el icono del estado vacío de las deudas. */
+export const IconoBalanza = ({ tam = 24 }: { tam?: number }) => (
+  <Svg tam={tam}>
+    <path d="M12 4v16M6 20h12M4 7h16" />
+  </Svg>
+);
+/**
+ * Las barras: el icono del estado vacío de los gastos.
+ *
+ * Es el mismo dibujo que el de la pestaña de los gastos (en el prototipo,
+ * los dos son el icono `report`).
+ */
+export const IconoBarras = ({ tam = 24 }: { tam?: number }) => (
+  <Svg tam={tam}><path d="M6 19v-6M12 19V7M18 19v-9" /></Svg>
+);
+/** El aviso: el icono del estado vacío de un error (la cruz). */
+export const IconoAviso = ({ tam = 24 }: { tam?: number }) => (
+  <Svg tam={tam}><path d="M6 6l12 12M18 6L6 18" /></Svg>
+);

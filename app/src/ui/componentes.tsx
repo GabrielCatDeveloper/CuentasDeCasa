@@ -15,6 +15,9 @@ import { type Clave, useT } from "../i18n/index.tsx";
 import { Enlace, useRuta, volver } from "../rutas.tsx";
 import {
   IconoAbajo,
+  IconoAviso,
+  IconoBalanza,
+  IconoBarras,
   IconoCasa,
   IconoCerrar,
   IconoCheck,
@@ -74,6 +77,23 @@ export function BotonActualizar({ tipo = "primario" }: { tipo?: "primario" | "se
       {t("actualizar.boton")}
     </Boton>
   );
+}
+
+/**
+ * El botón pequeño: el de «Aceptar» y «Rechazar», que van uno al lado del
+ * otro.
+ *
+ * Es un conjunto aparte y no un tamaño del «Botón» (como en el prototipo):
+ * es más estrecho (texto de etiqueta) y no se estira, porque lo que manda
+ * es su texto.
+ */
+export function BotonPequeno(
+  { tipo = "primario", className = "", ...resto }:
+    & { tipo?: "primario" | "peligro" | "peligro-secundario" }
+    & ButtonHTMLAttributes<HTMLButtonElement>,
+) {
+  const clases = ["boton", "boton--pequeno", `boton--${tipo}`, className].join(" ");
+  return <button type="button" className={clases.trim()} {...resto} />;
 }
 
 /* ---------- Campo ---------- */
@@ -754,6 +774,116 @@ export function Casilla(
   );
 }
 
+/* ---------- Fila de saldo ---------- */
+
+/**
+ * La fila de un saldo: la persona y su saldo, con signo.
+ *
+ * Es la «Fila de persona» con el importe en el sitio del estado (a la
+ * derecha) y el detalle debajo del nombre (como «Tú» o «Quiere que se lo
+ * devuelvan»).
+ */
+export function FilaSaldo(
+  { nombre, saldo, detalle, a }: {
+    /** El nombre de la persona. */
+    nombre: string;
+    /** El saldo, con el signo delante (lo pone quien lo usa). */
+    saldo: string;
+    /** El texto de debajo del nombre (como «Tú»); si no, no se ve. */
+    detalle?: string;
+    /** Si la fila lleva a otra pantalla. */
+    a?: string;
+  },
+) {
+  const letra = nombre.trim()[0]?.toLocaleUpperCase() ?? "?";
+  const dentro = (
+    <>
+      <Avatar letra={letra} />
+      <span className="fila-saldo__texto">
+        <span className="fila-saldo__nombre">{nombre}</span>
+        {detalle && <span className="fila-saldo__detalle">{detalle}</span>}
+      </span>
+      <span className="fila-saldo__saldo">{saldo}</span>
+      {a !== undefined && <span className="fila__chevron"><IconoChevron /></span>}
+    </>
+  );
+  if (a !== undefined) return <Enlace a={a} className="fila-saldo">{dentro}</Enlace>;
+  return <div className="fila-saldo">{dentro}</div>;
+}
+
+/* ---------- Opción (el radio) ---------- */
+
+/**
+ * La opción única (el radio): el círculo y, al lado, su texto.
+ *
+ * El círculo es el del prototipo, dibujado (no el del navegador): el punto
+ * de dentro es lo que dice que la opción está marcada, así el estado no se
+ * dice solo con el color (cdc-accesibilidad).
+ */
+export function Opcion(
+  { marcada, onCambio, etiqueta, children }: {
+    /** Si la opción está marcada. */
+    marcada: boolean;
+    /** Qué hacer al marcarla (solo si es la elegida). */
+    onCambio?: (marcada: boolean) => void;
+    /** El nombre accesible de la opción (el texto que se ve, si no se pasa por children). */
+    etiqueta: string;
+    /** El texto de la opción. */
+    children: ReactNode;
+  },
+) {
+  const id = useId();
+  const refEntrada = useRef<HTMLInputElement>(null);
+
+  /* Las opciones de un mismo grupo son un grupo de radios de verdad: se les
+   * pone el mismo nombre, y así el navegador las maneja con las flechas (y
+   * solo la marcada es tabulable). El grupo se busca en el DOM (el ancestro
+   * más cercano con más de una opción) porque el componente no sabe de sus
+   * hermanas: quien lo usa pone las opciones juntas. El efecto se repite en
+   * cada render, porque el grupo puede cambiar (si se añade o se quita una
+   * opción). */
+  useEffect(() => {
+    const entrada = refEntrada.current;
+    if (entrada === null) return;
+    const grupo = grupoDeOpciones(entrada);
+    if (grupo === null) return;
+    const primera = grupo.querySelector<HTMLInputElement>("input.opcion__entrada");
+    if (primera === null) return;
+    const nombre = `opcion-${primera.id}`;
+    for (const otra of grupo.querySelectorAll<HTMLInputElement>("input.opcion__entrada")) {
+      otra.name = nombre;
+    }
+  });
+
+  return (
+    <label className="opcion">
+      <input
+        id={id}
+        ref={refEntrada}
+        className="opcion__entrada"
+        type="radio"
+        checked={marcada}
+        aria-label={etiqueta}
+        onChange={(e) => onCambio?.(e.target.checked)}
+      />
+      <span className="opcion__marco" aria-hidden="true">
+        {marcada && <span className="opcion__punto" />}
+      </span>
+      <span className="opcion__texto">{children}</span>
+    </label>
+  );
+}
+
+/** El grupo de opciones: el ancestro más cercano que tiene más de una. */
+function grupoDeOpciones(entrada: HTMLInputElement): HTMLElement | null {
+  let nodo = entrada.parentElement;
+  while (nodo !== null) {
+    if (nodo.querySelectorAll("input.opcion__entrada").length > 1) return nodo;
+    nodo = nodo.parentElement;
+  }
+  return null;
+}
+
 /* ---------- Selector de opciones ---------- */
 
 /** El desplegable: el valor elegido y, si está abierto, las opciones. */
@@ -986,6 +1116,45 @@ export function TarjetaImporte(
       <span className="tarjeta-importe__etiqueta">{etiqueta}</span>
       <span className="tarjeta-importe__importe">{importe}</span>
       {apoyo && <span className="tarjeta-importe__apoyo">{apoyo}</span>}
+    </div>
+  );
+}
+
+/* ---------- Estado vacío ---------- */
+
+/* Cada estado vacío con su icono: el de los gastos (las barras), el de las
+ * deudas (la balanza), la casa, el aviso y el hecho (los del prototipo). */
+type IconoVacio = "gastos" | "deudas" | "casa" | "aviso" | "hecho";
+
+const ICONOS_VACIO: Record<IconoVacio, () => ReactNode> = {
+  gastos: () => <IconoBarras />,
+  deudas: () => <IconoBalanza />,
+  casa: () => <IconoCasa />,
+  aviso: () => <IconoAviso />,
+  hecho: () => <IconoCheck />,
+};
+
+/** El estado vacío: su icono, su título, su texto y un botón. */
+export function EstadoVacio(
+  { icono = "hecho", titulo, texto, accion }: {
+    /** El icono: `gastos`, `deudas`, `casa`, `aviso` o `hecho`. */
+    icono?: IconoVacio;
+    /** El título. */
+    titulo: string;
+    /** El texto de debajo. */
+    texto?: string;
+    /** El botón de abajo: su texto y qué hace al pulsarlo. */
+    accion?: { texto: string; onClick: () => void };
+  },
+) {
+  const Icono = ICONOS_VACIO[icono];
+  return (
+    <div className="estado-vacio">
+      {/* El icono es decorativo: lo que dice qué pasa es el título. */}
+      <span className="estado-vacio__icono" aria-hidden="true"><Icono /></span>
+      <h2 className="estado-vacio__titulo t-titulo-seccion">{titulo}</h2>
+      {texto && <p className="estado-vacio__texto t-cuerpo t-secundario">{texto}</p>}
+      {accion && <Boton onClick={accion.onClick}>{accion.texto}</Boton>}
     </div>
   );
 }
