@@ -261,3 +261,132 @@ export function isAccountsProtocol(): boolean {
   // versión anterior: esta versión **arregla** cómo se calculan las cuentas.
   return accountsProto() > anterior;
 }
+
+/** Por qué un libro necesita una versión más nueva. */
+export type BookRequiresReason = "feature" | "accounts";
+
+/**
+ * El `book_requires`: desde este evento, el libro solo se pliega bien con `CORE_PROTOCOL` ≥ `proto`.
+ */
+export interface BookRequires {
+  /** El `proto` mínimo con el que el libro se pliega bien. */
+  proto: number;
+  /** Por qué: algo nuevo, o una actualización de las cuentas. */
+  reason: BookRequiresReason;
+}
+
+/**
+ * El `kind` del suceso `book_requires`.
+ *
+ * No lo pliega ningún reductor: es un suceso de la **maquinaria** (dice que el
+ * libro necesita una versión más nueva), no del historial de la casa.
+ */
+const KIND_BOOK_REQUIRES = "book_requires";
+
+/**
+ * El `book_requires` de un evento: su `proto` y su `reason`.
+ *
+ * `null` si el evento **no** es un `book_requires` o si sus datos **no valen**
+ * (sin `proto`, con un `proto` que no es un entero o con un `reason` que no
+ * es ninguno de los dos): esos **se ignoran** (no cuentan).
+ */
+function bookRequiresDe(evento: Event): BookRequires | null {
+  if (evento.kind !== KIND_BOOK_REQUIRES) return null;
+  const proto = evento.data.proto;
+  // El `proto` tiene que ser un entero de uno para arriba: si no, el suceso no
+  // dice nada y no puede bloquear el libro.
+  if (typeof proto !== "number" || !Number.isInteger(proto) || proto < 1) return null;
+  const reason = evento.data.reason;
+  if (reason !== "feature" && reason !== "accounts") return null;
+  return { proto, reason };
+}
+
+/**
+ * El evento `book_requires` que **manda**: el de **mayor `proto`**.
+ *
+ * Si hay varios con el **mismo** `proto` mayor, gana el que tenga el `reason`
+ * `"accounts"` (es el más grave: bloquea más); si tampoco hay ese, gana el
+ * **primero** que se encuentre. `null` si no hay ninguno válido.
+ */
+function bookRequiresEventoDe(events: Event[]): Event | null {
+  let ganador: Event | null = null;
+  let protoGanador = 0;
+  let ganadorDeCuentas = false;
+  for (const evento of events) {
+    const requiere = bookRequiresDe(evento);
+    if (requiere === null) continue;
+    // Un `proto` mayor que el del ganador: gana este.
+    if (ganador === null || requiere.proto > protoGanador) {
+      ganador = evento;
+      protoGanador = requiere.proto;
+      ganadorDeCuentas = requiere.reason === "accounts";
+      continue;
+    }
+    // Un `proto` menor: no vale.
+    if (requiere.proto < protoGanador) continue;
+    // El mismo `proto`: gana el de cuentas (el más grave). Si el ganador ya
+    // es de cuentas, se queda el que estaba (el primero).
+    if (requiere.reason === "accounts" && !ganadorDeCuentas) {
+      ganador = evento;
+      ganadorDeCuentas = true;
+    }
+  }
+  return ganador;
+}
+
+/**
+ * El `book_requires` de un libro: el de **mayor `proto`** (el que manda), o `null` si no hay ninguno.
+ *
+ * `events` son los eventos del libro (los que cuentan: `book.known()`).
+ */
+export function bookRequiresOf(events: Event[]): BookRequires | null {
+  const evento = bookRequiresEventoDe(events);
+  if (evento === null) return null;
+  const requiere = bookRequiresDe(evento);
+  if (requiere === null) return null;
+  return requiere;
+}
+
+/**
+ * El `at` (en milisegundos desde 1970) del `book_requires` que manda, o `null` si no hay ninguno.
+ */
+export function bookRequiresAt(events: Event[]): number | null {
+  const evento = bookRequiresEventoDe(events);
+  if (evento === null) return null;
+  return evento.at;
+}
+
+/**
+ * Si un libro **necesita** una versión más nueva (si tiene un `book_requires` con un `proto`
+ * mayor que el de esta versión).
+ *
+ * Un libro de un tipo que esta versión **no conoce** (`bookType` devuelve `null`) no necesita
+ * nada: no se pliega y no se bloquea (eso es de C1.4).
+ */
+export function needsUpdate(book: string, events: Event[]): boolean {
+  if (bookType(book) === null) return false;
+  const requiere = bookRequiresOf(events);
+  if (requiere === null) return false;
+  // Esta versión conoce bien ese `proto`: no hace falta actualizar.
+  return requiere.proto > CORE_PROTOCOL;
+}
+
+/**
+ * Un registro **de prueba**: como el de verdad, pero con un `kind` crítico de `proto` 2.
+ *
+ * Solo lo usan los **tests** (para probar la mecánica de la emisión automática sin cambiar la
+ * versión real).
+ */
+export function testRegistry(): Record<BookType, KnownKind[]> {
+  const registro: Record<BookType, KnownKind[]> = {
+    house: [...REGISTRY.house],
+    me: [...REGISTRY.me],
+    pair: [...REGISTRY.pair],
+  };
+  // El `kind` de prueba: con dos `z` al principio para que **nunca** choque
+  // con uno de verdad (los `kind` de verdad no empiezan por `z`).
+  for (const tipo of ["house", "me", "pair"] as const) {
+    registro[tipo].push({ kind: "zz_critico", proto: 2, critical: true });
+  }
+  return registro;
+}

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 3:03_
+_Actualizado: 16/12/26, 4:02_
 
-**Tareas:** 232 de 247 hechas (94 %).
-**Ahora:** C1.2 — Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más (en_curso, paso ejecutar).
+**Tareas:** 233 de 247 hechas (94 %).
+**Ahora:** C1.3 — Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 3:03_
 
 ### Cola
 
-- C1.3 — Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico) _(depende de C1.1 C1.2)_
 - C1.4 — Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version) _(depende de C1.1 C1.2 C1.3)_
 - C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar _(depende de C1.5)_
@@ -39,6 +38,7 @@ _Actualizado: 16/12/26, 3:03_
 
 ### Últimos commits
 
+- `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
 - `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
 - `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
 - `d7b1024` feat(UIX.11): El README de la app al día: las escalas de texto, el test de estrés y el de alcance
@@ -46,7 +46,6 @@ _Actualizado: 16/12/26, 3:03_
 - `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
 - `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
 - `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
-- `e76325b` feat(UIX.6): Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
 
 <!-- estado:fin -->
 
@@ -60,6 +59,10 @@ _Actualizado: 16/12/26, 3:03_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.3 (16/12/26): el suceso `book_requires`: en `core/src/local/registry.ts` (`bookRequiresOf`, `bookRequiresAt`, `needsUpdate` y el registro de prueba) y en `core/src/local/client.ts` (el corte del plegado, `Casa.needsUpdate` y el `update_required` al escribir, y la emisión automática, que va **antes** del suceso); el `book_requires` no lo plega ningún reductor
+  · `make check` y `make test` en verde (398 tests)
+  · dudas: el `book_requires` sale en `eventosNuevos` (su `kind` no está en el registro): es de la maquinaria, pero C1.7 tendrá que saber que no es un cambio de una persona; y con el libro cortado se pliega dos veces (el entero y el cortado): los rechazos de antes del `book_requires` salen en los dos (las filas se sacan evento a evento, así que no se ven duplicados)
 
 - C1.2 (16/12/26): los eventos de una versión más nueva: `isNewerKind` y `newerEventsOf` en `core/src/local/registry.ts`, el historial ya no enseña los sucesos de un `kind` que esta versión no conoce, y `Casa` lleva `eventosNuevos` (el conteo, para C1.7); y ningún `canEmit*` rechaza por un campo de más (el `category` de un `expense_updated` y el reparto de más se ignoran)
   · `make check` y `make test` en verde (394 tests)

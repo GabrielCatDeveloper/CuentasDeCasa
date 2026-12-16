@@ -176,7 +176,22 @@ import {
 import { type PopdataClient } from "./popdata.ts";
 import { foldPurchases, purchaseOut, type PurchaseState } from "./purchases.ts";
 import { houseQuota } from "./quota.ts";
-import { newerEventsOf } from "./registry.ts";
+import {
+  accountsProto,
+  type BookRequires,
+  bookRequiresAt,
+  bookRequiresOf,
+  type BookRequiresReason,
+  type BookType,
+  bookType,
+  CORE_PROTOCOL,
+  isAccountsProtocol,
+  type KnownKind,
+  needsUpdate,
+  newerEventsOf,
+  PROTOCOL_HISTORY,
+  REGISTRY,
+} from "./registry.ts";
 import { foldRefunds, refundOut, type RefundState } from "./refunds.ts";
 import { foldReserves, reserveOut, type ReserveState } from "./reserves.ts";
 import { type Store } from "./store.ts";
@@ -864,10 +879,25 @@ export function createLocalClient(options: {
       persona,
       ...await estadoDe(houseId, libro, reloj(), store),
     };
+    // Una versión **de cuentas** avisa en cada libro compartido que abre: lo
+    // emite la maquinaria (nunca la persona).
+    await avisaElLibroDeCuentas(casa);
     // La persona firma su nombre en la casa si allí no es el de su cuenta: así
     // su nombre llega a todos (y solo a las casas donde ella es miembro).
     await firmaElNombre(casa);
     return casa;
+  }
+
+  /**
+   * El aviso de cuentas al abrir un libro compartido (si esta versión es de
+   * cuentas): lo escribe la maquinaria y lo manda a los miembros.
+   */
+  async function avisaElLibroDeCuentas(casa: Casa): Promise<void> {
+    const aviso = bookRequiresDeCuentas(casa.libro);
+    if (aviso === null) return;
+    casa.libro.append("book_requires", { proto: aviso.proto, reason: aviso.reason }, reloj());
+    await store.saveEvents(casa.libro.name, casa.libro.all());
+    await mandaElLibro(casa);
   }
 
   /**
@@ -882,6 +912,9 @@ export function createLocalClient(options: {
   async function firmaElNombre(casa: Casa): Promise<void> {
     const nombre = nombreDeLaCuenta;
     if (nombre === null || !nombreValido(nombre)) return;
+    // Un libro que necesita una versión más nueva **no se escribe**: el nombre
+    // se firma después de actualizar (firmarlo aquí dejaría el libro a medias).
+    if (casa.needsUpdate) return;
     // No es miembro de esta casa: aquí no firma su nombre.
     const yo = casa.estado.members[casa.persona.personId];
     if (yo === undefined) return;
@@ -1214,7 +1247,15 @@ export function createLocalClient(options: {
     miembros: string[],
     comprobado?: string,
   ): Promise<PersonalState> {
-    const nuevos = eventos.map((evento) => libro.append(evento.kind, evento.data, reloj()));
+    // Un libro que necesita una versión más nueva **no se escribe**: una
+    // versión vieja no sabe qué pasó y dejaría el libro a medias.
+    if (needsUpdate(nombre, libro.known())) throw errorDe("update_required");
+    const at = reloj();
+    // El aviso de la maquinaria (si lo hay) va **antes** del suceso: el
+    // `book_requires` tiene que quedar **delante** en el libro (si no, una
+    // versión vieja seguiría plegando el suceso crítico nuevo).
+    avisaAntesDeEscribir(libro, eventos, at);
+    const nuevos = eventos.map((evento) => libro.append(evento.kind, evento.data, at));
     const estado = plegar(libro);
     for (const evento of nuevos) {
       const rechazo = rechazoDe(libro.rejected, evento);
@@ -1283,6 +1324,13 @@ export function createLocalClient(options: {
     at: number,
     eventos: { kind: string; data: Record<string, unknown> }[],
   ): Promise<void> {
+    // Un libro que necesita una versión más nueva **no se escribe**: una
+    // versión vieja no sabe qué pasó y dejaría el libro a medias.
+    if (casa.needsUpdate) throw errorDe("update_required");
+    // El aviso de la maquinaria (si lo hay) va **antes** del suceso: lo emite
+    // el núcleo, nunca la persona. Y tiene que quedar **delante** en el libro
+    // (si no, una versión vieja seguiría plegando el suceso crítico nuevo).
+    avisaAntesDeEscribir(casa.libro, eventos, at);
     const nuevos = eventos.map((evento) => casa.libro.append(evento.kind, evento.data, at));
     await compruebaGuardaYManda(casa, nuevos);
   }
@@ -1309,6 +1357,9 @@ export function createLocalClient(options: {
     casa.planes = plegado.planes;
     casa.correcciones = plegado.correcciones;
     casa.saldos = plegado.saldos;
+    casa.needsUpdate = plegado.needsUpdate;
+    casa.needsUpdateSince = plegado.needsUpdateSince;
+    casa.needsUpdateReason = plegado.needsUpdateReason;
     await store.saveEvents(casa.libro.name, casa.libro.all());
     await mandaElLibro(casa);
     // La fila del propio dispositivo queda al día y se manda el resumen: los
@@ -3428,6 +3479,12 @@ interface Casa {
    * Los necesita el reparto por ingresos: **nadie** los ve (ni los admins).
    */
   ingresos: Record<string, MemberIncome>;
+  /** Si este libro necesita una versión más nueva para plegarse bien. */
+  needsUpdate: boolean;
+  /** La fecha del `book_requires` que lo pide (en milisegundos desde 1970), o `null`. */
+  needsUpdateSince: number | null;
+  /** Por qué lo pide: `"feature"` o `"accounts"`, o `null` si no lo pide. */
+  needsUpdateReason: BookRequiresReason | null;
 }
 
 /**
@@ -3482,6 +3539,88 @@ async function estadoDe(
   ahora: number,
   store: Store,
 ): Promise<Omit<Casa, "houseId" | "libro" | "persona">> {
+  // El libro con el que se plega: si el libro necesita una versión más nueva,
+  // se pliega **solo** con los sucesos de hasta el `book_requires` (los de
+  // después no cuentan: el libro se ve como estaba, que es correcto aunque
+  // viejo).
+  const corte = libroParaPlegar(libro);
+  const plegado = await pliegaLaCasa(houseId, corte, ahora, store);
+  // Los rechazos: los de todos los reductores. Con un libro cortado se pliega
+  // además el libro **entero** (para tener también los rechazos de los sucesos
+  // que ya no cuentan: son los que se enseñan, «tus cambios que no han
+  // contado»).
+  const rechazos = [...plegado.rechazos];
+  if (corte !== libro) {
+    const entero = await pliegaLaCasa(houseId, libro, ahora, store);
+    rechazos.unshift(...entero.rechazos);
+  }
+  // Los eventos **de una versión más nueva**: los que esta versión no conoce.
+  // Se guardan (no se pierden), pero no cuentan: la app los enseña aparte
+  // (esto es de C1.7).
+  const conocidos = libro.known();
+  const eventosNuevos = newerEventsOf(libro.name, conocidos);
+  // El libro necesita una versión más nueva: el `book_requires` que lo pide (el
+  // de mayor `proto`) dice desde cuándo y por qué.
+  const pide = bookRequiresOf(conocidos);
+  const updating = needsUpdate(libro.name, conocidos);
+  return {
+    ...plegado,
+    rechazos,
+    eventosNuevos,
+    needsUpdate: updating,
+    needsUpdateSince: updating ? bookRequiresAt(conocidos) : null,
+    needsUpdateReason: updating && pide !== null ? pide.reason : null,
+  };
+}
+
+/**
+ * El plegado de una casa: su estado y los rechazos de todos sus reductores.
+ *
+ * Cada reductor va después del que necesita (los cargos se calculan con los
+ * gastos, los pagos con los cargos, las compras con los cargos y los pagos, y
+ * los saldos con todo lo anterior).
+ */
+interface PlegadoCasa {
+  /** El estado de la casa. */
+  estado: HouseState;
+  /** El estado del catálogo de gastos. */
+  gastos: ExpenseState;
+  /** El estado de los cargos. */
+  cargos: ChargeState;
+  /** El estado de las aportaciones al bote. */
+  aportaciones: ContributionState;
+  /** El estado de los pagos de gastos. */
+  pagos: PaymentState;
+  /** El estado de las compras puntuales. */
+  compras: PurchaseState;
+  /** El estado de las devoluciones del bote. */
+  devoluciones: RefundState;
+  /** El estado de las reservas del bote. */
+  reservas: ReserveState;
+  /** El estado de los planes de pagos. */
+  planes: PaymentPlanState;
+  /** El estado de las correcciones de nombre de lo pagado. */
+  correcciones: NameCorrectionState;
+  /** El estado de los saldos. */
+  saldos: BalanceState;
+  /** Los ingresos descifrados de cada persona. */
+  ingresos: Record<string, MemberIncome>;
+  /** Los rechazos de todos los reductores (en orden). */
+  rechazos: RejectedEvent[];
+}
+
+/**
+ * Pliega el libro de una casa con sus once reductores.
+ *
+ * El libro puede ser el **entero** o el **cortado** (el de hasta el
+ * `book_requires`): aquí no se decide, solo se pliega lo que se pasa.
+ */
+async function pliegaLaCasa(
+  houseId: string,
+  libro: Book,
+  ahora: number,
+  store: Store,
+): Promise<PlegadoCasa> {
   const crudo = foldHouse(libro);
   const rechazosCasa = libro.rejected.slice();
   const estado = applyDueDemotions(crudo, ahora);
@@ -3514,13 +3653,8 @@ async function estadoDe(
   const rechazosCorrecciones = libro.rejected.slice();
   // Los saldos no se pliegan: se calculan con lo que ya está plegado.
   const saldos = foldBalances(estado, cargos, aportaciones, pagos, devoluciones);
-  // Los eventos **de una versión más nueva**: los que esta versión no conoce.
-  // Se guardan (no se pierden), pero no cuentan: la app los enseña aparte
-  // (esto es de C1.7).
-  const eventosNuevos = newerEventsOf(libro.name, libro.known());
   return {
     estado,
-    ingresos,
     gastos: conResponsabilidades(gastos, libro),
     cargos,
     aportaciones,
@@ -3531,7 +3665,7 @@ async function estadoDe(
     planes,
     correcciones,
     saldos,
-    eventosNuevos,
+    ingresos,
     // Cada plegado vacía los rechazos del libro: se guardan los de todos.
     rechazos: [
       ...rechazosCasa,
@@ -3546,6 +3680,179 @@ async function estadoDe(
       ...rechazosCorrecciones,
     ],
   };
+}
+
+/**
+ * Un libro que **solo** conoce los eventos que se le dan.
+ *
+ * Los reductores reciben un `Book` (y su firma no se cambia), así que para
+ * plegar un libro **cortado** (uno que necesita una versión más nueva) se les
+ * da este: un libro que sabe solo los sucesos de hasta el `book_requires`. Así
+ * ningún reductor se toca y los sucesos de después no cuentan.
+ */
+class LibroCortado extends Book {
+  /** Los eventos que este libro conoce (los que se pliegan). */
+  private readonly eventos: Event[];
+
+  constructor(nombre: string, eventos: Event[]) {
+    // Este libro no escribe ni mergea nada (solo se pliega): no hacen falta la
+    // clave ni las claves públicas.
+    super(nombre, "", "", "", new Uint8Array(0));
+    this.eventos = eventos;
+  }
+
+  /** Los eventos que cuentan: los que se le dieron. */
+  override known(): Event[] {
+    return this.eventos;
+  }
+
+  /** Todos los eventos que tiene: los mismos (aquí no hay huecos). */
+  override all(): Event[] {
+    return this.eventos;
+  }
+}
+
+/**
+ * El `book_requires` que **manda** en los eventos de un libro: el evento (no
+ * solo sus datos), para poder cortar el libro por ahí.
+ *
+ * `null` si el libro no necesita una versión más nueva (o si no hay ninguno
+ * válido).
+ */
+function eventoQueManda(eventos: Event[], nombre: string): Event | null {
+  if (!needsUpdate(nombre, eventos)) return null;
+  const pide = bookRequiresOf(eventos);
+  if (pide === null) return null;
+  // El ganador es el primer `book_requires` con ese `proto` y ese `reason`: el
+  // de mayor `proto` y, a igual `proto`, el de cuentas (o el primero).
+  for (const evento of eventos) {
+    if (evento.kind !== "book_requires") continue;
+    const proto = evento.data.proto;
+    if (typeof proto !== "number" || proto !== pide.proto) continue;
+    if (evento.data.reason !== pide.reason) continue;
+    return evento;
+  }
+  return null;
+}
+
+/**
+ * Los eventos con los que se pliega un libro: los que cuentan **hasta** el `book_requires` que
+ * necesita una versión más nueva (inclusive).
+ *
+ * Si el libro no necesita una versión más nueva, son **todos** los eventos que cuentan.
+ */
+export function eventosParaPlegar(libro: Book): Event[] {
+  const conocidos = libro.known();
+  const manda = eventoQueManda(conocidos, libro.name);
+  if (manda === null) return conocidos;
+  // Se corta el libro **después** del `book_requires`: los sucesos de antes sí
+  // cuentan y el `book_requires` en sí no pliega nada (ningún reductor lo
+  // conoce).
+  return conocidos.slice(0, conocidos.indexOf(manda) + 1);
+}
+
+/**
+ * El libro con el que se pliega: el mismo si no hay nada que cortar, y uno con
+ * **solo** los sucesos de hasta el `book_requires` si los hay.
+ */
+function libroParaPlegar(libro: Book): Book {
+  const conocidos = libro.known();
+  const manda = eventoQueManda(conocidos, libro.name);
+  if (manda === null) return libro;
+  return new LibroCortado(libro.name, conocidos.slice(0, conocidos.indexOf(manda) + 1));
+}
+
+/**
+ * Si hay que avisar antes de escribir estos eventos (el `book_requires` automático).
+ *
+ * El aviso va **antes** del primer suceso **crítico** de un `proto` más nuevo que el de la
+ * versión más vieja que existe (y más nuevo que el del `book_requires` que el libro ya tiene):
+ * así, quien tenga una versión vieja sabe que tiene que actualizar antes de que el libro cambie
+ * de verdad.
+ *
+ * `registro` es el registro de `kind` que se mira: el de verdad si no se pasa ninguno (los tests
+ * usan `testRegistry()` para probarlo sin cambiar la versión real).
+ */
+export function necesitaBookRequires(
+  libro: Book,
+  eventos: { kind: string; data: Record<string, unknown> }[],
+  registro: Record<BookType, KnownKind[]> = REGISTRY,
+): BookRequires | null {
+  const tipo = bookType(libro.name);
+  if (tipo === null) return null;
+  const conocidos = registro[tipo];
+  // El `proto` del `book_requires` que ya tiene el libro: si pide una versión
+  // igual o más nueva, el aviso no se repite.
+  const pide = bookRequiresOf(libro.known());
+  const yaPedido = pide === null ? 0 : pide.proto;
+  // La versión más vieja que existe: un suceso de un `proto` mayor no lo
+  // conoce ninguna de las versiones viejas (y por eso hay que avisar).
+  const masViejo = protoMasViejo();
+  for (const evento of eventos) {
+    const conocido = conocidos.find((uno) => uno.kind === evento.kind);
+    // Un `kind` que este registro no conoce: no avisa de nada.
+    if (conocido === undefined) continue;
+    // Solo avisan los sucesos **críticos** (los que cambian dinero o permisos).
+    if (!conocido.critical) continue;
+    // Solo los de una versión **más nueva** que la más vieja que existe (y que
+    // la que el libro ya pidió): una versión vieja no los conoce y enseñaría
+    // algo falso.
+    if (conocido.proto <= masViejo) continue;
+    if (conocido.proto <= yaPedido) continue;
+    return { proto: conocido.proto, reason: "feature" };
+  }
+  return null;
+}
+
+/**
+ * El `proto` más viejo que existe: el de la primera versión.
+ *
+ * Es el `proto` más pequeño de `PROTOCOL_HISTORY` (la historia va de la más
+ * antigua a la más nueva). Un suceso de un `proto` **mayor** no lo conoce
+ * ninguna versión vieja: por eso hay que avisar antes de escribirlo.
+ */
+function protoMasViejo(): number {
+  let menor = CORE_PROTOCOL;
+  for (const subida of PROTOCOL_HISTORY) {
+    if (subida.proto < menor) menor = subida.proto;
+  }
+  return menor;
+}
+
+/**
+ * El `book_requires` de cuentas que hay que escribir al abrir este libro, o `null`.
+ *
+ * Una versión **de cuentas** (la que arregla cómo se calculan) avisa en cada libro compartido
+ * que abre: los que tienen una versión vieja tienen que actualizarse antes de que las cuentas
+ * cambien.
+ */
+export function bookRequiresDeCuentas(
+  libro: Book,
+  isCuentas: boolean = isAccountsProtocol(),
+  protoCuentas: number = accountsProto(),
+): BookRequires | null {
+  if (!isCuentas) return null;
+  if (protoCuentas === 0) return null;
+  const pide = bookRequiresOf(libro.known());
+  // El libro ya avisa de una versión igual o más nueva: no se repite.
+  if (pide !== null && pide.proto >= protoCuentas) return null;
+  return { proto: protoCuentas, reason: "accounts" };
+}
+
+/**
+ * Escribe el `book_requires` automático **antes** de los sucesos, si hace falta.
+ *
+ * Lo emite la **maquinaria** (nunca la persona): por eso no se mira si algún reductor lo
+ * rechaza (ninguno lo pliega: no es un suceso de la casa).
+ */
+function avisaAntesDeEscribir(
+  libro: Book,
+  eventos: { kind: string; data: Record<string, unknown> }[],
+  at: number,
+): void {
+  const aviso = necesitaBookRequires(libro, eventos);
+  if (aviso === null) return;
+  libro.append("book_requires", { proto: aviso.proto, reason: aviso.reason }, at);
 }
 
 /**
@@ -3975,6 +4282,9 @@ const ERRORES: Record<string, { status: number; message: string }> = {
   cannot_delete_debt: { status: 409, message: "Esa deuda ya no se puede borrar" },
   debt_not_open: { status: 409, message: "Esa deuda no está abierta" },
   repayment_too_big: { status: 409, message: "La devolución es mayor que lo que queda por pagar" },
+  // El libro necesita una versión más nueva (C1.3): en ese libro no se puede
+  // escribir (la versión vieja no sabe qué pasó).
+  update_required: { status: 409, message: "Actualiza la app para hacer cambios aquí." },
 };
 
 /**
@@ -4270,15 +4580,18 @@ function conResponsabilidades(gastos: ExpenseState, libro: Book): ExpenseState {
  * de la casa.
  */
 function estadoMe(libro: Book): PersonalState {
-  const plegado = foldMe(libro);
+  // El libro con el que se pliega: si necesita una versión más nueva, solo
+  // cuentan los sucesos de hasta el `book_requires`.
+  const corte = libroParaPlegar(libro);
+  const plegado = foldMe(corte);
   // Las devoluciones de las deudas con un contacto.
-  const conDevoluciones = conLasDevoluciones(plegado.debts, libro);
+  const conDevoluciones = conLasDevoluciones(plegado.debts, corte);
   // Las deudas borradas: ya no existen.
-  const debts = sinLasBorradas(conDevoluciones, libro);
+  const debts = sinLasBorradas(conDevoluciones, corte);
   // Los contactos borrados: el reductor los rechaza si el contacto tiene
   // deudas (y no sabe que una deuda **borrada** ya no cuenta), así que el
   // borrado se aplica aquí.
-  const contacts = conLosContactosBorrados(plegado.contacts, debts, libro);
+  const contacts = conLosContactosBorrados(plegado.contacts, debts, corte);
   return { contacts, debts };
 }
 
@@ -4290,8 +4603,11 @@ function estadoMe(libro: Book): PersonalState {
  * la deuda borrada seguiría en su estado.
  */
 function estadoPair(libro: Book): PersonalState {
-  const plegado = foldPair(libro);
-  return { ...plegado, debts: sinLasBorradas(plegado.debts, libro) };
+  // El libro con el que se pliega: si necesita una versión más nueva, solo
+  // cuentan los sucesos de hasta el `book_requires`.
+  const corte = libroParaPlegar(libro);
+  const plegado = foldPair(corte);
+  return { ...plegado, debts: sinLasBorradas(plegado.debts, corte) };
 }
 
 /**
