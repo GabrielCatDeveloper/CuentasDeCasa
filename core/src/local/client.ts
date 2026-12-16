@@ -118,6 +118,7 @@ import { sameEvent, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
 import {
   alDiaValido,
+  borraLosApartadosViejos,
   confirmaUpToDate,
   contradicciones,
   descartaLoQueNoEsDelFuturo,
@@ -998,9 +999,26 @@ export function createLocalClient(options: {
         if (!(await procesaElEntendido(mensaje, persona))) continue;
         await store.removeForeign([mensaje.id]);
       }
+      // Y los **apartados** (lo que se descartó sin borrarlo): también se releen,
+      // porque lo que se apartó puede que ahora se entienda (al actualizar la
+      // app).
+      for (const apartado of await store.loadSetAside()) {
+        // Lo que esta versión **no** entiende se queda apartado (no se toca).
+        if (!ahoraSeEntiende(apartado.text)) continue;
+        // Se procesa **antes** de quitarlo de apartados: si se corta a mitad (o si
+        // no se puede procesar, como un paquete sin clave), el apartado se queda
+        // y no se pierde.
+        const mensaje: ForeignMessage = {
+          id: apartado.id,
+          text: apartado.text,
+          at: apartado.at,
+        };
+        if (!(await procesaElEntendido(mensaje, persona))) continue;
+        await store.removeSetAside([apartado.id]);
+      }
     } catch {
-      // Si algo falla al releer, el cliente sigue: los mensajes se quedan
-      // guardados (para el próximo arranque) y no se dice nada de ellos.
+      // Si algo falla al releer, el cliente sigue: los mensajes y los apartados
+      // se quedan guardados (para el próximo arranque) y no se dice nada de ellos.
     }
   }
 
@@ -3693,13 +3711,16 @@ export function createLocalClient(options: {
       };
     },
     /**
-     * Confirma que la app está **al día** y descarta lo que esta versión, al
-     * día, sigue sin entender.
+     * Confirma que la app está **al día** y aparta lo que esta versión, al día,
+     * sigue sin entender.
      *
      * **Hacen falta dos lecturas**: la primera guarda un **candidato** y la
      * segunda (separada **1 hora** de servidor) confirma. Solo cuando confirma
-     * se descarta lo que no se entiende (sin una lectura buena en este
-     * momento, no se descarta nada).
+     * se aparta lo que no se entiende (sin una lectura buena en este momento,
+     * no se aparta nada).
+     *
+     * Y solo después de apartar se **borran** los apartados que ya tienen
+     * **90 días de servidor** (con la hora del servidor de esta lectura).
      *
      * No rompe nunca a la app: si el guardado falla, no pasa nada (lo que
      * había guardado se queda como estaba).
@@ -3710,9 +3731,12 @@ export function createLocalClient(options: {
         // otra, separada una hora de servidor, sí.
         const confirma = await confirmaUpToDate(store, datos);
         // **Solo** si confirma: lo que esta versión, al día, sigue sin entender ya
-        // no puede ser de una versión más nueva: se descarta (y se cuenta).
+        // no puede ser de una versión más nueva: se aparta (y se cuenta).
         if (!confirma) return;
         await descartaLoQueNoEsDelFuturo(store, (texto) => ahoraSeEntiende(texto), reloj);
+        // Y **después** de apartar, lo que ya lleva **90 días de servidor**
+        // apartado se borra de verdad (nunca con la hora del dispositivo).
+        await borraLosApartadosViejos(store, datos.serverAt);
       } catch {
         // A la app esto no le puede romper: si falla, no se dice nada (lo que
         // se guardó se queda como estaba).

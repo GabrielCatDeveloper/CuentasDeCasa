@@ -2,9 +2,10 @@
 // versión más nueva (una foto, una invitación a un plan, lo que venga).
 //
 // **No hay límite**: todo lo que no se entiende se guarda tal cual (así no se
-// pierde: al actualizar la app se vuelve a leer). Solo se descarta lo que,
-// comprobado que la app está al día, sigue sin entenderse; lo demás puede ser
-// de una versión más nueva (y borrarlo lo perdería para siempre).
+// pierde: al actualizar la app se vuelve a leer). Lo que, comprobado que la
+// app está al día, sigue sin entenderse **se aparta** (descartar es apartar:
+// no se borra, se puede recuperar y solo se borra mucho después); lo demás
+// puede ser de una versión más nueva (y apartarlo lo perdería para siempre).
 //
 // El «al día» vale solo para esta versión del núcleo y **no caduca**: la hora del
 // dispositivo puede estar muy mal. Lo que puede quitarla son las
@@ -24,18 +25,18 @@ import { type Store, type StoredUpToDate } from "./store.ts";
  *
  * **No recorta nada** por número ni por bytes: lo que no se entiende se guarda siempre.
  *
- * Solo hace algo si hay un «al día» **válido** y **ninguna contradicción**: sin ellos, **no borra
- * nunca nada**, porque lo que no se entiende puede ser de una versión más nueva y borrarlo lo
+ * Solo hace algo si hay un «al día» **válido** y **ninguna contradicción**: sin ellos, **no aparta
+ * nunca nada**, porque lo que no se entiende puede ser de una versión más nueva y apartarlo lo
  * perdería para siempre.
  */
 export async function recortaForeign(store: Store, now?: () => number): Promise<void> {
-  // Sin un «al día» válido no se borra **nada**.
+  // Sin un «al día» válido no se aparta **nada**.
   if (!alDiaValido(await store.loadUpToDate(), now)) return;
   // Con una contradicción tampoco (un dispositivo o un libro con un protocolo más nuevo): esta app
-  // **no** puede entender lo que hay guardado, así que borrarlo lo perdería para siempre.
+  // **no** puede entender lo que hay guardado, así que apartarlo lo perdería para siempre.
   if (await contradicciones(store)) return;
   // Lo que esta versión, al día, sigue sin entender ya no puede ser de una
-  // versión más nueva (no vale): se descarta (y se cuenta).
+  // versión más nueva (no vale): se aparta (y se cuenta).
   await descartaLoQueNoEsDelFuturo(store, (texto) => entiendeAhora(texto), now);
 }
 
@@ -43,7 +44,7 @@ export async function recortaForeign(store: Store, now?: () => number): Promise<
  * Descarta los mensajes guardados que **esta versión, al día, sigue sin entender**.
  *
  * Solo hace algo si hay un «al día» **válido** (del `Store`) y **ninguna contradicción**: si no,
- * **no borra nada** (lo que no se entiende puede ser de una versión más nueva).
+ * **no aparta nada** (lo que no se entiende puede ser de una versión más nueva).
  *
  * `entiende` dice si un texto se entiende **ahora** (la persona que lo llama decide).
  * `now` es el reloj (`() => Date.now()`): **no** se mira para el «al día» (que ya no caduca),
@@ -59,29 +60,63 @@ export function descartaLoQueNoEsDelFuturo(
   entiende: (text: string) => boolean,
   now?: () => number,
 ): Promise<number> {
-  return descartaLosQueNoEntiende(store, entiende, now);
+  return apartaLosQueNoEntiende(store, entiende, now);
 }
 
 /**
- * Lo que hace `descartaLoQueNoEsDelFuturo`: mira lo guardado, borra lo que no se
- * entiende (si hay un «al día» válido y ninguna contradicción) y cuenta cuántos ha descartado.
+ * Aparta (sin borrar) los mensajes guardados que **esta versión, al día, sigue sin entender**.
+ *
+ * Es lo que hace `descartaLoQueNoEsDelFuturo`: lo que no se entiende **se aparta** (se guarda en
+ * apartados, con la hora del servidor de la lectura que confirmó) y **se quita de los guardados**.
+ *
+ * **No borra nada**: lo apartado se puede recuperar (y se borra de verdad mucho después, con otra
+ * regla).
+ *
+ * Devuelve **cuántos** ha apartado.
+ */
+export async function apartaLosQueNoEntiende(
+  store: Store,
+  entiende: (text: string) => boolean,
+  now?: () => number,
+): Promise<number> {
+  return await descartaLosQueNoEntiende(store, entiende, now);
+}
+
+/**
+ * Lo que hace `apartaLosQueNoEntiende`: mira lo guardado, **aparta** lo que no se
+ * entiende (si hay un «al día» válido y ninguna contradicción) y cuenta cuántos ha apartado.
  */
 async function descartaLosQueNoEntiende(
   store: Store,
   entiende: (text: string) => boolean,
   now?: () => number,
 ): Promise<number> {
-  // Sin un «al día» válido no se descarta **nada**.
-  if (!alDiaValido(await store.loadUpToDate(), now)) return 0;
+  const confirmacion = await store.loadUpToDate();
+  // Sin un «al día» válido no se aparta **nada**.
+  if (confirmacion === null) return 0;
+  if (!alDiaValido(confirmacion, now)) return 0;
   // Con una contradicción tampoco: lo que no se entiende puede ser de una versión más nueva (y
-  // borrarlo lo perdería para siempre).
+  // apartarlo lo perdería para siempre).
   if (await contradicciones(store)) return 0;
+  // La **hora del servidor** que lleva el apartado: la de la lectura que confirmó (la dejó así
+  // `confirmaUpToDate`). Nunca la del reloj del dispositivo (que puede estar muy mal).
+  const serverAt = confirmacion.at;
   const mensajes = await store.loadForeign();
   // Los que esta versión, al día, sigue sin entender: ya no pueden ser de una
   // versión más nueva (no valen).
   const fuera = mensajes.filter((mensaje) => !entiende(mensaje.text));
   if (fuera.length === 0) return 0;
-  // Se borran **todos de una vez** (más rápido y no deja nada a medias).
+  // **Primero** se guardan en apartados (con la hora del servidor de la lectura que confirmó)...
+  await store.saveSetAside(
+    fuera.map((mensaje) => ({
+      id: mensaje.id,
+      text: mensaje.text,
+      at: mensaje.at,
+      setAsideAt: serverAt,
+    })),
+  );
+  // ...y **después** se quitan de los guardados: si la app se corta a mitad, el
+  // mensaje está **en los dos sitios** (nunca en ninguno: no se pierde).
   await store.removeForeign(fuera.map((mensaje) => mensaje.id));
   // Y se cuentan: el contador del dispositivo queda guardado.
   await store.addDiscarded(fuera.length);
@@ -122,6 +157,43 @@ export function alDiaValido(
  * Son **horas del servidor**: nunca del reloj del dispositivo (que puede estar muy mal).
  */
 export const UNA_HORA_EN_MILLISEGUNDOS = 3_600_000;
+
+/**
+ * Los **noventa días**: lo que tiene que pasar desde que un mensaje se apartó hasta que se puede
+ * **borrar de verdad** (en milisegundos).
+ *
+ * Son **90 días de servidor**: nunca del reloj del dispositivo (que puede estar muy mal).
+ */
+export const NOVENTA_DIAS = 90 * 24 * 60 * 60 * 1000;
+
+/**
+ * Borra de verdad los apartados que tienen **90 días de servidor** (o más) y solo si el «al día» es
+ * **válido**.
+ *
+ * `serverAt` es la **hora del servidor** de la lectura que acaba de confirmar (en milisegundos): la
+ * única hora que se usa. **Nunca** la del reloj del dispositivo.
+ *
+ * Borra un apartado solo si:
+ *
+ * - hay un «al día» **válido** (y no hay contradicciones), y
+ * - `serverAt - apartado.setAsideAt >= NOVENTA_DIAS`.
+ *
+ * Devuelve **cuántos** ha borrado.
+ */
+export async function borraLosApartadosViejos(store: Store, serverAt: number): Promise<number> {
+  // Sin un «al día» válido no se borra **nada**: sin él no se sabe si lo apartado era de una
+  // versión más nueva (y borrarlo lo perdería para siempre).
+  if (!alDiaValido(await store.loadUpToDate())) return 0;
+  // Con una contradicción tampoco (un dispositivo o un libro con un protocolo más nuevo): esta app
+  // **no** puede entender lo que hay apartado, así que borrarlo lo perdería para siempre.
+  if (await contradicciones(store)) return 0;
+  const apartados = await store.loadSetAside();
+  // Los que llevan **90 días de servidor** (o más) apartados: ya se pueden borrar de verdad.
+  const viejos = apartados.filter((apartado) => serverAt - apartado.setAsideAt >= NOVENTA_DIAS);
+  if (viejos.length === 0) return 0;
+  await store.removeSetAside(viejos.map((apartado) => apartado.id));
+  return viejos.length;
+}
 
 /**
  * Confirma (o no) que la app está **al día**, con las **dos** lecturas que hacen falta.

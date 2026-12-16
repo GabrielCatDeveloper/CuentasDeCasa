@@ -2,15 +2,32 @@
 // recuperar) y el **candidato** del «al día» (la primera de las dos lecturas
 // que hacen falta para confirmarlo).
 // Y las **contradicciones** que quitan el «al día» (un dispositivo o un libro con
-// un protocolo más nuevo, o la hora del servidor yendo hacia atrás).
+// un protocolo más nuevo, o la hora del servidor yiendo hacia atrás).
 // Y las **dos lecturas** que hacen falta para confirmar el «al día» (la primera
 // guarda el candidato y la segunda, separada una hora de **servidor**, confirma).
+// Y **descartar es apartar**: lo que no se entiende se aparta (no se borra) y
+// solo se borra de verdad a los 90 días de **servidor** (y con el «al día» válido).
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
 import { assertEquals, assertExists } from "@std/assert";
-import { CORE_PROTOCOL, createLocalClient, createMemoryStore, createPerson } from "../mod.ts";
-import type { Event, Store, StoredSetAside, StoredUpToDateCandidate } from "../mod.ts";
+import {
+  CORE_PROTOCOL,
+  createLocalClient,
+  createMemoryStore,
+  createPerson,
+  sealPackage,
+} from "../mod.ts";
+import type {
+  Event,
+  MailItem,
+  PopdataClient,
+  PopdataEvent,
+  Store,
+  StoredSetAside,
+  StoredUpToDateCandidate,
+} from "../mod.ts";
 import {
   alDiaValido,
+  borraLosApartadosViejos,
   confirmaUpToDate,
   contradicciones,
   descartaLoQueNoEsDelFuturo,
@@ -25,6 +42,9 @@ const LIBRO = "house:h1";
 
 /** Un texto de una versión más nueva: no es un resumen ni un paquete (no se entiende). */
 const DESCONOCIDO = "v9|algo|{}";
+
+/** Un resumen de un dispositivo: esto **sí** se entiende. */
+const RESUMEN = 'v2|house:h1|{"device":"d1","person":"p1","name":"Móvil","at":1000,"versions":{}}';
 
 Deno.test("los apartados se guardan y se quitan", async () => {
   // El almacén como lo ve quien llama: por la **interfaz** `Store`. Si a la
@@ -531,3 +551,201 @@ Deno.test("sin confirmar en ese momento no se descarta", async () => {
   // lectura buena **en este momento**.
   assertEquals((await store.loadForeign()).length, 3);
 });
+
+Deno.test("descartar aparta y no borra", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
+
+  // Una **confirmación** válida (para que el «al día» valga): su `at` es la
+  // **hora del servidor** de la lectura que confirmó (5000). Es la que llevan
+  // los apartados (nunca el reloj del dispositivo, que aquí es el de verdad).
+  await store.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 5000,
+  });
+
+  // Tres mensajes que esta versión **no** entiende y uno que **sí** (un resumen).
+  await store.saveForeign([
+    { id: "f1", text: DESCONOCIDO, at: 1000 },
+    { id: "f2", text: DESCONOCIDO, at: 2000 },
+    { id: "f3", text: DESCONOCIDO, at: 3000 },
+    { id: "f4", text: RESUMEN, at: 4000 },
+  ]);
+
+  // La app está al día: lo que no se entiende **se aparta** (no se borra).
+  await recortaForeign(store);
+
+  // Los tres que no se entienden **no** están en los guardados (solo queda el
+  // que se entiende, que no se toca).
+  const quedan = await store.loadForeign();
+  assertEquals(quedan.length, 1);
+  assertEquals(quedan.map((mensaje) => mensaje.id), ["f4"]);
+
+  // Y **sí** están en los apartados: no se han borrado, se han **apartado** (se
+  // pueden recuperar).
+  const apartados = await store.loadSetAside();
+  assertEquals(apartados.map((mensaje) => mensaje.id), ["f1", "f2", "f3"]);
+
+  // Y cada apartado lleva la **hora del servidor** de la lectura que confirmó
+  // (5000), no el reloj del dispositivo.
+  for (const apartado of apartados) {
+    assertEquals(apartado.setAsideAt, 5000);
+  }
+
+  // Y se cuentan (el contador del dispositivo, que no baja nunca).
+  const estado = await cliente.compat.status();
+  assertEquals(estado.discarded, 3);
+});
+
+Deno.test("lo apartado se recupera al actualizar", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({
+    store,
+    person: ana,
+    popdata: new PopdataFalso(),
+    now: () => AHORA,
+  });
+
+  // Un apartado que **ahora se entiende** (un resumen): al actualizar la app, lo
+  // apartado se vuelve a leer.
+  await store.saveSetAside([
+    { id: "s1", text: RESUMEN, at: 1000, setAsideAt: 5000 },
+  ]);
+
+  // Al arrancar el cliente (una versión nueva) se releen los apartados.
+  await cliente.houses.list();
+
+  // Lo que ahora se entiende **se ha procesado** y se ha quitado de apartados.
+  assertEquals(await store.loadSetAside(), []);
+
+  // Y lo que **no** se puede procesar (un paquete de un libro sin clave) **se
+  // queda** en apartados: no se pierde (puede que la clave llegue después).
+  const store2 = createMemoryStore();
+  const cliente2 = createLocalClient({
+    store: store2,
+    person: ana,
+    popdata: new PopdataFalso(),
+    now: () => AHORA,
+  });
+  const sobre = sealPackage(
+    { book: LIBRO, epoch: 1, events: [] },
+    crypto.getRandomValues(new Uint8Array(32)),
+  );
+  await store2.saveSetAside([
+    { id: "s2", text: `${LIBRO}|1|${sobre}`, at: 2000, setAsideAt: 5000 },
+  ]);
+  await cliente2.houses.list();
+  const quedan = await store2.loadSetAside();
+  assertEquals(quedan.length, 1);
+  assertEquals(quedan[0].id, "s2");
+});
+
+Deno.test("lo apartado solo se borra a los 90 dias y al dia", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  // El reloj del dispositivo, **deliberadamente mal**: 200 días adelantado. Ningún
+  // plazo de esta regla lo mira (el que cuenta es el de **servidor**).
+  const cliente = createLocalClient({
+    store,
+    person: ana,
+    now: () => AHORA + 200 * 24 * 60 * 60 * 1000,
+  });
+
+  // Un «al día» válido: su `at` es la **hora del servidor** de la lectura que
+  // confirmó (5000).
+  await store.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 5000,
+  });
+  // Y el **candidato** de una lectura anterior (la de 5000): sin él, la lectura
+  // siguiente solo sería un candidato (y no confirmaría).
+  await store.saveUpToDateCandidate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    serverAt: 5000,
+  });
+
+  // Un mensaje que esta versión **no** entiende: al apartarlo lleva la hora del
+  // servidor de la lectura que confirmó (5000).
+  await store.saveForeign([{ id: "f1", text: DESCONOCIDO, at: 1000 }]);
+  await recortaForeign(store);
+  const apartados = await store.loadSetAside();
+  assertEquals(apartados.length, 1);
+  assertEquals(apartados[0].setAsideAt, 5000);
+
+  // Con **89 días** de servidor (7 689 600 000 ms): la lectura confirma, pero
+  // **no** se borra nada (aún no han pasado 90 días).
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 89 * 24 * 60 * 60 * 1000,
+  });
+  assertEquals((await store.loadSetAside()).length, 1);
+
+  // Con **90 días** de servidor (7 776 000 000 ms): la lectura confirma y **se
+  // borra** de verdad.
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 90 * 24 * 60 * 60 * 1000,
+  });
+  assertEquals(await store.loadSetAside(), []);
+
+  // Y **sin** confirmación no se borra nada: el apartado se queda (ni aunque la
+  // hora de servidor sea enorme: el reloj del dispositivo **no** cuenta).
+  await store.clearUpToDate();
+  await store.saveSetAside([
+    { id: "s2", text: DESCONOCIDO, at: 2000, setAsideAt: 5000 },
+  ]);
+  assertEquals(
+    await borraLosApartadosViejos(store, 5000 + 200 * 24 * 60 * 60 * 1000),
+    0,
+  );
+  assertEquals((await store.loadSetAside()).length, 1);
+});
+
+/**
+ * Un cliente de popdata falso: guarda lo que se le manda y devuelve lo que se le da.
+ */
+class PopdataFalso implements PopdataClient {
+  readonly puts: { to: string[]; blob: string }[] = [];
+  readonly acks: string[][] = [];
+  buzon: MailItem[] = [];
+
+  put(to: string[], blob: string): Promise<{ id: string; expires: number }> {
+    this.puts.push({ to, blob });
+    return Promise.resolve({ id: `p${this.puts.length}`, expires: 0 });
+  }
+  fetch(): Promise<{ items: MailItem[]; more: boolean }> {
+    return Promise.resolve({ items: this.buzon, more: false });
+  }
+  ack(ids: string[]): Promise<void> {
+    this.acks.push([...ids]);
+    return Promise.resolve();
+  }
+  connect(): Promise<void> {
+    return Promise.resolve();
+  }
+  close(): Promise<void> {
+    return Promise.resolve();
+  }
+  signal(): Promise<void> {
+    return Promise.resolve();
+  }
+  turn(): Promise<{ urls: string[]; username: string; credential: string; ttl: number }> {
+    return Promise.resolve({ urls: [], username: "", credential: "", ttl: 0 });
+  }
+  ping(): Promise<void> {
+    return Promise.resolve();
+  }
+  events(): AsyncIterable<PopdataEvent> {
+    return (async function* () {})();
+  }
+}

@@ -84,11 +84,19 @@ Deno.test("al dia y sin entenderlo se descarta", async () => {
     serverAt: 5000 + 60 * 60 * 1000,
   });
 
-  // Los que esta versión, al día, sigue sin entender **se descartan**: solo
+  // Los que esta versión, al día, sigue sin entender **se apartan**: solo
   // queda el que se entiende (no se toca).
   const quedan = await store.loadForeign();
   assertEquals(quedan.length, 1);
   assertEquals(quedan[0].id, "f4");
+
+  // Y los tres apartados están en **apartados** (descartar es apartar: no se
+  // borran, se pueden recuperar).
+  const apartados = await store.loadSetAside();
+  assertEquals(apartados.map((mensaje) => mensaje.id), ["f1", "f2", "f3"]);
+  // Cada uno lleva la **hora del servidor** de la lectura que confirmó (la
+  // segunda, la de 3 605 000): nunca el reloj del dispositivo.
+  assertEquals(apartados[0].setAsideAt, 5000 + 3_600_000);
 
   // Y se cuentan: el contador del dispositivo (acumulado).
   const estado = await cliente.compat.status();
