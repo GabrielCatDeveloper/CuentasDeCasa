@@ -2,14 +2,22 @@
 // `Store` del núcleo (el `MemoryStore` es el de los tests). Se comporta igual
 // que él, letra por letra: los eventos de un libro se guardan enteros (no se
 // añaden), las claves van por libro y época, y los pendientes de confirmar no
-// se repiten.
+// se repiten. Los mensajes que este dispositivo **no entiende** se guardan
+// tal cual, por id, en su propia tabla.
 //
 // Además guarda qué casas conoce este dispositivo, para volver a abrirlas al
 // desbloquear, y el nombre para saludar.
-import { type Event, sortEvents, type Store, type StoredDevice, type StoredIdentity } from "@core";
+import {
+  type Event,
+  type ForeignMessage,
+  sortEvents,
+  type Store,
+  type StoredDevice,
+  type StoredIdentity,
+} from "@core";
 
 const NOMBRE = "cuentasdecasa";
-const VERSION = 2;
+const VERSION = 3;
 
 /** Abre (o crea) la base de datos. */
 function abrir(nombre: string): Promise<IDBDatabase> {
@@ -28,6 +36,8 @@ function abrir(nombre: string): Promise<IDBDatabase> {
       crear("eventos");
       // Lo que se sabe de cada dispositivo de un libro, por [libro, dispositivo] (versión 2).
       crear("dispositivos");
+      // Los mensajes que este dispositivo no entiende (los de una versión más nueva), por id.
+      crear("extranjeros");
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error);
@@ -187,6 +197,41 @@ export class IndexedDbStore implements Store {
     const quitar = new Set(ids);
     const pendientes = (await this.loadPendingAck()).filter((id) => !quitar.has(id));
     await this.escribir("datos", "pendientes", pendientes);
+  }
+
+  async saveForeign(messages: ForeignMessage[]): Promise<void> {
+    // Los que ya están no se repiten: el primero que llegó se queda (con su
+    // texto y su momento), así que solo se escriben los que no estaban.
+    const yaGuardados = new Set(
+      (await hecho(this.tabla("extranjeros", "readonly").getAllKeys())) as string[],
+    );
+    const nuevos: ForeignMessage[] = [];
+    for (const mensaje of messages) {
+      if (yaGuardados.has(mensaje.id)) continue;
+      yaGuardados.add(mensaje.id);
+      nuevos.push(mensaje);
+    }
+    if (nuevos.length === 0) return;
+    // Todos en la misma transacción: o se guardan todos, o no se guarda ninguno.
+    const tx = this.db.transaction("extranjeros", "readwrite");
+    const tabla = tx.objectStore("extranjeros");
+    for (const mensaje of nuevos) tabla.put({ ...mensaje }, mensaje.id);
+    await terminada(tx);
+  }
+
+  async loadForeign(): Promise<ForeignMessage[]> {
+    const mensajes =
+      (await hecho(this.tabla("extranjeros", "readonly").getAll())) as ForeignMessage[];
+    // Del más antiguo al más reciente: por su `at` y, a igualdad, por su `id`
+    // (el orden de los bytes, el mismo en todas partes).
+    return mensajes.sort((a, b) => a.at - b.at || porBytes(a.id, b.id));
+  }
+
+  async removeForeign(ids: string[]): Promise<void> {
+    const tx = this.db.transaction("extranjeros", "readwrite");
+    const tabla = tx.objectStore("extranjeros");
+    for (const id of ids) tabla.delete(id);
+    await terminada(tx);
   }
 
   /**

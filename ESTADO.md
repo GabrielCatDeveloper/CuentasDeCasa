@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 4:36_
+_Actualizado: 16/12/26, 5:00_
 
-**Tareas:** 234 de 247 hechas (95 %).
-**Ahora:** C1.4 — Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version) (en_curso, paso ejecutar).
+**Tareas:** 235 de 247 hechas (95 %).
+**Ahora:** C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2 (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 4:36_
 
 ### Cola
 
-- C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
 - C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar _(depende de C1.5)_
 - C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() _(depende de C1.2 C1.4 C1.5 C1.6)_
 - C1.8 — Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual _(depende de C1.2 C1.3)_
@@ -37,6 +36,7 @@ _Actualizado: 16/12/26, 4:36_
 
 ### Últimos commits
 
+- `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
 - `518a189` feat(C1.3): Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico)
 - `b268103` feat(C1.2): Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más
 - `aa8ab61` feat(C1.1): Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL
@@ -44,7 +44,6 @@ _Actualizado: 16/12/26, 4:36_
 - `d7b1024` feat(UIX.11): El README de la app al día: las escalas de texto, el test de estrés y el de alcance
 - `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
 - `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
-- `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 16/12/26, 4:36_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.5 (16/12/26): los mensajes que este dispositivo no entiende: `ForeignMessage` y los tres métodos (`saveForeign`, `loadForeign`, `removeForeign`) en la interfaz `Store` y en el `MemoryStore` (`core/src/local/store.ts`), y en el almacén de la app (`app/src/almacen/indexeddb.ts`: tabla `extranjeros`, `VERSION` de 2 a 3); el test del núcleo (`core/tests/local_extranjeros_test.ts`) y el e2e de la versión 2 (`app/e2e/almacen.spec.ts`)
+  · `make check`, `make test` (402 tests) y `make app-check` en verde; el e2e nuevo pasa en los seis proyectos (y se ha comprobado que falla si la app no sube la versión)
+  · dudas: al crecer el `Store`, el almacén falso de `core/tests/local_atomico_test.ts` ha tenido que delegar los tres métodos (fuera de los ficheros del brief, pero sin eso no compila); en el e2e el almacén se prepara en una página del mismo origen pero sin la app (si no, la app abriría la base de datos en la versión 3 antes de tiempo); y en la tabla `eventos` se guarda un evento suelto (como pide el brief), no la lista que usa la app
 
 - C1.4 (16/12/26): los libros de un tipo desconocido: `unknownBooksOf` en `core/src/local/registry.ts`, el cliente los mete en el buzón (con `members` vacío: solo a los dispositivos de quien los tiene) y `estadoDe` no los pliega; y la copia con una `v` mayor lanza `backup_newer_version` (409) sin aplicarse a medias
   · `make check` y `make test` en verde (401 tests)

@@ -7,6 +7,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { createMailbox, createMemoryStore, createPerson, sealPackage, signEvent } from "../mod.ts";
 import type {
   Event,
+  ForeignMessage,
   MailboxBook,
   MailItem,
   MemoryStore,
@@ -144,6 +145,15 @@ class AlmacenQueFalla implements Store {
   }
   loadDismissed(): Promise<string[]> {
     return this.dentro.loadDismissed();
+  }
+  saveForeign(messages: ForeignMessage[]): Promise<void> {
+    return this.dentro.saveForeign(messages);
+  }
+  loadForeign(): Promise<ForeignMessage[]> {
+    return this.dentro.loadForeign();
+  }
+  removeForeign(ids: string[]): Promise<void> {
+    return this.dentro.removeForeign(ids);
   }
   /** Lo que llega se guarda de una vez: y aquí se corta a mitad. */
   async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {

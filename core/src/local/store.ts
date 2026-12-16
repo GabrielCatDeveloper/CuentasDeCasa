@@ -44,6 +44,21 @@ export interface StoredDevice {
 }
 
 /**
+ * Un mensaje que este dispositivo **no entiende**: lo que llega de una versión más nueva.
+ *
+ * Se guarda **tal cual** (el texto y cuándo llegó) para que, al actualizar la app, se vuelva a
+ * leer.
+ */
+export interface ForeignMessage {
+  /** El id del mensaje (el de la popdata, o el que le dé el canal). */
+  id: string;
+  /** El texto del mensaje, **tal cual** llegó. */
+  text: string;
+  /** Cuándo llegó (en milisegundos desde 1970). */
+  at: number;
+}
+
+/**
  * El almacén: lo que guarda el dispositivo.
  *
  * **Todos los métodos son `async`**: el de IndexedDB (que hará la interfaz más
@@ -124,6 +139,19 @@ export interface Store {
   saveDismissed(ids: string[]): Promise<void>;
   /** Los ids de los cambios descartados. */
   loadDismissed(): Promise<string[]>;
+
+  /**
+   * Guarda los mensajes que este dispositivo **no entiende** (los de una versión más nueva).
+   *
+   * Se **añaden** a los que ya había: guardar uno nuevo no quita los viejos.
+   */
+  saveForeign(messages: ForeignMessage[]): Promise<void>;
+
+  /** Los mensajes que este dispositivo **no entiende**, del más antiguo al más reciente. */
+  loadForeign(): Promise<ForeignMessage[]>;
+
+  /** Quita de los guardados los mensajes indicados (los que ya se han entendido). */
+  removeForeign(ids: string[]): Promise<void>;
 }
 
 /**
@@ -151,6 +179,14 @@ export class MemoryStore implements Store {
   private readonly devices: Map<string, Map<string, StoredDevice>> = new Map();
   /** Los ids de los cambios que la persona ha descartado en este dispositivo. */
   private readonly dismissed: Set<string> = new Set();
+  /**
+   * Los mensajes que este dispositivo **no entiende** (los de una versión más
+   * nueva), por id.
+   *
+   * Un `Map` porque un id no se repite: el primero que llegó se queda (con su
+   * texto y su momento), tal cual llegó.
+   */
+  private readonly foreign: Map<string, ForeignMessage> = new Map();
 
   /** Guarda la identidad propia: la nueva sustituye a la anterior. */
   async saveIdentity(identity: StoredIdentity): Promise<void> {
@@ -313,6 +349,40 @@ export class MemoryStore implements Store {
   async loadDismissed(): Promise<string[]> {
     await this.turno();
     return [...this.dismissed];
+  }
+
+  /**
+   * Guarda los mensajes que este dispositivo no entiende: se **añaden** a los
+   * que había.
+   *
+   * Un id que ya estaba no se repite ni se cambia: el primero que llegó se
+   * queda (con su texto y su momento), porque es el que se debe volver a leer.
+   */
+  async saveForeign(messages: ForeignMessage[]): Promise<void> {
+    await this.turno();
+    for (const mensaje of messages) {
+      if (this.foreign.has(mensaje.id)) continue;
+      // Una copia: quien llama no puede cambiar lo que hay guardado en el
+      // dispositivo por la puerta de atrás.
+      this.foreign.set(mensaje.id, { ...mensaje });
+    }
+  }
+
+  /** Los mensajes que no se entienden, del más antiguo al más reciente. */
+  async loadForeign(): Promise<ForeignMessage[]> {
+    await this.turno();
+    const mensajes = [...this.foreign.values()].map((mensaje) => ({ ...mensaje }));
+    // Del más antiguo al más reciente: por su `at` y, a igualdad, por su `id`
+    // (el orden de los bytes, el mismo en todas partes).
+    return mensajes.sort((a, b) => a.at - b.at || compararPorBytes(a.id, b.id));
+  }
+
+  /** Quita de los guardados los mensajes indicados (los que ya se han entendido). */
+  async removeForeign(ids: string[]): Promise<void> {
+    await this.turno();
+    // Solo se quitan los indicados. Un id que no estaba no es un error: no
+    // cambia nada.
+    for (const id of ids) this.foreign.delete(id);
   }
 }
 
