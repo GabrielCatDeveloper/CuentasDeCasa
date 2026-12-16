@@ -73,6 +73,11 @@ reorganizar cuanto haga falta; **los datos no**.
    - **los eventos de un libro** no se descartan nunca, aunque no se entiendan: son la historia
      firmada de otra persona. Tampoco los libros de un tipo desconocido;
    - **si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde. Ver C2 y C3.
+   - **ante la duda, no está al día** (C5): `version.json` se lee sin caché, tiene que coincidir con
+     la app, dos lecturas separadas una hora, y cualquier contradicción (otro dispositivo o un libro
+     con un protocolo más nuevo, el reloj hacia atrás) lo anula;
+   - **descartar es apartar** (C5): lo descartado se guarda aparte, va en la copia de seguridad, se
+     relee al actualizar y solo se borra a los 90 días y con la app al día.
 6. **Las reglas de un tipo de evento no cambian** una vez publicado.
    - Si hace falta otra regla, va con **un campo o un tipo nuevo**, y solo afecta a lo nuevo.
    - Si no, dos versiones plegarían distinto el mismo libro, y la gente vería cosas diferentes.

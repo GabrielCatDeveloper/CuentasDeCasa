@@ -14,6 +14,10 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UI5
 **Lee `tasks/UI-diseno.md` antes de partir.** Sin paquetes nuevos: el service worker y su lista de
 ficheros se escriben a mano.
 
+
+**Regla de C5 (16/12/2026):** el service worker **nunca** guarda `version.json` en caché: siempre va
+a la red (y si no hay red, falla, y la app no da nada por supuesto). Un test lo comprueba.
+
 ## Lo que hay que hacer
 
 1. **Iconos**: PNG de 192 y 512 px, y uno `maskable` de 512 px (el dibujo dentro del 80 % central),
