@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 9:35_
+_Actualizado: 16/12/26, 9:57_
 
-**Tareas:** 242 de 259 hechas (93 %).
-**Ahora:** UI3.1 — Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS (en_curso, paso ejecutar).
+**Tareas:** 243 de 259 hechas (94 %).
+**Ahora:** UI3.2 — La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 16/12/26, 9:35_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.2 — La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra _(depende de UI3.1)_
 - UI3.3 — Poner dinero en el bote y confirmar (o rechazar) una aportación _(depende de UI3.2)_
 - UI3.4 — La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos _(depende de UI3.3)_
 - UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa _(depende de UI3.4)_
@@ -41,6 +40,7 @@ _Actualizado: 16/12/26, 9:35_
 
 ### Últimos commits
 
+- `2732a65` feat(UI3.1): Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
 - `33dd7f4` plan(UI3): Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
 - `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
 - `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
@@ -48,7 +48,6 @@ _Actualizado: 16/12/26, 9:35_
 - `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 - `bc70ed9` feat(C1.6): Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar
 - `cb551fb` feat(C1.5): El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
-- `ac664de` feat(C1.4): Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version)
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 16/12/26, 9:35_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.2 (16/12/26): las dos pantallas de la cuota en `app/src/pantallas/cuota.tsx` («Tu cuota»: la tarjeta neutra, el desglose de los cargos del mes con la parte de cada uno y los dos botones; «Lo que me sobre»: las dos opciones del modo de excedente con `members.setSurplus`), sus dos rutas en `App.tsx`, las diez claves nuevas en `es.ts` y el recorrido de `app/e2e/saldos.spec.ts`
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=saldos` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas, «cuota» sin «atrás» como las demás de la casa
+  · dudas: el brief no dice dónde se ve el texto «Tu cuota» (la barra lleva el nombre de la casa, como en «Casa»), así que sale mientras se carga; y el `Intl` del navegador da el menos U+002D, no U+2212, así que el `+`/`−` de los saldos (UI3.4) lo tendrá que poner la pantalla
 
 - UI3.1 (16/12/26): los cuatro componentes que faltaban (`Opcion`, `BotonPequeno`, `EstadoVacio` y `FilaSaldo`) con su CSS y los tres iconos nuevos (`IconoBalanza`, `IconoBarras` e `IconoAviso`); `IconoCasa` sin tocar
   · corregido el punto del radio: ahora mide 10 × 10 px (medido en Chromium; antes 8,33, porque el `100%` se resolvía contra la caja de contenido del círculo); `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=acceso-y-casas` en verde y el criterio entero con 0

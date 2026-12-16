@@ -1,7 +1,7 @@
 ---
 id: UI3.2
 titulo: La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.1

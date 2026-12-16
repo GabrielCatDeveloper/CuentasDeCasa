@@ -58,6 +58,8 @@ const PANTALLAS: string[] = [
   "precio-sugerido",
   "aceptar",
   "mes",
+  "cuota",
+  "sobre",
   "que-hacemos",
   "origen-pago",
   "entre-varios",
@@ -83,6 +85,9 @@ const SIN_VOLVER = new Set([
   "cuenta",
   "gastos",
   "mes",
+  // «Tu cuota» es una pantalla de la casa (con la barra de la casa): no tiene
+  // «atrás» (su salida es la barra de pestañas).
+  "cuota",
   "te-han-anadido",
   "actualizacion-necesaria",
 ]);
@@ -350,6 +355,23 @@ const RECORRIDO: Pantalla[] = [
     nombre: "Este mes",
     ir: async (ctx) => {
       await pestanas(ctx.page, ctx.t).getByRole("link", { name: ctx.t["pestanas.pagos"] }).click();
+    },
+  },
+  {
+    id: "cuota",
+    nombre: "Tu cuota",
+    ir: async (ctx) => {
+      // No hay enlace a esta pantalla todavía: se llega por su ruta.
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/cuota`);
+    },
+  },
+  {
+    id: "sobre",
+    nombre: "Lo que me sobre",
+    ir: async (ctx) => {
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/cuota`);
+      // El botón «Lo que me sobre» de «Tu cuota».
+      await ctx.page.getByRole("link", { name: ctx.t["cuota.sobre"] }).click();
     },
   },
   {

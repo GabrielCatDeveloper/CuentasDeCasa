@@ -209,6 +209,20 @@ export const es = {
   "mes.aplazado": "Aplazado de {mes}",
   "mes.pagado.conBote": "Pagado con el bote",
 
+  // La cuota del mes (lo que le toca poner a quien mira) y qué hacer con lo
+  // que sobra en el bote.
+  "cuota.titulo": "Tu cuota",
+  "cuota.tarjeta": "Este mes te toca poner",
+  "cuota.descontado": "Ya descontados {importe} a tu favor",
+  "cuota.noResponsable": "No eres responsable",
+  "cuota.apartandoBote": "Lo va apartando el bote",
+  "cuota.ponerDinero": "Poner dinero",
+  "cuota.sobre": "Lo que me sobre",
+  "cuota.sobre.explicacion":
+    "Cuando un gasto sale por menos de lo previsto, te sobra dinero en el bote.",
+  "cuota.sobre.descontarlo": "Descontarlo del mes siguiente",
+  "cuota.sobre.devolverlo": "Que me lo devuelvan del bote a final de mes",
+
   "pago.titulo": "Qué hacemos con este pago",
   "pago.previsto": "Se previeron {importe}.",
   "pago.pagado": "Pagado",

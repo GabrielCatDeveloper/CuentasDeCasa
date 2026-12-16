@@ -9,6 +9,7 @@ import {
   CorreccionPorAprobar,
 } from "./pantallas/corregir-nombre.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
+import { LoQueMeSobre, TuCuota } from "./pantallas/cuota.tsx";
 import { Cargando } from "./pantallas/estados.tsx";
 import { EditarGasto, Gasto, GastoPagado } from "./pantallas/gasto.tsx";
 import { Gastos } from "./pantallas/gastos.tsx";
@@ -90,6 +91,10 @@ function pantallaDe(ruta: string): ReactNode {
   // añadido (su nombre y el de quien la creó).
   if ((p = encaja("/te-han-anadido/:id", ruta))) return <TeHanAnadido id={p.id} />;
   if ((p = encaja("/casa/:id", ruta))) return <Casa key={p.id} id={p.id} />;
+  // La cuota del mes (lo que le toca poner) y qué hacer con lo que sobra: la
+  // de lo que sobra tiene más partes en la ruta, así que va antes.
+  if ((p = encaja("/casa/:id/cuota/sobre", ruta))) return <LoQueMeSobre id={p.id} />;
+  if ((p = encaja("/casa/:id/cuota", ruta))) return <TuCuota id={p.id} />;
   if ((p = encaja("/casa/:id/gastos", ruta))) return <Gastos id={p.id} />;
   // Las rutas del gasto nuevo van antes que las del gasto: «nuevo» y el id de
   // un gasto tienen el mismo número de partes.
