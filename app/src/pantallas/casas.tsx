@@ -171,9 +171,10 @@ export function Casa({ id }: { id: string }) {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [carga, recargar] = useCarga(async () => {
     const libro = houseBookName(id);
-    const [casa, saldo, plan, mes, eventos] = await Promise.all([
+    const [casa, cuota, plan, mes, eventos] = await Promise.all([
       cliente.houses.get(id),
-      cliente.balances.house(id),
+      // La cuota del mes en curso: lo que le falta por poner a quien mira.
+      cliente.quota.get(id),
       // El plan de pagos de quien mira: el de otra persona no lo ve.
       cliente.members.paymentPlan(id, cuenta.person.personId),
       // El mes en curso: es lo que dice la fila «Este mes» (los mismos datos
@@ -183,7 +184,8 @@ export function Casa({ id }: { id: string }) {
       // hay que actualizar (el núcleo no lo enseña en `compat.status()`).
       almacen === null ? [] : almacen.loadEvents(libro),
     ]);
-    const mio = saldo.people.find((p) => p.userId === cuenta.person.personId);
+    // La línea de quien mira en la cuota: lo que le queda por poner este mes.
+    const mio = cuota.people.find((p) => p.userId === cuenta.person.personId);
     // Lo que hay de una versión más nueva (y los libros que hay que
     // actualizar). Si no se puede mirar (una casa que no se abre), no se avisa
     // de nada: la casa se ve igual.
@@ -192,7 +194,8 @@ export function Casa({ id }: { id: string }) {
     const pendiente = compat?.booksNeedingUpdate.find((b) => b.book === libro);
     return {
       casa,
-      debe: Math.max(0, mio?.balanceCents ?? 0),
+      /** Lo que le falta por poner a quien mira este mes (la cuota). */
+      falta: mio?.dueCents ?? 0,
       plan,
       mes,
       /** Si hay algo de una versión más nueva (el aviso suave). */
@@ -236,7 +239,7 @@ export function Casa({ id }: { id: string }) {
       </Ventana>
     );
   }
-  const { casa, debe, plan, mes, nuevo, bloqueada, razon, desde } = carga.datos;
+  const { casa, falta, plan, mes, nuevo, bloqueada, razon, desde } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
   // Una casa que hay que actualizar: no se puede cambiar nada de ella, así que
   // las filas que llevan a donde se cambia salen desactivadas (y avisan).
@@ -261,11 +264,11 @@ export function Casa({ id }: { id: string }) {
       {/* El aviso suave: hay cambios de una versión más nueva. */}
       {nuevo && <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>}
       {mensaje && <Aviso>{mensaje}</Aviso>}
-      {debe > 0
+      {falta > 0
         ? (
           <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">
             <span id="casa-debe" className="t-etiqueta">{t("casa.debes")}</span>
-            <span className="t-importe-grande">{euros(debe)}</span>
+            <span className="t-importe-grande">{euros(falta)}</span>
             {/* Los plazos del plan de quien mira: debajo del importe, uno por línea. */}
             {plan?.installments.map((plazo) => (
               <span className="t-pequeno t-secundario" key={plazo.position}>
@@ -286,8 +289,23 @@ export function Casa({ id }: { id: string }) {
           </section>
         )}
       <ul className="lista">
-        {/* La fila del mes en curso va la primera: es lo que se viene a mirar
-            (cuánto falta por pagar). */}
+        {/* Lo que falta por poner va la primera: es lo que se viene a mirar.
+            La fila no sale si no hay nada que poner. */}
+        {falta > 0 && (
+          <li>
+            <Fila titulo={t("casa.debes")} detalle={euros(falta)} />
+          </li>
+        )}
+        {/* El botón va justo debajo de la fila de lo que falta: dentro de una
+            «Fila» no se puede meter un botón. */}
+        {falta > 0 && (
+          <li>
+            <BotonEnlace a={`${base}/poner-dinero`} tipo="primario" ancho>
+              {t("cuota.ponerDinero")}
+            </BotonEnlace>
+          </li>
+        )}
+        {/* La fila del mes en curso: lo que falta por pagar. */}
         <li>
           <Fila
             titulo={t("casa.esteMes")}
@@ -299,6 +317,12 @@ export function Casa({ id }: { id: string }) {
               })}
             {...propsDeFila("/pagos")}
           />
+        </li>
+        <li>
+          <Fila titulo={t("casa.saldos")} {...propsDeFila(`${base}/saldos`)} />
+        </li>
+        <li>
+          <Fila titulo={t("casa.reservas")} {...propsDeFila(`${base}/reservas`)} />
         </li>
         <li>
           <Fila

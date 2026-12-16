@@ -62,6 +62,7 @@ const PANTALLAS: string[] = [
   "sobre",
   "poner-dinero",
   "aportacion",
+  "saldos",
   "que-hacemos",
   "origen-pago",
   "entre-varios",
@@ -393,6 +394,14 @@ const RECORRIDO: Pantalla[] = [
     ir: async (ctx) => {
       // No hay enlace a esta pantalla: se llega por su ruta.
       await ctx.page.goto(`/#/casa/${ctx.casaId}/aportacion/${ctx.datos.aportacion}`);
+    },
+  },
+  {
+    id: "saldos",
+    nombre: "Saldos",
+    ir: async (ctx) => {
+      // La fila «Saldos» de la casa.
+      await ctx.page.getByRole("link", { name: ctx.t["casa.saldos"] }).click();
     },
   },
   {

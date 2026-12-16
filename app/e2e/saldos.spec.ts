@@ -1,8 +1,9 @@
 // El recorrido de UI3.2: la cuota del mes («Tu cuota»: lo que le toca poner,
 // con el desglose de los cargos del mes) y qué hacer con lo que sobra en el
 // bote («Lo que me sobre»). Y el de UI3.3: poner dinero en el bote y
-// confirmar la aportación que queda pendiente. axe en cada pantalla y ningún
-// error en la consola.
+// confirmar la aportación que queda pendiente. Y el de UI3.4: la casa con
+// saldos y la pantalla de los saldos. axe en cada pantalla y ningún error en
+// la consola.
 import { expect, type Page, test } from "@playwright/test";
 import {
   crearCasa,
@@ -162,6 +163,72 @@ test("una aportación por confirmar", async ({ page }, info) => {
   // Se confirma la aportación: se vuelve a «Tu cuota».
   await page.getByRole("button", { name: t["aportacion.confirmar"] }).click();
   await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+
+  sinErrores(errores);
+});
+
+/**
+ * Los saldos de la casa: la fila «Saldos» de la casa y la pantalla con el
+ * saldo de cada persona de la casa y el de quien mira.
+ */
+test("los saldos de la casa", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // La casa: salen la fila «Saldos» y la de «Reservas del bote».
+  await page.goto(`/#/casa/${id}`);
+  await expect(page.getByRole("link", { name: t["casa.saldos"] })).toBeVisible();
+  await expect(page.getByRole("link", { name: t["casa.reservas"] })).toBeVisible();
+  await revisar(page, "La casa");
+
+  // «Saldos»: la tarjeta con el saldo de quien mira y la fila de cada persona.
+  await page.getByRole("link", { name: t["casa.saldos"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/saldos$`));
+  const tarjeta = page.locator(".tarjeta-importe");
+  await expect(tarjeta.getByText(t["saldos.tuSaldo"], { exact: true })).toBeVisible();
+  // La casa está vacía: el saldo de quien mira es de cero.
+  await expect(tarjeta.getByText(euros(0, locale), { exact: true })).toBeVisible();
+  // La fila de quien mira (Ana) lleva el detalle «Tú». En local la casa no
+  // guarda el nombre de quien la crea, así que el nombre sale vacío (el
+  // «Sin nombre» del contrato).
+  const fila = page.getByRole("listitem").filter({ hasText: t["saldos.tu"] });
+  await expect(fila).toHaveCount(1);
+  await expect(fila.getByText(t["saldos.tu"], { exact: true })).toBeVisible();
+  await expect(fila.getByText(t["comun.sinNombre"], { exact: true })).toBeVisible();
+  // El saldo de la fila va sin signo (es cero).
+  await expect(fila.getByText(euros(0, locale), { exact: true })).toBeVisible();
+  // El saldo no es negativo: el apoyo «Lo tienes a favor» no sale.
+  await expect(page.getByText(t["saldos.aFavor"], { exact: true })).toHaveCount(0);
+  await revisar(page, "Saldos");
+
+  // Se vuelve a la casa: está vacía, así que no hay nada que poner.
+  await page.getByRole("button", { name: t["comun.volver"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}$`));
+  await expect(page.getByText(t["casa.debes"], { exact: true })).toHaveCount(0);
+
+  // Se pone dinero en el bote y se confirma: ahora el saldo de quien mira
+  // está a favor (el signo «+» y el apoyo de la tarjeta).
+  await page.goto(`/#/casa/${id}/poner-dinero`);
+  await page.getByLabel(t["aportar.importe"], { exact: true }).fill("20");
+  await page.getByRole("button", { name: t["aportar.poner"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+  const aportacion = await idDeAportacion(page, id);
+  await page.goto(`/#/casa/${id}/aportacion/${aportacion}`);
+  await page.getByRole("button", { name: t["aportacion.confirmar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+
+  // «Saldos» otra vez: el saldo de quien mira es de 20,00 € a favor.
+  await page.goto(`/#/casa/${id}/saldos`);
+  const aFavor = `+${euros(2000, locale)}`;
+  await expect(tarjeta.getByText(aFavor, { exact: true })).toBeVisible();
+  await expect(tarjeta.getByText(t["saldos.aFavor"], { exact: true })).toBeVisible();
+  const filaAFavor = page.getByRole("listitem").filter({ hasText: t["saldos.tu"] });
+  await expect(filaAFavor.getByText(aFavor, { exact: true })).toBeVisible();
+  await revisar(page, "Saldos (a favor)");
 
   sinErrores(errores);
 });

@@ -1,7 +1,7 @@
 ---
 id: UI3.4
 titulo: La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.3

@@ -73,6 +73,10 @@ export const es = {
   "casa.alDia": "Estás al día",
   "casa.alDia.texto": "No te queda nada por poner en el bote.",
   "casa.miembros": "Miembros",
+  // Las filas nuevas de la casa: los saldos de cada uno y el dinero que el
+  // bote tiene apartado para los gastos grandes.
+  "casa.saldos": "Saldos",
+  "casa.reservas": "Reservas del bote",
   // La fila «Este mes»: lo que falta por pagar del mes en curso (los mismos
   // datos que la pantalla «Este mes»).
   "casa.esteMes": "Este mes",
@@ -222,6 +226,13 @@ export const es = {
     "Cuando un gasto sale por menos de lo previsto, te sobra dinero en el bote.",
   "cuota.sobre.descontarlo": "Descontarlo del mes siguiente",
   "cuota.sobre.devolverlo": "Que me lo devuelvan del bote a final de mes",
+
+  // Los saldos de la casa: el saldo de cada persona y el de quien mira.
+  "saldos.titulo": "Saldos",
+  "saldos.tuSaldo": "Tu saldo",
+  "saldos.aFavor": "Lo tienes a favor",
+  "saldos.tu": "Tú",
+  "saldos.explicacion": "Lo que ha puesto cada uno menos su parte de lo que ya se ha pagado.",
 
   // Poner dinero en el bote y la aportación que el tesorero tiene que decidir.
   "aportar.titulo": "Poner dinero en el bote",
