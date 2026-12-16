@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import {
+  CORE_PROTOCOL,
   createLocalClient,
   createMailbox,
   createMemoryStore,
@@ -218,16 +219,21 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   assertEquals(quedan[1].id, "f2");
   assertEquals(quedan[1].text, desconocido);
 
-  // El límite de mensajes: 1.000. Por encima, se van los **más antiguos**,
-  // pero **solo** con un «al día» **válido** (si no lo hay, no se borra nada: lo
-  // que no se entiende puede ser de una versión más nueva). Este test **no**
-  // confirma el «al día»: los 1.001 mensajes **se quedan**.
+  // **No hay límite**: ni por número ni por bytes. Con un «al día» **válido**
+  // (que es lo único que permite descartar algo), los 1.001 mensajes **se
+  // quedan**: no se recorta nada.
   const store2 = createMemoryStore();
   const muchos: ForeignMessage[] = [];
   for (let i = 0; i < 1001; i++) {
     muchos.push({ id: `f${i}`, text: resumen, at: i });
   }
   await store2.saveForeign(muchos);
+  await store2.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 0,
+  });
   await recortaForeign(store2, () => 0);
   const tras = await store2.loadForeign();
   assertEquals(tras.length, 1001);
@@ -235,9 +241,8 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   assertEquals(tras[0].id, "f0");
   assertEquals(tras[tras.length - 1].id, "f1000");
 
-  // El límite de bytes: 20 MiB. Por encima, se van los **más antiguos** hasta
-  // que no lo superen (y se borran enteros: no a medias)... pero tampoco sin un
-  // «al día» válido: los 21 mensajes pesados **se quedan**.
+  // Y tampoco por bytes: los 21 mensajes pesados (21 MiB) **se quedan** (no se
+  // tira ninguno, ni el más antiguo).
   const store3 = createMemoryStore();
   const pesados: ForeignMessage[] = [];
   const mega = resumenPesado(1_000_000);
@@ -245,6 +250,12 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
     pesados.push({ id: `g${i}`, text: mega, at: i });
   }
   await store3.saveForeign(pesados);
+  await store3.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 0,
+  });
   await recortaForeign(store3, () => 0);
   const quedanPesados = await store3.loadForeign();
   assertEquals(quedanPesados.length, 21);

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 17:39_
+_Actualizado: 16/12/26, 17:55_
 
-**Tareas:** 255 de 268 hechas (95 %).
-**Ahora:** C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md (en_curso, paso ejecutar).
+**Tareas:** 256 de 268 hechas (96 %).
+**Ahora:** C3 — Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 17:39_
 
 ### Cola
 
-- C3 — Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges) _(depende de C2)_
 - C4 — App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno _(depende de C3)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
@@ -37,6 +36,7 @@ _Actualizado: 16/12/26, 17:39_
 
 ### Últimos commits
 
+- `53edc47` feat(C2.6): Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md
 - `a6152b7` C3 y C4: lo que no se entiende se guarda sin límite y la app avisa «Tienes N cambios por ver» (decisión del 16/12); UI4 espera a C4
 - `eab4c0b` feat(C2.5): App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno
 - `c2e9568` feat(C2.4): Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito)
@@ -44,7 +44,6 @@ _Actualizado: 16/12/26, 17:39_
 - `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 - `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
-- `faee984` UI4 espera a C2
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 16/12/26, 17:39_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C3 (16/12/26): fuera los límites (no quedan `LIMITE_MENSAJES`, `LIMITE_BYTES` ni `foreignPasaDelLimite`): lo que no se entiende se guarda siempre y el buzón lo confirma (si guardar falla, sigue sin confirmar); `compat.status()` da `pendingChanges` (eventos nuevos + mensajes guardados + libros desconocidos) en vez de `foreignFull`; el README de `core/` y las dos pantallas de la app (con `false` y el aviso para C4)
+  · `make check`, `make test` (421 tests) y `make app-check` en verde, y el criterio entero en verde
+  · dudas: el «al día» sigue descartando lo que esta versión no entiende (eso no se toca); en la app el aviso de «lleno» queda puesto a `false` y el texto `compat.lleno` sigue en es, ca y en: los reescribe C4
 
 - C2.6 (16/12/26): la documentación de C2: `core/README.md` explica la regla 5b (los límites que no borran, los eventos que no se descartan y el reintento al fallar el guardado), el «al día» (el `CORE_PROTOCOL`, los 7 días, el sin conexión y la versión mayor) y los tres campos nuevos de `compat.status()` (`foreignFull`, `upToDate` y `foreignSaveErrors`); en `tasks/L-diseno.md` la 5b va después de la 5, sin renumerar las demás, y «Dónde está puesto en el código» gana las tres líneas de `store.ts`, `foreign.ts` y `client.ts`
   · `make check` y `make test` en verde (420 tests) y el criterio entero en verde

@@ -1,7 +1,7 @@
 ---
 id: C3
 titulo: Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges)
-estado: pendiente
+estado: hecha
 quien: flash
 depende: C2
 intentos: 0

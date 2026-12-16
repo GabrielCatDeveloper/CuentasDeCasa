@@ -33,12 +33,13 @@ const DESCONOCIDO = "v9|algo|{}";
 /** Un resumen de un dispositivo: esto **sí** se entiende. */
 const RESUMEN = 'v2|house:h1|{"device":"d1","person":"p1","name":"Móvil","at":1000,"versions":{}}';
 
-Deno.test("sin comprobar que esta al dia no se borra nada aunque pase del limite", async () => {
+Deno.test("sin limite se guarda todo lo que no se entiende", async () => {
   const store = createMemoryStore();
   const ana = createPerson();
   const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
 
-  // Mil y cinco mensajes que **no** se entienden: pasan del límite de 1.000.
+  // Mil y cinco mensajes que **no** se entienden: no hay límite, así que se
+  // guardan **todos**.
   const muchos: ForeignMessage[] = [];
   for (let i = 0; i < 1005; i++) {
     muchos.push({ id: `f${i}`, text: DESCONOCIDO, at: i });
@@ -55,10 +56,9 @@ Deno.test("sin comprobar que esta al dia no se borra nada aunque pase del limite
   assertEquals(descartados, 0);
   assertEquals((await store.loadForeign()).length, 1005);
 
-  // Y el estado avisa: los guardados están **llenos** y no hay forma de hacer
-  // sitio (no se sabe qué se puede tirar).
+  // Y el estado sabe cuántos hay guardados (los que hay por ver).
   const estado = await cliente.compat.status();
-  assertEquals(estado.foreignFull, true);
+  assertEquals(estado.storedMessages, 1005);
 });
 
 Deno.test("al dia y sin entenderlo se descarta", async () => {
@@ -200,16 +200,16 @@ Deno.test("una version mayor publicada quita el al dia", async () => {
   assertEquals((await store.loadForeign()).length, 3);
 });
 
-Deno.test("el buzon lleno deja el mensaje en la popdata", async () => {
+Deno.test("el buzon guarda y confirma aunque haya mucho guardado", async () => {
   const store = createMemoryStore();
   const ana = createPerson();
   const popdata = new PopdataFalso();
   popdata.store = store;
 
-  // Mil y un mensajes que **no** se entienden: lo guardado ya pasa del límite
-  // de 1.000.
+  // Mil y cinco mensajes que **no** se entienden: no hay límite, así que siguen
+  // guardados.
   const muchos: ForeignMessage[] = [];
-  for (let i = 0; i < 1001; i++) {
+  for (let i = 0; i < 1005; i++) {
     muchos.push({ id: `f${i}`, text: DESCONOCIDO, at: i });
   }
   await store.saveForeign(muchos);
@@ -224,14 +224,15 @@ Deno.test("el buzon lleno deja el mensaje en la popdata", async () => {
     now: () => 1234,
   });
 
-  // Sin un «al día» **válido** no se puede hacer sitio (lo guardado puede ser de
-  // una versión más nueva): el mensaje **no se guarda**...
+  // Sin un «al día» **válido** no se descarta nada (lo guardado puede ser de una
+  // versión más nueva), pero el mensaje nuevo **se guarda**...
   assertEquals(await buzon.collect(), 0);
-  assertEquals((await store.loadForeign()).length, 1001);
+  assertEquals((await store.loadForeign()).length, 1006);
 
-  // ...y **no se confirma**: se queda en la popdata para la próxima recogida
-  // (cuando la app se actualice o quede sitio).
-  assertEquals(popdata.acks.length, 0);
+  // ...y **se confirma** (el `ack` va **después** de guardar).
+  assertEquals(popdata.acks.length, 1);
+  assertEquals(popdata.acks[0], ["p1"]);
+  assertEquals(popdata.extranjerosAlConfirmar, [1006]);
 });
 
 Deno.test("si guardar falla el buzon no confirma", async () => {
@@ -386,6 +387,45 @@ Deno.test("los eventos que no se entienden no se descartan nunca", async () => {
   // Y lo cuenta: es un suceso de una versión más nueva.
   const estado = await cliente.compat.status();
   assertEquals(estado.newerEvents, 1);
+});
+
+Deno.test("los cambios por ver suman eventos nuevos y mensajes guardados", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
+
+  // La casa de Ana: un libro que esta versión conoce.
+  const casa = await cliente.houses.create("Piso");
+  const nombre = houseBookName(casa.id);
+  const eventosDeLaCasa = await store.loadEvents(nombre);
+
+  // Dos sucesos de una versión más nueva (un `kind` que esta versión no
+  // conoce).
+  const libro = new Book(nombre, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
+  const foto = libro.append("photo_added", { photoId: "f1" }, AHORA);
+  const otra = libro.append("photo_added", { photoId: "f2" }, AHORA);
+  await store.saveEvents(nombre, [...eventosDeLaCasa, foto, otra]);
+
+  // Y tres mensajes guardados sin entender.
+  await store.saveForeign([
+    { id: "f1", text: DESCONOCIDO, at: 1000 },
+    { id: "f2", text: DESCONOCIDO, at: 2000 },
+    { id: "f3", text: DESCONOCIDO, at: 3000 },
+  ]);
+
+  // Los cambios por ver: los dos sucesos nuevos y los tres mensajes guardados
+  // (no hay ningún libro de un tipo desconocido).
+  const estado = await cliente.compat.status();
+  assertEquals(estado.newerEvents, 2);
+  assertEquals(estado.storedMessages, 3);
+  assertEquals(estado.unknownBooks, 0);
+  assertEquals(estado.pendingChanges, 5);
+
+  // Y con un libro de un tipo que esta versión no conoce: uno más.
+  await store.saveEvents("plan:1234", []);
+  const conLibro = await cliente.compat.status();
+  assertEquals(conLibro.unknownBooks, 1);
+  assertEquals(conLibro.pendingChanges, 6);
 });
 
 /**

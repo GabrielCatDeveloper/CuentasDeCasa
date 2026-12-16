@@ -271,17 +271,17 @@ El suceso **`book_requires`**:
 `client.compat.status()` (en `core/src/local/client.ts`) dice qué hay de una versión más nueva en
 este dispositivo y quién tiene una versión más antigua.
 
-| Campo                | Qué significa                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `newerVersion`       | Si hay algo de una versión más nueva (los tres que siguen o la lista de libros).                                         |
-| `newerEvents`        | Los eventos de tipos que esta versión no conoce (en libros que sí conoce).                                               |
-| `unknownBooks`       | Los libros de tipos que esta versión no conoce.                                                                          |
-| `storedMessages`     | Los mensajes del buzón o del canal guardados sin entender.                                                               |
-| `olderPeers`         | Las personas con las que se comparte algún libro y cuya versión es más antigua.                                          |
-| `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.                                                       |
-| `foreignFull`        | Si los mensajes guardados **pasan del límite** y **no** se puede borrar nada (porque no se sabe que la app esté al día). |
-| `upToDate`           | La confirmación de que la app está **al día** (`{ version, proto, at }`), o `null` si no la hay o no vale.               |
-| `foreignSaveErrors`  | Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal directo).                  |
+| Campo                | Qué significa                                                                                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `newerVersion`       | Si hay algo de una versión más nueva (los tres que siguen o la lista de libros).                                                                                                        |
+| `newerEvents`        | Los eventos de tipos que esta versión no conoce (en libros que sí conoce).                                                                                                              |
+| `unknownBooks`       | Los libros de tipos que esta versión no conoce.                                                                                                                                         |
+| `storedMessages`     | Los mensajes del buzón o del canal guardados sin entender.                                                                                                                              |
+| `olderPeers`         | Las personas con las que se comparte algún libro y cuya versión es más antigua.                                                                                                         |
+| `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.                                                                                                                      |
+| `pendingChanges`     | Los **cambios por ver**: lo que esta versión **no puede enseñar** (los eventos de una versión más nueva, los mensajes guardados sin entender y los libros de un tipo que no se conoce). |
+| `upToDate`           | La confirmación de que la app está **al día** (`{ version, proto, at }`), o `null` si no la hay o no vale.                                                                              |
+| `foreignSaveErrors`  | Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal directo).                                                                                 |
 
 `olderPeers` son filas `{ personId, name, deviceName }` y `booksNeedingUpdate` son filas
 `{ book, name, since }` (el `since` es la fecha del `book_requires`, en milisegundos). Los
@@ -293,8 +293,9 @@ que el de esta, esa persona usa una versión más antigua.
 está **al día** y, aun así, no lo entiende. Mientras no se sepa, puede ser de una versión más nueva:
 borrarlo lo perdería para siempre. Por eso:
 
-- **Los límites no borran**: sin un «al día» válido, `recortaForeign` **no borra nada**; el buzón
-  deja los mensajes nuevos **en la popdata** (sin confirmarlos) y la app avisa (`compat.lleno`).
+- **No hay límite**: lo que no se entiende se guarda **siempre** (y se vuelve a leer al actualizar
+  la app). `recortaForeign` solo descarta lo que, comprobado que la app está al día, sigue sin
+  entenderse.
 - **Los eventos de un libro no se descartan nunca**, aunque no se entiendan: son la historia firmada
   de otra persona. Tampoco los libros de un tipo que esta versión no conoce.
 - **Si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde (el buzón no lo
@@ -307,7 +308,7 @@ borrarlo lo perdería para siempre. Por eso:
 - el aviso fijo de la casa que necesita una versión más nueva (con `booksNeedingUpdate`);
 - el «espacio nuevo» de la lista de casas (los libros de un tipo que esta versión no conoce: lo que
   cuenta `unknownBooks`);
-- el aviso de que el almacén está lleno (con `foreignFull`), en las pantallas de casa y de cuenta.
+- el número de **cambios por ver** (con `pendingChanges`): lo que esta versión no puede enseñar.
 
 ### El «al día»
 
@@ -345,23 +346,22 @@ es mayor).
 `core/src/local/foreign.ts`
 
 Los mensajes que este dispositivo **no entiende** (los de una versión más nueva) se guardan tal cual
-en el almacén, para que al actualizar la app se vuelvan a leer. Los límites de lo guardado (los
-**1.000** mensajes y los **20 MiB**) viven aquí, y **no borran nada por su cuenta**: lo que no se
-entiende puede ser de una versión más nueva, y borrarlo lo perdería para siempre.
+en el almacén, para que al actualizar la app se vuelvan a leer. **No hay límite**: todo lo que no se
+entiende se guarda siempre. Lo único que se descarta es lo que, **comprobado que la app está al
+día**, sigue sin entenderse; lo demás puede ser de una versión más nueva (y borrarlo lo perdería
+para siempre).
 
-| Función                                             | Qué hace                                                                                                                      |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `recortaForeign(store, now?)`                       | Quita los mensajes más antiguos hasta que caben en el límite, **pero solo si hay un «al día» válido**: sin él, no borra nada. |
-| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha descartado.                   |
-| `alDiaValido(confirmacion, now?)`                   | Si la confirmación de «al día» vale (el `CORE_PROTOCOL` de ahora y que no hayan pasado los 7 días).                           |
-| `foreignPasaDelLimite(mensajes)`                    | Si los mensajes guardados pasan del límite (más de 1.000 mensajes o más de 20 MiB).                                           |
+| Función                                             | Qué hace                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `recortaForeign(store, now?)`                       | Descarta lo que esta versión, al día, sigue sin entender (si hay un «al día» válido): sin él, no borra nada. |
+| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha descartado.  |
+| `alDiaValido(confirmacion, now?)`                   | Si la confirmación de «al día» vale (el `CORE_PROTOCOL` de ahora y que no hayan pasado los 7 días).          |
 
 Quién los guarda:
 
-- el **buzón** (`core/src/local/mailbox.ts`): si lo guardado **no cabe** y no hay un «al día»
-  válido, el mensaje **no se guarda ni se confirma**: se queda en la popdata para la próxima
-  recogida. Si el **almacén falla**, tampoco se confirma (se vuelve a intentarlo en la siguiente
-  recogida).
+- el **buzón** (`core/src/local/mailbox.ts`): lo que no se entiende **se guarda siempre** y **se
+  confirma** (después de guardar). Si el **almacén falla**, no se confirma (se vuelve a intentarlo
+  en la siguiente recogida).
 - el **canal directo** (`core/src/local/sync.ts`): si guardar falla, el mensaje se queda en la
   **cola de reintentos** (se reintenta al siguiente mensaje o al cerrar el motor) y
   `compat.status().foreignSaveErrors` dice cuántos hay.

@@ -1,70 +1,34 @@
 // Los mensajes que este dispositivo **no entiende**: lo que llega de una
 // versión más nueva (una foto, una invitación a un plan, lo que venga).
 //
-// El límite de lo que se guarda vive aquí (y **no** en el `Store`, que es un
-// almacén tonto): lo comparten el buzón, el canal directo y la reread. Sin
-// límite, un dispositivo que no entiende nada se llenaría el almacén de
-// mensajes que no puede usar.
+// **No hay límite**: todo lo que no se entiende se guarda tal cual (así no se
+// pierde: al actualizar la app se vuelve a leer). Solo se descarta lo que,
+// comprobado que la app está al día, sigue sin entenderse; lo demás puede ser
+// de una versión más nueva (y borrarlo lo perdería para siempre).
 //
-// Pero el límite **no borra nada** por su cuenta: lo que no se entiende puede
-// ser de una versión más nueva, y borrarlo lo perdería para siempre. Solo se
-// descarta lo que se **sabe** que no lo es: cuando la app está **al día** (y su
-// «al día» vale solo para esta versión del núcleo y caduca a los siete días).
+// El «al día» vale solo para esta versión del núcleo y caduca a los siete días.
 import { parseSummary } from "./devices.ts";
 import { CORE_PROTOCOL } from "./registry.ts";
-import { type ForeignMessage, type Store, type StoredUpToDate } from "./store.ts";
-
-/** El máximo de mensajes guardados (1.000). */
-const LIMITE_MENSAJES = 1000;
-
-/** El máximo de bytes de los mensajes guardados (20 MiB). */
-const LIMITE_BYTES = 20 * 1024 * 1024;
+import { type Store, type StoredUpToDate } from "./store.ts";
 
 /** Los siete días: lo que tarda el «al día» en caducar (en milisegundos). */
 const CADUCA_EL_AL_DIA = 604_800_000;
 
 /**
- * Quita los mensajes más antiguos hasta que caben en el límite.
+ * Descarta lo que esta versión, **al día**, sigue sin entender.
  *
- * **Solo** si hay un «al día» **válido**: sin él, **no borra nunca nada** (pase lo que pase con los
- * límites): lo que no se entiende puede ser de una versión más nueva y borrarlo lo perdería para
- * siempre.
+ * **No recorta nada** por número ni por bytes: lo que no se entiende se guarda siempre.
  *
- * Con el «al día» válido, **primero** se descarta lo que esta versión, al día, sigue sin entender
- * (que ya no puede ser de una versión más nueva) y **después** se recorta lo que queda.
+ * Solo hace algo si hay un «al día» **válido**: sin él, **no borra nunca nada**, porque lo que no
+ * se entiende puede ser de una versión más nueva y borrarlo lo perdería para siempre.
  */
 export async function recortaForeign(store: Store, now?: () => number): Promise<void> {
   const reloj = now ?? (() => Date.now());
-  // Sin un «al día» válido no se borra **nada**: ni por número ni por bytes.
+  // Sin un «al día» válido no se borra **nada**.
   if (!alDiaValido(await store.loadUpToDate(), reloj)) return;
-  // Primero se descarta lo que esta versión, al día, sigue sin entender: ya no
-  // puede ser de una versión más nueva (no vale).
+  // Lo que esta versión, al día, sigue sin entender ya no puede ser de una
+  // versión más nueva (no vale): se descarta (y se cuenta).
   await descartaLoQueNoEsDelFuturo(store, (texto) => entiendeAhora(texto), reloj);
-  // Y después se recorta lo que queda (por número y por bytes), como siempre.
-  const mensajes = await store.loadForeign();
-  if (mensajes.length === 0) return;
-  /** Los ids que se van (los más antiguos). */
-  const fuera = new Set<string>();
-  // El número: si hay más de 1.000, se van los más antiguos.
-  if (mensajes.length > LIMITE_MENSAJES) {
-    for (const mensaje of mensajes.slice(0, mensajes.length - LIMITE_MENSAJES)) {
-      fuera.add(mensaje.id);
-    }
-  }
-  // Y los bytes: con los que quedan, si no caben, se van también los más
-  // antiguos (hasta que ya caben).
-  const quedan = mensajes.filter((mensaje) => !fuera.has(mensaje.id));
-  let bytes = 0;
-  for (const mensaje of quedan) bytes += bytesDe(mensaje.text);
-  while (bytes > LIMITE_BYTES && quedan.length > 0) {
-    const masViejo = quedan.shift();
-    if (masViejo === undefined) break;
-    bytes -= bytesDe(masViejo.text);
-    fuera.add(masViejo.id);
-  }
-  if (fuera.size === 0) return;
-  // Se borran **todos de una vez**: más rápido y no deja nada a medias.
-  await store.removeForeign([...fuera]);
 }
 
 /**
@@ -138,19 +102,6 @@ export function alDiaValido(
 }
 
 /**
- * Si los mensajes guardados **pasan del límite** (más de 1.000 mensajes, o más de 20 MiB).
- *
- * Ojo: esto **no** dice si se puede borrar: eso depende de si hay un «al día» válido (que es lo que
- * decide `recortaForeign`).
- */
-export function foreignPasaDelLimite(mensajes: ForeignMessage[]): boolean {
-  if (mensajes.length > LIMITE_MENSAJES) return true;
-  let bytes = 0;
-  for (const mensaje of mensajes) bytes += bytesDe(mensaje.text);
-  return bytes > LIMITE_BYTES;
-}
-
-/**
  * Si un texto es un **paquete**: `"<libro>|<época>|<sobre>"`.
  *
  * La época tiene que ser un **número** y el sobre tiene que ser **base64url**
@@ -199,9 +150,4 @@ function deBase64Url(texto: string): Uint8Array | null {
   } catch {
     return null;
   }
-}
-
-/** El tamaño de un texto en bytes (lo que ocupa en el almacén). */
-function bytesDe(texto: string): number {
-  return new TextEncoder().encode(texto).length;
 }

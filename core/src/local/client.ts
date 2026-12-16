@@ -116,7 +116,7 @@ import {
 } from "./duplicates.ts";
 import { sameEvent, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { alDiaValido, descartaLoQueNoEsDelFuturo, foreignPasaDelLimite } from "./foreign.ts";
+import { alDiaValido, descartaLoQueNoEsDelFuturo } from "./foreign.ts";
 import {
   emptyExpenseState,
   expenseOut,
@@ -341,10 +341,12 @@ export interface CompatStatus {
   /** Los libros que necesitan una versión más nueva para plegarse bien. */
   booksNeedingUpdate: { book: string; name: string | null; since: number }[];
   /**
-   * Si los mensajes guardados **pasan del límite** y **no** se puede borrar nada (porque no se
-   * sabe que la app esté al día).
+   * Los **cambios por ver**: lo que esta versión **no puede enseñar** (los eventos de una versión
+   * más nueva, los mensajes guardados sin entender y los libros de un tipo que no se conoce).
+   *
+   * No hay límite: por eso se cuentan (y no se avisa de que el almacén está lleno).
    */
-  foreignFull: boolean;
+  pendingChanges: number;
   /**
    * La confirmación de que la app está al día, o `null` si no la hay (o si no vale).
    *
@@ -3668,10 +3670,10 @@ export function createLocalClient(options: {
         storedMessages,
         olderPeers,
         booksNeedingUpdate,
-        // Los guardados están **llenos** cuando pasan del límite y no se puede
-        // borrar nada: sin un «al día» válido, lo que no se entiende puede ser
-        // de una versión más nueva (y no se puede tirar).
-        foreignFull: !vale && foreignPasaDelLimite(mensajes),
+        // Los cambios por ver: los eventos de una versión más nueva, los
+        // mensajes guardados sin entender y los libros de un tipo que esta
+        // versión no conoce (todo lo que esta versión no puede enseñar).
+        pendingChanges: newerEvents + storedMessages + unknownBooks,
         upToDate,
         // Cuántos se han descartado por no entenderlos (el contador del
         // dispositivo, que no baja nunca).

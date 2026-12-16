@@ -201,7 +201,8 @@ export function Casa({ id }: { id: string }) {
       /** Si hay algo de una versión más nueva (el aviso suave). */
       nuevo: compat?.newerVersion ?? false,
       /** Si el almacén está lleno: hay datos que no se entienden y no caben. */
-      lleno: compat?.foreignFull ?? false,
+      // C4: el aviso de los cambios por ver
+      lleno: false,
       /** Si esta casa necesita una versión más nueva (el aviso fijo). */
       bloqueada: pendiente !== undefined,
       /** Por qué la necesita: algo nuevo (`feature`) o las cuentas (`accounts`). */

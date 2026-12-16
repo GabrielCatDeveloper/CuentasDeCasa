@@ -8,7 +8,8 @@
 //
 // Lo que llega por el canal y **no se entiende** (es de una versión más
 // nueva) **no se descarta**: se guarda **tal cual** en el almacén del
-// dispositivo, para que al actualizar la app se vuelva a leer.
+// dispositivo, para que al actualizar la app se vuelva a leer. **No hay
+// límite**: todo lo que no se entiende se guarda.
 //
 // Si guardar **falla**, el mensaje **no se pierde**: se queda en una cola en
 // memoria (la de los que no se pudieron guardar) y se **reintenta** al

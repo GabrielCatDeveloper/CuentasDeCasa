@@ -76,7 +76,8 @@ export function TuCuenta() {
           que esta versión no entiende y ya no caben). */}
       {compat.estado === "lista" && compat.datos.newerVersion && (
         <Aviso tipo="info">
-          {compat.datos.foreignFull ? t("compat.lleno") : t("actualizar.aviso")}
+          {/* C4: el aviso de los cambios por ver */}
+          {false ? t("compat.lleno") : t("actualizar.aviso")}
         </Aviso>
       )}
       <section className="tarjeta" aria-labelledby="cuenta-codigo">

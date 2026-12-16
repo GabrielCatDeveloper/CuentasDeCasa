@@ -24,10 +24,9 @@
 // pierde: al actualizar la app se vuelve a leer (y lo que ahora se entiende, se
 // procesa).
 //
-// Pero solo si **cabe** y si el almacén **funciona**: si lo guardado ya pasa del
-// límite y no hay un «al día» **válido** (que es lo único que permite hacer
-// sitio), o si guardar falla, el mensaje **no se guarda ni se confirma**: se
-// queda en la popdata para la próxima recogida (nada se borra y nada se pierde).
+// Pero solo si el almacén **funciona**: si guardar falla, el mensaje **no se
+// guarda ni se confirma**: se queda en la popdata para la próxima recogida
+// (nada se borra y nada se pierde).
 //
 // Los **resúmenes**: por cada libro, un paquete pequeño con las versiones de
 // cada autor y dispositivo. Quien lo recibe y tiene algo que al otro le falta,
@@ -48,7 +47,7 @@ import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
 import { type DeviceSummary, formatSummary, parseSummary } from "./devices.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { alDiaValido, esPaquete, foreignPasaDelLimite, recortaForeign } from "./foreign.ts";
+import { esPaquete, recortaForeign } from "./foreign.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { CORE_PROTOCOL } from "./registry.ts";
 import { type ForeignMessage, type Store } from "./store.ts";
@@ -294,24 +293,14 @@ export function createMailbox(options: {
   /**
    * Guarda un mensaje que **no se entiende** y dice si se ha guardado.
    *
-   * - Si **no cabe** (lo guardado ya pasa del límite y no hay un «al día» **válido** que permita
-   *   hacer sitio), el mensaje **no se guarda** y **no se confirma**: se queda en la popdata para la
-   *   próxima recogida (cuando la app se actualice o quede sitio).
-   * - Si el almacén **falla**, tampoco: lo que no se ha guardado **no** se da por recibido (se
-   *   vuelve a intentar en la próxima recogida).
+   * **No hay límite**: lo que no se entiende se guarda siempre (así no se pierde).
    *
-   * En los dos casos `collect` **sigue** con el siguiente mensaje (no se rompe).
+   * - Si el almacén **falla**, el mensaje **no se guarda** y **no se confirma**: se queda en la
+   *   popdata para la próxima recogida (lo que no se ha guardado no se da por recibido).
+   *
+   * En cualquier caso `collect` **sigue** con el siguiente mensaje (no se rompe).
    */
   async function guardaElDesconocido(id: string, texto: string): Promise<boolean> {
-    // Sin un «al día» **válido** no se puede borrar nada: lo guardado puede ser de una versión más
-    // nueva (y borrarlo lo perdería para siempre). Así que, si ya no cabe, el mensaje **se queda
-    // en la popdata**.
-    if (
-      foreignPasaDelLimite(await store.loadForeign()) &&
-      !alDiaValido(await store.loadUpToDate(), reloj)
-    ) {
-      return false;
-    }
     try {
       await store.saveForeign([{ id, text: texto, at: reloj() }]);
       await recortaForeign(store);
@@ -580,8 +569,8 @@ export function rereadForeign(
  * devuelven (es quien llama quien los borra, **después** de procesarlos) y los
  * que no se quedan guardados.
  *
- * El límite no se aplica aquí: desde C2.2 los límites **no** borran nada sin un
- * «al día» válido (y es quien guarda quien recorta).
+ * No hay límite: lo guardado se queda como está (y es quien guarda quien
+ * descarta lo que, al día, sigue sin entenderse).
  */
 async function releeLosGuardados(
   store: Store,
