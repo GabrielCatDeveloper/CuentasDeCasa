@@ -1,7 +1,7 @@
 ---
 id: C2
 titulo: Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
-estado: pendiente
+estado: hecha
 quien: m3
 depende: C1
 intentos: 0
