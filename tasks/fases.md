@@ -52,7 +52,7 @@ la cola.
 | **C6 (la hora puede estar mal)**: una hora mal puesta (BIOS, cambios a mano) no descuadra las cuentas ni se salta plazos; aviso de hora mal | en cola |
 | UI3 (saldos, cuota, cuenta personal) | en cola |
 | **C7 (el contacto que ya usa la app)**: vincular un contacto con una persona de tus casas; su nombre queda como apodo privado y sus deudas abiertas pasan como propuestas | en cola |
-| **C8 (estamos en paz con otra cosa)**: saldar una deuda, entera o en parte, con un favor en vez de dinero; lo confirma la otra parte | en cola |
+| **C8 (estamos en paz con otra cosa y los tratos)**: saldar una deuda con un favor en vez de dinero, y negociar cómo se paga (de una vez o en partes) con propuestas y contrapropuestas | en cola |
 | UI4 (otro dispositivo, invitaciones, sincronizar) | en cola |
 | UI5 (instalable y sin conexión) | en cola |
 | UI6 (sincronizar en la red local, por QR) | en cola |

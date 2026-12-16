@@ -1,6 +1,6 @@
 ---
 id: C8
-titulo: Épica · Estamos en paz con otra cosa - una deuda se puede saldar (entera o en parte) con algo que no es dinero («si friegas los platos estamos en paz»), y lo confirma la otra parte como cualquier devolución
+titulo: Épica · Estamos en paz con otra cosa y los tratos - una deuda se puede saldar (entera o en parte) con algo que no es dinero («si friegas los platos estamos en paz»), y las dos partes pueden negociar un trato (qué se paga, cómo y en cuántas partes) con propuestas y contrapropuestas
 estado: pendiente
 quien: m3
 depende: UI3
@@ -9,7 +9,7 @@ reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas C8
 ---
 
-# Épica C8 · Estamos en paz con otra cosa
+# Épica C8 · Estamos en paz con otra cosa y los tratos
 
 Lo decide el principal (16/12/2026). Entre gente que se conoce, muchas deudas no se pagan con
 dinero: «si friegas los platos esta semana, estamos en paz», «te lo cambio por la cena del
@@ -84,8 +84,96 @@ lleva **qué se ha hecho a cambio**. Así hereda todas las reglas que ya funcion
 | `especie.error.vacio` | `Escribe a cambio de qué` |
 | `especie.error.largo` | `Como mucho, 120 caracteres` |
 
+## Los tratos: negociar cómo se paga (lo pide el principal, 16/12/2026)
+
+Antes de pagar, las dos partes pueden **negociar los términos**: pagarlo todo de una vez o en
+partes, con dinero, con otra cosa o mezclado. «Te pago 20 € a final de mes y el resto te lo cambio
+por fregar los platos esta semana.»
+
+### Las reglas
+
+1. **Un trato es una lista de partes.** Cada parte es **dinero** (un importe) o **otra cosa** (qué
+   se hace, con el importe que cubre). Puede llevar una **fecha orientativa** («antes del 31»). La
+   suma de las partes es **todo lo que queda** o **menos** (lo que no cubra el trato sigue debiéndose
+   como siempre). Nunca más de lo que queda.
+2. **Lo propone cualquiera de las dos partes** y **decide la otra**: aceptar, rechazar o
+   **contraproponer**. Contraproponer es proponer otro trato que **sustituye** al pendiente (el
+   pendiente queda como «cambiado por otra propuesta»): el turno pasa a la otra persona. Se puede ir
+   y volver las veces que haga falta. Quien propone puede **retirar** su propuesta mientras esté
+   pendiente.
+3. **Un solo trato en marcha por deuda.** Si ya hay uno aceptado, una propuesta nueva es
+   **renegociar**: el aceptado sigue valiendo hasta que la otra parte acepte el nuevo.
+4. **Un trato aceptado no paga nada por sí solo.** Cada parte se va cumpliendo con una
+   **devolución** (de dinero o en especie, la de arriba) enlazada a esa parte; y la devolución, como
+   siempre, la confirma la otra persona. Así nadie se da por pagado solo, ni siquiera con trato.
+5. **Ver cómo va**: en la deuda, el trato en marcha con cada parte y su estado (por hacer, por
+   confirmar, hecha).
+6. **Con un contacto** (libro `me`, sin otra parte): el trato es una nota tuya, aceptado al
+   momento, para acordarte de lo que hablasteis.
+7. **Si la deuda cambia** (se salda por otro lado, se borra), el trato deja de estar en marcha. Al
+   aceptar, la suma tiene que seguir cabiendo en lo que queda (si no, `deal_too_big` y hay que
+   proponer otro).
+
+### Núcleo
+
+- Eventos nuevos (libro `pair` y libro `me`):
+  - `deal_proposed { dealId, debtId, parts: [{ partId, kind: "money" | "in_kind", amountCents,
+    inKind?, dueDate? }], replaces?: dealId }`;
+  - `deal_accepted { dealId }`, `deal_rejected { dealId }`, `deal_withdrawn { dealId }`.
+- El reductor: quién decide (nunca quien propone), `replaces` solo sustituye un trato **pendiente**
+  de la otra parte o uno **aceptado** (renegociar), las sumas (`deal_too_big`), `dueDate`
+  "YYYY-MM-DD" opcional y sin mirar ningún reloj, `inKind` como arriba.
+- `repayment_created` gana otro campo **opcional**, `dealPartId`: la parte del trato que cumple
+  (tiene que ser de un trato aceptado y en marcha de esa deuda, y el importe, el de la parte).
+- `Debt` gana `deal: Deal | null` (el que está en marcha) y `dealProposal: Deal | null` (el
+  pendiente), con sus partes y el estado de cada una.
+- `debts.proposeDeal`, `debts.acceptDeal`, `debts.rejectDeal`, `debts.withdrawDeal`, y
+  `debts.repay(..., { dealPartId })`.
+- Tests en `core/tests/local_tratos_test.ts`, como mínimo: `propone uno y decide el otro`,
+  `contraproponer sustituye y pasa el turno`, `renegociar no quita el trato hasta que se acepta`,
+  `un trato no paga nada solo`, `cada parte se cumple con una devolución que confirma la otra
+  persona`, `nunca más de lo que queda`, `con un contacto se acepta al momento`.
+
+### App
+
+- En la deuda, el botón **«Proponer un trato»**: la pantalla para montar las partes (añadir parte
+  de dinero, añadir parte de otra cosa, importe, fecha opcional), con lo que queda y lo que cubre
+  el trato siempre a la vista.
+- La propuesta recibida, con **Aceptar**, **Rechazar** y **Proponer otra cosa** (abre la misma
+  pantalla con las partes de la propuesta para cambiarlas).
+- El trato en marcha en el detalle de la deuda, con cada parte y el botón «Ya está hecho» (apunta la
+  devolución enlazada).
+
+| Clave | Texto |
+| --- | --- |
+| `trato.boton` | `Proponer un trato` |
+| `trato.titulo` | `Un trato para pagar` |
+| `trato.texto` | `Decidid cómo se paga: de una vez o en partes, con dinero o con otra cosa. {nombre} tendrá que aceptarlo.` |
+| `trato.texto.contacto` | `Apunta cómo quedasteis en pagarlo: de una vez o en partes, con dinero o con otra cosa.` |
+| `trato.parte.dinero` | `Añadir un pago` |
+| `trato.parte.especie` | `Añadir otra cosa` |
+| `trato.parte.fecha` | `Para cuándo (opcional)` |
+| `trato.parte.quitar` | `Quitar esta parte` |
+| `trato.cubre` | `El trato cubre {cubre} de {queda}` |
+| `trato.cubre.todo` | `El trato cubre todo lo que queda` |
+| `trato.enviar` | `Proponer` |
+| `trato.recibido` | `{nombre} te propone un trato` |
+| `trato.aceptar` | `Aceptar` |
+| `trato.rechazar` | `Rechazar` |
+| `trato.contraproponer` | `Proponer otra cosa` |
+| `trato.retirar` | `Retirar la propuesta` |
+| `trato.esperando` | `Esperando a que {nombre} responda` |
+| `trato.enMarcha` | `El trato` |
+| `trato.parte.porHacer` | `Por hacer` |
+| `trato.parte.porConfirmar` | `Por confirmar` |
+| `trato.parte.hecha` | `Hecha` |
+| `trato.parte.hecho` | `Ya está hecho` |
+| `trato.renegociar` | `Proponer otro trato` |
+| `trato.error.vacio` | `Añade al menos una parte` |
+| `trato.error.grande` | `El trato no puede cubrir más de lo que queda` |
+
 ## Lo que no entra
 
-- Un «trato» por adelantado que se marque como hecho después (oferta → hecho). Si hace falta,
-  será otra épica: aquí se apunta cuando ya está hecho o acordado, y la otra parte lo confirma.
+- Plazos que la app haga cumplir: la fecha de cada parte es **orientativa** (la hora del
+  dispositivo puede estar mal, ver C6) y nunca cambia nada sola.
 - Saldar con otra cosa el saldo de **una casa** (la cuota, los gastos): solo la cuenta personal.
