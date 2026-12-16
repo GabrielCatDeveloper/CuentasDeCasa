@@ -43,7 +43,7 @@ import { openPackageWithKeys, type Package, sealPackage } from "./books.ts";
 import { type DeviceSummary, formatSummary, parseSummary } from "./devices.ts";
 import { sameEvent, versionKey, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { recortaForeign } from "./foreign.ts";
+import { esPaquete, recortaForeign } from "./foreign.ts";
 import { type PopdataClient } from "./popdata.ts";
 import { CORE_PROTOCOL } from "./registry.ts";
 import { type ForeignMessage, type Store } from "./store.ts";
@@ -558,24 +558,10 @@ async function releeLosGuardados(
   return entendidos;
 }
 
-/**
- * Si un texto es un **paquete**: `"<libro>|<época>|<sobre>"`.
- *
- * La época tiene que ser un **número** y el sobre tiene que ser **base64url**
- * (lo que viaja en el buzón): si no, el texto **no** es un paquete (es de otra
- * versión) y se guarda como mensaje extranjero (para que no se pierda).
- *
- * El buzón y el cliente usan la misma regla: así los dos saben lo que es un
- * paquete y lo que es de una versión más nueva.
- */
-export function esPaquete(texto: string): boolean {
-  const partes = texto.split("|");
-  if (partes.length !== 3) return false;
-  // La época de un paquete es un número.
-  if (!esNumero(partes[1])) return false;
-  // Y el sobre es base64url (lo que viaja en el buzón).
-  return deBase64Url(partes[2]) !== null;
-}
+// La regla de lo que es un paquete (y de lo que es de una versión más nueva)
+// vive en `foreign.ts`, que la necesita también para saber qué se descarta:
+// aquí se re-exporta para que quien la importaba de aquí siga encontrándola.
+export { esPaquete } from "./foreign.ts";
 
 /**
  * Los destinatarios de un libro: sus miembros **más** la propia persona (que
@@ -682,11 +668,6 @@ function loQueFalta(eventos: Event[], suyas: Record<string, number>): Event[] {
     if (evento.seq > suyo) faltan.push(evento);
   }
   return sortEvents(faltan);
-}
-
-/** Si el texto es un número (la época de un paquete). */
-function esNumero(texto: string): boolean {
-  return texto.length > 0 && !Number.isNaN(Number(texto));
 }
 
 /** El texto en base64 estándar (lo que habla el protocolo de popdata). */

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 15:10_
+_Actualizado: 16/12/26, 15:37_
 
-**Tareas:** 250 de 266 hechas (94 %).
-**Ahora:** C2.1 — El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4) (en_curso, paso ejecutar).
+**Tareas:** 251 de 266 hechas (94 %).
+**Ahora:** C2.2 — Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 15:10_
 
 ### Cola
 
-- C2.2 — Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded _(depende de C2.1)_
 - C2.3 — Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta) _(depende de C2.2)_
 - C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) _(depende de C2.2 C2.3)_
 - C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno _(depende de C2.2 C2.3)_
@@ -40,6 +39,7 @@ _Actualizado: 16/12/26, 15:10_
 
 ### Últimos commits
 
+- `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 - `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
 - `faee984` UI4 espera a C2
 - `a689c04` C2: solo se descarta lo que no se entiende cuando se ha comprobado que la app está al día (regla 5b en E-diseno; la épica y fases)
@@ -47,7 +47,6 @@ _Actualizado: 16/12/26, 15:10_
 - `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
 - `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
 - `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
-- `a65c7fc` feat(UI3.3): Poner dinero en el bote y confirmar (o rechazar) una aportación
 
 <!-- estado:fin -->
 
@@ -61,6 +60,10 @@ _Actualizado: 16/12/26, 15:10_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.2 (16/12/26): el «al día» del núcleo (`client.compat.confirmUpToDate` y `clearUpToDate`, con `alDiaValido`: solo vale para esta versión del núcleo y caduca a los 7 días), `descartaLoQueNoEsDelFuturo` (borra solo lo que esta versión, al día, sigue sin entender, y lo cuenta), `recortaForeign` (sin un «al día» válido no borra **nada**) y `compat.status()` con `foreignFull`, `upToDate` y `discarded`; el `esPaquete` se ha mudado a `foreign.ts` (el buzón lo re-exporta) y el test nuevo es `core/tests/local_descartar_test.ts`
+  · `make check` y `make test` en verde (415 tests); al mudarse el `esPaquete`, su `esNumero` privado de `mailbox.ts` se ha ido con él (solo lo usaba)
+  · dudas: el criterio busca `export function descartaLoQueNoEsDelFuturo` y el contrato la daba `async`: la exportada devuelve la promesa y la `async` es privada; `recortaForeign` pasa su reloj al descartar (si no, la caducidad se miraría con la hora de verdad); `confirmUpToDate` traga el error (la app no se rompe nunca); y el test viejo de los límites (`local_mensajes_desconocidos_test.ts`) ha tenido que guardar un «al día» y usar textos que se entienden, porque los límites ya no borran sin él
 
 - C2.1 (16/12/26): el «al día» y los dos contadores en el `Store`: `StoredUpToDate` y los siete métodos (`saveUpToDate`, `loadUpToDate`, `clearUpToDate`, `addDiscarded`, `loadDiscardedCount`, `setForeignSaveErrors`, `loadForeignSaveErrors`) en la interfaz y en el `MemoryStore` (`core/src/local/store.ts`) y en el almacén de la app (`app/src/almacen/indexeddb.ts`: versión 4 y las claves `al_dia`, `descartados_ajenos` y `fallos_extranjeros` de la tabla `datos`), el test del núcleo (`core/tests/local_al_dia_test.ts`) y los e2e de la versión 3 y del almacén de la app (`app/e2e/almacen.spec.ts`)
   · `make check`, `make test` (410 tests), `make app-check` y `make app-e2e` (180, en verde) · los siete métodos de la app se prueban en el navegador (el módulo de la app, compilado con su `tsc`): mutando el código (las claves o la suma) se ponen rojos

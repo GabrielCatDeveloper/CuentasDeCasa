@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import {
+  CORE_PROTOCOL,
   createLocalClient,
   createMailbox,
   createMemoryStore,
@@ -215,13 +216,22 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   assertEquals(quedan[0].text, desconocido);
 
   // El límite de mensajes: 1.000. Por encima, se van los **más antiguos**.
+  // Ahora solo se recorta con un «al día» **válido** (si no lo hay, no se borra
+  // nada: lo que no se entiende puede ser de una versión más nueva), y lo que
+  // se recorta es lo que **se entiende** (lo que no, se descarta).
   const store2 = createMemoryStore();
   const muchos: ForeignMessage[] = [];
   for (let i = 0; i < 1001; i++) {
-    muchos.push({ id: `f${i}`, text: `mensaje ${i}`, at: i });
+    muchos.push({ id: `f${i}`, text: resumen, at: i });
   }
   await store2.saveForeign(muchos);
-  await recortaForeign(store2);
+  await store2.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 0,
+  });
+  await recortaForeign(store2, () => 0);
   const tras = await store2.loadForeign();
   assertEquals(tras.length, 1000);
   // El más antiguo (el de `at` menor) no está.
@@ -232,12 +242,18 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   // que no lo superen (y se borran enteros: no a medias).
   const store3 = createMemoryStore();
   const pesados: ForeignMessage[] = [];
-  const mega = "x".repeat(1_048_576);
+  const mega = resumenPesado(1_000_000);
   for (let i = 0; i < 21; i++) {
     pesados.push({ id: `g${i}`, text: mega, at: i });
   }
   await store3.saveForeign(pesados);
-  await recortaForeign(store3);
+  await store3.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: 0,
+  });
+  await recortaForeign(store3, () => 0);
   const quedanPesados = await store3.loadForeign();
   assertEquals(quedanPesados.length, 20);
   assertEquals(quedanPesados[0].id, "g1");
@@ -275,6 +291,18 @@ async function esperaAlGuardado(): Promise<void> {
   await new Promise<void>((resolve) => {
     setTimeout(() => resolve(), 0);
   });
+}
+
+/**
+ * Un resumen (que esta versión **entiende**) de unos `bytes` bytes.
+ *
+ * El campo de más no lo mira nadie: lo que importa es que el texto sea un
+ * resumen (así no se descarta al estar al día) y que ocupe lo que ocupa.
+ */
+function resumenPesado(bytes: number): string {
+  const cabeza = 'v2|house:h1|{"device":"d1","person":"p1","name":"Móvil","at":1000,' +
+    '"versions":{},"nota":"';
+  return cabeza + "x".repeat(bytes) + '"}';
 }
 
 /** Un evento firmado de una persona, con el `seq` y el `lamport` que le toca. */

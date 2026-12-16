@@ -116,6 +116,7 @@ import {
 } from "./duplicates.ts";
 import { sameEvent, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
+import { alDiaValido, descartaLoQueNoEsDelFuturo, foreignPasaDelLimite } from "./foreign.ts";
 import {
   emptyExpenseState,
   expenseOut,
@@ -313,6 +314,16 @@ export interface LocalClient {
 export interface LocalCompatApi {
   /** El estado: qué hay de una versión más nueva y quién tiene una versión más antigua. */
   status(): Promise<CompatStatus>;
+  /**
+   * Confirma que la app está **al día** (que la versión publicada no es mayor que la suya).
+   *
+   * `version` y `proto` son los que trae el `version.json`. Se guarda **junto** con el
+   * `CORE_PROTOCOL` de esta versión y la hora: así el «al día» solo vale para esta versión y
+   * caduca a los 7 días.
+   */
+  confirmUpToDate(datos: { version: string; proto: number }): Promise<void>;
+  /** Borra la confirmación de «al día» (ya no está: hay una versión mayor publicada). */
+  clearUpToDate(): Promise<void>;
 }
 
 /** El estado de compatibilidad de este dispositivo. */
@@ -329,6 +340,21 @@ export interface CompatStatus {
   olderPeers: { personId: string; name: string; deviceName: string }[];
   /** Los libros que necesitan una versión más nueva para plegarse bien. */
   booksNeedingUpdate: { book: string; name: string | null; since: number }[];
+  /**
+   * Si los mensajes guardados **pasan del límite** y **no** se puede borrar nada (porque no se
+   * sabe que la app esté al día).
+   */
+  foreignFull: boolean;
+  /**
+   * La confirmación de que la app está al día, o `null` si no la hay (o si no vale).
+   *
+   * Si vale: `{ version, proto, at }` (el `at` es la hora de la confirmación, en milisegundos).
+   */
+  upToDate: { version: string; proto: number; at: number } | null;
+  /**
+   * Cuántos mensajes se han **descartado** por no entenderlos (acumulado en el dispositivo).
+   */
+  discarded: number;
 }
 
 /** Los contactos de la cuenta personal, en local. */
@@ -3603,7 +3629,8 @@ export function createLocalClient(options: {
       // Los libros de un tipo que esta versión no conoce.
       const unknownBooks = unknownBooksOf(await store.listBooks()).length;
       // Los mensajes guardados sin entender.
-      const storedMessages = (await store.loadForeign()).length;
+      const mensajes = await store.loadForeign();
+      const storedMessages = mensajes.length;
       // Los libros que necesitan una versión más nueva para plegarse bien.
       const booksNeedingUpdate: CompatStatus["booksNeedingUpdate"] = [];
       for (const libro of libros) {
@@ -3617,6 +3644,13 @@ export function createLocalClient(options: {
       // Las personas con las que se comparte algún libro y cuya versión es más
       // antigua.
       const olderPeers = await olderPeersDe(persona, libros);
+      // El «al día»: la confirmación guardada, si **vale** (si es de esta
+      // versión del núcleo y no ha caducado).
+      const confirmacion = await store.loadUpToDate();
+      const vale = alDiaValido(confirmacion, reloj);
+      const upToDate = vale && confirmacion !== null
+        ? { version: confirmacion.version, proto: confirmacion.proto, at: confirmacion.at }
+        : null;
       return {
         // Hay algo de una versión más nueva si hay eventos nuevos, libros
         // desconocidos, mensajes guardados o libros que necesitan actualizar.
@@ -3627,7 +3661,42 @@ export function createLocalClient(options: {
         storedMessages,
         olderPeers,
         booksNeedingUpdate,
+        // Los guardados están **llenos** cuando pasan del límite y no se puede
+        // borrar nada: sin un «al día» válido, lo que no se entiende puede ser
+        // de una versión más nueva (y no se puede tirar).
+        foreignFull: !vale && foreignPasaDelLimite(mensajes),
+        upToDate,
+        // Cuántos se han descartado por no entenderlos (el contador del
+        // dispositivo, que no baja nunca).
+        discarded: await store.loadDiscardedCount(),
       };
+    },
+    /**
+     * Confirma que la app está **al día** y descarta lo que esta versión, al
+     * día, sigue sin entender.
+     *
+     * No rompe nunca a la app: si el guardado falla, no pasa nada (lo que
+     * había guardado se queda como estaba).
+     */
+    confirmUpToDate: async (datos) => {
+      try {
+        await store.saveUpToDate({
+          version: datos.version,
+          proto: datos.proto,
+          coreProto: CORE_PROTOCOL,
+          at: reloj(),
+        });
+        // Lo que esta versión, al día, sigue sin entender ya no puede ser de
+        // una versión más nueva: se descarta (y se cuenta).
+        await descartaLoQueNoEsDelFuturo(store, (texto) => ahoraSeEntiende(texto), reloj);
+      } catch {
+        // A la app esto no le puede romper: si falla, no se dice nada (lo que
+        // se guardó se queda como estaba).
+      }
+    },
+    /** Borra la confirmación de «al día» (los mensajes guardados se quedan). */
+    clearUpToDate: async () => {
+      await store.clearUpToDate();
     },
   };
 
