@@ -1,0 +1,1450 @@
+{
+  "book": "house:11111111-1111-4111-8111-111111111111",
+  "events": [
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 1,
+      "at": 1768471200000,
+      "kind": "house_created",
+      "data": {
+        "name": "Piso de la calle Mayor",
+        "signingPublicKey": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "encryptionPublicKey": "ZLEBsdC-WocEvQePmJUAH8A-jp-VIvGI3RKNmEbUhGY"
+      },
+      "sig": "RGmyDqucESdYd6qahdagayQX-8H18MTK9V8zqkcTEOxO9vvO4A4GR7SWgAYF4eNx5YJDi62jc1seOEh1sjRqBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000002",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 2,
+      "lamport": 2,
+      "at": 1768471200000,
+      "kind": "member_added",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "role": "editor",
+        "signingPublicKey": "Q83AI9ItX54QfRoGk0V9NdHRDrfSHHIRkvVvXeQGZdM",
+        "encryptionPublicKey": "D0ZEt7OUEa88E4O2zwefyTyGlVr6nDlKEDuYtcWkbhU"
+      },
+      "sig": "uD7NX9Bf4QE2JfVltQbYbvuAgSFUgmgwozUgEhlhHjuRiluJ8QKGlhhyCpgzHqn_29l4JFjsqVgNJ3bHvzbgBg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000003",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 3,
+      "lamport": 3,
+      "at": 1768471200000,
+      "kind": "member_joined",
+      "data": {
+        "personId": "44444444-4444-4444-8444-444444444444",
+        "role": "member",
+        "signingPublicKey": "SB7edy2hV4XJ5ZoIYgG4w_nDBxKeP8bX80qk3-1YFOU",
+        "encryptionPublicKey": "2HqcuLieyRHOjnzJfPYbb8N5NtI37mfymVbYkxEwGAY"
+      },
+      "sig": "6T1hjdPW6QWb1vmAt3tK7KrsZmSV1uJXM1drE0b7cBZEkLQI2AJ5g7EYmuVa2qBPQiN_WB93vumc3MDiEsdaCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000004",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 4,
+      "lamport": 4,
+      "at": 1768471200000,
+      "kind": "invite_used",
+      "data": {
+        "personId": "55555555-5555-4555-8555-555555555555",
+        "role": "member",
+        "signingPublicKey": "UZmMz9__2D2XJEkIGMoiqXoDDRi7Kp10Zo9yuBw_pYg",
+        "encryptionPublicKey": "AwUV8y5ZPP5dfJOfmw012K5Y8g2avokK_7gNoDlfYR0"
+      },
+      "sig": "BVwT4vsm9xblLueMi08AZOPZ55G9daP-qTaXGOQKdD5N5cnosjeTN3J9I4IPmzZ2W3lxX5PeglXLZDKxt0ddBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000005",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 5,
+      "lamport": 5,
+      "at": 1768471200000,
+      "kind": "member_added",
+      "data": {
+        "personId": "66666666-6666-4666-8666-666666666666",
+        "role": "member",
+        "signingPublicKey": "yZ4rN96TAC32gyanhUk81KpIfRpF-iEXqhBQSJI794E",
+        "encryptionPublicKey": "Z-t7YBDByIiJQ7YcALt7u2hYqfPn3tNDeTSRNCWrqSY"
+      },
+      "sig": "PVYT5ovONpDI1S8QV5vQnC-GJaT-CnWkfmb_wKlgkF8SNQaDGsJ7abNwHIb51ClSd8HM98xY5QtOdS_aR5bXCw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000006",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 6,
+      "lamport": 6,
+      "at": 1768471200000,
+      "kind": "member_profile",
+      "data": {
+        "name": "Ana"
+      },
+      "sig": "DzZwiibQgCj0Ze7e-Lc172Ij7gEQOK1VH6uAQ7lzM_TRmXE6EINiUdTv-3n6TR-PEZiRCjhkTytbbopdm_ldCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000007",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 7,
+      "at": 1768471200000,
+      "kind": "member_profile",
+      "data": {
+        "name": "Bea"
+      },
+      "sig": "AXIWYIoCmvnRAs_8gv_3TYoeKnnHnSKWrClEECNEFNhFiiozx25RdjS14HrJLnLHyZ3n7Ai5h5l10KDlaHRmAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000008",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "44444444-4444-4444-8444-444444444444",
+      "device": "c0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 8,
+      "at": 1768471200000,
+      "kind": "member_profile",
+      "data": {
+        "name": "Carlos"
+      },
+      "sig": "lMCUZi3mlxbJiOFzlVZdwB8c9W3v0flFtsczGOK1D3MrnhzxJNLX7XjXGbIK_IVIKSyZVQI-1mg15jrF1dqZDw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000009",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 7,
+      "lamport": 9,
+      "at": 1768471200000,
+      "kind": "person_rekeyed",
+      "data": {
+        "personId": "55555555-5555-4555-8555-555555555555",
+        "signingPublicKey": "LkenJVgrgJQTMnrCVXbwm2jNzrXv6XhEGswNDyBn2BA",
+        "encryptionPublicKey": "oTJ4u_8kb24C_6RH9owv-ryCGID6ZLWIytixg0JfD10"
+      },
+      "sig": "0h88m91Bt4MdS1jK9uqSz5nNy9gdyPQfRQpYrU12Prt_Keck90IxNTdKGQ1Ww9MlHkZc0WhZFV6T7pgVhJxFDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000a",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "55555555-5555-4555-8555-555555555555",
+      "device": "d0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 10,
+      "at": 1768471200000,
+      "kind": "member_profile",
+      "data": {
+        "name": "Dani"
+      },
+      "sig": "T9lHN7QRXPG0l_Uv-lwauaU0EIQH4BBtlsOCXRZ_oM9J31SOqOEpY5TzqNdPYhTrKHML_nszawEKPlSZDaAmCg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000b",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "66666666-6666-4666-8666-666666666666",
+      "device": "e0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 11,
+      "at": 1768471200000,
+      "kind": "member_profile",
+      "data": {
+        "name": "Eva"
+      },
+      "sig": "yND6r_yB_M0duXoAopLgQ-3HEApQbnaUyjNVPB8Qhv1VF3dBaEUV0mBFO5fuFryK8ZyXVIGmHsp9shAYKcj2Dg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000c",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 8,
+      "lamport": 12,
+      "at": 1768471200000,
+      "kind": "key_rotated",
+      "data": {
+        "epoch": 2
+      },
+      "sig": "F5d1ORVXfd22hGywMY-qvpglzb1Dvy5FW_Yo31ozZXbQi5TQk8vUP_mM22HVQcSb_ELmWq9OiE2DI3rDajjjAQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000d",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 9,
+      "lamport": 13,
+      "at": 1768471200000,
+      "kind": "invite_created",
+      "data": {
+        "inviteId": "invitacion-1",
+        "role": "member",
+        "maxUses": 2,
+        "days": 7
+      },
+      "sig": "f4hGzElRkSJEXmUR6MNx5fr5TsSdcgpdV7PBEVSXkeRph5vDkSGlse0RRTbKJQuAgJovqlfXZ6RxmndhiXVGBA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000e",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 10,
+      "lamport": 14,
+      "at": 1768471200000,
+      "kind": "invite_revoked",
+      "data": {
+        "inviteId": "invitacion-1"
+      },
+      "sig": "Ma8ISybTkNsDX0k4uF2hUSbo7nLBKsvsrWNzyg00m6WSYYSFmq3F-QS18QTzzqwufT3DkLN7gw0j1UndEpZmDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000000f",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 11,
+      "lamport": 15,
+      "at": 1768471200000,
+      "kind": "member_role_changed",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "role": "admin"
+      },
+      "sig": "TBfpQ2I7pOFUQ4XjEsRJHpgddtrnL17SX2QS8L9la1azou6X0XQHQ-b9Uk3qUA80JPdyu81dBM8PhvCat1gjAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000010",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 12,
+      "lamport": 16,
+      "at": 1768471200000,
+      "kind": "member_treasurer_changed",
+      "data": {
+        "personId": "44444444-4444-4444-8444-444444444444",
+        "isTreasurer": true
+      },
+      "sig": "QzRtQCPdsCWDSmLbQvswHoRjztDdYDnjuraM2nNYVKGaw-erLzc8OyH1ZD-LqjYapFkPJ1tnopjEiFsF--kQCQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000011",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 13,
+      "lamport": 17,
+      "at": 1768471200000,
+      "kind": "member_treasurer_changed",
+      "data": {
+        "personId": "44444444-4444-4444-8444-444444444444",
+        "isTreasurer": false
+      },
+      "sig": "9JvdnQenHMXJFJKHuCEC_XN8pZqQGkuN4nIWt_D9x26kk3Bhwlxqo61VYyKS5-4xVhDO2sDkX4ZYB4KudybrDw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000012",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 14,
+      "lamport": 18,
+      "at": 1768471200000,
+      "kind": "member_participation_changed",
+      "data": {
+        "personId": "66666666-6666-4666-8666-666666666666",
+        "participates": false
+      },
+      "sig": "f5iyuAwPQbv-FT2b_xPF_O9v9j6s6Qv9g8NLVPbmMN3JOzAYA2NKfuG6wX79To_tC1bj0V7SzURFaZ4gX_kjCQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000013",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 2,
+      "lamport": 19,
+      "at": 1768471200000,
+      "kind": "member_surplus_changed",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "mode": "refund"
+      },
+      "sig": "mPkWOVpYnys42kOeXdfPTTXAHUPL1zw5dEe8rODGU6DACR8knMHNIQwT6mn1qKYRy34Sc3NlSoK8KWtDRwZ7BA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000014",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 15,
+      "lamport": 20,
+      "at": 1768471200000,
+      "kind": "house_renamed",
+      "data": {
+        "name": "Piso de la Plaza Mayor"
+      },
+      "sig": "8oqF1fXzepFTvlU3knUJh2rTZbRT5EgrblAi57NZiq-BIBC5aL6EBSGlt_8R25py7FZjJTO9snDbgyzt6ZY0BQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000015",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 16,
+      "lamport": 21,
+      "at": 1768471200000,
+      "kind": "house_split_changed",
+      "data": {
+        "fixedSplit": "income",
+        "variableSplit": "shares"
+      },
+      "sig": "6LNEw7vFVMTUATpHnAP6OGKhcYzxMtPoXoWZLSOrtfMyeuSOO7PfqfYSwQwCn8GgQ0OGmJf_imPqfXiDWn4QAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000016",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 17,
+      "lamport": 22,
+      "at": 1768471200000,
+      "kind": "house_own_only_changed",
+      "data": {
+        "ownOnly": true
+      },
+      "sig": "ArZDtk8lbvpYVDEVsR0h5NOOMTt9BSeI_y-G33otGbJFklv0IzSEhKUPNUDSs3_aeqXx9U9swWVBFCN7FM4LDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000017",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 18,
+      "lamport": 23,
+      "at": 1768471200000,
+      "kind": "house_own_only_changed",
+      "data": {
+        "ownOnly": false
+      },
+      "sig": "4xZfipaHIIImllhPpGorwtXZp9Z8I7wkccs8FWCeC2lhfmSeq3ZPEDelf66tgU9gE-2VkP66qPBgYrTFU-frBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000018",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 19,
+      "lamport": 24,
+      "at": 1768471200000,
+      "kind": "income_updated",
+      "data": {
+        "personId": "22222222-2222-4222-8222-222222222222",
+        "sealed": "AZaXmJmam5ydnp-goaKjpKWmp6ipqqusrSAL65G4bzoGXEAnKSLpXITWCn0pJD72NPGyTz0tA1_jQn2K-s3miNQrosDPjG-CrYOttKA3788yAUo"
+      },
+      "sig": "JFA9AMjC3xh8DRViCUMWzLBI6ZDDhFz5VyNRk4hOVENQBbxJdsMiQg3lEGYhx_3g0WDkXjOBXmWPJXVeJdHUDw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000019",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 3,
+      "lamport": 25,
+      "at": 1768471200000,
+      "kind": "income_updated",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "sealed": "AZaXmJmam5ydnp-goaKjpKWmp6ipqqusrSAL65G4bzoGXEAnKSLpXITWCn0pJD72NPGyTz0tA1_jQn2K-c3miNQrouuM_wlS2UDVT2rrgx8GFg0"
+      },
+      "sig": "bU920S6BvMMLR_hAz9Hqd4JCNZXZXI3pER6GPlulJ_YHmdWnPW1treNgrHIyfKs3jN_zSfX0ZoELLtOjsi1SCg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001a",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 20,
+      "lamport": 26,
+      "at": 1768471200000,
+      "kind": "demotion_scheduled",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "to": "editor",
+        "effectiveAt": 1768557600000
+      },
+      "sig": "P6e1IJVbY5WLSxxl_s_Gf_FOzAGWLfziy2lg9OqJD4GRpXrNE88r-vMKYlpnOr_4LezYMeY8O-KsW5nxl4yUAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001b",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 21,
+      "lamport": 27,
+      "at": 1768471200000,
+      "kind": "demotion_cancelled",
+      "data": {
+        "personId": "33333333-3333-4333-8333-333333333333",
+        "to": "editor"
+      },
+      "sig": "RVXPJE-ceAVDBYwiQe7d2mpxoADM_dcemNfapyZ4SevF0fB_7zRGS4t5LCchg645KEefrLbwWvEt1dacL09sAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001c",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 22,
+      "lamport": 28,
+      "at": 1768471200000,
+      "kind": "demotion_scheduled",
+      "data": {
+        "personId": "44444444-4444-4444-8444-444444444444",
+        "to": "editor",
+        "effectiveAt": 1768557600000
+      },
+      "sig": "XwBBbPfa88STHr2qccbmOVz2oAtVdECwu0kb8njEZknXead_N0LGZbsMWzi8cMe0WdqCbL7wvnT893fe4WGhAg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001d",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 23,
+      "lamport": 29,
+      "at": 1768471200000,
+      "kind": "expense_created",
+      "data": {
+        "expenseId": "gasto-ibi",
+        "category": "fixed",
+        "name": "IBI",
+        "amountCents": 60000,
+        "frequency": "yearly",
+        "startPeriod": "2026-01",
+        "split": "income"
+      },
+      "sig": "bXO9rHzw6hQsxp-LJxW7dwd61Yp9bRXGoG0nq02c87YCiH5YPb0Fu0Sx08nj2lv-jLrTAAHJGTeIiWfLGBwpDQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001e",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 24,
+      "lamport": 30,
+      "at": 1768471200000,
+      "kind": "expense_created",
+      "data": {
+        "expenseId": "gasto-internet",
+        "category": "variable",
+        "name": "Internet",
+        "amountCents": 4000,
+        "frequency": "monthly",
+        "startPeriod": "2026-01",
+        "split": "shares"
+      },
+      "sig": "bUVKBRkxKhhG9JnlQLwttR9wyKVoAXu_ifmPA1uTqPFRqiU3sBEkzNOqSkw7RTpzUI47_5NgwGJ-KPydOVieCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000001f",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 4,
+      "lamport": 31,
+      "at": 1768471200000,
+      "kind": "expense_created",
+      "data": {
+        "expenseId": "gasto-luz",
+        "category": "variable",
+        "name": "Luz",
+        "amountCents": 3333,
+        "frequency": "monthly",
+        "startPeriod": "2026-01",
+        "split": "shares"
+      },
+      "sig": "bw7vMRf42GH86M5F8I91OMy_aA4Xm3buJmwqn-y77-pAlFIKFxW7pw2GC3H5GRChaHLPf5XOrhEE5Ofc81A-AQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000020",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 25,
+      "lamport": 32,
+      "at": 1768471200000,
+      "kind": "expense_created",
+      "data": {
+        "expenseId": "gasto-seguros",
+        "category": "fixed",
+        "name": "Seguros",
+        "amountCents": 3000,
+        "frequency": "yearly",
+        "startPeriod": "2026-01",
+        "split": "income"
+      },
+      "sig": "PYrHUWUXhsLDsEHuFHlRd6tn5poHoErNqjSfFmgCIY797hAbK7KEGBvTYBhwSZJCMBrf9LvH2znhwQSGVEuDDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000021",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 26,
+      "lamport": 33,
+      "at": 1768471200000,
+      "kind": "expense_created",
+      "data": {
+        "expenseId": "gasto-cena",
+        "category": "assigned",
+        "name": "Cena de aniversario",
+        "amountCents": 6000,
+        "frequency": "once",
+        "startPeriod": "2026-01",
+        "allocations": [
+          {
+            "personId": "22222222-2222-4222-8222-222222222222",
+            "weight": 1
+          },
+          {
+            "personId": "33333333-3333-4333-8333-333333333333",
+            "weight": 1
+          }
+        ],
+        "split": "shares"
+      },
+      "sig": "uoa4ZDGIetGDraG1KqTRU9natqiWu1Ky8kU22MYas_2wZMTtOCLtaE-qw_HGeYdiNF9iJqaTAi6C2TUaw3UQDA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000022",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 27,
+      "lamport": 34,
+      "at": 1768471200000,
+      "kind": "expense_updated",
+      "data": {
+        "expenseId": "gasto-internet",
+        "amountCents": 4500
+      },
+      "sig": "oSjX5M9c_NFw780_G5O3PdEdb2OUOEI0jVZkR0Jo5QOMC7fYWAmhtYqO-tG934vMJs5CQxGal1n1obXI0DXZDQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000023",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 28,
+      "lamport": 35,
+      "at": 1768471200000,
+      "kind": "expense_updated",
+      "data": {
+        "expenseId": "gasto-seguros",
+        "active": false
+      },
+      "sig": "egtaqkQ4iDWEwJp_nfRy3wL0sZAXnxTGfaVyy3R5LAGVova7EkYcc8GSu-NwP4MRSNcJaAehWq9bBvQDNt7MCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000024",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 29,
+      "lamport": 36,
+      "at": 1768471200000,
+      "kind": "allocations_updated",
+      "data": {
+        "expenseId": "gasto-cena",
+        "allocations": [
+          {
+            "personId": "22222222-2222-4222-8222-222222222222",
+            "weight": 1
+          },
+          {
+            "personId": "33333333-3333-4333-8333-333333333333",
+            "weight": 1
+          },
+          {
+            "personId": "44444444-4444-4444-8444-444444444444",
+            "weight": 1
+          }
+        ]
+      },
+      "sig": "sY0CuVSFtE2sapELt_x0YrBPeuRK6HexMBLqdrLmkO7Kz4kFjz_aRDwz2hfaQGzH3qPFl7f7k2iljPmYNwCACA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 30,
+      "lamport": 37,
+      "at": 1768471200000,
+      "kind": "responsibility_changed",
+      "data": {
+        "expenseId": "gasto-internet",
+        "personId": "22222222-2222-4222-8222-222222222222",
+        "status": "accepted"
+      },
+      "sig": "P29lJlz0xzKLc1KeODtddBnSqW8cr6ZFZsZNZgz4wfFvy723EMRxvs6cqFcMTNuaNsUxLDoPiaIoUazFvC8ABw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000026",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 31,
+      "lamport": 38,
+      "at": 1768471200000,
+      "kind": "expense_deleted",
+      "data": {
+        "expenseId": "gasto-seguros"
+      },
+      "sig": "xwdmtp92YCkCxUDOaGm6lKPVZd4cw7hhzqsvuvZr7pJKaEhhV25ZI5pt4b232kG-yU2laQklbulKxbzqhnZhBA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000027",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 32,
+      "lamport": 39,
+      "at": 1768471200000,
+      "kind": "charge_created",
+      "data": {
+        "chargeId": "suelto:2026-01",
+        "name": "Regalo de la abuela",
+        "category": "variable",
+        "amountCents": 5000,
+        "period": "2026-01"
+      },
+      "sig": "ZBC-aewej_Gn-EjKJE7F6RBWTIoHAYp7KueegsRfub9WqYs7lNJRJBbQBRJxT3fFgbmfZpfu_P2D--V56NNEAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000028",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 33,
+      "lamport": 40,
+      "at": 1768471200000,
+      "kind": "payment_created",
+      "data": {
+        "paymentId": "pago-compra-1",
+        "isPurchase": true,
+        "paidAt": "2026-01-12",
+        "chargeIds": [
+          "suelto:2026-01"
+        ],
+        "payers": [
+          {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "amountCents": 5000
+          }
+        ],
+        "note": "El regalo de la abuela"
+      },
+      "sig": "FiXc_1KRkbnDh8DCBo_Ijj8HCjnGrvh5xQNPSrwznxOcrHCgDrPaS4RcdcE-BG-zjLnF_PuC016c3j4eDSgACA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000029",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 34,
+      "lamport": 41,
+      "at": 1768471200000,
+      "kind": "charge_skipped",
+      "data": {
+        "chargeId": "gasto-luz:2026-01",
+        "scope": "this_month"
+      },
+      "sig": "i6P6OPIoqnfDgqzrzjM7chPABrIx2OsCk0pJL5doydqeV5VpzZWLDf5qIT9DbPafg_mBnPFCevoZ1KGwyj5gDQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002a",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 35,
+      "lamport": 42,
+      "at": 1768471200000,
+      "kind": "charge_unskipped",
+      "data": {
+        "chargeId": "gasto-luz:2026-01"
+      },
+      "sig": "iLbxqsRlNPQtuiRToXXbglj15ClOGDflHkREWliT6mgQUaDQK4gRAJbGGMBS9v-KuPbBP9E8QONSW8TLTYTRCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002b",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 36,
+      "lamport": 43,
+      "at": 1768471200000,
+      "kind": "charge_skipped",
+      "data": {
+        "chargeId": "gasto-internet:2026-01",
+        "scope": "this_month"
+      },
+      "sig": "hOzaf-o6S9vlhvz2zmxPzlFl292bq-ljOoKfGyA8kY6_zL-cT1zmEB6ajEsETQS5_6htj9SNwSTpTb4zReopBA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002c",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 37,
+      "lamport": 44,
+      "at": 1768471200000,
+      "kind": "charge_postponed",
+      "data": {
+        "chargeId": "gasto-luz:2026-01",
+        "toPeriod": "2026-02"
+      },
+      "sig": "UnDH19ioq6l4XDHJ_8WLkh2GsZ09XGa-QlWSafvw80XVEnBrlVrbJUKRcRP06Ahw-X4EdV5io1jZAatTxmQiBw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002d",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 38,
+      "lamport": 45,
+      "at": 1768471200000,
+      "kind": "charge_unpostponed",
+      "data": {
+        "chargeId": "gasto-luz:2026-01"
+      },
+      "sig": "1mRacm_hbVd4_gbkka7-hczeKAHCptfbXcmkpqfnCpRcCvmhbooZcZIKMk6cMHpxtzGB0sWV5MxAwlFo-6DTAg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002e",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "44444444-4444-4444-8444-444444444444",
+      "device": "c0000000-0000-4000-8000-000000000001",
+      "seq": 2,
+      "lamport": 46,
+      "at": 1768471200000,
+      "kind": "payment_created",
+      "data": {
+        "paymentId": "pago-ibi",
+        "isPurchase": false,
+        "paidAt": "2026-01-10",
+        "chargeIds": [
+          "gasto-ibi:2026-01"
+        ],
+        "payers": [
+          {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "amountCents": 40000
+          },
+          {
+            "userId": "33333333-3333-4333-8333-333333333333",
+            "amountCents": 20000
+          }
+        ],
+        "note": "El IBI, por adelantado"
+      },
+      "sig": "SE9t9VYxPVDbhmC9Ad9LQqGpDg7C__fujnvdZa_olKkIfOHb7-TSjAhad2a94YI5BYaM1T09UrqPs5gBTP99Cg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000002f",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 39,
+      "lamport": 47,
+      "at": 1768471200000,
+      "kind": "payment_confirmed",
+      "data": {
+        "paymentId": "pago-ibi"
+      },
+      "sig": "-LZGMlWmFyoY0vtJiiN62jkettcUbg7U1vcE2nOpiuQSGu8J9P_2jRoOS7E11nhIS1DQqiIsHqe3NJsXGrLPBw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000030",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 5,
+      "lamport": 48,
+      "at": 1768471200000,
+      "kind": "payment_created",
+      "data": {
+        "paymentId": "pago-luz",
+        "isPurchase": false,
+        "paidAt": "2026-01-11",
+        "chargeIds": [
+          "gasto-luz:2026-01"
+        ],
+        "payers": [
+          {
+            "userId": "33333333-3333-4333-8333-333333333333",
+            "amountCents": 1000
+          }
+        ]
+      },
+      "sig": "tY2ELO_6Di5BqtBRC-ol-uVEM7mIREhO004XXaM9M-D9N_JIeMmCSHLDxZ7kRjkFo_vDbNDxLZsYjvnAX6dyBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000031",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 40,
+      "lamport": 49,
+      "at": 1768471200000,
+      "kind": "payment_rejected",
+      "data": {
+        "paymentId": "pago-luz"
+      },
+      "sig": "p1JAj77yZjAIZa241UxE4gLm1S0c7bhs83Z-iygSUOVKUcBJokh8UC0lW1CUu4oPhTufgCF4-Y-0VbxlEm_5AQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000032",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 6,
+      "lamport": 50,
+      "at": 1768471200000,
+      "kind": "payment_created",
+      "data": {
+        "paymentId": "pago-cena",
+        "isPurchase": false,
+        "paidAt": "2026-01-13",
+        "chargeIds": [
+          "gasto-cena:2026-01"
+        ],
+        "payers": [
+          {
+            "userId": "33333333-3333-4333-8333-333333333333",
+            "amountCents": 2000
+          }
+        ]
+      },
+      "sig": "YNc9by9SVoejWZX9xNXtQJNLGUGmcMxriNobZxzQ6pJLlqD51mnUvGcOIo7pflb9QH4ePYkY-vKTPBURssYrBw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000033",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 7,
+      "lamport": 51,
+      "at": 1768471200000,
+      "kind": "payment_deleted",
+      "data": {
+        "paymentId": "pago-cena"
+      },
+      "sig": "73Rpjw0t9wW3yaTO_YMbahE8getvtRhIojTIXj1G3xum5s2WdimVG9iP8IZx1eR5qR2nVS0ry6GNR_eMGPvyDA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000034",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 41,
+      "lamport": 52,
+      "at": 1768471200000,
+      "kind": "name_correction_requested",
+      "data": {
+        "correctionId": "correccion-1",
+        "target": "expense",
+        "expenseId": "gasto-ibi",
+        "chargeId": null,
+        "oldName": "IBI",
+        "newName": "IBI (impuesto municipal)"
+      },
+      "sig": "xDb6ICXy5Jb8W3yeB06XpHuRvQZzPPpDRBnXq4Lr9I27WZXvnfnTq_mmfCZPn2QV0mp0c4nIatkZp6xYJ9uRBw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000035",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 8,
+      "lamport": 53,
+      "at": 1768471200000,
+      "kind": "name_correction_approved",
+      "data": {
+        "correctionId": "correccion-1"
+      },
+      "sig": "VY2WgotfwE6cfnZg9mT-L9C7YCjYFHG2cCTvQ6Frtk5EKWGf-f3G50rqkBnqP6AvhMiTuWsTGJKx9urs7mybBA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000036",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 42,
+      "lamport": 54,
+      "at": 1768471200000,
+      "kind": "name_correction_requested",
+      "data": {
+        "correctionId": "correccion-2",
+        "target": "expense",
+        "expenseId": "gasto-luz",
+        "chargeId": null,
+        "oldName": "Luz",
+        "newName": "Luz y gas"
+      },
+      "sig": "G2pUVU2BbAY4S2iWuCztxw7dFgztt9bDOXJrDPn-0N2O83YZ4TrNFhsE7XTJpTQr-TV38AC_r7TZweCRbRleDA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000037",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 43,
+      "lamport": 55,
+      "at": 1768471200000,
+      "kind": "name_correction_rejected",
+      "data": {
+        "correctionId": "correccion-2"
+      },
+      "sig": "Sp4grrjxXyiRMx2dgQg1v-nUG3l9lLzouBpDgWHDPq-WoAAcqiOgOB3XZojEllPdq0t05UCxGdPMpM2xBCOLAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000038",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 44,
+      "lamport": 56,
+      "at": 1768471200000,
+      "kind": "name_correction_requested",
+      "data": {
+        "correctionId": "correccion-3",
+        "target": "charge",
+        "expenseId": null,
+        "chargeId": "suelto:2026-01",
+        "oldName": "Regalo de la abuela",
+        "newName": "Regalo de la abuela (el bueno)"
+      },
+      "sig": "Sf47mINsWhuwF1SOnoXIBKhMTam2KaTpZigZIJUk4iJ0JmVUYYJVMS7JkN78iC8ns-3ALxL3ggE5ctPqo0yUCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000039",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 9,
+      "lamport": 57,
+      "at": 1768471200000,
+      "kind": "name_correction_approved",
+      "data": {
+        "correctionId": "correccion-3"
+      },
+      "sig": "Xb_iNwlvhbDps4iIaVb_YXFzCTF_1_oGeXOhIseP2GZu5SDRAKQFATfejuAsVKxXda6ziVLxMjPAPwWa_DWHAg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003a",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 10,
+      "lamport": 58,
+      "at": 1768471200000,
+      "kind": "contribution_created",
+      "data": {
+        "contributionId": "aportacion-1",
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "amountCents": 50000,
+        "note": "El bote del mes"
+      },
+      "sig": "yG_Kx1SXxTnqF2TLsALb3WkEpl44bdqCqWHLorajuDyHiiwN0UhaNkkmBMjXWj_JLa6QoOFOtVXb6TMiFw1lAg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003b",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "33333333-3333-4333-8333-333333333333",
+      "device": "b0000000-0000-4000-8000-000000000001",
+      "seq": 11,
+      "lamport": 59,
+      "at": 1768471200000,
+      "kind": "contribution_updated",
+      "data": {
+        "contributionId": "aportacion-1",
+        "amountCents": 55000
+      },
+      "sig": "cR_liW9yhyiatj9uj0xhQp9Y77wp-li0tJPSK5PkRfGwWlqGXXjMq0klXZYJPNJ9b5lSjCFDHE84wCHyirINAA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003c",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 45,
+      "lamport": 60,
+      "at": 1768471200000,
+      "kind": "contribution_confirmed",
+      "data": {
+        "contributionId": "aportacion-1"
+      },
+      "sig": "f83QY8k3LhjfzrhdVXNXHGbZnXCRmdMJL1Y36Y6G7rCFcVnZv6RQb2md2JvovM4Rqkm1kj4uxHCqZEv6Apy_Bw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003d",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 46,
+      "lamport": 61,
+      "at": 1768471200000,
+      "kind": "contribution_created",
+      "data": {
+        "contributionId": "aportacion-2",
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "amountCents": 20000,
+        "note": "Lo que puso Carlos"
+      },
+      "sig": "Po6KSDEvqrnHTxATni8EB7PX2MSR2JpRi9gmigbi7Kt7wKJKbsm1B39R-G3yeOy39gBTPBVSXFr7abMew7UcDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003e",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "44444444-4444-4444-8444-444444444444",
+      "device": "c0000000-0000-4000-8000-000000000001",
+      "seq": 3,
+      "lamport": 62,
+      "at": 1768471200000,
+      "kind": "contribution_created",
+      "data": {
+        "contributionId": "aportacion-3",
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "amountCents": 10000
+      },
+      "sig": "FI0IpsFVhAkvRPW4gUnpuHWfy4R6nXlFb5ZH31k613C4uCoRqrWuAR3Yzp_yi5oNBtb__INPqsVNpaNKuvxjBg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000003f",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "44444444-4444-4444-8444-444444444444",
+      "device": "c0000000-0000-4000-8000-000000000001",
+      "seq": 4,
+      "lamport": 63,
+      "at": 1768471200000,
+      "kind": "contribution_deleted",
+      "data": {
+        "contributionId": "aportacion-3"
+      },
+      "sig": "iNaDUmz1urntBp2CKZvQdmn-pNBB8fIBz35AfaNuNTSjAEmGYr0Y22w2G9MGXlcjBTyqJvBxp0moccEt_N6QDg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000040",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "44444444-4444-4444-8444-444444444444",
+      "device": "c0000000-0000-4000-8000-000000000001",
+      "seq": 5,
+      "lamport": 64,
+      "at": 1768471200000,
+      "kind": "contribution_created",
+      "data": {
+        "contributionId": "aportacion-4",
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "amountCents": 5000
+      },
+      "sig": "nWt_hL1BL1uI-kgy-OCo-iKUVZbzTcvUCMl8DMdNGJ6sblyl23D8C78xqBxXC5sTyehYsdqEFJ4qbw27NFQ3AQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000041",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 47,
+      "lamport": 65,
+      "at": 1768471200000,
+      "kind": "contribution_rejected",
+      "data": {
+        "contributionId": "aportacion-4"
+      },
+      "sig": "vVR3Uwer88QQJy4Kl3EH9nOhYN7DzD3KHV9HEanRZJuGkX8pcmZB6_PxyW7RingQTbfu4vdxw8S5BpZTRSQGDA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000042",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 48,
+      "lamport": 66,
+      "at": 1768471200000,
+      "kind": "refund_created",
+      "data": {
+        "refundId": "devolucion-1",
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "amountCents": 10000,
+        "note": "Lo que sobra de este mes"
+      },
+      "sig": "L7Rkzo69RJ5_D1TSpKd9FxsfxqxGt1RPbIFaF7b9MWLuaxVxnGBSK4WeqgiLS-5yoB_5SboZAfpGV8xZri9-DQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000043",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 49,
+      "lamport": 67,
+      "at": 1768471200000,
+      "kind": "reserve_created",
+      "data": {
+        "reserveId": "reserva-1",
+        "expenseId": "gasto-ibi",
+        "name": "IBI",
+        "targetCents": 60000
+      },
+      "sig": "NFB1P9tdguUsVoGSQin-3loY1Mz1XH5JFLxfG42z4Ma5Bm9sj3Qd92-tQuEkOSpucsTkP9bVdNp55OR91WqFCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000044",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 50,
+      "lamport": 68,
+      "at": 1768471200000,
+      "kind": "reserve_created",
+      "data": {
+        "reserveId": "reserva-2",
+        "name": "Imprevistos",
+        "targetCents": 20000
+      },
+      "sig": "50Xf2a0JmoSI26_v0yysFTjAnIsqd0eSOi85bq5rDS233t-3K_H9ABj1qZCc-ddM2q7pPg_gBlR1NN8iBVYOAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000045",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 51,
+      "lamport": 69,
+      "at": 1768471200000,
+      "kind": "reserve_updated",
+      "data": {
+        "reserveId": "reserva-2",
+        "targetCents": 25000
+      },
+      "sig": "Dex-i7yj2YO-BFfSHXnwDZn_uRIgYtdipMyCOSLEx1eyOm4mxebujH2gt2b4PK9jrjLjUYxubZ3m-JFUhWHdAA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000046",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 52,
+      "lamport": 70,
+      "at": 1768471200000,
+      "kind": "reserve_deposit",
+      "data": {
+        "reserveId": "reserva-2",
+        "movementId": "movimiento-1",
+        "amountCents": 5000,
+        "note": "Aparcado del bote"
+      },
+      "sig": "XJJOM9jS2GDs5_c7iYjrfEgTNp_duz2vh_RzNpo3VJjXTyI_3ASutAKRbsfVUSIPRN0vKp9ueZecCqFDB_xiCg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000047",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 53,
+      "lamport": 71,
+      "at": 1768471200000,
+      "kind": "reserve_use",
+      "data": {
+        "reserveId": "reserva-2",
+        "movementId": "movimiento-2",
+        "amountCents": 1000,
+        "note": "Se ha usado para el IBI"
+      },
+      "sig": "MsEsdNLDEwHjCd9VBTNc50ifbnaGg3_1sHI5ESbrHvHTZC93D8_7H2Cbn3vzS2aiWusV2UEMOemA1Z7zYMWXDQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000048",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 54,
+      "lamport": 72,
+      "at": 1768471200000,
+      "kind": "reserve_emergency",
+      "data": {
+        "reserveId": "reserva-2",
+        "movementId": "movimiento-3",
+        "amountCents": 500,
+        "note": "Una avería"
+      },
+      "sig": "tFF295tCUZFG4zJtmPT9OKsD4jkoqIVio0gjt8fe1CDs2io2JAqLyxWn1VpryPJRlDLpZ01lXH_Eb4wLLSuDCQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000049",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 55,
+      "lamport": 73,
+      "at": 1768471200000,
+      "kind": "reserve_created",
+      "data": {
+        "reserveId": "reserva-3",
+        "name": "Nada",
+        "targetCents": 1000
+      },
+      "sig": "g1VmN77VVKUB8-_KM3nN9UznKg4Z-NN9x45088o3uMGYaBcmdbsJRVFR3vy1m4efcIHYvIQuCfRGSJuDv6bpDw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004a",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 56,
+      "lamport": 74,
+      "at": 1768471200000,
+      "kind": "reserve_deleted",
+      "data": {
+        "reserveId": "reserva-3"
+      },
+      "sig": "3iV0jI0RpyTR1fXzP0aGPwbfCzDx47fsM2zhZiHypazeFBTq-56qaDyYp2Zz5ovfzSu1XuY8tYhfUHeGPohvAQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004b",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 57,
+      "lamport": 75,
+      "at": 1768471200000,
+      "kind": "payment_plan_created",
+      "data": {
+        "planId": "plan-1",
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "totalCents": 24350,
+        "installments": [
+          {
+            "amountCents": 12175,
+            "dueOn": "2026-02-01"
+          },
+          {
+            "amountCents": 12175,
+            "dueOn": "2026-03-01"
+          }
+        ]
+      },
+      "sig": "L5TRv5vBq_aK5Gp3wq8SU34WqDQ4OziwleH8Jh71KPJg7cQkzf-zCBaXw8UiqdSynS0zVKB_0Ul5Shj78ksfBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004c",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 58,
+      "lamport": 76,
+      "at": 1768471200000,
+      "kind": "payment_plan_cancelled",
+      "data": {
+        "planId": "plan-1"
+      },
+      "sig": "q5pTk_COpzIVbTou1lgSjYw7J7wHCgfx1n5UoeI2psmNlROrrIxnvcGxwRa9La1UeF9-fNarzHCzfviy4o5WAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004d",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 59,
+      "lamport": 77,
+      "at": 1768471200000,
+      "kind": "payment_plan_created",
+      "data": {
+        "planId": "plan-2",
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "totalCents": 30000,
+        "installments": [
+          {
+            "amountCents": 15000,
+            "dueOn": "2026-02-01"
+          },
+          {
+            "amountCents": 15000,
+            "dueOn": "2026-03-01"
+          }
+        ]
+      },
+      "sig": "XBxaUPoZrvGVfitzpxbKZt9GmhcQba_AFNg4eF5bDALWdEZIUSmlD9L_LmSW5hmC06BgDeuKUUJwtHxqOE5aCQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004e",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "66666666-6666-4666-8666-666666666666",
+      "device": "e0000000-0000-4000-8000-000000000001",
+      "seq": 2,
+      "lamport": 78,
+      "at": 1768471200000,
+      "kind": "member_left",
+      "data": {
+        "personId": "66666666-6666-4666-8666-666666666666"
+      },
+      "sig": "FqLM2HDQjaCR7CARdJ-uDrpXu86RkE8l7ZbqQCjVektw6gDQ6oIR-LM9meZW76bvSGBPaYVlbbEVrlJRiQ06Cg"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-00000000004f",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 60,
+      "lamport": 79,
+      "at": 1768471200000,
+      "kind": "member_removed",
+      "data": {
+        "personId": "55555555-5555-4555-8555-555555555555"
+      },
+      "sig": "uUnJMWaNUBwVFX23O_A6nVHsKfUAzzNxmrO6ZyGigMmjVN9jAkg6WP7Z2kIFE8MlBSHPFHKn9hTSKtZ1JRI6Dw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000050",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 61,
+      "lamport": 80,
+      "at": 1768471200000,
+      "kind": "house_shares_changed",
+      "data": {
+        "shares": [
+          {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "percent": 50
+          },
+          {
+            "userId": "33333333-3333-4333-8333-333333333333",
+            "percent": 30
+          },
+          {
+            "userId": "44444444-4444-4444-8444-444444444444",
+            "percent": 20
+          }
+        ]
+      },
+      "sig": "71PCv6enZv53n6YTlvYy1dJJfEF6XMjcRQS-aos9ghWeAe__0UAH0_6cTuU7wF3j6SOEZ4ctWFOxsUZbNyHIDQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000051",
+      "book": "house:11111111-1111-4111-8111-111111111111",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 62,
+      "lamport": 81,
+      "at": 1768471200000,
+      "kind": "debt_deleted",
+      "data": {
+        "debtId": "deuda-casa-1"
+      },
+      "sig": "mUz5chG8-CZmhtZR525mI73GmhmulTb7lsv1sLELxwsEtJedbIK-VxRVtl6YPBy92wesosanx7tFGwWnVtIiCw"
+    }
+  ]
+}

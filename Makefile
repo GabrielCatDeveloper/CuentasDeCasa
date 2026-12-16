@@ -7,7 +7,7 @@ RUN := $(DC) run --rm --no-deps -T dev
 export UID_GID := $(HOST_UID):$(HOST_GID)
 NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
 
-.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build app-e2e app-textos help up down logs test sh lint fmt check estado estado-escribir diseno diseno-lint diseno-vistas
+.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build app-e2e app-textos help up down logs test sh lint fmt check estado estado-escribir congelar diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -23,7 +23,7 @@ logs: ## Sigue los logs del servidor de popdata
 
 test: ## El servidor de popdata limpio y los tests del núcleo contra él
 	$(DC) up -d --force-recreate --wait popdata
-	$(DC) run --rm -T dev deno task test
+	$(DC) run --rm -T dev deno task test --allow-read
 
 sh: ## Shell en el contenedor de desarrollo
 	$(DC) run --rm dev bash
@@ -42,6 +42,9 @@ estado: ## Cómo va el proyecto: etapas, tarea en curso, cola y últimos commits
 
 estado-escribir: ## Lo mismo, y lo guarda en ESTADO.md (bloque generado)
 	@git log -8 --format='%h %s' | $(RUN) deno run --allow-read --allow-write=ESTADO.md scripts/estado.ts --escribir
+
+congelar: ## Genera los libros de ejemplo congelados de esta versión (core/tests/congelados/v0.1)
+	$(RUN) deno run --allow-read --allow-write=core/tests/congelados core/tests/congelar.ts
 
 diseno: ## Genera el prototipo design/ui.fig desde design/build/*.js (OpenPencil)
 	bash design/build/build.sh

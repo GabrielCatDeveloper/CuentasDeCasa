@@ -1,0 +1,790 @@
+{
+  "house": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "name": "Piso de la Plaza Mayor",
+    "fixedSplit": "income",
+    "variableSplit": "shares",
+    "createdAt": "2026-01-15T10:00:00.000Z",
+    "memberCount": 3,
+    "myRole": "admin",
+    "isTreasurer": true,
+    "ownOnly": false,
+    "shares": [
+      {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "percent": 50
+      },
+      {
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "percent": 30
+      },
+      {
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "percent": 20
+      }
+    ]
+  },
+  "members": [
+    {
+      "userId": "22222222-2222-4222-8222-222222222222",
+      "name": "Ana",
+      "username": "",
+      "role": "admin",
+      "isTreasurer": true,
+      "participates": true,
+      "joinedAt": "2026-01-15T10:00:00.000Z",
+      "pendingDemotion": null,
+      "demotionRequestedBy": null,
+      "surplus": "carry"
+    },
+    {
+      "userId": "33333333-3333-4333-8333-333333333333",
+      "name": "Bea",
+      "username": "",
+      "role": "admin",
+      "isTreasurer": false,
+      "participates": true,
+      "joinedAt": "2026-01-15T10:00:00.000Z",
+      "pendingDemotion": null,
+      "demotionRequestedBy": null,
+      "surplus": "refund"
+    },
+    {
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "name": "Carlos",
+      "username": "",
+      "role": "member",
+      "isTreasurer": false,
+      "participates": true,
+      "joinedAt": "2026-01-15T10:00:00.000Z",
+      "pendingDemotion": null,
+      "demotionRequestedBy": null,
+      "surplus": "carry"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "gasto-ibi",
+      "category": "fixed",
+      "name": "IBI",
+      "amountCents": 60000,
+      "frequency": "yearly",
+      "startPeriod": "2026-01",
+      "active": true,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "allocations": [],
+      "split": "income",
+      "responsibleMode": "all",
+      "responsibles": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "status": "pending"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "status": "pending"
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "status": "pending"
+        }
+      ],
+      "estimateMinCents": null,
+      "estimateMaxCents": null,
+      "seasons": [],
+      "pendingNameCorrection": null,
+      "suggestedAmountCents": null
+    },
+    {
+      "id": "gasto-internet",
+      "category": "variable",
+      "name": "Internet",
+      "amountCents": 4500,
+      "frequency": "monthly",
+      "startPeriod": "2026-01",
+      "active": true,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "allocations": [],
+      "split": "shares",
+      "responsibleMode": "all",
+      "responsibles": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "status": "accepted"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "status": "pending"
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "status": "pending"
+        }
+      ],
+      "estimateMinCents": null,
+      "estimateMaxCents": null,
+      "seasons": [],
+      "pendingNameCorrection": null,
+      "suggestedAmountCents": null
+    },
+    {
+      "id": "gasto-luz",
+      "category": "variable",
+      "name": "Luz",
+      "amountCents": 3333,
+      "frequency": "monthly",
+      "startPeriod": "2026-01",
+      "active": true,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "allocations": [],
+      "split": "shares",
+      "responsibleMode": "all",
+      "responsibles": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "status": "pending"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "status": "pending"
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "status": "pending"
+        }
+      ],
+      "estimateMinCents": null,
+      "estimateMaxCents": null,
+      "seasons": [],
+      "pendingNameCorrection": null,
+      "suggestedAmountCents": null
+    },
+    {
+      "id": "gasto-cena",
+      "category": "assigned",
+      "name": "Cena de aniversario",
+      "amountCents": 6000,
+      "frequency": "once",
+      "startPeriod": "2026-01",
+      "active": true,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "allocations": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 1,
+          "percent": 33.33
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 1,
+          "percent": 33.33
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 1,
+          "percent": 33.33
+        }
+      ],
+      "split": "shares",
+      "responsibleMode": "all",
+      "responsibles": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "status": "pending"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "status": "pending"
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "status": "pending"
+        }
+      ],
+      "estimateMinCents": null,
+      "estimateMaxCents": null,
+      "seasons": [],
+      "pendingNameCorrection": null,
+      "suggestedAmountCents": null
+    }
+  ],
+  "charges": [
+    {
+      "id": "gasto-cena:2026-01",
+      "expenseId": "gasto-cena",
+      "period": "2026-01",
+      "name": "Cena de aniversario",
+      "category": "assigned",
+      "amountCents": 6000,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "shares": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 1,
+          "amountCents": 2000
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 1,
+          "amountCents": 2000
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 1,
+          "amountCents": 2000
+        }
+      ],
+      "paymentId": null,
+      "paymentStatus": null,
+      "status": "planned",
+      "plannedAmountCents": null,
+      "postponedTo": null,
+      "pendingNameCorrection": null
+    },
+    {
+      "id": "gasto-ibi:2026-01",
+      "expenseId": "gasto-ibi",
+      "period": "2026-01",
+      "name": "IBI (impuesto municipal)",
+      "category": "fixed",
+      "amountCents": 60000,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "shares": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 200000,
+          "amountCents": 40000
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 100000,
+          "amountCents": 20000
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 0,
+          "amountCents": 0
+        }
+      ],
+      "paymentId": "pago-ibi",
+      "paymentStatus": "confirmed",
+      "status": "paid",
+      "plannedAmountCents": 60000,
+      "postponedTo": null,
+      "pendingNameCorrection": null
+    },
+    {
+      "id": "gasto-internet:2026-01",
+      "expenseId": "gasto-internet",
+      "period": "2026-01",
+      "name": "Internet",
+      "category": "variable",
+      "amountCents": 4500,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "shares": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 50,
+          "amountCents": 2250
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 30,
+          "amountCents": 1350
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 20,
+          "amountCents": 900
+        }
+      ],
+      "paymentId": null,
+      "paymentStatus": null,
+      "status": "skipped",
+      "plannedAmountCents": null,
+      "postponedTo": null,
+      "pendingNameCorrection": null
+    },
+    {
+      "id": "gasto-luz:2026-01",
+      "expenseId": "gasto-luz",
+      "period": "2026-01",
+      "name": "Luz",
+      "category": "variable",
+      "amountCents": 3333,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "shares": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 50,
+          "amountCents": 1666
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 30,
+          "amountCents": 1000
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 20,
+          "amountCents": 667
+        }
+      ],
+      "paymentId": null,
+      "paymentStatus": null,
+      "status": "planned",
+      "plannedAmountCents": null,
+      "postponedTo": null,
+      "pendingNameCorrection": null
+    },
+    {
+      "id": "suelto:2026-01",
+      "expenseId": null,
+      "period": "2026-01",
+      "name": "Regalo de la abuela (el bueno)",
+      "category": "variable",
+      "amountCents": 5000,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "shares": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "weight": 1,
+          "amountCents": 1667
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "weight": 1,
+          "amountCents": 1667
+        },
+        {
+          "userId": "44444444-4444-4444-8444-444444444444",
+          "username": "",
+          "name": "Carlos",
+          "weight": 1,
+          "amountCents": 1666
+        }
+      ],
+      "paymentId": "pago-compra-1",
+      "paymentStatus": "pending",
+      "status": "paid",
+      "plannedAmountCents": 5000,
+      "postponedTo": null,
+      "pendingNameCorrection": null
+    }
+  ],
+  "contributions": [
+    {
+      "id": "aportacion-1",
+      "userId": "33333333-3333-4333-8333-333333333333",
+      "username": "",
+      "name": "Bea",
+      "amountCents": 55000,
+      "note": "El bote del mes",
+      "status": "confirmed",
+      "createdById": "33333333-3333-4333-8333-333333333333",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": "22222222-2222-4222-8222-222222222222",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "aportacion-2",
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "username": "",
+      "name": "Carlos",
+      "amountCents": 20000,
+      "note": "Lo que puso Carlos",
+      "status": "confirmed",
+      "createdById": "22222222-2222-4222-8222-222222222222",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": "22222222-2222-4222-8222-222222222222",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "aportacion-4",
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "username": "",
+      "name": "Carlos",
+      "amountCents": 5000,
+      "note": null,
+      "status": "rejected",
+      "createdById": "44444444-4444-4444-8444-444444444444",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": "22222222-2222-4222-8222-222222222222",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": "pago-compra-1",
+      "expenseId": null,
+      "isPurchase": true,
+      "paidAt": "2026-01-12",
+      "note": "El regalo de la abuela",
+      "status": "pending",
+      "amountCents": 5000,
+      "plannedCents": 5000,
+      "differenceCents": 0,
+      "payers": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "amountCents": 5000
+        }
+      ],
+      "charges": [
+        {
+          "id": "suelto:2026-01",
+          "period": "2026-01",
+          "name": "Regalo de la abuela (el bueno)",
+          "amountCents": 5000
+        }
+      ],
+      "createdById": "22222222-2222-4222-8222-222222222222",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": null,
+      "decidedAt": null
+    },
+    {
+      "id": "pago-luz",
+      "expenseId": "gasto-luz",
+      "isPurchase": false,
+      "paidAt": "2026-01-11",
+      "note": null,
+      "status": "rejected",
+      "amountCents": 1000,
+      "plannedCents": 3333,
+      "differenceCents": -2333,
+      "payers": [
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "amountCents": 1000
+        }
+      ],
+      "charges": [
+        {
+          "id": "gasto-luz:2026-01",
+          "period": "2026-01",
+          "name": "Luz",
+          "amountCents": 3333
+        }
+      ],
+      "createdById": "33333333-3333-4333-8333-333333333333",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": "22222222-2222-4222-8222-222222222222",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "pago-ibi",
+      "expenseId": "gasto-ibi",
+      "isPurchase": false,
+      "paidAt": "2026-01-10",
+      "note": "El IBI, por adelantado",
+      "status": "confirmed",
+      "amountCents": 60000,
+      "plannedCents": 60000,
+      "differenceCents": 0,
+      "payers": [
+        {
+          "userId": "22222222-2222-4222-8222-222222222222",
+          "username": "",
+          "name": "Ana",
+          "amountCents": 40000
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333333",
+          "username": "",
+          "name": "Bea",
+          "amountCents": 20000
+        }
+      ],
+      "charges": [
+        {
+          "id": "gasto-ibi:2026-01",
+          "period": "2026-01",
+          "name": "IBI (impuesto municipal)",
+          "amountCents": 60000
+        }
+      ],
+      "createdById": "44444444-4444-4444-8444-444444444444",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedById": "22222222-2222-4222-8222-222222222222",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "balances": {
+    "potCents": 65000,
+    "potReservedCents": 3500,
+    "potFreeCents": 61500,
+    "people": [
+      {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "name": "Ana",
+        "isMember": true,
+        "chargedCents": 41667,
+        "contributedCents": 0,
+        "paidOutOfPocketCents": 40000,
+        "refundedCents": 0,
+        "pendingCents": 5000,
+        "balanceCents": 1667,
+        "username": ""
+      },
+      {
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "name": "Bea",
+        "isMember": true,
+        "chargedCents": 21667,
+        "contributedCents": 55000,
+        "paidOutOfPocketCents": 20000,
+        "refundedCents": 10000,
+        "pendingCents": 0,
+        "balanceCents": -43333,
+        "username": ""
+      },
+      {
+        "userId": "44444444-4444-4444-8444-444444444444",
+        "name": "Carlos",
+        "isMember": true,
+        "chargedCents": 1666,
+        "contributedCents": 20000,
+        "paidOutOfPocketCents": 0,
+        "refundedCents": 0,
+        "pendingCents": 0,
+        "balanceCents": -18334,
+        "username": ""
+      }
+    ]
+  },
+  "paymentPlans": [
+    {
+      "id": "plan-2",
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "username": "",
+      "name": "Carlos",
+      "totalCents": 30000,
+      "paidCents": 20000,
+      "status": "active",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "createdBy": {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "username": "",
+        "name": "Ana"
+      },
+      "installments": [
+        {
+          "position": 1,
+          "amountCents": 15000,
+          "dueOn": "2026-02-01",
+          "paidCents": 15000,
+          "status": "paid"
+        },
+        {
+          "position": 2,
+          "amountCents": 15000,
+          "dueOn": "2026-03-01",
+          "paidCents": 5000,
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "nameCorrections": [
+    {
+      "id": "correccion-1",
+      "target": "expense",
+      "expenseId": "gasto-ibi",
+      "chargeId": null,
+      "oldName": "IBI",
+      "newName": "IBI (impuesto municipal)",
+      "chargesCount": 1,
+      "status": "approved",
+      "requestedBy": {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "username": "",
+        "name": "Ana"
+      },
+      "decidedBy": {
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "username": "",
+        "name": "Bea"
+      },
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "correccion-2",
+      "target": "expense",
+      "expenseId": "gasto-luz",
+      "chargeId": null,
+      "oldName": "Luz",
+      "newName": "Luz y gas",
+      "chargesCount": 0,
+      "status": "rejected",
+      "requestedBy": {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "username": "",
+        "name": "Ana"
+      },
+      "decidedBy": {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "username": "",
+        "name": "Ana"
+      },
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "correccion-3",
+      "target": "charge",
+      "expenseId": null,
+      "chargeId": "suelto:2026-01",
+      "oldName": "Regalo de la abuela",
+      "newName": "Regalo de la abuela (el bueno)",
+      "chargesCount": 1,
+      "status": "approved",
+      "requestedBy": {
+        "userId": "22222222-2222-4222-8222-222222222222",
+        "username": "",
+        "name": "Ana"
+      },
+      "decidedBy": {
+        "userId": "33333333-3333-4333-8333-333333333333",
+        "username": "",
+        "name": "Bea"
+      },
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedAt": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "refunds": [
+    {
+      "id": "devolucion-1",
+      "userId": "33333333-3333-4333-8333-333333333333",
+      "username": "",
+      "name": "Bea",
+      "amountCents": 10000,
+      "note": "Lo que sobra de este mes",
+      "createdById": "22222222-2222-4222-8222-222222222222",
+      "createdAt": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "reserves": [
+    {
+      "id": "reserva-1",
+      "expenseId": "gasto-ibi",
+      "name": "IBI",
+      "targetCents": 60000,
+      "reservedCents": 0,
+      "toReplenishCents": 0,
+      "missingCents": 60000,
+      "movements": []
+    },
+    {
+      "id": "reserva-2",
+      "expenseId": null,
+      "name": "Imprevistos",
+      "targetCents": 25000,
+      "reservedCents": 3500,
+      "toReplenishCents": 500,
+      "missingCents": 21500,
+      "movements": [
+        {
+          "id": "movimiento-3",
+          "kind": "emergency",
+          "amountCents": 500,
+          "note": "Una avería",
+          "createdBy": {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "username": "",
+            "name": "Ana"
+          },
+          "createdAt": "2026-01-15T10:00:00.000Z"
+        },
+        {
+          "id": "movimiento-2",
+          "kind": "use",
+          "amountCents": 1000,
+          "note": "Se ha usado para el IBI",
+          "createdBy": {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "username": "",
+            "name": "Ana"
+          },
+          "createdAt": "2026-01-15T10:00:00.000Z"
+        },
+        {
+          "id": "movimiento-1",
+          "kind": "deposit",
+          "amountCents": 5000,
+          "note": "Aparcado del bote",
+          "createdBy": {
+            "userId": "22222222-2222-4222-8222-222222222222",
+            "username": "",
+            "name": "Ana"
+          },
+          "createdAt": "2026-01-15T10:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "debts": [
+    {
+      "id": "deuda-pareja-1",
+      "direction": "i_owe",
+      "counterparty": {
+        "kind": "user",
+        "id": "33333333-3333-4333-8333-333333333333",
+        "name": "Bea",
+        "username": null
+      },
+      "amountCents": 3000,
+      "repaidCents": 1000,
+      "remainingCents": 2000,
+      "note": "Las entradas del cine",
+      "status": "open",
+      "createdById": "22222222-2222-4222-8222-222222222222",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedAt": "2026-01-15T10:00:00.000Z",
+      "origin": null,
+      "repayments": [
+        {
+          "id": "devolucion-pareja-1",
+          "amountCents": 1000,
+          "paidAt": "2026-01-08",
+          "note": null,
+          "status": "confirmed",
+          "createdById": "22222222-2222-4222-8222-222222222222"
+        },
+        {
+          "id": "devolucion-pareja-2",
+          "amountCents": 500,
+          "paidAt": "2026-01-09",
+          "note": null,
+          "status": "rejected",
+          "createdById": "22222222-2222-4222-8222-222222222222"
+        }
+      ]
+    },
+    {
+      "id": "deuda-pareja-2",
+      "direction": "owes_me",
+      "counterparty": {
+        "kind": "user",
+        "id": "33333333-3333-4333-8333-333333333333",
+        "name": "Bea",
+        "username": null
+      },
+      "amountCents": 5000,
+      "repaidCents": 0,
+      "remainingCents": 5000,
+      "note": "El vuelo",
+      "status": "rejected",
+      "createdById": "22222222-2222-4222-8222-222222222222",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "decidedAt": "2026-01-15T10:00:00.000Z",
+      "origin": null,
+      "repayments": []
+    }
+  ]
+}

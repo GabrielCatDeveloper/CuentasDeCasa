@@ -1,0 +1,138 @@
+{
+  "book": "me:22222222-2222-4222-8222-222222222222",
+  "events": [
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 1,
+      "lamport": 1,
+      "at": 1768471200000,
+      "kind": "contact_created",
+      "data": {
+        "contactId": "contacto-1",
+        "name": "Mamá"
+      },
+      "sig": "oME6l1F-7AlnZDpuZ2ifIzZqldPEVpqYxneRF9S1lr94-hnoA0z3sFGl68n6XnpUCpeChiOApW92b8BapzaaBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000002",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 2,
+      "lamport": 2,
+      "at": 1768471200000,
+      "kind": "debt_created",
+      "data": {
+        "debtId": "deuda-1",
+        "counterpartyId": "contacto-1",
+        "direction": "owes_me",
+        "amountCents": 4500,
+        "note": "El medicine"
+      },
+      "sig": "D-h7poKYi9RAi9054qCpGfAXT5Iyrj7b_WPpRQMM-C39_rzDfPxqD1BmpuPpshQsbnEZHF4TBmTQg1Rlv9BoAw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000003",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 3,
+      "lamport": 3,
+      "at": 1768471200000,
+      "kind": "repayment_created",
+      "data": {
+        "repaymentId": "devolucion-1",
+        "debtId": "deuda-1",
+        "amountCents": 1500,
+        "paidAt": "2026-01-05"
+      },
+      "sig": "0dHRX8viDV2sVb58Ii4m_Ik7rSAu0B32zdRqGOSuOen7CiXKBdMr8stIZWTF8OZfhY0WmPknoM3L1aorVxAcAA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000004",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 4,
+      "lamport": 4,
+      "at": 1768471200000,
+      "kind": "contact_renamed",
+      "data": {
+        "contactId": "contacto-1",
+        "name": "Mamá de Ana"
+      },
+      "sig": "KslNYQpdVaGSQvAmHcA4IXevgsGswtITK8Cw_WpAaPkPxybzNE9oRqJRpzILgdIIDWRluXjfU0mOGduWG8qBCA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000005",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 5,
+      "lamport": 5,
+      "at": 1768471200000,
+      "kind": "contact_created",
+      "data": {
+        "contactId": "contacto-2",
+        "name": "Papá"
+      },
+      "sig": "qXDbp7ZTy2k6nhgEUFH_svuiKjQ0PIT_tmRWC3MKH2tfyWc3c-IGlbBkc7R-bcp-ZsL2NI0TsvigXahRQF6oBQ"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000006",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 6,
+      "lamport": 6,
+      "at": 1768471200000,
+      "kind": "debt_created",
+      "data": {
+        "debtId": "deuda-2",
+        "counterpartyId": "contacto-2",
+        "direction": "i_owe",
+        "amountCents": 2000
+      },
+      "sig": "vzwE34ozhyV-bpdUlavrU_PhIw-kRefcurzHNZAfuQJQrnZ4KbUOGQb0ooSZ0DOzcwBQHWRnGZk4UAyzJqZgDw"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000007",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 7,
+      "lamport": 7,
+      "at": 1768471200000,
+      "kind": "debt_deleted",
+      "data": {
+        "debtId": "deuda-2"
+      },
+      "sig": "Ah4g4u6mbENfohEo80213aMtBRC1FINAJSqCnMnAO9HjwVansAyEhFQxUrsfesL2xE1imhof2OrcOKSElCJKBA"
+    },
+    {
+      "v": 1,
+      "id": "00000000-0000-4000-8000-000000000008",
+      "book": "me:22222222-2222-4222-8222-222222222222",
+      "author": "22222222-2222-4222-8222-222222222222",
+      "device": "a0000000-0000-4000-8000-000000000001",
+      "seq": 8,
+      "lamport": 8,
+      "at": 1768471200000,
+      "kind": "contact_deleted",
+      "data": {
+        "contactId": "contacto-2"
+      },
+      "sig": "-sxDcKYhMjJihi3reE4UPDspruKQOYxu5ys6M5ppBL90DvbbnwDf4TbZp987vXWEH7LAhmzJ-LnDaedjlUu8CQ"
+    }
+  ]
+}
