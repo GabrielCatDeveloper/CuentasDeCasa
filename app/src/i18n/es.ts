@@ -234,6 +234,19 @@ export const es = {
   "saldos.tu": "Tú",
   "saldos.explicacion": "Lo que ha puesto cada uno menos su parte de lo que ya se ha pagado.",
 
+  // El saldo de una persona: de dónde sale su saldo (lo que ha puesto y su
+  // parte de lo pagado).
+  "saldo.haPuesto": "Ha puesto",
+  "saldo.suParte": "Su parte de lo pagado",
+  "saldo.bote": "Bote",
+
+  // La devolución de lo que sobra a una persona de la casa.
+  "devolver.titulo": "Devolver a {nombre}",
+  "devolver.importe": "¿Cuánto le devuelves?",
+  "devolver.aFavor": "Tiene {importe} a favor",
+  "devolver.delBote": "Sale del bote.",
+  "devolver.devolver": "Devolver",
+
   // Poner dinero en el bote y la aportación que el tesorero tiene que decidir.
   "aportar.titulo": "Poner dinero en el bote",
   "aportar.importe": "¿Cuánto has puesto?",

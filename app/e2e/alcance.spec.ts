@@ -63,6 +63,8 @@ const PANTALLAS: string[] = [
   "poner-dinero",
   "aportacion",
   "saldos",
+  "saldo",
+  "devolver",
   "que-hacemos",
   "origen-pago",
   "entre-varios",
@@ -405,6 +407,31 @@ const RECORRIDO: Pantalla[] = [
     },
   },
   {
+    id: "saldo",
+    nombre: "Saldo de una persona",
+    ir: async (ctx) => {
+      // La fila de cada persona de «Saldos» lleva a su saldo.
+      await ctx.page.getByRole("link", { name: ctx.t["casa.saldos"] }).click();
+      await ctx.page.getByRole("listitem").filter({ hasText: ctx.t["saldos.tu"] })
+        .getByRole("link").click();
+    },
+  },
+  {
+    id: "devolver",
+    nombre: "Devolver lo que sobra",
+    ir: async (ctx) => {
+      // No hay enlace a esta pantalla: se llega por su ruta. El id de la
+      // persona sale del enlace de su fila en «Miembros».
+      await ctx.page.getByRole("link", { name: ctx.t["casa.miembros"] }).click();
+      const href = await ctx.page
+        .getByRole("link", { name: ctx.t["miembros.tu"].replace("{nombre}", "Ana") })
+        .getAttribute("href");
+      expect(href, "el enlace del miembro de la casa").not.toBeNull();
+      const userId = href!.split("/miembro/")[1];
+      await ctx.page.goto(`/#/casa/${ctx.casaId}/devolver/${userId}`);
+    },
+  },
+  {
     id: "que-hacemos",
     nombre: "Qué hacemos con este pago",
     ir: async (ctx) => {
@@ -682,7 +709,9 @@ async function irACasa(ctx: Contexto): Promise<void> {
       if (await inicio.isVisible().catch(() => false)) {
         await inicio.click({ timeout: 3000 }).catch(() => undefined);
       } else {
-        const volver = page.getByRole("button", { name: t["comun.volver"] });
+        // El «Volver» se busca exacto: en «Devolver lo que sobra» el botón de
+        // la barra de acciones («Devolver») también contiene esa palabra.
+        const volver = page.getByRole("button", { name: t["comun.volver"], exact: true });
         if (await volver.isVisible().catch(() => false)) {
           await volver.click({ timeout: 3000 }).catch(() => undefined);
         }
@@ -883,7 +912,9 @@ async function comprobarDialogo(ctx: Contexto, pantalla: Pantalla, dialogo: Dial
 async function comprobarVolver(ctx: Contexto, pantalla: Pantalla): Promise<void> {
   const { page, t } = ctx;
   const antes = await pantallaActual(page);
-  const boton = page.getByRole("button", { name: t["comun.volver"] });
+  // El «Volver» se busca exacto: en «Devolver lo que sobra» el botón de la
+  // barra de acciones («Devolver») también contiene esa palabra.
+  const boton = page.getByRole("button", { name: t["comun.volver"], exact: true });
   await expect(boton, `el botón de «Volver» en «${pantalla.nombre}»`).toBeVisible();
   await boton.click();
   await expect

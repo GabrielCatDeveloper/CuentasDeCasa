@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 10:56_
+_Actualizado: 16/12/26, 11:31_
 
-**Tareas:** 245 de 259 hechas (95 %).
-**Ahora:** UI3.4 — La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos (en_curso, paso ejecutar).
+**Tareas:** 246 de 259 hechas (95 %).
+**Ahora:** UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -23,7 +23,6 @@ _Actualizado: 16/12/26, 10:56_
 ### Cola
 
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.5 — El saldo de una persona y la devolución de lo que sobra a una persona de la casa _(depende de UI3.4)_
 - UI3.6 — Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos _(depende de UI3.1)_
 - UI3.7 — La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas» _(depende de UI3.1)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
@@ -38,6 +37,7 @@ _Actualizado: 16/12/26, 10:56_
 
 ### Últimos commits
 
+- `3adf058` feat(UI3.4): La casa con saldos (la fila de lo que falta por poner) y la pantalla de saldos
 - `a65c7fc` feat(UI3.3): Poner dinero en el bote y confirmar (o rechazar) una aportación
 - `1f6254c` feat(UI3.2): La cuota del mes: lo que te toca poner y qué hacer con lo que te sobra
 - `2732a65` feat(UI3.1): Los componentes del prototipo que faltan para los saldos, la cuota y la cuenta personal, con su CSS
@@ -45,7 +45,6 @@ _Actualizado: 16/12/26, 10:56_
 - `3a6f352` feat(C1.10): Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md
 - `e96bf91` feat(C1.9): App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e)
 - `49a186b` feat(C1.8): Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual
-- `7e175c1` feat(C1.7): Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status()
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 16/12/26, 10:56_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.5 (16/12/26): las dos pantallas del recorrido 11 que faltaban: «Saldo de una persona» en `app/src/pantallas/saldos.tsx` (la tarjeta del saldo con el signo delante y sin etiqueta, «Ha puesto» con la fecha de cada aportación y «Su parte de lo pagado» con el mes de cada parte, todo en el orden del núcleo) y «Devolver lo que sobra» en `app/src/pantallas/devolver.tsx` (el importe con lo que tiene a favor, el texto de ayuda, la nota «Sale del bote.» y el botón «Devolver»), sus dos rutas en `App.tsx`, las ocho claves nuevas en `es.ts` y el recorrido «el saldo de una persona» en `app/e2e/saldos.spec.ts`
+  · `make check`, `make app-check`, `make app-textos` y `make app-e2e` en verde (156 pruebas, con axe sin fallos); en `alcance.spec.ts` las dos pantallas nuevas («saldo» desde la fila de una persona de «Saldos» y «devolver» por su ruta)
+  · dudas: las filas de «Saldos» (de UI3.4) son ahora enlaces a su saldo, que es como se llega a «Saldo de una persona» (el prototipo y el recorrido del brief); el `VentanaFormulario` pinta siempre el botón de la barra de acciones, así que quien no es tesorero ve la pantalla sin él (como en «¿De dónde ha salido el dinero?»); y en el e2e el «Volver» se busca exacto, porque «Devolver» contiene «Volver»
 
 - UI3.4 (16/12/26): la pantalla «Saldos» en `app/src/pantallas/saldos.tsx` (la tarjeta «Tu saldo» con el signo delante, las filas de cada persona en el orden del núcleo y el texto de abajo), su ruta `/casa/:id/saldos` en `App.tsx`, la casa con la cuota en `app/src/pantallas/casas.tsx` (la tarjeta y la fila «Aún tienes que poner en el bote», el botón «Poner dinero», las filas «Saldos» y «Reservas del bote»), las siete claves nuevas en `es.ts` y el recorrido «los saldos de la casa» en `app/e2e/saldos.spec.ts`
   · `make check`, `make app-check`, `make app-textos` y `make app-e2e E2E=saldos` en verde (las seis pasadas, con axe sin fallos); en `alcance.spec.ts` la pantalla nueva «saldos», desde la fila «Saldos» de la casa

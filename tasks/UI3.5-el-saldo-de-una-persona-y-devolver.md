@@ -1,7 +1,7 @@
 ---
 id: UI3.5
 titulo: El saldo de una persona y la devolución de lo que sobra a una persona de la casa
-estado: pendiente
+estado: hecha
 quien: flash
 padre: UI3
 depende: UI3.4

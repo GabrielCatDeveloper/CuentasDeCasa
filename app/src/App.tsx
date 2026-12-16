@@ -11,6 +11,7 @@ import {
 } from "./pantallas/corregir-nombre.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { LoQueMeSobre, TuCuota } from "./pantallas/cuota.tsx";
+import { DevolverLoQueSobra } from "./pantallas/devolver.tsx";
 import { Cargando } from "./pantallas/estados.tsx";
 import { EditarGasto, Gasto, GastoPagado } from "./pantallas/gasto.tsx";
 import { Gastos } from "./pantallas/gastos.tsx";
@@ -29,7 +30,7 @@ import { EditarCasa, Porcentajes } from "./pantallas/porcentajes.tsx";
 import { PrecioSugerido } from "./pantallas/precio-sugerido.tsx";
 import { RepartoDelGasto, TeTocaAceptar } from "./pantallas/responsables.tsx";
 import { ApartarDinero, Reservas, UsarEnUnaEmergencia } from "./pantallas/reservas.tsx";
-import { Saldos } from "./pantallas/saldos.tsx";
+import { SaldoDeUnaPersona, Saldos } from "./pantallas/saldos.tsx";
 import { TeHanAnadido } from "./pantallas/te-han-anadido.tsx";
 import { ActualizacionNecesaria } from "./pantallas/versiones.tsx";
 import { encaja, useRuta } from "./rutas.tsx";
@@ -99,6 +100,14 @@ function pantallaDe(ruta: string): ReactNode {
   if ((p = encaja("/casa/:id/cuota", ruta))) return <TuCuota id={p.id} />;
   // Los saldos de la casa: el saldo de cada persona y el de quien mira.
   if ((p = encaja("/casa/:id/saldos", ruta))) return <Saldos id={p.id} />;
+  // El saldo de una persona (de dónde sale su saldo) y la devolución de lo que
+  // le sobra: las dos tienen el id de la persona en la ruta.
+  if ((p = encaja("/casa/:id/saldo/:userId", ruta))) {
+    return <SaldoDeUnaPersona id={p.id} userId={p.userId} />;
+  }
+  if ((p = encaja("/casa/:id/devolver/:userId", ruta))) {
+    return <DevolverLoQueSobra id={p.id} userId={p.userId} />;
+  }
   // Poner dinero en el bote y la aportación que el tesorero tiene que decidir.
   if ((p = encaja("/casa/:id/poner-dinero", ruta))) return <PonerDinero id={p.id} />;
   if ((p = encaja("/casa/:id/aportacion/:contributionId", ruta))) {

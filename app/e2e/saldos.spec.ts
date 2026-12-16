@@ -167,6 +167,125 @@ test("una aportación por confirmar", async ({ page }, info) => {
   sinErrores(errores);
 });
 
+/** La fecha de hoy, tal y como la escribe la app («16 de diciembre»). */
+function fechaDeHoy(locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date());
+}
+
+/** El mes de hoy, tal y como lo escribe la app («diciembre de 2026»). */
+function mesDeHoy(locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" })
+    .format(new Date())
+    .toLocaleLowerCase(locale);
+}
+
+/**
+ * El saldo de una persona (de dónde sale su saldo) y la devolución de lo que
+ * le sobra a una persona de la casa.
+ */
+test("el saldo de una persona", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+  const locale = String(info.project.use.locale ?? "es-ES");
+
+  await crearCuenta(page, t);
+  const id = await crearCasa(page, t);
+
+  // «Saldos»: la fila de Ana (la única de la casa, la que lleva el «Tú») lleva
+  // a su saldo: de ahí se ve de dónde sale.
+  await page.goto(`/#/casa/${id}/saldos`);
+  const fila = page.getByRole("listitem").filter({ hasText: t["saldos.tu"] });
+  const enlace = fila.getByRole("link");
+  const href = await enlace.getAttribute("href");
+  expect(href, "el enlace al saldo de la persona").not.toBeNull();
+  const userId = href!.split("/saldo/")[1];
+  await enlace.click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/saldo/${userId}$`));
+
+  // «Saldo de una persona»: la casa está vacía, así que la tarjeta sale con
+  // 0,00 € y las dos secciones se pintan vacías (con sus títulos).
+  const tarjeta = page.locator(".tarjeta-importe");
+  await expect(tarjeta.getByText(euros(0, locale), { exact: true })).toBeVisible();
+  await expect(page.getByText(t["saldo.haPuesto"], { exact: true })).toBeVisible();
+  await expect(page.getByText(t["saldo.suParte"], { exact: true })).toBeVisible();
+  await revisar(page, "Saldo de una persona");
+
+  // Se vuelve a «Saldos».
+  await page.getByRole("button", { name: t["comun.volver"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/saldos$`));
+
+  // Ana pone 100 € en el bote y lo confirma (es la tesorera): así tiene algo
+  // a favor y su aportación sale en «Ha puesto».
+  await page.goto(`/#/casa/${id}/poner-dinero`);
+  await page.getByLabel(t["aportar.importe"], { exact: true }).fill("100");
+  await page.getByRole("button", { name: t["aportar.poner"], exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+  const aportacion = await idDeAportacion(page, id);
+  await page.goto(`/#/casa/${id}/aportacion/${aportacion}`);
+  await page.getByRole("button", { name: t["aportacion.confirmar"] }).click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/cuota$`));
+
+  // Un gasto que se paga desde el bote: de él sale la parte de Ana (su «Su
+  // parte de lo pagado»).
+  await crearGasto(page, t, id, "Luz", "90");
+  await page.goto(`/#/pagos`);
+  await page.getByRole("link", { name: new RegExp("^Luz") }).click();
+  await page.getByRole("link", { name: new RegExp(t["pago.pagado"]) }).click();
+  await page.getByRole("button", { name: t["pago.marcar.confirmar"] }).click();
+  await expect(page).toHaveURL(/#\/pagos$/);
+
+  // «Saldo de una persona» otra vez: Ana tiene 10,00 € a favor (puso 100 € y
+  // su parte de la luz son 90 €).
+  await page.goto(`/#/casa/${id}/saldo/${userId}`);
+  const aFavor = `+${euros(1000, locale)}`;
+  await expect(tarjeta.getByText(aFavor, { exact: true })).toBeVisible();
+
+  // Lo que ha puesto: el bote, con su importe y la fecha de hoy.
+  const bote = page.getByRole("listitem").filter({ hasText: t["saldo.bote"] });
+  await expect(bote.getByText(euros(10000, locale), { exact: true })).toBeVisible();
+  await expect(bote.getByText(fechaDeHoy(locale), { exact: true })).toBeVisible();
+
+  // Su parte de lo pagado: la luz, con su importe y el mes del cargo.
+  const luz = page.getByRole("listitem").filter({ hasText: "Luz" });
+  await expect(luz.getByText(euros(9000, locale), { exact: true })).toBeVisible();
+  await expect(luz.getByText(mesDeHoy(locale), { exact: true })).toBeVisible();
+  await revisar(page, "Saldo de una persona (con dinero)");
+
+  // «Devolver lo que sobra»: se llega por su ruta (no hay ningún enlace a
+  // ella).
+  await page.goto(`/#/casa/${id}/devolver/${userId}`);
+
+  // El campo con lo que tiene a favor, la ayuda y de dónde sale el dinero.
+  await expect(
+    page.getByRole("heading", { name: t["devolver.titulo"].replace("{nombre}", "Ana") }),
+  ).toBeVisible();
+  const campo = page.getByLabel(t["devolver.importe"], { exact: true });
+  await expect(campo).toHaveValue("10,00");
+  await expect(
+    page.getByText(t["devolver.aFavor"].replace("{importe}", euros(1000, locale)), { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(t["devolver.delBote"], { exact: true })).toBeVisible();
+  // Ana es la única de la casa y es tesorera: el botón «Devolver» se pinta.
+  const boton = page.getByRole("button", { name: t["devolver.devolver"] });
+  await expect(boton).toBeVisible();
+  await revisar(page, "Devolver lo que sobra");
+
+  // Con un importe que no se entiende no se puede devolver: el botón va
+  // deshabilitado.
+  await campo.fill("hola");
+  await expect(boton).toBeDisabled();
+  await campo.fill("10,00");
+  await expect(boton).toBeEnabled();
+
+  // Se devuelve el dinero: se vuelve al saldo de esa persona, que ya no tiene
+  // nada a favor (ha puesto 100 €, su parte son 90 € y le devuelven 10 €).
+  await boton.click();
+  await expect(page).toHaveURL(new RegExp(`/#/casa/${id}/saldo/${userId}$`));
+  await expect(tarjeta.getByText(euros(0, locale), { exact: true })).toBeVisible();
+
+  sinErrores(errores);
+});
+
 /**
  * Los saldos de la casa: la fila «Saldos» de la casa y la pantalla con el
  * saldo de cada persona de la casa y el de quien mira.
