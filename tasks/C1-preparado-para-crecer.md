@@ -1,7 +1,7 @@
 ---
 id: C1
 titulo: Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
-estado: pendiente
+estado: hecha
 quien: m3
 depende: UIX
 intentos: 0
