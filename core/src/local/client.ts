@@ -954,7 +954,8 @@ export function createLocalClient(options: {
    *
    * Es cuando se releen los mensajes que el dispositivo **no entendía** (los
    * que llegaron de una versión más nueva): los que ahora se entienden se
-   * procesan y se borran, y los demás se quedan.
+   * procesan y **después** se borran, y los que no se pueden procesar (o los
+   * que no se entienden) se quedan.
    */
   let arranque: Promise<void> | null = null;
 
@@ -981,10 +982,11 @@ export function createLocalClient(options: {
       const persona = await personaDelDispositivo();
       const entendidos = await rereadForeign(store, (texto) => ahoraSeEntiende(texto));
       for (const mensaje of entendidos) {
-        if (await procesaElEntendido(mensaje, persona)) continue;
-        // Si no se ha podido procesar (un paquete sin clave), el mensaje se
-        // vuelve a guardar: así no se pierde (por si la clave llega después).
-        await store.saveForeign([mensaje]);
+        // Se procesa **antes** de borrar: si se corta a mitad (o si no se puede
+        // procesar, como un paquete sin clave), el mensaje sigue guardado y no
+        // se pierde (no hace falta volver a guardarlo: ya estaba).
+        if (!(await procesaElEntendido(mensaje, persona))) continue;
+        await store.removeForeign([mensaje.id]);
       }
     } catch {
       // Si algo falla al releer, el cliente sigue: los mensajes se quedan

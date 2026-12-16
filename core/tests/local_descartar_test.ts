@@ -1,15 +1,19 @@
 // Lo que se descarta y lo que no: solo se tira lo que se **sabe** que no es de una versión más
 // nueva (que es cuando la app está **al día**), y los límites no borran nada sin esa comprobación.
+// Y lo que no se puede procesar **tampoco se borra**: se queda guardado (para que no se pierda).
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
 import { assertEquals, assertExists } from "@std/assert";
 import {
+  Book,
   CORE_PROTOCOL,
   createLocalClient,
   createMailbox,
   createMemoryStore,
   createPerson,
   createSyncEngine,
+  houseBookName,
   MemoryStore,
+  sealPackage,
 } from "../mod.ts";
 import type { ForeignMessage, MailItem, PopdataClient, PopdataEvent, Store } from "../mod.ts";
 import { descartaLoQueNoEsDelFuturo, recortaForeign } from "../src/local/foreign.ts";
@@ -19,6 +23,9 @@ const AHORA = new Date("2026-12-15T10:00:00Z").getTime();
 
 /** Los siete días y un minuto: lo que hace caducar el «al día». */
 const SIETE_DIAS_Y_UN_MINUTO = 7 * 24 * 60 * 60 * 1000 + 60_000;
+
+/** El nombre del libro de la casa de estos tests. */
+const LIBRO = "house:h1";
 
 /** Un texto de una versión más nueva: no es un resumen ni un paquete (no se entiende). */
 const DESCONOCIDO = "v9|algo|{}";
@@ -304,6 +311,81 @@ Deno.test("el canal directo reintenta lo que no pudo guardar", async () => {
   await esperaAlGuardado();
   assertEquals(store2.guardados, ["primero", "segundo"]);
   assertEquals(await store2.loadForeignSaveErrors(), 0);
+});
+
+Deno.test("releer no borra lo que no se pudo procesar", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({
+    store,
+    person: ana,
+    popdata: new PopdataFalso(),
+    now: () => AHORA,
+  });
+
+  // Un paquete de un libro del que **no hay clave**: se entiende (es un
+  // paquete) pero ninguna clave lo abre, así que no se puede procesar.
+  const sobre = sealPackage(
+    { book: LIBRO, epoch: 1, events: [] },
+    crypto.getRandomValues(new Uint8Array(32)),
+  );
+  const paquete = `${LIBRO}|1|${sobre}`;
+  await store.saveForeign([{ id: "f1", text: paquete, at: 1000 }]);
+
+  // Al arrancar se relee lo guardado: el mensaje se entiende...
+  await cliente.houses.list();
+
+  // ...pero no se ha podido procesar (no hay clave): **sigue guardado** (no se
+  // ha perdido, y no hay que volver a guardarlo).
+  const quedan = await store.loadForeign();
+  assertEquals(quedan.length, 1);
+  assertEquals(quedan[0].id, "f1");
+  assertEquals(quedan[0].text, paquete);
+
+  // Y el caso bueno: un resumen (que sí se puede procesar) se borra **después**
+  // de procesarlo.
+  const store2 = createMemoryStore();
+  const cliente2 = createLocalClient({
+    store: store2,
+    person: ana,
+    popdata: new PopdataFalso(),
+    now: () => AHORA,
+  });
+  await store2.saveForeign([{ id: "f2", text: RESUMEN, at: 1000 }]);
+  await cliente2.houses.list();
+  assertEquals(await store2.loadForeign(), []);
+});
+
+Deno.test("los eventos que no se entienden no se descartan nunca", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
+
+  // La casa de Ana.
+  const casa = await cliente.houses.create("Piso");
+  const nombre = houseBookName(casa.id);
+  const eventosDeLaCasa = await store.loadEvents(nombre);
+
+  // Un suceso de una versión más nueva: un `kind` que esta versión no conoce.
+  const libro = new Book(nombre, ana.personId, "d1", ana.signingPublicKey, ana.signingKey);
+  const foto = libro.append("photo_added", { photoId: "f1" }, AHORA);
+  await store.saveEvents(nombre, [...eventosDeLaCasa, foto]);
+
+  // La app confirma que está al día (y solo entonces se puede descartar algo).
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL });
+
+  // Un arranque nuevo (que relee lo guardado): el suceso **sigue en el libro**:
+  // los eventos de un `kind` que no se entiende no se descartan nunca (por muy
+  // al día que esté la app).
+  const cliente2 = createLocalClient({ store, person: ana, now: () => AHORA });
+  await cliente2.houses.get(casa.id);
+
+  const enElLibro = await store.loadEvents(nombre);
+  assertEquals(enElLibro.some((evento) => evento.id === foto.id), true);
+
+  // Y lo cuenta: es un suceso de una versión más nueva.
+  const estado = await cliente.compat.status();
+  assertEquals(estado.newerEvents, 1);
 });
 
 /**

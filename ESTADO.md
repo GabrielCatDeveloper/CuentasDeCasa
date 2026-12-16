@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 16:06_
+_Actualizado: 16/12/26, 16:28_
 
-**Tareas:** 252 de 266 hechas (95 %).
-**Ahora:** C2.3 — Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta) (en_curso, paso ejecutar).
+**Tareas:** 253 de 266 hechas (95 %).
+**Ahora:** C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 16:06_
 
 ### Cola
 
-- C2.4 — Núcleo local: releer sin perder (rereadForeign no borra lo que se entiende y arrancaUnaVez lo borra después de procesarlo con éxito) _(depende de C2.2 C2.3)_
 - C2.5 — App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno _(depende de C2.2 C2.3)_
 - C2.6 — Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md _(depende de C2.1 C2.2 C2.3 C2.4 C2.5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
@@ -38,6 +37,7 @@ _Actualizado: 16/12/26, 16:06_
 
 ### Últimos commits
 
+- `2335cd5` feat(C2.3): Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta)
 - `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
 - `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
@@ -45,7 +45,6 @@ _Actualizado: 16/12/26, 16:06_
 - `a689c04` C2: solo se descarta lo que no se entiende cuando se ha comprobado que la app está al día (regla 5b en E-diseno; la épica y fases)
 - `c650383` feat(UI3.7): La cuenta personal: «Mis deudas» (lo que te deben, lo que debes y lo que está por aceptar) y «Sin deudas»
 - `329e179` feat(UI3.6): Los roles y tesorero: mi rol, dejar de ser admin, salir de la casa y los tres diálogos
-- `215d044` feat(UI3.5): El saldo de una persona y la devolución de lo que sobra a una persona de la casa
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 16/12/26, 16:06_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C2.4 (16/12/26): `rereadForeign` **no borra nada** (devuelve los mensajes que se entienden y los deja guardados) y `arrancaUnaVez` borra cada uno **después** de procesarlo con éxito (`removeForeign`); si no se puede procesar (un paquete sin clave), el mensaje se queda guardado y **no** se vuelve a guardar; los dos tests nuevos en `core/tests/local_descartar_test.ts` y el de C1.6 actualizado a la regla nueva (el releer no borra y los límites no borran sin un «al día» válido)
+  · `make check` y `make test` en verde (420 tests); los tests se han comprobado con el código roto (volver a borrar en el releer, o no borrar tras procesar, los pone rojos)
+  · dudas: el criterio busca `export function rereadForeign` y el contrato lo daba `async`: la exportada devuelve la promesa (como en `descartaLoQueNoEsDelFuturo`) y la `async` es la privada `releeLosGuardados` · un resumen solo se puede procesar con buzón (sin `popdata` no hay): el caso bueno del test usa el `PopdataFalso` de ese fichero
 
 - C2.3 (16/12/26): el buzón (`mailbox.ts`) **no confirma** lo que no entiende cuando **no cabe** (lo guardado ya pasa del límite y no hay un «al día» válido que permita hacer sitio) ni cuando `saveForeign` **lanza** (el `collect` no se rompe: sigue con el siguiente mensaje); el canal directo (`sync.ts`) **no traga** el error del guardado: cola en memoria, reintento **en orden** al siguiente mensaje o al cerrar, y el tamaño de la cola en el `Store` (`compat.status().foreignSaveErrors`); los tres tests nuevos en `core/tests/local_descartar_test.ts`
   · `make check` y `make test` en verde (418 tests); los tres tests se han comprobado con el código roto (quitar el «no cabe», el `try`/`catch` o la cola los pone rojos)

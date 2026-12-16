@@ -558,8 +558,11 @@ export function createMailbox(options: {
  * `entiende` dice si un texto se entiende **ahora** (la persona que lo llama decide: depende de la
  * versión de la app).
  *
- * - Lo que se entiende: se devuelve (para que el que llama lo procese) y se **borra** del almacén.
+ * - Lo que se entiende: se devuelve (para que el que llama lo procese) y **se queda guardado**.
  * - Lo que no: se queda guardado.
+ *
+ * **No borra nada**: quien llama borra el mensaje **después** de procesarlo (así, si se corta a
+ * mitad, el mensaje sigue guardado y no se pierde).
  *
  * Devuelve los mensajes que se entendieron (en el orden en que estaban guardados).
  */
@@ -573,9 +576,12 @@ export function rereadForeign(
 /**
  * Lo que hay que hacer al releer los guardados.
  *
- * Los que se entendieron se borran **todos de una vez** (más rápido y no deja
- * nada a medias) y los que quedan se recortan (el límite también se aplica al
- * releer).
+ * Solo **mira** lo que hay guardado: no borra nada. Los que se entendieron se
+ * devuelven (es quien llama quien los borra, **después** de procesarlos) y los
+ * que no se quedan guardados.
+ *
+ * El límite no se aplica aquí: desde C2.2 los límites **no** borran nada sin un
+ * «al día» válido (y es quien guarda quien recorta).
  */
 async function releeLosGuardados(
   store: Store,
@@ -587,10 +593,6 @@ async function releeLosGuardados(
     if (!entiende(mensaje.text)) continue;
     entendidos.push(mensaje);
   }
-  if (entendidos.length > 0) {
-    await store.removeForeign(entendidos.map((mensaje) => mensaje.id));
-  }
-  await recortaForeign(store);
   return entendidos;
 }
 

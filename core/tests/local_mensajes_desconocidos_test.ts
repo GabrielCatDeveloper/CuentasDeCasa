@@ -1,6 +1,5 @@
 import { assertEquals } from "@std/assert";
 import {
-  CORE_PROTOCOL,
   createLocalClient,
   createMailbox,
   createMemoryStore,
@@ -204,42 +203,41 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   ]);
 
   // Al arrancar se releen: el que **ahora** se entiende sale (para procesarlo)
-  // y se borra, y el que no se sigue guardado.
+  // y **no se borra** (quien llama lo borra, y solo después de procesarlo), y el
+  // que no se entiende se sigue guardado.
   const entendidos = await rereadForeign(store, (texto) => texto.startsWith("v2|"));
   assertEquals(entendidos.length, 1);
   assertEquals(entendidos[0].id, "f1");
   assertEquals(entendidos[0].text, resumen);
   assertEquals(entendidos[0].at, 1000);
+  // Los dos siguen guardados: el releer **no borra nada**.
   const quedan = await store.loadForeign();
-  assertEquals(quedan.length, 1);
-  assertEquals(quedan[0].id, "f2");
-  assertEquals(quedan[0].text, desconocido);
+  assertEquals(quedan.length, 2);
+  assertEquals(quedan[0].id, "f1");
+  assertEquals(quedan[0].text, resumen);
+  assertEquals(quedan[1].id, "f2");
+  assertEquals(quedan[1].text, desconocido);
 
-  // El límite de mensajes: 1.000. Por encima, se van los **más antiguos**.
-  // Ahora solo se recorta con un «al día» **válido** (si no lo hay, no se borra
-  // nada: lo que no se entiende puede ser de una versión más nueva), y lo que
-  // se recorta es lo que **se entiende** (lo que no, se descarta).
+  // El límite de mensajes: 1.000. Por encima, se van los **más antiguos**,
+  // pero **solo** con un «al día» **válido** (si no lo hay, no se borra nada: lo
+  // que no se entiende puede ser de una versión más nueva). Este test **no**
+  // confirma el «al día»: los 1.001 mensajes **se quedan**.
   const store2 = createMemoryStore();
   const muchos: ForeignMessage[] = [];
   for (let i = 0; i < 1001; i++) {
     muchos.push({ id: `f${i}`, text: resumen, at: i });
   }
   await store2.saveForeign(muchos);
-  await store2.saveUpToDate({
-    version: "0.1.0",
-    proto: CORE_PROTOCOL,
-    coreProto: CORE_PROTOCOL,
-    at: 0,
-  });
   await recortaForeign(store2, () => 0);
   const tras = await store2.loadForeign();
-  assertEquals(tras.length, 1000);
-  // El más antiguo (el de `at` menor) no está.
-  assertEquals(tras[0].id, "f1");
+  assertEquals(tras.length, 1001);
+  // El más antiguo (el de `at` menor) también está.
+  assertEquals(tras[0].id, "f0");
   assertEquals(tras[tras.length - 1].id, "f1000");
 
   // El límite de bytes: 20 MiB. Por encima, se van los **más antiguos** hasta
-  // que no lo superen (y se borran enteros: no a medias).
+  // que no lo superen (y se borran enteros: no a medias)... pero tampoco sin un
+  // «al día» válido: los 21 mensajes pesados **se quedan**.
   const store3 = createMemoryStore();
   const pesados: ForeignMessage[] = [];
   const mega = resumenPesado(1_000_000);
@@ -247,20 +245,15 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
     pesados.push({ id: `g${i}`, text: mega, at: i });
   }
   await store3.saveForeign(pesados);
-  await store3.saveUpToDate({
-    version: "0.1.0",
-    proto: CORE_PROTOCOL,
-    coreProto: CORE_PROTOCOL,
-    at: 0,
-  });
   await recortaForeign(store3, () => 0);
   const quedanPesados = await store3.loadForeign();
-  assertEquals(quedanPesados.length, 20);
-  assertEquals(quedanPesados[0].id, "g1");
+  assertEquals(quedanPesados.length, 21);
+  assertEquals(quedanPesados[0].id, "g0");
   assertEquals(quedanPesados[quedanPesados.length - 1].id, "g20");
 
   // El cliente, al arrancar (la primera vez que se usa), relee lo guardado: el
-  // paquete se abre y se guarda, y lo que no se entiende se queda.
+  // paquete se abre y se guarda (y **después** se borra), y lo que no se
+  // entiende se queda.
   const store4 = createMemoryStore();
   const ana = createPerson();
   const clave = claveDeLibro();
@@ -275,7 +268,7 @@ Deno.test("los mensajes guardados se vuelven a leer al arrancar", async () => {
   await cliente.houses.list();
   // El paquete se ha abierto y sus eventos están en el libro.
   assertEquals((await store4.loadEvents(LIBRO)).length, 1);
-  // Y lo que no se entiende sigue guardado.
+  // Y lo que no se entiende sigue guardado (el paquete, ya procesado, no).
   const quedan4 = await store4.loadForeign();
   assertEquals(quedan4.length, 1);
   assertEquals(quedan4[0].id, "f2");
