@@ -116,7 +116,7 @@ import {
 } from "./duplicates.ts";
 import { sameEvent, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { alDiaValido, descartaLoQueNoEsDelFuturo } from "./foreign.ts";
+import { alDiaValido, contradicciones, descartaLoQueNoEsDelFuturo } from "./foreign.ts";
 import {
   emptyExpenseState,
   expenseOut,
@@ -318,8 +318,8 @@ export interface LocalCompatApi {
    * Confirma que la app está **al día** (que la versión publicada no es mayor que la suya).
    *
    * `version` y `proto` son los que trae el `version.json`. Se guarda **junto** con el
-   * `CORE_PROTOCOL` de esta versión y la hora: así el «al día» solo vale para esta versión y
-   * caduca a los 7 días.
+   * `CORE_PROTOCOL` de esta versión y la hora: así el «al día» solo vale para esta versión (y no
+   * caduca: la caducidad con el reloj del dispositivo ya no existe).
    */
   confirmUpToDate(datos: { version: string; proto: number }): Promise<void>;
   /** Borra la confirmación de «al día» (ya no está: hay una versión mayor publicada). */
@@ -3654,9 +3654,9 @@ export function createLocalClient(options: {
       // antigua.
       const olderPeers = await olderPeersDe(persona, libros);
       // El «al día»: la confirmación guardada, si **vale** (si es de esta
-      // versión del núcleo y no ha caducado).
+      // versión del núcleo y no hay ninguna contradicción).
       const confirmacion = await store.loadUpToDate();
-      const vale = alDiaValido(confirmacion, reloj);
+      const vale = alDiaValido(confirmacion, reloj) && !(await contradicciones(store));
       const upToDate = vale && confirmacion !== null
         ? { version: confirmacion.version, proto: confirmacion.proto, at: confirmacion.at }
         : null;

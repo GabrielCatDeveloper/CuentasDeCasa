@@ -6,39 +6,43 @@
 // comprobado que la app está al día, sigue sin entenderse; lo demás puede ser
 // de una versión más nueva (y borrarlo lo perdería para siempre).
 //
-// El «al día» vale solo para esta versión del núcleo y caduca a los siete días.
+// El «al día» vale solo para esta versión del núcleo y **no caduca**: la hora del
+// dispositivo puede estar muy mal. Lo que puede quitarla son las
+// **contradicciones** (un dispositivo o un libro con un protocolo más nuevo, o la
+// hora del servidor yendo hacia atrás).
 import { parseSummary } from "./devices.ts";
-import { CORE_PROTOCOL } from "./registry.ts";
+import { bookRequiresOf, CORE_PROTOCOL } from "./registry.ts";
 import { type Store, type StoredUpToDate } from "./store.ts";
-
-/** Los siete días: lo que tarda el «al día» en caducar (en milisegundos). */
-const CADUCA_EL_AL_DIA = 604_800_000;
 
 /**
  * Descarta lo que esta versión, **al día**, sigue sin entender.
  *
  * **No recorta nada** por número ni por bytes: lo que no se entiende se guarda siempre.
  *
- * Solo hace algo si hay un «al día» **válido**: sin él, **no borra nunca nada**, porque lo que no
- * se entiende puede ser de una versión más nueva y borrarlo lo perdería para siempre.
+ * Solo hace algo si hay un «al día» **válido** y **ninguna contradicción**: sin ellos, **no borra
+ * nunca nada**, porque lo que no se entiende puede ser de una versión más nueva y borrarlo lo
+ * perdería para siempre.
  */
 export async function recortaForeign(store: Store, now?: () => number): Promise<void> {
-  const reloj = now ?? (() => Date.now());
   // Sin un «al día» válido no se borra **nada**.
-  if (!alDiaValido(await store.loadUpToDate(), reloj)) return;
+  if (!alDiaValido(await store.loadUpToDate(), now)) return;
+  // Con una contradicción tampoco (un dispositivo o un libro con un protocolo más nuevo): esta app
+  // **no** puede entender lo que hay guardado, así que borrarlo lo perdería para siempre.
+  if (await contradicciones(store)) return;
   // Lo que esta versión, al día, sigue sin entender ya no puede ser de una
   // versión más nueva (no vale): se descarta (y se cuenta).
-  await descartaLoQueNoEsDelFuturo(store, (texto) => entiendeAhora(texto), reloj);
+  await descartaLoQueNoEsDelFuturo(store, (texto) => entiendeAhora(texto), now);
 }
 
 /**
  * Descarta los mensajes guardados que **esta versión, al día, sigue sin entender**.
  *
- * Solo hace algo si hay un «al día» **válido** (del `Store`): si no lo hay, **no borra nada**
- * (lo que no se entiende puede ser de una versión más nueva).
+ * Solo hace algo si hay un «al día» **válido** (del `Store`) y **ninguna contradicción**: si no,
+ * **no borra nada** (lo que no se entiende puede ser de una versión más nueva).
  *
  * `entiende` dice si un texto se entiende **ahora** (la persona que lo llama decide).
- * `now` es el reloj (`() => Date.now()`): lo usa para saber si el «al día» **ha caducado**.
+ * `now` es el reloj (`() => Date.now()`): **no** se mira para el «al día» (que ya no caduca),
+ * pero se queda en la firma para no romper a quien la llama.
  *
  * Devuelve **cuántos** ha descartado.
  *
@@ -55,16 +59,18 @@ export function descartaLoQueNoEsDelFuturo(
 
 /**
  * Lo que hace `descartaLoQueNoEsDelFuturo`: mira lo guardado, borra lo que no se
- * entiende (si hay un «al día» válido) y cuenta cuántos ha descartado.
+ * entiende (si hay un «al día» válido y ninguna contradicción) y cuenta cuántos ha descartado.
  */
 async function descartaLosQueNoEntiende(
   store: Store,
   entiende: (text: string) => boolean,
   now?: () => number,
 ): Promise<number> {
-  const reloj = now ?? (() => Date.now());
   // Sin un «al día» válido no se descarta **nada**.
-  if (!alDiaValido(await store.loadUpToDate(), reloj)) return 0;
+  if (!alDiaValido(await store.loadUpToDate(), now)) return 0;
+  // Con una contradicción tampoco: lo que no se entiende puede ser de una versión más nueva (y
+  // borrarlo lo perdería para siempre).
+  if (await contradicciones(store)) return 0;
   const mensajes = await store.loadForeign();
   // Los que esta versión, al día, sigue sin entender: ya no pueden ser de una
   // versión más nueva (no valen).
@@ -83,22 +89,111 @@ async function descartaLosQueNoEntiende(
  * - **No** vale si **no hay** confirmación.
  * - **No** vale si su `coreProto` **no** es el `CORE_PROTOCOL` de ahora: la app se ha actualizado
  *   desde que se confirmó, así que hay que volver a comprobarlo.
- * - **No** vale si han pasado **más de 7 días** (604 800 000 ms) desde que se confirmó: ha caducado.
+ * - **No** vale si hay una **contradicción** (un dispositivo o un libro con un protocolo más nuevo, o
+ *   la hora del servidor yendo hacia atrás): mira `contradicciones`.
  *
- * `now` es el reloj (`() => Date.now()`): lo usa para mirar la caducidad.
+ * **No mira el reloj del dispositivo**: la caducidad de los 7 días **ya no existe** (la hora del
+ * dispositivo puede estar muy mal). Lo que decide es la **hora del servidor**.
+ *
+ * `now` ya **no** se usa: se queda en la firma para no romper a quien la llama, pero **no** se mira.
  */
 export function alDiaValido(
   confirmacion: StoredUpToDate | null,
   now?: () => number,
 ): boolean {
+  // El reloj del dispositivo **no** cuenta: la caducidad sale (el reloj puede estar muy mal).
+  // El parámetro se queda en la firma para no romper a quien la llama.
+  void now;
   if (confirmacion === null) return false;
   // Solo vale para **esta** versión del núcleo: si la app se ha actualizado
   // desde que se confirmó, hay que volver a comprobarlo.
   if (confirmacion.coreProto !== CORE_PROTOCOL) return false;
-  const reloj = now ?? (() => Date.now());
-  // Y caduca a los siete días: pasado ese tiempo sin volver a comprobarlo, ya
-  // no se sabe si la app está al día.
-  return reloj() - confirmacion.at <= CADUCA_EL_AL_DIA;
+  return true;
+}
+
+/**
+ * Si hay alguna **contradicción** que quite el «al día».
+ *
+ * Las contradicciones son:
+ *
+ * - **Un dispositivo con un protocolo más nuevo**: algún dispositivo guardado (de cualquier libro)
+ *   dice usar un `proto` mayor que el de esta versión. Entonces esta app **no** puede entender lo
+ *   que ese dispositivo manda: no se puede decir que esté al día.
+ * - **Un libro con un protocolo más nuevo**: algún libro tiene un `book_requires` con un `proto`
+ *   mayor que el de esta versión.
+ * - **La hora del servidor hacia atrás**: el `serverAt` nuevo es **menor** que el que ya se sabía
+ *   (un servidor raro, o una caché vieja). Entonces se **borran** el candidato y la confirmación (no
+ *   se sabe qué hora es la buena).
+ *
+ * **No** mira el reloj del dispositivo: **ningún** plazo de esta épica depende de él.
+ *
+ * Devuelve **`true`** si hay **alguna** contradicción (y entonces el «al día» **no** vale).
+ */
+export async function contradicciones(store: Store, serverAt?: number): Promise<boolean> {
+  let hayContradiccion = false;
+  // Los libros del dispositivo: los que tienen eventos o claves (es lo que hay: no hay forma de
+  // saber de los demás, y un libro sin eventos ni clave no tiene nada que mirar).
+  for (const libro of await store.listBooks()) {
+    // Un **dispositivo con un protocolo más nuevo**: esta app no puede entender lo que ese
+    // dispositivo manda, así que no se puede decir que esté al día.
+    const estados = await store.loadDeviceStates(libro);
+    if (estados.some((estado) => estado.proto > CORE_PROTOCOL)) hayContradiccion = true;
+    // Un **libro con un protocolo más nuevo**: su `book_requires` pide una versión mayor.
+    const requiere = bookRequiresOf(await store.loadEvents(libro));
+    if (requiere !== null && requiere.proto > CORE_PROTOCOL) hayContradiccion = true;
+  }
+  // La **hora del servidor hacia atrás**: el `serverAt` nuevo es menor que el que ya se sabía.
+  if (serverAt !== undefined && await laHoraDelServidorVaAtras(store, serverAt)) {
+    hayContradiccion = true;
+    // No se sabe qué hora es la buena: se borran el candidato y la confirmación (los dos, que
+    // hablaban de horas que ya no valen).
+    await store.clearUpToDateCandidate();
+    await store.clearUpToDate();
+  }
+  return hayContradiccion;
+}
+
+/**
+ * Si la hora del servidor **nueva** no va hacia atrás.
+ *
+ * `serverAt` es la hora del servidor **nueva** (la cabecera `Date` de la respuesta).
+ * `anterior` es la hora del servidor que ya se sabía (la de la confirmación o la del candidato), o
+ * `null` si no se sabía ninguna.
+ *
+ * Es **`false`** si la nueva es **menor** que la anterior (el servidor va hacia atrás: es un servidor
+ * raro o una caché vieja).
+ */
+export function serverAtEsAdelante(serverAt: number, anterior: number | null): boolean {
+  // Sin una hora anterior no hay con qué comparar: no va hacia atrás.
+  if (anterior === null) return true;
+  return serverAt >= anterior;
+}
+
+/**
+ * Si la hora del servidor **nueva** va hacia atrás (si es menor que la que ya se sabía).
+ *
+ * Se compara con las dos horas que se guardan: la del **candidato** (la de la lectura que todavía
+ * no está confirmada) y la de la **confirmación** (la de hoy no la tiene: la lleva el candidato).
+ */
+async function laHoraDelServidorVaAtras(store: Store, serverAt: number): Promise<boolean> {
+  const candidato = await store.loadUpToDateCandidate();
+  if (candidato !== null && !serverAtEsAdelante(serverAt, candidato.serverAt)) return true;
+  const confirmacion = await store.loadUpToDate();
+  const serverAtDeLaConfirmacion = serverAtDe(confirmacion);
+  if (serverAtDeLaConfirmacion === null) return false;
+  return !serverAtEsAdelante(serverAt, serverAtDeLaConfirmacion);
+}
+
+/**
+ * La hora del servidor de una confirmación, o `null` si no la tiene.
+ *
+ * La confirmación de hoy **no** guarda hora del servidor (la lleva el candidato): se lee sin
+ * fiarse del tipo, para que el día que la tenga se compare también con ella.
+ */
+function serverAtDe(confirmacion: StoredUpToDate | null): number | null {
+  if (confirmacion === null) return null;
+  const serverAt = (confirmacion as { serverAt?: unknown }).serverAt;
+  return typeof serverAt === "number" ? serverAt : null;
 }
 
 /**

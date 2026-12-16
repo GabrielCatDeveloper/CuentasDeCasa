@@ -21,7 +21,7 @@ import { descartaLoQueNoEsDelFuturo, recortaForeign } from "../src/local/foreign
 /** El reloj de estos tests: un instante **fijo** (el módulo no mira el reloj). */
 const AHORA = new Date("2026-12-15T10:00:00Z").getTime();
 
-/** Los siete días y un minuto: lo que hace caducar el «al día». */
+/** Los siete días y un minuto: lo que **antes** hacía caducar el «al día» (ya no caduca). */
 const SIETE_DIAS_Y_UN_MINUTO = 7 * 24 * 60 * 60 * 1000 + 60_000;
 
 /** El nombre del libro de la casa de estos tests. */
@@ -133,7 +133,9 @@ Deno.test("el al dia de otra version no vale", async () => {
 Deno.test("el al dia caduca a los 7 dias", async () => {
   const store = createMemoryStore();
   const ana = createPerson();
-  // El reloj del cliente **también** está pasado: el «al día» ha caducado.
+  // El reloj del cliente **también** está pasado (siete días y un minuto): pero
+  // el «al día» **no caduca** (la caducidad sale: el reloj del dispositivo puede
+  // estar muy mal).
   const cliente = createLocalClient({
     store,
     person: ana,
@@ -148,30 +150,37 @@ Deno.test("el al dia caduca a los 7 dias", async () => {
     at: AHORA,
   });
 
-  // Tres mensajes que no se entienden.
+  // Tres mensajes que esta versión **entiende** (son resúmenes): lo que se
+  // descarta es lo que **no** se entiende (de eso se ocupa otro test), así que
+  // aquí lo que se mira es la caducidad.
   await store.saveForeign([
-    { id: "f1", text: DESCONOCIDO, at: 1000 },
-    { id: "f2", text: DESCONOCIDO, at: 2000 },
-    { id: "f3", text: DESCONOCIDO, at: 3000 },
+    { id: "f1", text: RESUMEN, at: 1000 },
+    { id: "f2", text: RESUMEN, at: 2000 },
+    { id: "f3", text: RESUMEN, at: 3000 },
   ]);
 
-  // Siete días y un minuto después, el «al día» ha caducado: **no se borra
-  // nada** (los mensajes siguen guardados).
+  // Siete días y un minuto después, el «al día» **sigue valiendo** (no ha
+  // caducado): lo que se entiende **sigue guardado** (3).
   await recortaForeign(store, () => AHORA + SIETE_DIAS_Y_UN_MINUTO);
   assertEquals((await store.loadForeign()).length, 3);
 
-  // Y tampoco se descarta nada (aunque no se entienda **nada**).
+  // Y el estado dice que la app sigue al día: la caducidad de los 7 días **ya
+  // no existe** (es el reloj del dispositivo el que no puede mandar).
+  const estado = await cliente.compat.status();
+  assertExists(estado.upToDate);
+  assertEquals(estado.upToDate.version, "0.1.0");
+  assertEquals(estado.upToDate.proto, CORE_PROTOCOL);
+  assertEquals(estado.upToDate.at, AHORA);
+
+  // Y como el «al día» vale, lo que no se entiende **se descarta** (antes, con
+  // la caducidad, no se descartaba nada).
   const descartados = await descartaLoQueNoEsDelFuturo(
     store,
     () => false,
     () => AHORA + SIETE_DIAS_Y_UN_MINUTO,
   );
-  assertEquals(descartados, 0);
-  assertEquals((await store.loadForeign()).length, 3);
-
-  // Y el estado dice que ya no se sabe si la app está al día.
-  const estado = await cliente.compat.status();
-  assertEquals(estado.upToDate, null);
+  assertEquals(descartados, 3);
+  assertEquals(await store.loadForeign(), []);
 });
 
 Deno.test("una version mayor publicada quita el al dia", async () => {

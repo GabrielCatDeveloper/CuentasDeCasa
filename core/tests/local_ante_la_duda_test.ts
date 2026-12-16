@@ -1,10 +1,24 @@
 // Lo que el dispositivo **aparta** (lo que se descarta sin borrarlo: se puede
 // recuperar) y el **candidato** del «al día» (la primera de las dos lecturas
 // que hacen falta para confirmarlo).
+// Y las **contradicciones** que quitan el «al día» (un dispositivo o un libro con
+// un protocolo más nuevo, o la hora del servidor yendo hacia atrás).
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
-import { assertEquals } from "@std/assert";
-import { createMemoryStore } from "../mod.ts";
-import type { Store, StoredSetAside, StoredUpToDateCandidate } from "../mod.ts";
+import { assertEquals, assertExists } from "@std/assert";
+import { CORE_PROTOCOL, createLocalClient, createMemoryStore, createPerson } from "../mod.ts";
+import type { Event, Store, StoredSetAside, StoredUpToDateCandidate } from "../mod.ts";
+import {
+  alDiaValido,
+  contradicciones,
+  descartaLoQueNoEsDelFuturo,
+  recortaForeign,
+} from "../src/local/foreign.ts";
+
+/** El reloj de estos tests: un instante **fijo** (el módulo no mira el reloj). */
+const AHORA = new Date("2026-12-15T10:00:00Z").getTime();
+
+/** El nombre del libro de la casa de estos tests. */
+const LIBRO = "house:h1";
 
 Deno.test("los apartados se guardan y se quitan", async () => {
   // El almacén como lo ve quien llama: por la **interfaz** `Store`. Si a la
@@ -139,4 +153,225 @@ Deno.test("el almacen de la app guarda los apartados", async () => {
   assertEquals(guardado, candidato);
   assertEquals(apartado.setAsideAt, 5000);
   assertEquals(candidato.serverAt, 5000);
+});
+
+Deno.test("un dispositivo con un protocolo mas nuevo quita el al dia", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // Una confirmación válida: el «al día» vale.
+  const confirmacion = {
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  };
+  await store.saveUpToDate(confirmacion);
+
+  // El libro tiene que **existir** en el almacén: `listBooks()` (lo que mira
+  // `contradicciones`) solo da los libros que tienen eventos o claves.
+  await store.saveEvents(LIBRO, []);
+
+  // Todavía no hay contradicción: el «al día» vale.
+  assertExists((await cliente.compat.status()).upToDate);
+
+  // Un dispositivo de ese libro con un protocolo **más nuevo**: esta app no
+  // puede entender lo que ese dispositivo manda.
+  await store.saveDeviceState(LIBRO, {
+    personId: "p1",
+    deviceId: "d1",
+    name: "Móvil",
+    versions: {},
+    proto: CORE_PROTOCOL + 1,
+    at: AHORA,
+    receivedAt: AHORA,
+  });
+
+  // Ahora hay contradicción: el «al día» no vale.
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // Pero la función sola **no** ve la contradicción: son **dos** cosas
+  // distintas (la que la ve es `contradicciones`).
+  assertEquals(alDiaValido(confirmacion), true);
+});
+
+Deno.test("un book_requires con un protocolo mas nuevo quita el al dia", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // Una confirmación válida: el «al día» vale.
+  await store.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  });
+  assertExists((await cliente.compat.status()).upToDate);
+
+  // Un suceso `book_requires` de una versión más nueva (el `reason` tiene que
+  // ser "feature" o "accounts": con otro valor el suceso no cuenta).
+  const evento: Event = {
+    v: 1,
+    id: "e1",
+    book: LIBRO,
+    author: "p1",
+    device: "d1",
+    seq: 1,
+    lamport: 1,
+    at: AHORA,
+    kind: "book_requires",
+    data: { proto: CORE_PROTOCOL + 1, reason: "feature" },
+    sig: "",
+  };
+  // Se guarda tal cual (aquí solo se mira el `data` del suceso: no se pliega el libro).
+  await store.saveEvents(LIBRO, [evento]);
+
+  // Hay contradicción: el «al día» no vale.
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // Y el libro sigue ahí: el `book_requires` no borra el libro ni sus eventos.
+  assertEquals((await store.loadEvents(LIBRO)).length, 1);
+});
+
+Deno.test("la hora del servidor hacia atras quita el al dia", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // Un candidato con la hora del servidor de la lectura (la de 5000).
+  await store.saveUpToDateCandidate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    serverAt: 5000,
+  });
+  // Y la confirmación (la de hoy **no** guarda hora del servidor: la guarda el
+  // candidato).
+  await store.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  });
+
+  // Todavía no hay contradicción: el «al día» vale.
+  assertExists((await cliente.compat.status()).upToDate);
+
+  // Llega una lectura con una hora del servidor **menor**: el servidor va hacia
+  // atrás (no se sabe qué hora es la buena).
+  assertEquals(await contradicciones(store, 4000), true);
+
+  // Y se han **borrado** el candidato y la confirmación.
+  assertEquals(await store.loadUpToDateCandidate(), null);
+  assertEquals(await store.loadUpToDate(), null);
+
+  // Y el «al día» ya no vale.
+  assertEquals((await cliente.compat.status()).upToDate, null);
+});
+
+Deno.test("el reloj del dispositivo no cuenta", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  // Dos relojes del dispositivo **deliberadamente mal**: uno en el año 2000 y
+  // otro en el 2040 (ningún plazo depende del reloj del dispositivo).
+  const relojViejo = () => new Date("2000-01-01T00:00:00Z").getTime();
+  const relojNuevo = () => new Date("2040-01-01T00:00:00Z").getTime();
+  const conRelojViejo = createLocalClient({ store, person: ana, now: relojViejo });
+  const conRelojNuevo = createLocalClient({ store, person: ana, now: relojNuevo });
+
+  // La **misma** confirmación para los dos.
+  const confirmacion = {
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  };
+  await store.saveUpToDate(confirmacion);
+
+  // Con los dos relojes el «al día» vale: **no caduca** (ni en el año 2000 ni
+  // en el 2040).
+  assertExists((await conRelojViejo.compat.status()).upToDate);
+  assertExists((await conRelojNuevo.compat.status()).upToDate);
+
+  // Y la función dice lo mismo con los dos relojes.
+  assertEquals(alDiaValido(confirmacion, relojViejo), true);
+  assertEquals(alDiaValido(confirmacion, relojNuevo), true);
+});
+
+Deno.test("con una contradiccion no se descarta nada", async () => {
+  // Tres mensajes que esta versión **no** entiende (no son un resumen ni un paquete).
+  const mensajes = [
+    { id: "f1", text: "v9|algo|{}", at: 1000 },
+    { id: "f2", text: "v9|algo|{}", at: 2000 },
+    { id: "f3", text: "v9|algo|{}", at: 3000 },
+  ];
+  // Un «al día» válido: sin contradicción, lo que no se entiende se descarta.
+  const confirmacion = {
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  };
+
+  // Sin contradicción (el dispositivo es de **esta** versión): los tres se descartan.
+  const sinContradiccion = createMemoryStore();
+  await sinContradiccion.saveUpToDate(confirmacion);
+  await sinContradiccion.saveForeign(mensajes);
+  await sinContradiccion.saveEvents(LIBRO, []);
+  await sinContradiccion.saveDeviceState(LIBRO, {
+    personId: "p1",
+    deviceId: "d1",
+    name: "Móvil",
+    versions: {},
+    proto: CORE_PROTOCOL,
+    at: AHORA,
+    receivedAt: AHORA,
+  });
+  await recortaForeign(sinContradiccion);
+  assertEquals(await sinContradiccion.loadForeign(), []);
+
+  // Con un dispositivo de un protocolo **más nuevo**: no se borra nada (lo que
+  // no se entiende puede ser de la versión de ese dispositivo).
+  const conDispositivo = createMemoryStore();
+  await conDispositivo.saveUpToDate(confirmacion);
+  await conDispositivo.saveForeign(mensajes);
+  await conDispositivo.saveEvents(LIBRO, []);
+  await conDispositivo.saveDeviceState(LIBRO, {
+    personId: "p1",
+    deviceId: "d1",
+    name: "Móvil",
+    versions: {},
+    proto: CORE_PROTOCOL + 1,
+    at: AHORA,
+    receivedAt: AHORA,
+  });
+  await recortaForeign(conDispositivo);
+  assertEquals((await conDispositivo.loadForeign()).length, 3);
+  assertEquals(await descartaLoQueNoEsDelFuturo(conDispositivo, () => false), 0);
+  assertEquals((await conDispositivo.loadForeign()).length, 3);
+
+  // Y con un libro que pide una versión **más nueva** (`book_requires`): tampoco.
+  const conLibro = createMemoryStore();
+  await conLibro.saveUpToDate(confirmacion);
+  await conLibro.saveForeign(mensajes);
+  const evento: Event = {
+    v: 1,
+    id: "e1",
+    book: LIBRO,
+    author: "p1",
+    device: "d1",
+    seq: 1,
+    lamport: 1,
+    at: AHORA,
+    kind: "book_requires",
+    data: { proto: CORE_PROTOCOL + 1, reason: "feature" },
+    sig: "",
+  };
+  await conLibro.saveEvents(LIBRO, [evento]);
+  await recortaForeign(conLibro);
+  assertEquals((await conLibro.loadForeign()).length, 3);
+  assertEquals(await descartaLoQueNoEsDelFuturo(conLibro, () => false), 0);
+  assertEquals((await conLibro.loadForeign()).length, 3);
 });
