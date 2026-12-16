@@ -66,12 +66,13 @@ reorganizar cuanto haga falta; **los datos no**.
    aun así, no lo entiende** (decisión del 16/12/2026). Mientras no se sepa, no se borra nada:
    - **sin conexión** o sin haber podido leer `version.json`, no se sabe si está al día, y nada se
      borra;
-   - **los límites** (1.000 mensajes, 20 MiB) no borran lo antiguo si no se sabe que la app está al
-     día. Pasado el límite, el buzón deja los mensajes nuevos en la popdata, sin confirmarlos, y la
-     app pide actualizar;
+   - lo que se descarta es lo que **la última versión no sabe leer** porque no es de la app (algo
+     que alguien se ha inventado o manipulado): eso sí se borra;
+   - **no hay límite** de lo que se guarda (decisión del 16/12/2026, C3): nada se borra por ocupar
+     mucho. La app avisa: «Tienes N cambios por ver» y pide actualizar;
    - **los eventos de un libro** no se descartan nunca, aunque no se entiendan: son la historia
      firmada de otra persona. Tampoco los libros de un tipo desconocido;
-   - **si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde. Ver C2.
+   - **si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde. Ver C2 y C3.
 6. **Las reglas de un tipo de evento no cambian** una vez publicado.
    - Si hace falta otra regla, va con **un campo o un tipo nuevo**, y solo afecta a lo nuevo.
    - Si no, dos versiones plegarían distinto el mismo libro, y la gente vería cosas diferentes.
