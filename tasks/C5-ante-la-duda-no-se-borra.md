@@ -1,7 +1,7 @@
 ---
 id: C5
 titulo: Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
-estado: pendiente
+estado: hecha
 quien: m3
 depende: C4
 intentos: 0
