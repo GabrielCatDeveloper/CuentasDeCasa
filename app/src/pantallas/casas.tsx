@@ -16,6 +16,7 @@ import {
   Aviso,
   Avatar,
   BarraPrincipal,
+  BotonActualizar,
   BotonEnlace,
   BotonFlotante,
   Campo,
@@ -52,6 +53,9 @@ export function MisCasas() {
     // Los libros de un tipo que esta versión no conoce: no se pueden abrir, así
     // que salen como un hueco (con lo que hay que hacer para abrirlos).
     huecos: almacen === null ? [] : unknownBooksOf(await almacen.listBooks()),
+    // Los cambios por ver: lo que esta versión no puede enseñar. Si no se
+    // puede mirar, no se avisa de nada (la lista se ve igual).
+    porVer: (await cliente.compat.status().catch(() => null))?.pendingChanges ?? 0,
   }), [cliente, almacen]);
 
   const barra = <BarraPrincipal titulo={t("casas.titulo")} />;
@@ -66,10 +70,24 @@ export function MisCasas() {
     );
   }
 
-  const { casas, huecos } = carga.datos;
+  const { casas, huecos, porVer } = carga.datos;
+  // El aviso de los cambios por ver: hay cambios de una versión más nueva que
+  // esta versión no puede enseñar, así que dice cuántos hay y pide actualizar.
+  const aviso = porVer > 0
+    ? (
+      <Aviso tipo="info">
+        {tn("compat.porVer", porVer)}
+        {/* El botón va en su propia línea (así no se parte el texto). */}
+        <span style={{ display: "block", marginTop: "var(--space-2)" }}>
+          <BotonActualizar tipo="secundario" />
+        </span>
+      </Aviso>
+    )
+    : null;
   if (casas.length === 0 && huecos.length === 0) {
     return (
       <Ventana barra={barra} centrado pantalla="mis-casas">
+        {aviso}
         <div className="vacio">
           <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
           <p className="t-cuerpo t-secundario">{t("casas.vacio.texto")}</p>
@@ -89,6 +107,7 @@ export function MisCasas() {
         </BotonFlotante>
       }
     >
+      {aviso}
       <ul className="lista">
         {casas.map((casa) => (
           <li key={casa.id}>
@@ -200,9 +219,8 @@ export function Casa({ id }: { id: string }) {
       mes,
       /** Si hay algo de una versión más nueva (el aviso suave). */
       nuevo: compat?.newerVersion ?? false,
-      /** Si el almacén está lleno: hay datos que no se entienden y no caben. */
-      // C4: el aviso de los cambios por ver
-      lleno: false,
+      /** Los cambios por ver: los que esta versión no puede enseñar. */
+      porVer: compat?.pendingChanges ?? 0,
       /** Si esta casa necesita una versión más nueva (el aviso fijo). */
       bloqueada: pendiente !== undefined,
       /** Por qué la necesita: algo nuevo (`feature`) o las cuentas (`accounts`). */
@@ -242,7 +260,7 @@ export function Casa({ id }: { id: string }) {
       </Ventana>
     );
   }
-  const { casa, falta, plan, mes, nuevo, lleno, bloqueada, razon, desde } = carga.datos;
+  const { casa, falta, plan, mes, nuevo, porVer, bloqueada, razon, desde } = carga.datos;
   const base = `/casa/${encodeURIComponent(casa.id)}`;
   // Una casa que hay que actualizar: no se puede cambiar nada de ella, así que
   // las filas que llevan a donde se cambia salen desactivadas (y avisan).
@@ -264,12 +282,21 @@ export function Casa({ id }: { id: string }) {
             : t("actualizar.casa", { casa: casa.name, fecha: textoDeFecha(desde, idioma) })}
         </Aviso>
       )}
-      {/* El aviso suave: hay cambios de una versión más nueva. Si el almacén
-          está lleno, el texto es otro (hay datos que esta versión no
-          entiende y ya no caben). */}
-      {nuevo && (
-        <Aviso tipo="info">{lleno ? t("compat.lleno") : t("actualizar.aviso")}</Aviso>
-      )}
+      {/* El aviso de los cambios por ver: hay cambios de una versión más nueva
+          que esta versión no puede enseñar, así que dice cuántos hay y pide
+          actualizar. Si no hay cambios por ver pero sí algo de una versión más
+          nueva (una casa que pide actualizar), sale el aviso suave de antes. */}
+      {porVer > 0
+        ? (
+          <Aviso tipo="info">
+            {tn("compat.porVer", porVer)}
+            {/* El botón va en su propia línea (así no se parte el texto). */}
+            <span style={{ display: "block", marginTop: "var(--space-2)" }}>
+              <BotonActualizar tipo="secundario" />
+            </span>
+          </Aviso>
+        )
+        : nuevo && <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>}
       {mensaje && <Aviso>{mensaje}</Aviso>}
       {falta > 0
         ? (

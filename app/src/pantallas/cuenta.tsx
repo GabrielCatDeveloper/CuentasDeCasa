@@ -8,7 +8,16 @@ import { useState } from "react";
 import { useCarga } from "../carga.ts";
 import { IDIOMAS, type Idioma, useT } from "../i18n/index.tsx";
 import { useAbierta, useSesion } from "../sesion.tsx";
-import { Aviso, BarraPrincipal, Boton, Dialogo, Fila, Segmentos, Ventana } from "../ui/componentes.tsx";
+import {
+  Aviso,
+  BarraPrincipal,
+  Boton,
+  BotonActualizar,
+  Dialogo,
+  Fila,
+  Segmentos,
+  Ventana,
+} from "../ui/componentes.tsx";
 
 /** Todo lo que la app sabe de ti, en un JSON que se puede leer y llevar a otro sitio. */
 async function misDatos(cuenta: Account, cliente: LocalClient, codigo: string) {
@@ -44,7 +53,7 @@ function descargar(nombre: string, contenido: string, tipo: string) {
 export function TuCuenta() {
   const { cuenta, cliente } = useAbierta();
   const { almacen, bloquear, borrarTodo } = useSesion();
-  const { t, euros, idioma, setIdioma, error: textoDeError } = useT();
+  const { t, tn, euros, idioma, setIdioma, error: textoDeError } = useT();
   const [copiado, setCopiado] = useState(false);
   const [borrar, setBorrar] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,14 +80,22 @@ export function TuCuenta() {
 
   return (
     <Ventana barra={<BarraPrincipal titulo={t("cuenta.titulo")} />} pantalla="cuenta">
-      {/* El aviso de que hay cambios de una versión más nueva: arriba, sin
-          tapar nada. Si el almacén está lleno, el texto es otro (hay datos
-          que esta versión no entiende y ya no caben). */}
+      {/* El aviso de los cambios por ver: hay cambios de una versión más nueva
+          que esta versión no puede enseñar, así que dice cuántos hay y pide
+          actualizar. Si no hay cambios por ver pero sí algo de una versión más
+          nueva, sale el aviso suave de antes. */}
       {compat.estado === "lista" && compat.datos.newerVersion && (
-        <Aviso tipo="info">
-          {/* C4: el aviso de los cambios por ver */}
-          {false ? t("compat.lleno") : t("actualizar.aviso")}
-        </Aviso>
+        compat.datos.pendingChanges > 0
+          ? (
+            <Aviso tipo="info">
+              {tn("compat.porVer", compat.datos.pendingChanges)}
+              {/* El botón va en su propia línea (así no se parte el texto). */}
+              <span style={{ display: "block", marginTop: "var(--space-2)" }}>
+                <BotonActualizar tipo="secundario" />
+              </span>
+            </Aviso>
+          )
+          : <Aviso tipo="info">{t("actualizar.aviso")}</Aviso>
       )}
       <section className="tarjeta" aria-labelledby="cuenta-codigo">
         <h2 id="cuenta-codigo" className="t-cuerpo-fuerte" style={{ margin: 0 }}>{t("cuenta.codigo")}</h2>

@@ -84,10 +84,12 @@ export const en: Traduccion = {
     "An update is needed so that {casa}'s accounts add up. Update the app to continue.",
   "actualizar.espacio.titulo": "A new space",
   "actualizar.espacio": "Update the app to open it",
-  // The notice that the store is full: there's data this version can't read
-  // and there's no more room for it (if it isn't updated, it's lost).
-  "compat.lleno":
-    "There is data this version can't read and there's no more room for it. Update the app so you don't lose it.",
+  // The notice of the changes to see: how many there are (the ones this
+  // version can't show) and the button to update the app.
+  "compat.porVer.one":
+    "You have 1 change to see. It's from a newer version of the app: update it to see it.",
+  "compat.porVer.other":
+    "You have {n} changes to see. They're from a newer version of the app: update it to see them.",
 
   "reparto.shares": "by percentages",
   "reparto.income": "fair",

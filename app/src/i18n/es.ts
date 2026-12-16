@@ -101,10 +101,12 @@ export const es = {
     "Hay una actualización necesaria para que las cuentas de {casa} cuadren. Actualiza la app para seguir.",
   "actualizar.espacio.titulo": "Un espacio nuevo",
   "actualizar.espacio": "Actualiza la app para abrirlo",
-  // El aviso de que el almacén está lleno: hay datos que esta versión no
-  // entiende y ya no caben (si no se actualiza, se pierden).
-  "compat.lleno":
-    "Hay datos que esta versión no entiende y ya no caben. Actualiza la app para no perderlos.",
+  // El aviso de los cambios por ver: cuántos hay (los que esta versión no
+  // puede enseñar) y el botón para actualizar la app.
+  "compat.porVer.one":
+    "Tienes 1 cambio por ver. Es de una versión más nueva de la app: actualízala para verlo.",
+  "compat.porVer.other":
+    "Tienes {n} cambios por ver. Son de una versión más nueva de la app: actualízala para verlos.",
 
   "teHanAnadido.titulo": "Mis casas",
   "teHanAnadido.aviso": "{nombre} te ha añadido a «{casa}».",

@@ -1,7 +1,7 @@
 ---
 id: C4
 titulo: App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno
-estado: pendiente
+estado: hecha
 quien: flash
 depende: C3
 intentos: 0

@@ -1,8 +1,8 @@
-// Los avisos de las versiones: el aviso suave (hay cambios hechos con una
-// versión más nueva), la pantalla de «Actualización necesaria» (la versión
-// publicada obliga a actualizar), el aviso fijo de la casa que hay que
-// actualizar (con sus botones desactivados) y el «espacio nuevo» de la lista
-// de casas.
+// Los avisos de las versiones: el aviso de los cambios por ver (cuántos hay y
+// el botón de actualizar), el aviso suave (hay cambios hechos con una versión
+// más nueva), la pantalla de «Actualización necesaria» (la versión publicada
+// obliga a actualizar), el aviso fijo de la casa que hay que actualizar (con
+// sus botones desactivados) y el «espacio nuevo» de la lista de casas.
 //
 // Los sucesos que se meten en el libro de la casa (un `kind` inventado y el
 // `book_requires`) van **firmados**, como los firma el núcleo: si no, el
@@ -33,8 +33,10 @@ test("el aviso de una version mas nueva sale en la casa y en la cuenta", async (
   // Sin nada de una versión más nueva, el aviso no sale.
   await page.goto(`/#/casa/${casaId}`);
   await expect(page.getByText(t["actualizar.aviso"])).toHaveCount(0);
+  await expect(page.getByText(t["compat.porVer.one"])).toHaveCount(0);
   await page.goto("/#/cuenta");
   await expect(page.getByText(t["actualizar.aviso"])).toHaveCount(0);
+  await expect(page.getByText(t["compat.porVer.one"])).toHaveCount(0);
 
   // En el libro de la casa, un suceso de un `kind` inventado (de una versión
   // más nueva): esta versión no lo entiende, pero lo guarda.
@@ -44,15 +46,73 @@ test("el aviso de una version mas nueva sale en la casa y en la cuenta", async (
   await page.reload();
   await desbloquear(page, t);
 
-  // En la casa, el aviso sale arriba (sin tapar nada).
+  // En la casa, el aviso sale arriba (sin tapar nada). Es el de los cambios
+  // por ver (este suceso es uno de los que no se pueden enseñar).
   await page.goto(`/#/casa/${casaId}`);
-  await expect(page.getByText(t["actualizar.aviso"])).toBeVisible();
+  await expect(page.getByText(t["compat.porVer.one"])).toBeVisible();
   await revisar(page, "La casa (con el aviso de la versión)");
 
   // Y en «Tu cuenta» también.
   await page.goto("/#/cuenta");
-  await expect(page.getByText(t["actualizar.aviso"])).toBeVisible();
+  await expect(page.getByText(t["compat.porVer.one"])).toBeVisible();
   await revisar(page, "Tu cuenta (con el aviso de la versión)");
+
+  sinErrores(errores);
+});
+
+test("cambios por ver: sale cuántos hay y el botón de actualizar", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  await crearCuenta(page, t);
+  const casaId = await crearCasa(page, t);
+
+  // Tres sucesos que esta versión no entiende (de una versión más nueva): los
+  // tres son cambios por ver.
+  await meterEvento(page, casaId, "zz_future", { "_futuro": 1 });
+  await meterEvento(page, casaId, "zz_future", { "_futuro": 2 });
+  await meterEvento(page, casaId, "zz_future", { "_futuro": 3 });
+
+  await page.reload();
+  await desbloquear(page, t);
+
+  // En «Mis casas»: el aviso dice cuántos hay y pide actualizar.
+  await page.goto("/#/casas");
+  const aviso = page.getByRole("status").filter({
+    hasText: t["compat.porVer.other"].replace("{n}", "3"),
+  });
+  await expect(aviso).toBeVisible();
+  await expect(aviso.getByRole("button", { name: t["actualizar.boton"] })).toBeVisible();
+  await revisar(page, "Mis casas (con los cambios por ver)");
+
+  // En la casa, lo mismo.
+  await page.goto(`/#/casa/${casaId}`);
+  await expect(
+    page.getByRole("status").filter({ hasText: t["compat.porVer.other"].replace("{n}", "3") }),
+  ).toBeVisible();
+  await revisar(page, "La casa (con los cambios por ver)");
+
+  // Y en «Tu cuenta».
+  await page.goto("/#/cuenta");
+  await expect(
+    page.getByRole("status").filter({ hasText: t["compat.porVer.other"].replace("{n}", "3") }),
+  ).toBeVisible();
+  await revisar(page, "Tu cuenta (con los cambios por ver)");
+
+  // Con uno solo, el aviso dice «1 cambio» (en singular).
+  await dejarUnSuceso(page, casaId, "zz_future");
+  await page.reload();
+  await desbloquear(page, t);
+
+  await page.goto("/#/casas");
+  const avisoDeUno = page.getByRole("status").filter({ hasText: t["compat.porVer.one"] });
+  await expect(avisoDeUno).toBeVisible();
+  await expect(avisoDeUno.getByRole("button", { name: t["actualizar.boton"] })).toBeVisible();
+  // Y ya no sale el de tres.
+  await expect(
+    page.getByRole("status").filter({ hasText: t["compat.porVer.other"].replace("{n}", "3") }),
+  ).toHaveCount(0);
+  await revisar(page, "Mis casas (con un cambio por ver)");
 
   sinErrores(errores);
 });
@@ -332,6 +392,42 @@ async function meterEvento(
     });
     db.close();
   }, { nombre: libro, nuevo: evento });
+}
+
+/**
+ * Deja en el libro de la casa **solo el primer suceso** del `kind` dado (los
+ * demás se borran del almacén): así el número de cambios por ver baja.
+ */
+async function dejarUnSuceso(page: Page, casaId: string, kind: string): Promise<void> {
+  const libro = `house:${casaId}`;
+  await page.evaluate(async ({ nombre, kind }) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const guardados = await new Promise<Evento[]>((resolver, rechazar) => {
+      const peticion = db.transaction("eventos", "readonly").objectStore("eventos").get(nombre);
+      peticion.onsuccess = () => resolver(peticion.result as Evento[]);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    // Solo el primero del `kind`: los demás ya no cuentan.
+    let visto = false;
+    const quedan = (guardados ?? []).filter((suceso) => {
+      if (suceso.kind !== kind) return true;
+      if (visto) return false;
+      visto = true;
+      return true;
+    });
+    const tx = db.transaction("eventos", "readwrite");
+    tx.objectStore("eventos").put(quedan, nombre);
+    await new Promise<void>((resolver, rechazar) => {
+      tx.oncomplete = () => resolver();
+      tx.onerror = () => rechazar(tx.error);
+      tx.onabort = () => rechazar(tx.error ?? new Error("transacción abortada"));
+    });
+    db.close();
+  }, { nombre: libro, kind });
 }
 
 /**

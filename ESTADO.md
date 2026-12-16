@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 17:55_
+_Actualizado: 16/12/26, 18:31_
 
-**Tareas:** 256 de 268 hechas (96 %).
-**Ahora:** C3 — Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges) (en_curso, paso ejecutar).
+**Tareas:** 257 de 268 hechas (96 %).
+**Ahora:** C4 — App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 17:55_
 
 ### Cola
 
-- C4 — App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno _(depende de C3)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
@@ -36,6 +35,7 @@ _Actualizado: 16/12/26, 17:55_
 
 ### Últimos commits
 
+- `1f6a9c6` feat(C3): Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges)
 - `53edc47` feat(C2.6): Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md
 - `a6152b7` C3 y C4: lo que no se entiende se guarda sin límite y la app avisa «Tienes N cambios por ver» (decisión del 16/12); UI4 espera a C4
 - `eab4c0b` feat(C2.5): App: la consulta del version.json confirma el «al día» (confirmUpToDate y clearUpToDate) y sale el aviso de «compat.lleno» cuando el almacén está lleno
@@ -43,7 +43,6 @@ _Actualizado: 16/12/26, 17:55_
 - `2335cd5` feat(C2.3): Núcleo local: el buzón y el canal directo no pierden lo que no entienden (el buzón lleno deja el mensaje en la popdata, si guardar falla no se confirma, y el canal directo reintenta)
 - `fe71a30` feat(C2.2): Núcleo local: la comprobación de «al día» (confirmUpToDate, clearUpToDate), descartar solo lo que se sabe (descartaLoQueNoEsDelFuturo), los límites que no borran y compat.status con foreignFull, upToDate y discarded
 - `65c507c` feat(C2.1): El Store guarda el «al día» (saveUpToDate, loadUpToDate, clearUpToDate) y el contador de descartados, en memoria y en IndexedDB (versión 4)
-- `287eba7` plan(C2): Épica · Solo se descarta lo que no se entiende cuando se sabe que la app está al día - la comprobación de «al día», los límites que no borran, guardar sin perder y releer sin perder
 
 <!-- estado:fin -->
 
@@ -57,6 +56,10 @@ _Actualizado: 16/12/26, 17:55_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C4 (16/12/26): el aviso de los cambios por ver en las tres pantallas («Mis casas», «La casa» y «Tu cuenta»): las claves `compat.porVer.one/other` en es, ca y en (fuera `compat.lleno`), el botón «Actualizar la app» dentro del `Aviso` de tipo info y el e2e nuevo `cambios por ver: sale cuántos hay y el botón de actualizar` en `app/e2e/versiones.spec.ts`
+  · `make app-check`, `make app-textos` y `make app-e2e` en verde (con axe sin fallos) y el criterio entero en verde
+  · dudas: el aviso sale también en «Mis casas» (lo pide la Verificación del brief), aunque C1.9 decía que el aviso suave no salía ahí; y el aviso suave `actualizar.aviso` ya no sale nunca: un libro que pide actualizar trae un `book_requires`, que es un suceso que esta versión no entiende y cuenta como cambio por ver
 
 - C3 (16/12/26): fuera los límites (no quedan `LIMITE_MENSAJES`, `LIMITE_BYTES` ni `foreignPasaDelLimite`): lo que no se entiende se guarda siempre y el buzón lo confirma (si guardar falla, sigue sin confirmar); `compat.status()` da `pendingChanges` (eventos nuevos + mensajes guardados + libros desconocidos) en vez de `foreignFull`; el README de `core/` y las dos pantallas de la app (con `false` y el aviso para C4)
   · `make check`, `make test` (421 tests) y `make app-check` en verde, y el criterio entero en verde
