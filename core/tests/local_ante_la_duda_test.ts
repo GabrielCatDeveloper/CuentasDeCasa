@@ -3,12 +3,15 @@
 // que hacen falta para confirmarlo).
 // Y las **contradicciones** que quitan el «al día» (un dispositivo o un libro con
 // un protocolo más nuevo, o la hora del servidor yendo hacia atrás).
+// Y las **dos lecturas** que hacen falta para confirmar el «al día» (la primera
+// guarda el candidato y la segunda, separada una hora de **servidor**, confirma).
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
 import { assertEquals, assertExists } from "@std/assert";
 import { CORE_PROTOCOL, createLocalClient, createMemoryStore, createPerson } from "../mod.ts";
 import type { Event, Store, StoredSetAside, StoredUpToDateCandidate } from "../mod.ts";
 import {
   alDiaValido,
+  confirmaUpToDate,
   contradicciones,
   descartaLoQueNoEsDelFuturo,
   recortaForeign,
@@ -19,6 +22,9 @@ const AHORA = new Date("2026-12-15T10:00:00Z").getTime();
 
 /** El nombre del libro de la casa de estos tests. */
 const LIBRO = "house:h1";
+
+/** Un texto de una versión más nueva: no es un resumen ni un paquete (no se entiende). */
+const DESCONOCIDO = "v9|algo|{}";
 
 Deno.test("los apartados se guardan y se quitan", async () => {
   // El almacén como lo ve quien llama: por la **interfaz** `Store`. Si a la
@@ -374,4 +380,154 @@ Deno.test("con una contradiccion no se descarta nada", async () => {
   assertEquals((await conLibro.loadForeign()).length, 3);
   assertEquals(await descartaLoQueNoEsDelFuturo(conLibro, () => false), 0);
   assertEquals((await conLibro.loadForeign()).length, 3);
+});
+
+Deno.test("una sola lectura no confirma", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // Tres mensajes que esta versión **no** entiende.
+  await store.saveForeign([
+    { id: "f1", text: DESCONOCIDO, at: 1000 },
+    { id: "f2", text: DESCONOCIDO, at: 2000 },
+    { id: "f3", text: DESCONOCIDO, at: 3000 },
+  ]);
+
+  // Una **sola** lectura buena: es el **candidato**, no la confirmación.
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL, serverAt: 5000 });
+
+  // El estado no sabe que la app está al día: una sola lectura **no** confirma.
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // Pero el **candidato** sí está guardado (con sus cuatro campos).
+  const candidato = await store.loadUpToDateCandidate();
+  assertExists(candidato);
+  assertEquals(candidato.version, "0.1.0");
+  assertEquals(candidato.proto, CORE_PROTOCOL);
+  assertEquals(candidato.coreProto, CORE_PROTOCOL);
+  assertEquals(candidato.serverAt, 5000);
+
+  // Y el estado **sigue** sin dar el candidato: el `status()` nunca lo da.
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // Y **nada se descarta**: sin un «al día» confirmado, los tres siguen guardados.
+  assertEquals((await store.loadForeign()).length, 3);
+});
+
+Deno.test("dos lecturas iguales separadas una hora confirman", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // La primera lectura: es el candidato (todavía no confirma).
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL, serverAt: 5000 });
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // La segunda, **59 minutos** después (de **servidor**): todavía no ha pasado
+  // una hora, así que **no** confirma.
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 59 * 60 * 1000,
+  });
+  assertEquals((await cliente.compat.status()).upToDate, null);
+
+  // Y el candidato **sigue** guardado (con su `serverAt`): una lectura demasiado
+  // pronta no confirma, pero tampoco pierde el candidato.
+  const candidato = await store.loadUpToDateCandidate();
+  assertExists(candidato);
+  assertEquals(candidato.version, "0.1.0");
+  assertEquals(candidato.serverAt, 5000);
+
+  // La tercera, **1 hora** después (de **servidor**): **confirma**.
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 60 * 60 * 1000,
+  });
+  const estado = await cliente.compat.status();
+  assertExists(estado.upToDate);
+  assertEquals(estado.upToDate.version, "0.1.0");
+  assertEquals(estado.upToDate.proto, CORE_PROTOCOL);
+  // El `at` es la **hora del servidor** de esta lectura, **no** el reloj del
+  // dispositivo (que aquí es el de verdad, y no dice nada de esto).
+  assertEquals(estado.upToDate.at, 5000 + 3_600_000);
+});
+
+Deno.test("una lectura distinta entre medias vuelve a empezar", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // La primera lectura: es el candidato.
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL, serverAt: 5000 });
+  const primero = await store.loadUpToDateCandidate();
+  assertExists(primero);
+  assertEquals(primero.version, "0.1.0");
+  assertEquals(primero.serverAt, 5000);
+
+  // Una lectura **distinta** (otra versión): no confirma y el candidato es el
+  // **nuevo** (el viejo se ha borrado).
+  await cliente.compat.confirmUpToDate({
+    version: "0.2.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 3_600_000,
+  });
+  assertEquals((await cliente.compat.status()).upToDate, null);
+  const nuevo = await store.loadUpToDateCandidate();
+  assertExists(nuevo);
+  assertEquals(nuevo.version, "0.2.0");
+  assertEquals(nuevo.serverAt, 5000 + 3_600_000);
+
+  // Y una tercera lectura, **igual** que la segunda pero **1 hora** después:
+  // **confirma**.
+  await cliente.compat.confirmUpToDate({
+    version: "0.2.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 2 * 3_600_000,
+  });
+  assertExists((await cliente.compat.status()).upToDate);
+
+  // Y lo mismo con un `proto` distinto: no confirma (el `proto` no es el de esta
+  // versión: la lectura no se guarda). En un almacén aparte, para que no haya una
+  // confirmación de antes.
+  const otro = createMemoryStore();
+  assertEquals(
+    await confirmaUpToDate(otro, {
+      version: "0.2.0",
+      proto: CORE_PROTOCOL + 1,
+      serverAt: 5000 + 3_600_000,
+    }),
+    false,
+  );
+  // Y no se guarda nada (ni candidato ni confirmación).
+  assertEquals(await otro.loadUpToDateCandidate(), null);
+  assertEquals(await otro.loadUpToDate(), null);
+});
+
+Deno.test("sin confirmar en ese momento no se descarta", async () => {
+  const store = createMemoryStore();
+  const ana = createPerson();
+  const cliente = createLocalClient({ store, person: ana });
+
+  // Las **dos** lecturas: el «al día» **está** confirmado.
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL, serverAt: 5000 });
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 3_600_000,
+  });
+  assertExists((await cliente.compat.status()).upToDate);
+
+  // Y tres mensajes que esta versión **no** entiende.
+  await store.saveForeign([
+    { id: "f1", text: DESCONOCIDO, at: 1000 },
+    { id: "f2", text: DESCONOCIDO, at: 2000 },
+    { id: "f3", text: DESCONOCIDO, at: 3000 },
+  ]);
+
+  // **No** se llama a `confirmUpToDate` (ni a `clearUpToDate`): no hay ninguna
+  // lectura buena **en este momento**.
+  assertEquals((await store.loadForeign()).length, 3);
 });

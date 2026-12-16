@@ -116,7 +116,12 @@ import {
 } from "./duplicates.ts";
 import { sameEvent, versionsDe } from "./eventkey.ts";
 import { type Event, sortEvents } from "./events.ts";
-import { alDiaValido, contradicciones, descartaLoQueNoEsDelFuturo } from "./foreign.ts";
+import {
+  alDiaValido,
+  confirmaUpToDate,
+  contradicciones,
+  descartaLoQueNoEsDelFuturo,
+} from "./foreign.ts";
 import {
   emptyExpenseState,
   expenseOut,
@@ -317,11 +322,14 @@ export interface LocalCompatApi {
   /**
    * Confirma que la app está **al día** (que la versión publicada no es mayor que la suya).
    *
-   * `version` y `proto` son los que trae el `version.json`. Se guarda **junto** con el
-   * `CORE_PROTOCOL` de esta versión y la hora: así el «al día» solo vale para esta versión (y no
-   * caduca: la caducidad con el reloj del dispositivo ya no existe).
+   * `version` y `proto` son los que trae el `version.json`. `serverAt` es la **hora del servidor** de
+   * esa lectura (la cabecera `Date` de la respuesta), en milisegundos: la única hora que se usa (la del
+   * dispositivo puede estar muy mal).
+   *
+   * **Hacen falta dos lecturas**: la primera guarda un **candidato** y la segunda (separada **1 hora** de
+   * servidor) confirma.
    */
-  confirmUpToDate(datos: { version: string; proto: number }): Promise<void>;
+  confirmUpToDate(datos: { version: string; proto: number; serverAt: number }): Promise<void>;
   /** Borra la confirmación de «al día» (ya no está: hay una versión mayor publicada). */
   clearUpToDate(): Promise<void>;
 }
@@ -3688,28 +3696,37 @@ export function createLocalClient(options: {
      * Confirma que la app está **al día** y descarta lo que esta versión, al
      * día, sigue sin entender.
      *
+     * **Hacen falta dos lecturas**: la primera guarda un **candidato** y la
+     * segunda (separada **1 hora** de servidor) confirma. Solo cuando confirma
+     * se descarta lo que no se entiende (sin una lectura buena en este
+     * momento, no se descarta nada).
+     *
      * No rompe nunca a la app: si el guardado falla, no pasa nada (lo que
      * había guardado se queda como estaba).
      */
     confirmUpToDate: async (datos) => {
       try {
-        await store.saveUpToDate({
-          version: datos.version,
-          proto: datos.proto,
-          coreProto: CORE_PROTOCOL,
-          at: reloj(),
-        });
-        // Lo que esta versión, al día, sigue sin entender ya no puede ser de
-        // una versión más nueva: se descarta (y se cuenta).
+        // La función decide: una lectura **no** confirma (guarda el candidato) y
+        // otra, separada una hora de servidor, sí.
+        const confirma = await confirmaUpToDate(store, datos);
+        // **Solo** si confirma: lo que esta versión, al día, sigue sin entender ya
+        // no puede ser de una versión más nueva: se descarta (y se cuenta).
+        if (!confirma) return;
         await descartaLoQueNoEsDelFuturo(store, (texto) => ahoraSeEntiende(texto), reloj);
       } catch {
         // A la app esto no le puede romper: si falla, no se dice nada (lo que
         // se guardó se queda como estaba).
       }
     },
-    /** Borra la confirmación de «al día» (los mensajes guardados se quedan). */
+    /**
+     * Borra la confirmación de «al día» (los mensajes guardados se quedan).
+     *
+     * Y borra también el **candidato**: si hay una versión mayor publicada, el
+     * candidato tampoco vale (las dos lecturas empiezan de nuevo).
+     */
     clearUpToDate: async () => {
       await store.clearUpToDate();
+      await store.clearUpToDateCandidate();
     },
   };
 

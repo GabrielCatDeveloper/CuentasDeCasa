@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 20:34_
+_Actualizado: 16/12/26, 20:55_
 
-**Tareas:** 260 de 277 hechas (94 %).
-**Ahora:** C5.2 — Núcleo local: la función única de «al día» con las contradicciones (un dispositivo o un libro con un protocolo más nuevo, la hora del servidor hacia atrás) y sin reloj del dispositivo (en_curso, paso ejecutar).
+**Tareas:** 261 de 277 hechas (94 %).
+**Ahora:** C5.3 — Núcleo local: confirmar el «al día» necesita dos lecturas separadas una hora (la primera guarda el candidato, la segunda confirma) y la hora del servidor, nunca la del dispositivo (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 20:34_
 
 ### Cola
 
-- C5.3 — Núcleo local: confirmar el «al día» necesita dos lecturas separadas una hora (la primera guarda el candidato, la segunda confirma) y la hora del servidor, nunca la del dispositivo _(depende de C5.2)_
 - C5.4 — Núcleo local: descartar es apartar (descartaLosQueNoEntienda mueve a apartados y no borra), los apartados se releen al arrancar y solo se borran a los 90 días con el «al día» confirmado _(depende de C5.3)_
 - C5.5 — Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged) _(depende de C5.4)_
 - C5.6 — App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app) _(depende de C5.3)_
@@ -41,6 +40,7 @@ _Actualizado: 16/12/26, 20:34_
 
 ### Últimos commits
 
+- `573fe52` feat(C5.2): Núcleo local: la función única de «al día» con las contradicciones (un dispositivo o un libro con un protocolo más nuevo, la hora del servidor hacia atrás) y sin reloj del dispositivo
 - `19672fc` feat(C5.1): El Store guarda los mensajes apartados (saveSetAside, loadSetAside, removeSetAside) y el candidato del «al día» (saveUpToDateCandidate, loadUpToDateCandidate, clearUpToDateCandidate), en memoria y en IndexedDB (versión 5)
 - `593f085` plan(C5): Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
 - `8621950` C6: la cabecera Date de popdata necesita Access-Control-Expose-Headers
@@ -48,7 +48,6 @@ _Actualizado: 16/12/26, 20:34_
 - `cc4fa42` C5: ante la duda, no se borra (version.json sin caché y coherente, contradicciones, dos lecturas, descartar es apartar 90 días); UI4 espera a C5; UI5 no cachea version.json
 - `9a41260` feat(C4): App: el aviso «Tienes N cambios por ver» con el botón de actualizar, en lugar del aviso de lleno
 - `1f6a9c6` feat(C3): Núcleo local: lo que no se entiende se guarda sin límite (fuera los 1.000 mensajes y los 20 MiB, el buzón confirma siempre) y compat.status cuenta los cambios por ver (pendingChanges)
-- `53edc47` feat(C2.6): Documentación: la regla 5b en core/README.md y en el apartado «Versiones» de tasks/L-diseno.md
 
 <!-- estado:fin -->
 
@@ -62,6 +61,10 @@ _Actualizado: 16/12/26, 20:34_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C5.3 (16/12/26): el «al día» necesita **dos** lecturas separadas una hora de **servidor** (`confirmaUpToDate` y `UNA_HORA_EN_MILLISEGUNDOS` en `foreign.ts`: la primera guarda el candidato y la segunda confirma, con la hora del servidor en el `at`); `compat.confirmUpToDate` solo descarta cuando confirma y `compat.clearUpToDate` borra también el candidato; los cuatro tests nuevos en `core/tests/local_ante_la_duda_test.ts` y los de `local_descartar_test.ts` actualizados
+  · `make check` y `make test` (432 tests) en verde, y el criterio entero en verde
+  · dudas: la app (`app/src/sesion.tsx`) llama a `confirmUpToDate` sin `serverAt`, así que `make app-check` falla hasta que C5.6 le pase la hora del servidor; una lectura **distinta** borra también la confirmación (el contrato solo decía «el candidato»); el test «los eventos que no se entienden no se descartan nunca» ha necesitado el `serverAt` de la firma nueva y nada más
 
 - C5.2 (16/12/26): el «al día» ya no caduca y las contradicciones lo quitan (`alDiaValido` sin reloj, `contradicciones`, `serverAtEsAdelante`, `compat.status()`); corregido: `recortaForeign` y `descartaLosQueNoEntiende` preguntan a `contradicciones` antes de borrar (el buzón y el canal ya no borran con contradicción), con el test `con una contradiccion no se descarta nada`
   · `make check` y `make test` (428 tests) en verde, y el criterio entero en verde; el test nuevo se ha comprobado con el código roto (sin la pregunta a `contradicciones` falla)

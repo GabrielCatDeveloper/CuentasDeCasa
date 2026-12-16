@@ -74,8 +74,15 @@ Deno.test("al dia y sin entenderlo se descarta", async () => {
     { id: "f4", text: RESUMEN, at: 4000 },
   ]);
 
-  // La app lee el `version.json` y confirma que la app está al día.
-  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL });
+  // La app lee el `version.json` y confirma que la app está al día: hacen falta
+  // **dos** lecturas, separadas **una hora de servidor** (la primera guarda el
+  // candidato y la segunda confirma).
+  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL, serverAt: 5000 });
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000 + 60 * 60 * 1000,
+  });
 
   // Los que esta versión, al día, sigue sin entender **se descartan**: solo
   // queda el que se entiende (no se toca).
@@ -87,11 +94,13 @@ Deno.test("al dia y sin entenderlo se descarta", async () => {
   const estado = await cliente.compat.status();
   assertEquals(estado.discarded, 3);
 
-  // El «al día» vale: es de esta versión del núcleo y no ha caducado.
+  // El «al día» vale: es de esta versión del núcleo y no ha caducado. Su `at`
+  // es la **hora del servidor** de la segunda lectura (no el reloj del
+  // dispositivo).
   assertExists(estado.upToDate);
   assertEquals(estado.upToDate.version, "0.1.0");
   assertEquals(estado.upToDate.proto, CORE_PROTOCOL);
-  assertEquals(estado.upToDate.at, AHORA);
+  assertEquals(estado.upToDate.at, 5000 + 3_600_000);
 });
 
 Deno.test("el al dia de otra version no vale", async () => {
@@ -188,8 +197,14 @@ Deno.test("una version mayor publicada quita el al dia", async () => {
   const ana = createPerson();
   const cliente = createLocalClient({ store, person: ana, now: () => AHORA });
 
-  // La app está al día...
-  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL });
+  // La app está al día (la confirmación se guarda **a mano**: aquí no hace falta
+  // comprobar las dos lecturas).
+  await store.saveUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    coreProto: CORE_PROTOCOL,
+    at: AHORA,
+  });
   const alDia = (await cliente.compat.status()).upToDate;
   assertExists(alDia);
   assertEquals(alDia.version, "0.1.0");
@@ -382,7 +397,11 @@ Deno.test("los eventos que no se entienden no se descartan nunca", async () => {
   await store.saveEvents(nombre, [...eventosDeLaCasa, foto]);
 
   // La app confirma que está al día (y solo entonces se puede descartar algo).
-  await cliente.compat.confirmUpToDate({ version: "0.1.0", proto: CORE_PROTOCOL });
+  await cliente.compat.confirmUpToDate({
+    version: "0.1.0",
+    proto: CORE_PROTOCOL,
+    serverAt: 5000,
+  });
 
   // Un arranque nuevo (que relee lo guardado): el suceso **sigue en el libro**:
   // los eventos de un `kind` que no se entiende no se descartan nunca (por muy

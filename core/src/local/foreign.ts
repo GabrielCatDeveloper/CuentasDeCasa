@@ -10,6 +10,11 @@
 // dispositivo puede estar muy mal. Lo que puede quitarla son las
 // **contradicciones** (un dispositivo o un libro con un protocolo más nuevo, o la
 // hora del servidor yendo hacia atrás).
+//
+// Y confirmar el «al día» necesita **dos** lecturas, separadas **una hora de
+// servidor**: la primera guarda un **candidato** y la segunda confirma. Con una
+// sola lectura no se puede decir que la app esté al día (ante la duda, no se
+// borra nada).
 import { parseSummary } from "./devices.ts";
 import { bookRequiresOf, CORE_PROTOCOL } from "./registry.ts";
 import { type Store, type StoredUpToDate } from "./store.ts";
@@ -109,6 +114,105 @@ export function alDiaValido(
   // desde que se confirmó, hay que volver a comprobarlo.
   if (confirmacion.coreProto !== CORE_PROTOCOL) return false;
   return true;
+}
+
+/**
+ * Una hora, en milisegundos (la separación que hace falta entre las dos lecturas).
+ *
+ * Son **horas del servidor**: nunca del reloj del dispositivo (que puede estar muy mal).
+ */
+export const UNA_HORA_EN_MILLISEGUNDOS = 3_600_000;
+
+/**
+ * Confirma (o no) que la app está **al día**, con las **dos** lecturas que hacen falta.
+ *
+ * - La **primera** lectura buena (la misma `version`, el mismo `proto` y el `CORE_PROTOCOL` de ahora)
+ *   guarda un **candidato** con la `serverAt` de esa lectura.
+ * - La **segunda** lectura buena (la misma `version`, el mismo `proto` y el `CORE_PROTOCOL` de ahora)
+ *   confirma, **si** su `serverAt` es **al menos 1 hora mayor** que la del candidato.
+ * - Una lectura **distinta** (otra `version` u otro `proto`): el candidato **se borra** y esta
+ *   lectura **pasa** a ser el candidato nuevo.
+ * - Una `serverAt` **menor** que la del candidato (el servidor va hacia atrás): el candidato **se
+ *   borra** (y la confirmación, si la había).
+ *
+ * **No** mira el reloj del dispositivo: las dos lecturas se separan por la **hora del servidor**.
+ *
+ * Devuelve **`true`** si esta lectura **confirma** (y **`false`** si solo es un candidato).
+ */
+export async function confirmaUpToDate(
+  store: Store,
+  datos: { version: string; proto: number; serverAt: number },
+): Promise<boolean> {
+  // La última defensa: si el `proto` de la lectura no es el de esta versión, no se
+  // confirma nada (y no se guarda nada). El `proto` se compara **antes** (lo decide
+  // la app), pero aquí no se fía nadie.
+  if (datos.proto !== CORE_PROTOCOL) return false;
+
+  // El candidato de esta lectura: con el `CORE_PROTOCOL` de **ahora** (si la app se
+  // ha actualizado desde la última lectura, hay que volver a leer).
+  const nuevo = {
+    version: datos.version,
+    proto: datos.proto,
+    coreProto: CORE_PROTOCOL,
+    serverAt: datos.serverAt,
+  };
+
+  // El candidato que hay guardado (la primera de las dos lecturas).
+  const candidato = await store.loadUpToDateCandidate();
+
+  // Sin candidato: esta lectura **es** el candidato. Una sola lectura **no**
+  // confirma: hacen falta dos, separadas una hora de servidor.
+  if (candidato === null) {
+    await store.saveUpToDateCandidate(nuevo);
+    return false;
+  }
+
+  // Una lectura **distinta** (otra versión u otro `proto`): el candidato viejo no
+  // vale y la confirmación vieja tampoco (lo que se sabía ya no es lo que se acaba
+  // de leer): se borra lo viejo y esta lectura pasa a ser el candidato nuevo.
+  if (candidato.version !== datos.version || candidato.proto !== datos.proto) {
+    await store.clearUpToDateCandidate();
+    await store.clearUpToDate();
+    await store.saveUpToDateCandidate(nuevo);
+    return false;
+  }
+
+  // La hora del servidor hacia atrás (respecto del candidato): no se sabe qué hora
+  // es la buena (un servidor raro o una caché vieja): se borran el candidato y la
+  // confirmación, y esta lectura pasa a ser el candidato nuevo.
+  if (!serverAtEsAdelante(datos.serverAt, candidato.serverAt)) {
+    await store.clearUpToDateCandidate();
+    await store.clearUpToDate();
+    await store.saveUpToDateCandidate(nuevo);
+    return false;
+  }
+
+  // La hora del servidor hacia atrás (respecto de la confirmación): tampoco se sabe
+  // qué hora es la buena: se borra la confirmación y se empieza de nuevo.
+  const confirmacion = await store.loadUpToDate();
+  if (confirmacion !== null && !serverAtEsAdelante(datos.serverAt, confirmacion.at)) {
+    await store.clearUpToDate();
+    await store.clearUpToDateCandidate();
+    await store.saveUpToDateCandidate(nuevo);
+    return false;
+  }
+
+  // Separada **una hora** de servidor: esta lectura **confirma**. El `at` de la
+  // confirmación es la **hora del servidor** de esta lectura (nunca el reloj del
+  // dispositivo: puede estar muy mal).
+  if (datos.serverAt - candidato.serverAt >= UNA_HORA_EN_MILLISEGUNDOS) {
+    await store.saveUpToDate({
+      version: datos.version,
+      proto: datos.proto,
+      coreProto: CORE_PROTOCOL,
+      at: datos.serverAt,
+    });
+    return true;
+  }
+
+  // Todavía no ha pasado una hora: el candidato **se queda** (una segunda lectura
+  // demasiado pronta no confirma, pero tampoco pierde el candidato).
+  return false;
 }
 
 /**
