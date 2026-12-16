@@ -1,7 +1,7 @@
 ---
 id: UI3
 titulo: Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones)
-estado: pendiente
+estado: hecha
 quien: m3
 depende: C1
 intentos: 0
