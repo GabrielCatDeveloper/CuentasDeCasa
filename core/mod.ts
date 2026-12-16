@@ -130,6 +130,8 @@ export * from "./src/local/purchases.ts";
 // El export del módulo de las devoluciones de la casa (L5.9): el bote le
 // devuelve el dinero a alguien, y a quién hay que devolverle al acabar el mes.
 export * from "./src/local/refunds.ts";
+// El export del registro de tipos (C1.1): los `kind` que conoce esta versión.
+export * from "./src/local/registry.ts";
 // El export del módulo de las reservas del bote (L5.10): lo que se aparta para
 // los gastos anuales y sus movimientos.
 export * from "./src/local/reserves.ts";

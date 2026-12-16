@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 2:13_
+_Actualizado: 16/12/26, 2:40_
 
-**Tareas:** 229 de 237 hechas (97 %).
-**Ahora:** UIX.11 — El README de la app al día: las escalas de texto, el test de estrés y el de alcance (en_curso, paso ejecutar).
+**Tareas:** 231 de 247 hechas (94 %).
+**Ahora:** C1.1 — Núcleo local: el registro de tipos (los kind que conoce esta versión, por tipo de libro), bookType y CORE_PROTOCOL (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,15 @@ _Actualizado: 16/12/26, 2:13_
 
 ### Cola
 
-- C1 — Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados _(depende de UIX)_
+- C1.2 — Núcleo local: los eventos de una versión más nueva no son rechazos, se guardan y se cuentan (newerEvents) y ninguna validación rechaza por un campo de más _(depende de C1.1)_
+- C1.3 — Núcleo local: el suceso book_requires (plegar solo hasta él, needsUpdate, update_required al escribir y la emisión automática antes del primer evento crítico) _(depende de C1.1 C1.2)_
+- C1.4 — Núcleo local: los libros de un tipo desconocido se guardan, se sincronizan y van en la copia de seguridad, pero no se pliegan (y backup_newer_version) _(depende de C1.1 C1.2 C1.3)_
+- C1.5 — El Store gana los mensajes extranjeros (saveForeign, loadForeign y removeForeign): en memoria y en IndexedDB (versión 3), con su test de la versión 2
+- C1.6 — Núcleo local: el buzón y el canal directo guardan los mensajes que no se entienden (en vez de descartarlos) y se vuelven a leer al arrancar _(depende de C1.5)_
+- C1.7 — Núcleo local: cada dispositivo dice su versión en el resumen (app y proto), los olderPeers y client.compat.status() _(depende de C1.2 C1.4 C1.5 C1.6)_
+- C1.8 — Los libros de ejemplo congelados (v0.1): el script que los genera (make congelar) y el test que comprueba que cada versión los pliega igual _(depende de C1.2 C1.3)_
+- C1.9 — App: los avisos de «hay una versión más nueva», el aviso fijo de la casa que hay que actualizar, el «espacio nuevo», el botón «Actualizar la app» y la pantalla de «Actualización necesaria» (con sus e2e) _(depende de C1.3 C1.4 C1.7)_
+- C1.10 — Documentación: el apartado «Versiones» de L-diseno.md, el registro y client.compat en core/README.md y el ESTADO.md _(depende de C1.1 C1.2 C1.3 C1.4 C1.5 C1.6 C1.7 C1.8 C1.9)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3 — Épica · La interfaz de los saldos, la cuota, las aportaciones y las devoluciones, salir de una casa, y la cuenta personal (contactos, deudas y devoluciones) _(depende de C1)_
 - UI4 — Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata) _(depende de UI3)_
@@ -32,14 +40,14 @@ _Actualizado: 16/12/26, 2:13_
 
 ### Últimos commits
 
+- `2d7befe` plan(C1): Épica · Preparado para crecer - lo desconocido se guarda y no se pierde, lo que necesita una versión nueva obliga a actualizar (book_requires), la versión en los resúmenes y los libros de ejemplo congelados
+- `d7b1024` feat(UIX.11): El README de la app al día: las escalas de texto, el test de estrés y el de alcance
 - `57b2772` feat(UIX.10): El e2e de alcance: se llega a cada pantalla y a cada diálogo solo pulsando, se lee hasta el final y se puede volver
 - `fa6a4de` feat(UIX.7): El e2e de estrés visual: la letra al 200 %, las escalas a 1,5, 320 px de ancho, en claro y en oscuro
 - `bcf542d` feat(UIX.9): Leer hasta el final: los diálogos con alto máximo y desplazamiento por dentro, con sus botones siempre a la vista
 - `1ae98d7` feat(UIX.8): La red de seguridad (el error boundary alrededor de cada pantalla y de toda la app) y la espera de 15 s
 - `e76325b` feat(UIX.6): Los tokens de texto y las escalas por parte, todo font-size desde un token y nada con texto de alto fijo
 - `912a5e5` feat(UIX.5): El inicio de la casa (sin la fila de gastos y con la fila de este mes), la etiqueta «Tú» en las listas de personas y el registro con aire
-- `ea65a0d` feat(UIX.4): Los botones que dicen lo que hacen y el rojo solo para el peligro y el error
-- `fdf59c8` feat(UIX.3): Los formularios sin la barra de pestañas: sus acciones quedan abajo del todo
 
 <!-- estado:fin -->
 
@@ -53,6 +61,10 @@ _Actualizado: 16/12/26, 2:13_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C1.1 (16/12/26): el registro de tipos (`core/src/local/registry.ts`): los `kind` que conoce esta versión por tipo de libro (`house`, `me`, `pair`), `bookType`, `CORE_PROTOCOL` (1) y `PROTOCOL_HISTORY`; el test compara el registro con los `case` de los reductores, en los dos sentidos
+  · `make check` y `make test` en verde (391 tests)
+  · dudas: los `kind` del libro propio y el de pareja salen **no críticos** (las notas de C1 solo dan la lista de los de la casa); `purchase_created` de las notas no existe (el de las compras es `charge_created`)
 
 - UIX.11 (16/12/26): el README de la app al día (`app/README.md`): el apartado nuevo «Las escalas de texto» (los seis tokens `--text-*`, las cuatro escalas, todas a 1, y que todavía no hay pantalla para cambiarlas), los tres recorridos nuevos en accesibilidad (el de estrés visual, el de alcance y el de la red de seguridad), los formularios sin la barra de pestañas con el control segmentado, y «Poner dinero» en lo que falta (de UI3)
   · `make check` y `make app-check` en verde, y el criterio entero con 0
