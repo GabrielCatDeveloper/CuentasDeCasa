@@ -600,9 +600,9 @@ const RECORRIDO: Pantalla[] = [
       // Solo la primera petición (la del arranque) es la de mentira: las
       // siguientes van al `version.json` de verdad (así la app vuelve a
       // funcionar para el resto del recorrido).
-      await ctx.page.unroute("**/version.json");
+      await ctx.page.unroute("**/version.json*");
       let primero = true;
-      await ctx.page.route("**/version.json", async (ruta) => {
+      await ctx.page.route("**/version.json*", async (ruta) => {
         if (!primero) {
           await ruta.continue();
           return;

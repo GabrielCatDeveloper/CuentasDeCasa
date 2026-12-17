@@ -17,11 +17,29 @@ import {
   revisar,
   sinErrores,
   textos,
+  type Textos,
   vigilar,
 } from "./ayudas.ts";
 
 /** El nombre de la casa del recorrido. */
 const CASA = "Piso de la playa";
+
+/**
+ * La **cabecera `Date`** de las respuestas del `version.json`: la **hora del servidor** (la única que
+ * vale: la del dispositivo puede estar muy mal).
+ */
+const FECHA_DEL_SERVIDOR = "Tue, 15 Dec 2026 10:00:00 GMT";
+
+/**
+ * La cabecera `Date` de una lectura: la hora del servidor, **dos horas** después de la anterior.
+ *
+ * Las dos lecturas que confirman el «al día» tienen que estar separadas **una hora de servidor**: si
+ * todas las lecturas tuvieran la misma hora, la segunda nunca confirmaría.
+ */
+function fechaDelServidor(lectura: number): string {
+  const HORA_DEL_SERVIDOR = 1_797_328_800_000;
+  return new Date(HORA_DEL_SERVIDOR + lectura * 2 * 3_600_000).toUTCString();
+}
 
 test("el aviso de una version mas nueva sale en la casa y en la cuenta", async ({ page }, info) => {
   const t = textos(info);
@@ -131,7 +149,7 @@ test("una version nueva obligatoria para las cuentas para la app", async ({ page
 
   // Con un `version.json` que obliga a actualizar (y con una versión mayor que
   // la de la app), sale la pantalla entera.
-  await page.route("**/version.json", (ruta) =>
+  await page.route("**/version.json*", (ruta) =>
     ruta.fulfill({
       status: 200,
       contentType: "application/json",
@@ -218,40 +236,159 @@ test("la app se confirma al dia y se olvida cuando hay una version mayor", async
   // `app/public/version.json`, que es el de la app) y se confirmaría el «al
   // día» con ese.
   let publicado = { version: "0.1.0", proto: 1, required: false, note: "" };
-  await page.route("**/version.json", (ruta) =>
-    ruta.fulfill({
+  // Cada lectura lleva una **hora del servidor** distinta (dos horas más que la
+  // anterior): hacen falta **dos** lecturas separadas una hora de servidor para
+  // confirmar el «al día».
+  let lecturas = 0;
+  const fechas: string[] = [];
+  await page.route("**/version.json*", (ruta) => {
+    const fecha = fechaDelServidor(lecturas++);
+    fechas.push(fecha);
+    return ruta.fulfill({
       status: 200,
       contentType: "application/json",
+      headers: { Date: fecha },
       body: JSON.stringify(publicado),
-    }));
+    });
+  });
 
-  // 1 · Con un `version.json` **igual** a la app, la app está al día: la
-  // confirmación se guarda en el almacén (al crear la cuenta, que es cuando se
-  // abre el cliente).
+  // 1 · Con un `version.json` **igual** a la app, la app está al día: pero la
+  // **primera** lectura solo guarda el **candidato** (al crear la cuenta, que
+  // es cuando se abre el cliente): una sola lectura **no** confirma.
   await crearCuenta(page, t);
+  const candidato = await leerAlDiaCandidato(page);
+  expect(candidato?.version).toBe("0.1.0");
+  expect(candidato?.proto).toBe(1);
+  // Y su hora es la **del servidor** (la de la cabecera `Date`), no la del
+  // dispositivo.
+  expect(fechas.map((fecha) => Date.parse(fecha))).toContain(candidato?.serverAt);
+
+  // 4 · Una **segunda** lectura (recargando y desbloqueando otra vez, que
+  // también abre el cliente) **confirma**: ya está guardado el «al día».
+  await page.reload();
+  await desbloquear(page, t);
+  await esperarAbierta(page);
   const alDia = await leerAlDia(page);
   expect(alDia?.version).toBe("0.1.0");
   expect(alDia?.proto).toBe(1);
 
   // 2 · Con un `version.json` **mayor**, la app ya no está al día: se borra la
-  // confirmación (al desbloquear la cuenta, que también abre el cliente).
+  // confirmación y el candidato.
   publicado = { version: "99.0.0", proto: 2, required: false, note: "" };
   await page.reload();
   await desbloquear(page, t);
   await esperarAbierta(page);
   expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
 
   // 3 · **Sin red** no se confirma nada (ni se borra lo que ya estaba
   // confirmado: aquí no hay nada confirmado, así que sigue sin haberlo).
-  await page.route("**/version.json", (ruta) => ruta.abort());
+  // Lo publicado vuelve a ser el de la app: así se ve que **no** se leyó nada
+  // (si se leyera, se guardaría el candidato).
+  publicado = { version: "0.1.0", proto: 1, required: false, note: "" };
+  await page.route("**/version.json*", (ruta) => ruta.abort());
   await page.reload();
   await desbloquear(page, t);
   await esperarAbierta(page);
   expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
 
   // La petición abortada la apunta el navegador como un error en la consola
   // (es justo lo que se prueba aquí), así que no cuenta como un fallo de la app.
   sinErrores(errores.filter((e) => !/ERR_FAILED|Failed to load resource/.test(e)));
+});
+
+test("el version json se lee sin cache", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  // Las URLs que pide el navegador: cada lectura va con su `?t=…`.
+  const pedidas: string[] = [];
+  await page.route("**/version.json*", (ruta) => {
+    pedidas.push(ruta.request().url());
+    return ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { Date: FECHA_DEL_SERVIDOR },
+      body: JSON.stringify({ version: "0.1.0", proto: 1, required: false, note: "" }),
+    });
+  });
+
+  await crearCuenta(page, t);
+
+  // Dos lecturas: la de `abrirCliente` (al abrir la cuenta) y la del arranque
+  // (la pantalla de «Actualización necesaria»).
+  await expect.poll(() => pedidas.length, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);
+
+  // Cada URL lleva su `?t=…` (un número al azar, en base 36).
+  const etiquetas = pedidas.map((url) => new URL(url).searchParams.get("t"));
+  for (const etiqueta of etiquetas) {
+    expect(etiqueta, "el ?t= de la petición del version.json").not.toBeNull();
+    expect(etiqueta).toMatch(/^[0-9a-z]+$/);
+  }
+  // Y **dos** lecturas seguidas **no** tienen el mismo `t`: es un número al
+  // azar, no la hora (la hora del dispositivo sería la misma en las dos).
+  expect(new Set(etiquetas).size).toBe(etiquetas.length);
+
+  sinErrores(errores);
+});
+
+test("el version json incompleto no confirma nada", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  // El `version.json` se sustituye **antes** de que la app lo pida: si se
+  // pusiera después, la app ya habría leído el de verdad (el de
+  // `app/public/version.json`, que es el de la app) y se habría guardado el
+  // candidato.
+  await servirVersionJson(page, { version: "0.1.0", required: false, note: "" }, FECHA_DEL_SERVIDOR);
+
+  // 1 · Sin `proto`: la lectura **no vale** (no se confirma nada).
+  await crearCuenta(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // 2 · Sin `version`: tampoco vale.
+  await servirVersionJson(page, { proto: 1, required: false, note: "" }, FECHA_DEL_SERVIDOR);
+  await leerUnVersionJson(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // 3 · Sin la cabecera `Date` (sin hora del servidor): tampoco vale.
+  await servirVersionJson(page, { version: "0.1.0", proto: 1, required: false, note: "" }, null);
+  await leerUnVersionJson(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // 4 · Con una `version` **menor** que la de la app: lo publicado es más viejo
+  // (una caché): no se confirma nada.
+  await servirVersionJson(page, { version: "0.0.1", proto: 1, required: false, note: "" }, FECHA_DEL_SERVIDOR);
+  await leerUnVersionJson(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // 5 · Con un `proto` **menor** que el de esta versión: tampoco.
+  await servirVersionJson(page, { version: "0.1.0", proto: 0, required: false, note: "" }, FECHA_DEL_SERVIDOR);
+  await leerUnVersionJson(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // 6 · Con una cabecera `Date` que **no se entiende**: la lectura tampoco vale.
+  await servirVersionJson(page, { version: "0.1.0", proto: 1, required: false, note: "" }, "no es una fecha");
+  await leerUnVersionJson(page, t);
+  expect(await leerAlDia(page)).toBeNull();
+  expect(await leerAlDiaCandidato(page)).toBeNull();
+
+  // Y el caso bueno: con la `version`, el `proto` y la hora del servidor, la
+  // lectura **vale**: se guarda el candidato (con la hora del servidor).
+  await servirVersionJson(page, { version: "0.1.0", proto: 1, required: false, note: "" }, FECHA_DEL_SERVIDOR);
+  await leerUnVersionJson(page, t);
+  const candidato = await leerAlDiaCandidato(page);
+  expect(candidato?.version).toBe("0.1.0");
+  expect(candidato?.proto).toBe(1);
+  expect(candidato?.serverAt).toBe(Date.parse(FECHA_DEL_SERVIDOR));
+
+  sinErrores(errores);
 });
 
 /* ---------- El «al día» del almacén ---------- */
@@ -280,6 +417,62 @@ async function leerAlDia(page: Page): Promise<{ version: string; proto: number }
     version: typeof valor.version === "string" ? valor.version : "",
     proto: typeof valor.proto === "number" ? valor.proto : 0,
   };
+}
+
+/**
+ * Lo que hay en la clave «al_dia_candidato» del almacén del dispositivo (la
+ * **primera** de las dos lecturas que hacen falta para confirmar el «al día»),
+ * o `null` si no hay ninguno.
+ */
+async function leerAlDiaCandidato(
+  page: Page,
+): Promise<{ version: string; proto: number; serverAt: number } | null> {
+  const valor: unknown = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open("cuentasdecasa");
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const guardado = await new Promise<unknown>((resolver, rechazar) => {
+      const peticion = db.transaction("datos", "readonly").objectStore("datos")
+        .get("al_dia_candidato");
+      peticion.onsuccess = () => resolver(peticion.result ?? null);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    db.close();
+    return guardado;
+  });
+  if (!esRegistro(valor)) return null;
+  return {
+    version: typeof valor.version === "string" ? valor.version : "",
+    proto: typeof valor.proto === "number" ? valor.proto : 0,
+    serverAt: typeof valor.serverAt === "number" ? valor.serverAt : 0,
+  };
+}
+
+/**
+ * Sirve un `version.json` con la cabecera `Date` dada (o **sin** ella, si la
+ * fecha es `null`).
+ */
+async function servirVersionJson(page: Page, cuerpo: unknown, fecha: string | null): Promise<void> {
+  await page.unroute("**/version.json*");
+  await page.route("**/version.json*", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      ...(fecha === null ? {} : { headers: { Date: fecha } }),
+      body: JSON.stringify(cuerpo),
+    }));
+}
+
+/**
+ * Vuelve a leer el `version.json` (recargando la página y desbloqueando la
+ * cuenta otra vez: al desbloquear se abre el cliente, que es quien lo lee).
+ */
+async function leerUnVersionJson(page: Page, t: Textos): Promise<void> {
+  await page.reload();
+  await desbloquear(page, t);
+  await esperarAbierta(page);
 }
 
 /** Si un valor es un objeto (con lo que se puede leer de él). */

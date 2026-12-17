@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 16/12/26, 21:45_
+_Actualizado: 17/12/26, 16:53_
 
-**Tareas:** 263 de 277 hechas (95 %).
-**Ahora:** C5.5 — Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged) (en_curso, paso ejecutar).
+**Tareas:** 264 de 277 hechas (95 %).
+**Ahora:** C5.6 — App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 16/12/26, 21:45_
 
 ### Cola
 
-- C5.6 — App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app) _(depende de C5.3)_
 - C5.7 — Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días) _(depende de C5.1 C5.2 C5.3 C5.4 C5.5 C5.6)_
 - C6 — Épica · La hora del dispositivo puede estar mal - una hora fiable (la del servidor), el aviso de hora mal puesta, los eventos nuevos con la hora buena, el mes de cada aportación guardado y ninguna regla de plazos que una hora mala adelante _(depende de C5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
@@ -38,6 +37,7 @@ _Actualizado: 16/12/26, 21:45_
 
 ### Últimos commits
 
+- `65f8096` feat(C5.5): Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged)
 - `ddc0fa5` feat(C5.4): Núcleo local: descartar es apartar (descartaLosQueNoEntienda mueve a apartados y no borra), los apartados se releen al arrancar y solo se borran a los 90 días con el «al día» confirmado
 - `cd11533` feat(C5.3): Núcleo local: confirmar el «al día» necesita dos lecturas separadas una hora (la primera guarda el candidato, la segunda confirma) y la hora del servidor, nunca la del dispositivo
 - `573fe52` feat(C5.2): Núcleo local: la función única de «al día» con las contradicciones (un dispositivo o un libro con un protocolo más nuevo, la hora del servidor hacia atrás) y sin reloj del dispositivo
@@ -45,7 +45,6 @@ _Actualizado: 16/12/26, 21:45_
 - `593f085` plan(C5): Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
 - `8621950` C6: la cabecera Date de popdata necesita Access-Control-Expose-Headers
 - `84237ad` La hora del dispositivo puede estar mal: C5 usa solo la hora del servidor y C6 protege las cuentas y los plazos (la hora fiable, el period de las aportaciones, el aviso); UI4 espera a C6
-- `cc4fa42` C5: ante la duda, no se borra (version.json sin caché y coherente, contradicciones, dos lecturas, descartar es apartar 90 días); UI4 espera a C5; UI5 no cachea version.json
 
 <!-- estado:fin -->
 
@@ -59,6 +58,10 @@ _Actualizado: 16/12/26, 21:45_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C5.6 (17/12/26): la app lee el `version.json` sin caché (`fetch` con `cache: "no-store"` y un `?t=` al azar) y **sin suponer nada**: la **hora del servidor** (la cabecera `Date`; sin ella la lectura no vale), la `version` con forma `N.N.N` y el `proto` entero ≥ 1; lo publicado más nuevo → `clearUpToDate`, más viejo → nada, y solo si las dos **coinciden** → `confirmUpToDate({ version, proto, serverAt })`; los tres e2e de `app/e2e/versiones.spec.ts` (el del «al día» con el candidato y la segunda lectura que confirma, «el version json se lee sin cache» y «el version json incompleto no confirma nada») y el patrón `**/version.json*` de `alcance.spec.ts`
+  · `make check`, `make app-check` y `make app-e2e` (216 tests) en verde, y el criterio entero en verde (`exit=0`)
+  · dudas: el `?t=` al azar no se ve de otra forma en el e2e (y la opción `cache` del `fetch` tampoco se ve: lo comprueban las dos lecturas con `t` **distintos**); para que la **segunda** lectura confirme, la cabecera `Date` que se sirve en el e2e **avanza dos horas por lectura** (el núcleo exige una hora de servidor entre las dos); y he añadido un caso más al test de las lecturas incompletas (una cabecera `Date` ilegible), que no estaba en el brief
 
 - C5.5 (16/12/26): los apartados van en la copia de seguridad (`exportBackup` lleva `setAside` e `importBackup` los restaura con `saveSetAside`; `BACKUP_VERSION` **sigue en 1** porque el campo es **opcional** al leer) y `compat.status()` cuenta los apartados que hay (`discarded`) y los **borrados de verdad** (`purged`); los dos tests nuevos en `core/tests/local_ante_la_duda_test.ts` y «lo apartado solo se borra a los 90 dias y al dia» con el `purged`
   · `make check` y `make test` (437 tests) en verde, y el criterio entero en verde; los tests se han comprobado con el código roto (sin `setAside` en la copia, con la lectura no opcional, o con `purged` a cero, los tests fallan)

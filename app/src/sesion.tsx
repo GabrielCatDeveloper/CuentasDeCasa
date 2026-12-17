@@ -8,6 +8,7 @@
 // - «abierta»: desbloqueada, con el cliente local listo.
 import {
   type Account,
+  CORE_PROTOCOL,
   createAccount,
   type CreateAccountInput,
   createLocalClient,
@@ -89,6 +90,45 @@ function versionMayor(publicada: string, propia: string): boolean {
   return false;
 }
 
+/**
+ * Si una versión publicada es **menor** que la de esta app.
+ *
+ * Lo publicado más viejo que la app es una caché o una publicación a medias: **no** se confirma nada
+ * (ni se quita lo que había).
+ */
+function versionMenor(publicada: string, propia: string): boolean {
+  // La comparación es la misma que la de `versionMayor`, pero al revés: si la de esta app es mayor que
+  // la publicada, la publicada es menor (y si son iguales, no es menor).
+  return versionMayor(propia, publicada);
+}
+
+/**
+ * Si un texto es una versión con forma `N.N.N` (tres números separados por puntos).
+ *
+ * `0.1.0` sí; `0.1` no; `0.1.0-beta` no; `` (vacío) no.
+ */
+function versionConForma(texto: string): boolean {
+  return /^\d+\.\d+\.\d+$/.test(texto);
+}
+
+/**
+ * La hora del servidor de una respuesta (la cabecera `Date`), en milisegundos.
+ *
+ * Es la **única** hora que usa esta épica: la del dispositivo puede estar muy mal (hay ordenadores
+ * con la pila de la BIOS gastada que arrancan en el año 2000).
+ *
+ * `null` si la cabecera **no está** o **no se entiende** (la lectura **no vale**).
+ */
+function horaDelServidor(respuesta: Response): number | null {
+  const cabeza = respuesta.headers.get("Date");
+  // Sin cabecera `Date` no se sabe qué hora es: la lectura no vale.
+  if (cabeza === null) return null;
+  const milisegundos = Date.parse(cabeza);
+  // Una fecha que no se entiende tampoco vale (`Date.parse` entiende el formato de HTTP).
+  if (Number.isNaN(milisegundos)) return null;
+  return milisegundos;
+}
+
 /** El cliente local de la cuenta, con las casas que conoce el dispositivo ya cargadas. */
 async function abrirCliente(almacen: IndexedDbStore, cuenta: Account): Promise<LocalClient> {
   const cliente = createLocalClient({ store: almacen, person: cuenta.person });
@@ -107,29 +147,47 @@ async function abrirCliente(almacen: IndexedDbStore, cuenta: Account): Promise<L
  * Lee el `version.json` y le dice al cliente si la app está al día (o que lo
  * olvide).
  *
- * - Si la versión publicada **no** es mayor que la de esta app: `confirmUpToDate`.
- * - Si la versión publicada **es** mayor: `clearUpToDate` (ya no está al día).
+ * **No da nada por supuesto**: la lectura solo vale si trae la **hora del servidor** (la cabecera
+ * `Date`), una `version` con forma `N.N.N` y un `proto` que sea un entero ≥ 1. Si falta cualquiera de
+ * las tres (o no se entiende), **no se hace nada**.
+ *
+ * - Si lo publicado es **más nuevo** (la `version` o el `proto`): `clearUpToDate` (ya no está al día).
+ * - Si lo publicado es **más viejo** (la `version` o el `proto`): **no se hace nada** (lo publicado es
+ *   más viejo que la propia app: una caché o una publicación a medias).
+ * - Si las dos **coinciden**: `confirmUpToDate` (con la hora del servidor, nunca la del dispositivo).
  * - **Sin conexión**, con un error o con un `version.json` que **no** se entiende: **no** se
  *   hace **nada** (y **no** se borra lo que ya estaba confirmado).
  */
 async function confirmarElAlDia(cliente: LocalClient): Promise<void> {
   try {
-    const respuesta = await fetch("/version.json");
+    const respuesta = await fetch(`/version.json?t=${Math.random().toString(36).slice(2)}`, {
+      // Sin caché: ni la del navegador, ni la de un proxy, ni la del service
+      // worker (UI5): el `version.json` **tiene** que ir siempre a la red, o la
+      // app se cree al día con una copia vieja.
+      cache: "no-store",
+    });
     if (!respuesta.ok) return;
     const datos: unknown = await respuesta.json();
     if (!esObjeto(datos)) return;
-    // Un `version.json` con los campos de otro tipo no se entiende: no se
-    // confirma nada (ni se borra lo que ya estaba confirmado).
-    if (datos.version !== undefined && typeof datos.version !== "string") return;
-    if (datos.proto !== undefined && typeof datos.proto !== "number") return;
-    const version = String(datos.version ?? "");
-    const proto = typeof datos.proto === "number" ? datos.proto : 0;
-    if (versionMayor(version, VERSION_APP)) {
-      // La publicada es mayor: esta app ya no está al día.
+    // La **hora del servidor** (la cabecera `Date` de la respuesta): la única hora que se usa (la del
+    // dispositivo puede estar muy mal). Sin ella la lectura **no vale**.
+    const serverAt = horaDelServidor(respuesta);
+    if (serverAt === null) return;
+    // La **forma**: la `version` tiene que ser un texto con forma `N.N.N` y el `proto` un entero ≥ 1.
+    // Si no lo es (o si falta), la lectura **no vale**: no se confirma nada (ni se quita lo confirmado).
+    if (typeof datos.version !== "string" || !versionConForma(datos.version)) return;
+    if (typeof datos.proto !== "number" || !Number.isInteger(datos.proto) || datos.proto < 1) return;
+    const version = datos.version;
+    const proto = datos.proto;
+    // Lo publicado es **más nuevo** que esta app: esta app ya no está al día.
+    if (versionMayor(version, VERSION_APP) || proto > CORE_PROTOCOL) {
       await cliente.compat.clearUpToDate();
       return;
     }
-    await cliente.compat.confirmUpToDate({ version, proto });
+    // Lo publicado es **más viejo** que esta app: no se confirma nada (ni se quita lo que había).
+    if (versionMenor(version, VERSION_APP) || proto < CORE_PROTOCOL) return;
+    // Las dos **coinciden**: la app está al día (con la hora del servidor, no con la del dispositivo).
+    await cliente.compat.confirmUpToDate({ version, proto, serverAt });
   } catch {
     // Sin conexión (o un `version.json` que no se entiende): no se confirma nada
     // y no se borra lo que ya estaba confirmado.
@@ -174,7 +232,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     let vivo = true;
     const consulta = async () => {
       try {
-        const respuesta = await fetch("/version.json");
+        const respuesta = await fetch(`/version.json?t=${Math.random().toString(36).slice(2)}`, {
+          // Sin caché: ni la del navegador, ni la de un proxy, ni la del service
+          // worker (UI5): el `version.json` **tiene** que ir siempre a la red, o la
+          // app se cree al día con una copia vieja.
+          cache: "no-store",
+        });
         if (!respuesta.ok) return;
         const datos = await respuesta.json() as { version?: string; required?: boolean };
         if (datos.required !== true) return;
