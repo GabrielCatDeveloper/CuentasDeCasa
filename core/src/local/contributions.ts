@@ -8,6 +8,7 @@
 // El dinero va en **céntimos enteros** (nunca decimales).
 import { type Contribution, type PaymentStatus } from "../types.ts";
 import { type Book, NOOP, Rejected } from "./book.ts";
+import { periodoDeSuceso } from "./domain/period.ts";
 import { type Event } from "./events.ts";
 import { type HouseState } from "./house.ts";
 import { type HousePaidBy } from "./payments.ts";
@@ -37,6 +38,14 @@ export interface HouseContribution {
   createdById: string;
   /** Cuándo se creó (el `at` del evento), en milisegundos desde 1970. */
   createdAt: number;
+  /**
+   * El **mes** de la aportación (`"YYYY-MM"`), si el suceso lo trae.
+   *
+   * Es un campo **nuevo y opcional**: los sucesos viejos no lo tienen y su mes
+   * sale de su `createdAt` (como siempre). Con él, el mes no depende de la hora
+   * del dispositivo que lo escribió (que puede estar muy mal).
+   */
+  period: string | null;
   /** El `personId` de quien la decidió (el tesorero), o `null` si nadie la ha decidido. */
   decidedById: string | null;
   /** Cuándo se decidió (el `at` del evento), en milisegundos desde 1970, o `null`. */
@@ -335,6 +344,8 @@ function creacionDe(
     status: esPropia ? "pending" : "confirmed",
     createdById: evento.author,
     createdAt: evento.at,
+    // El mes de la aportación: el que trae el suceso (si lo trae y vale).
+    period: periodoDeSuceso(evento.data),
     decidedById: esPropia ? null : evento.author,
     decidedAt: esPropia ? null : evento.at,
   };

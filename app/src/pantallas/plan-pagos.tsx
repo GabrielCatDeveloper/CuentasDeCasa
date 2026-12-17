@@ -73,7 +73,7 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
   const { cuota, plan } = carga.datos;
   // Lo que tiene que poner: su línea de la cuota del mes en curso.
   const debe = cuota.people.find((p) => p.userId === userId)?.dueCents ?? 0;
-  const lista = plazos ?? [{ texto: euros(debe), dueOn: hoy() }];
+  const lista = plazos ?? [{ texto: euros(debe), dueOn: hoy(cliente.reloj.now()) }];
   // Los plazos, en céntimos enteros: lo que no se entiende no cuenta.
   const suma = lista.reduce((total, p) => total + (parseEuros(p.texto) ?? 0), 0);
   // Los plazos tienen que sumar exactamente lo que tiene que poner.
@@ -85,7 +85,7 @@ export function PlanDePagos({ id, userId }: { id: string; userId: string }) {
 
   function anadir() {
     // El plazo nuevo viene vacío: a cero y con la fecha de hoy.
-    setPlazos([...lista, { texto: euros(0), dueOn: hoy() }]);
+    setPlazos([...lista, { texto: euros(0), dueOn: hoy(cliente.reloj.now()) }]);
   }
 
   async function guardar() {
@@ -232,9 +232,12 @@ export function textoDePlazo(dueOn: string, idioma: Idioma): string {
   }).format(dia);
 }
 
-/** La fecha de hoy, como la pone el navegador («YYYY-MM-DD»). */
-function hoy(): string {
-  const fecha = new Date();
+/**
+ * La fecha de hoy («YYYY-MM-DD»), con la **hora buena** (la del servidor): la
+ * del reloj del dispositivo puede estar muy mal.
+ */
+function hoy(momento: number): string {
+  const fecha = new Date(momento);
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
   const dia = String(fecha.getDate()).padStart(2, "0");
   return `${fecha.getFullYear()}-${mes}-${dia}`;

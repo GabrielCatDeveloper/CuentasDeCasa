@@ -668,6 +668,37 @@ export function nombreValido(nombre: string): boolean {
 }
 
 /**
+ * Lo que **confirma** que un plazo se ha cumplido.
+ *
+ * Un plazo que se cumple (las 24 h de una baja de admin) no basta con que la
+ * hora del dispositivo lo diga: si esa hora está mal, la baja se aplicaría
+ * antes de tiempo. Así que, cuando la hora no es de fiar, hace falta que **otro**
+ * lo diga: un suceso de **otra persona** (con una hora de fiar) o una
+ * **lectura del servidor** posterior al plazo.
+ */
+export interface ConfirmacionDePlazo {
+  /**
+   * La hora del servidor (la última lectura que se sabe), o `null` si no se
+   * sabe ninguna.
+   *
+   * Si es posterior al plazo, lo confirma.
+   */
+  serverAt?: number | null;
+  /**
+   * Los sucesos del libro: los de **otra persona** confirman el plazo si su
+   * hora es de fiar (posterior al plazo y no posterior a la hora buena).
+   */
+  eventos?: Event[];
+  /**
+   * Si la hora del dispositivo es **sospechosa** (no se fía de ella).
+   *
+   * Si no lo es, el plazo se da por cumplido con la hora de la consulta (como
+   * siempre).
+   */
+  suspect?: boolean;
+}
+
+/**
  * Aplica las bajas de admin **vencidas** de una casa y devuelve el estado
  * nuevo.
  *
@@ -683,9 +714,18 @@ export function nombreValido(nombre: string): boolean {
  * - Quien pidió su propia baja (`requestedBy === personId`) **no** puede ser
  *   cancelado por otro admin: la baja se aplica igual.
  *
+ * `confirmacion` es lo que confirma que el plazo **se ha cumplido**: si no se
+ * pasa, la baja se aplica con la hora de la consulta (como siempre). Si se
+ * pasa y la hora del dispositivo es sospechosa, hace falta que otro confirme
+ * el plazo (un suceso de otra persona o una lectura del servidor posterior).
+ *
  * Devuelve el estado **nuevo** (no muta el de antes).
  */
-export function applyDueDemotions(state: HouseState, now: number): HouseState {
+export function applyDueDemotions(
+  state: HouseState,
+  now: number,
+  confirmacion?: ConfirmacionDePlazo,
+): HouseState {
   // Las bajas vencidas, por `effectiveAt` ascendente (a igualdad, por
   // `personId`): el orden importa, porque una baja puede dejar a la casa sin
   // admins y cancelar a la otra.
@@ -694,6 +734,13 @@ export function applyDueDemotions(state: HouseState, now: number): HouseState {
     const baja = miembro.pendingDemotion;
     if (baja === null) continue;
     if (baja.effectiveAt > now) continue;
+    // Con la hora sospechosa, el plazo solo se da por cumplido si otro lo
+    // confirma: ante la duda, se espera más (nunca menos).
+    if (
+      confirmacion !== undefined && !plazoConfirmado(baja, personId, confirmacion, now)
+    ) {
+      continue;
+    }
     vencidas.push({ personId, effectiveAt: baja.effectiveAt });
   }
   vencidas.sort((a, b) =>
@@ -725,14 +772,62 @@ export function applyDueDemotions(state: HouseState, now: number): HouseState {
 }
 
 /**
+ * Si un plazo (una baja de admin) **se da por cumplido**.
+ *
+ * - Si la hora del dispositivo **no** es sospechosa: sí (la hora de la consulta
+ *   lo dice).
+ * - Si es sospechosa: solo si **otro** lo dice con una hora de fiar:
+ *   - una lectura del servidor posterior al plazo, o
+ *   - un suceso de **otra persona** (ni la degradada ni quien pidió la baja) con
+ *     una hora posterior al plazo y **no** posterior a la hora buena (un reloj
+ *     adelantado no puede confirmar que el tiempo haya pasado).
+ *
+ * `ahora` es la hora de la consulta y `personId` la persona a la que se degrada.
+ */
+function plazoConfirmado(
+  baja: NonNullable<HouseMember["pendingDemotion"]>,
+  personId: string,
+  confirmacion: ConfirmacionDePlazo,
+  ahora: number,
+): boolean {
+  // Con la hora buena, el plazo se da por cumplido.
+  if (confirmacion.suspect !== true) return true;
+  // Una lectura del servidor posterior al plazo lo confirma.
+  const serverAt = confirmacion.serverAt ?? null;
+  if (serverAt !== null && serverAt >= baja.effectiveAt) return true;
+  // Y un suceso de **otra persona** lo confirma, pero solo si su hora es de
+  // fiar: posterior al plazo y no posterior a la hora buena (la del servidor si
+  // se sabe; si no, la de la consulta).
+  for (const evento of confirmacion.eventos ?? []) {
+    // Ni la persona degradada ni quien pidió la baja: lo confirma **otro**.
+    if (evento.author === personId) continue;
+    if (evento.author === baja.requestedBy) continue;
+    // El tiempo tiene que haber pasado de verdad.
+    if (evento.at < baja.effectiveAt) continue;
+    // Y su reloj no puede ir adelantado (un suceso del futuro no confirma que
+    // el plazo se haya cumplido: su reloj va mal).
+    if (evento.at > ahora) continue;
+    if (serverAt !== null && evento.at > serverAt) continue;
+    return true;
+  }
+  return false;
+}
+
+/**
  * Dice si la clave de la casa **hay que rotarla**: si la época actual es
  * **más vieja de 30 días** (más de `30 * 24 * 60 * 60 * 1000` milisegundos).
  *
  * `lastRotationAt` es el `at` (en milisegundos desde 1970) del evento
  * `key_rotated` de la época actual; si no hay ninguno, `0` (la casa es nueva:
  * no hay que rotar).
+ *
+ * `suspect` dice si la hora del dispositivo es sospechosa: con una hora
+ * sospechosa **no** se rota (se rotará cuando la hora sea de fiar): ante la
+ * duda, se espera más.
  */
-export function needsRotation(lastRotationAt: number, now: number): boolean {
+export function needsRotation(lastRotationAt: number, now: number, suspect?: boolean): boolean {
+  // Con la hora sospechosa no se rota: se rotará cuando la hora sea de fiar.
+  if (suspect === true) return false;
   // Justo a los treinta días todavía no hay que rotar: hace falta que passeen.
   return now - lastRotationAt > TREINTA_DIAS;
 }

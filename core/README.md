@@ -150,6 +150,57 @@ puede estar en uno o en los dos, o en los dos), y los nombres no se repiten.
 app se corta a mitad, el almacén **no** queda a medias: o están los dos, o no está ninguno (y lo que
 faltaba vuelve a llegar).
 
+### La hora
+
+`core/src/local/clock.ts`
+
+La hora del dispositivo **puede estar muy mal**: hay ordenadores con la pila de la BIOS gastada que
+arrancan en el año 2000 (o en el 2010, o en un año del futuro), y hay móviles con la hora cambiada a
+mano. **Una hora mala no puede descuadrar las cuentas, ni saltarse un plazo, ni romper la app.**
+
+La hora buena es la del **servidor** (la cabecera `Date` de sus respuestas: el `version.json` y las
+respuestas de popdata) y el dispositivo guarda el **desfase** con su reloj:
+
+| Función                                | Qué hace                                                                |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `createTrustedClock(store, deviceNow)` | El reloj fiable: el del dispositivo corregido con la hora del servidor. |
+| `reloj.now()`                          | La hora buena (milisegundos desde 1970).                                |
+| `reloj.isSuspect()`                    | Si la hora del dispositivo **no** es de fiar.                           |
+| `reloj.serverAt()`                     | La hora del servidor que se sabe (o `null`).                            |
+| `reloj.setServerAt(serverAt)`          | Pone la hora del servidor (y guarda el desfase).                        |
+| `reloj.cargar()`                       | Carga el desfase guardado (hay que llamarlo al arrancar).               |
+
+- **Con desfase**: `now()` es la hora del dispositivo con el desfase (la del servidor).
+- **Sin desfase** (el dispositivo todavía no ha hablado con el servidor): la hora del dispositivo,
+  pero **nunca menor** que la última hora buena que se sabe: el `at` más alto de los sucesos **de
+  este dispositivo** (los de los demás no sirven de referencia: su reloj también puede estar mal) ni
+  que la fecha en que se construyó la app (`BUILD_TIME`: un dispositivo con la fecha en el año 2000
+  no puede escribir sucesos de antes de que la app existiera).
+- **`isSuspect()`**: es `true` si el desfase pasa de **cinco minutos**, o si (sin desfase) la fecha
+  del dispositivo es imposible: anterior a la construcción de la app (`BUILD_TIME`, que Vite pone
+  como constante al compilar) o más de cinco años después.
+
+El desfase se guarda en el `Store` (`saveClockOffset` / `loadClockOffset`: en memoria y en
+IndexedDB, con la versión 6 del esquema).
+
+**Todo** lo que escribe sucesos o decide el mes en curso usa `reloj.now()`: el reloj del dispositivo
+**solo** se le pasa a `createTrustedClock`. Y los sucesos llevan además un campo nuevo y opcional
+`period` (`"AAAA-MM"`): el mes de la aportación, con la hora buena (un `period` que no vale se
+ignora, como si no estuviera; los sucesos viejos no lo tienen y siguen usando su `createdAt`).
+
+Al plegar, la **hora que cuenta** de un suceso es la mayor entre su `at` y la del suceso anterior
+**de su dispositivo**: una hora atrasada no hace que algo parezca más viejo (los otros dispositivos
+no sirven de referencia).
+
+Y los plazos con hora **no se adelantan** con una hora mala:
+
+| Plazo                                   | Qué hace                                                                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La baja de admin (24 h)                 | Con la hora sospechosa, hace falta que **otro** la confirme: un suceso de otra persona (ni la degradada ni quien la pidió, y con una hora de fiar) o una lectura del servidor posterior al plazo. |
+| La caducidad de una invitación (7 días) | Con la hora sospechosa, la invitación **no caduca** por eso.                                                                                                                                      |
+| La rotación de la clave (30 días)       | Con la hora sospechosa, **no** se rota (se rotará cuando la hora sea de fiar).                                                                                                                    |
+| Los dispositivos activos (60 días)      | Con la hora sospechosa, no se descarta ninguno (se espera más).                                                                                                                                   |
+
 ### El cliente de popdata
 
 `core/src/local/popdata.ts`

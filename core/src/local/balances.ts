@@ -152,6 +152,9 @@ export function foldBalances(
     anota(contributions, aportacion.userId, {
       amountCents: aportacion.amountCents,
       status: aportacion.status,
+      // El mes de la aportación: el que trae su suceso (si lo trae); si no, el
+      // de su creación (como siempre).
+      period: aportacion.period ?? periodOf(new Date(aportacion.createdAt)),
     });
     anota(contributionsDetail, aportacion.userId, contributionOut(aportacion, houseState));
   }
@@ -397,10 +400,12 @@ export function monthSummary(
     .reduce((total, cargo) => total + cargo.amountCents, 0);
 
   // Lo aportado: las aportaciones confirmadas **creadas** ese mes. La fecha que
-  // manda es la de creación.
+  // manda es la de creación (o el mes que trae el suceso, si lo trae).
   const contributedCents = Object.values(contributionState.contributions)
     .filter((aportacion) => aportacion.status === "confirmed")
-    .filter((aportacion) => periodOf(new Date(aportacion.createdAt)) === period)
+    .filter((aportacion) =>
+      (aportacion.period ?? periodOf(new Date(aportacion.createdAt))) === period
+    )
     .reduce((total, aportacion) => total + aportacion.amountCents, 0);
 
   // Lo pagado: los pagos confirmados de ese mes, cada uno con su importe total

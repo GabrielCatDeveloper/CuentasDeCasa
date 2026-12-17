@@ -15,6 +15,7 @@ import type {
   PopdataClient,
   PopdataEvent,
   Store,
+  StoredClockOffset,
   StoredDevice,
   StoredIdentity,
   StoredSetAside,
@@ -196,6 +197,12 @@ class AlmacenQueFalla implements Store {
   }
   clearUpToDateCandidate(): Promise<void> {
     return this.dentro.clearUpToDateCandidate();
+  }
+  saveClockOffset(datos: StoredClockOffset): Promise<void> {
+    return this.dentro.saveClockOffset(datos);
+  }
+  loadClockOffset(): Promise<StoredClockOffset | null> {
+    return this.dentro.loadClockOffset();
   }
   /** Lo que llega se guarda de una vez: y aquí se corta a mitad. */
   async saveIncoming(book: string, events: Event[], pendingAckIds: string[]): Promise<void> {

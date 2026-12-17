@@ -20,6 +20,9 @@
 // Lo de L5 (lo previsto y lo pagado) también está: no pagar un cargo,
 // aplazarlo, corregir el nombre de lo pagado, la cuota del mes, el modo de
 // excedente, las devoluciones, las reservas del bote y el plan de pagos.
+//
+// La hora que se usa es la **buena** (la del servidor, con su desfase): la del
+// dispositivo puede estar muy mal.
 import { type SkipScope } from "../charges.ts";
 import { ApiError } from "../errors.ts";
 import { type ExpenseInput } from "../expenses.ts";
@@ -79,6 +82,7 @@ import {
   personBalance,
 } from "./balances.ts";
 import { Book, type RejectedEvent } from "./book.ts";
+import { createTrustedClock, type TrustedClock } from "./clock.ts";
 import {
   houseBookName,
   meBookKey,
@@ -291,6 +295,15 @@ export interface LocalClient {
   readonly account: LocalAccountApi;
   /** Lo que esta versión sabe de la versión de los demás: para los avisos de «actualizar». */
   readonly compat: LocalCompatApi;
+  /**
+   * El **reloj** del dispositivo: la hora buena (la del servidor, con su
+   * desfase) y si la hora del propio dispositivo es de fiar.
+   *
+   * La app lo usa para las fechas que propone en los formularios (que salen de
+   * la hora buena, no de `new Date()`) y para avisar cuando la hora del
+   * dispositivo está mal.
+   */
+  readonly reloj: TrustedClock;
   /**
    * Descarta un grupo de posibles duplicados (los cambios **no** son
    * repetidos).
@@ -760,9 +773,14 @@ export interface LocalBalancesApi {
  *
  * `store` es el almacén del dispositivo (L1.6). `popdata` es el cliente de
  * popdata (L1.8): el que manda los paquetes a los miembros de la casa (por el
- * buzón, L2.4). `now` es el reloj (`() => Date.now()`) y `random` es el
- * generador de números aleatorios (`() => number`, entre 0 y 1): se usa para
- * los **ids** de los gastos (para que dos dispositivos noasen el mismo).
+ * buzón, L2.4). `now` es el **reloj del dispositivo** (`() => Date.now()`) y
+ * `random` es el generador de números aleatorios (`() => number`, entre 0 y 1):
+ * se usa para los **ids** de los gastos (para que dos dispositivos noasen el
+ * mismo).
+ *
+ * El reloj del dispositivo **solo** se pasa al reloj fiable (`clock.ts`): con él
+ * se escribe lo que cuenta (los sucesos y el mes en curso) y él decide si la
+ * hora del dispositivo es de fiar.
  */
 export function createLocalClient(options: {
   /** El almacén del dispositivo. */
@@ -774,7 +792,13 @@ export function createLocalClient(options: {
    * los demás dispositivos.
    */
   popdata?: PopdataClient;
-  /** El reloj: `() => Date.now()`. */
+  /**
+   * El reloj del **dispositivo**: `() => Date.now()`.
+   *
+   * Puede estar muy mal (la pila de la BIOS gastada, o una hora cambiada a
+   * mano): por eso no se usa tal cual, sino a través del reloj fiable, que lo
+   * corrige con la hora del servidor.
+   */
   now?: () => number;
   /** El aleatorio: `() => number` (entre 0 y 1). */
   random?: () => number;
@@ -809,7 +833,14 @@ export function createLocalClient(options: {
   accountName?: string;
 }): LocalClient {
   const store = options.store;
-  const reloj = options.now ?? (() => Date.now());
+  /**
+   * El reloj fiable: la hora que se usa para escribir los sucesos y para decidir
+   * el mes en curso.
+   *
+   * Es el reloj del dispositivo corregido con la hora del servidor (que sabe
+   * desde el `Store`). El reloj del dispositivo **solo** se le pasa a él.
+   */
+  const reloj: TrustedClock = createTrustedClock(store, options.now ?? (() => Date.now()));
   const aleatorio = options.random ?? aleatorioPorDefecto;
   /** El `deviceId` de este dispositivo (se busca la primera vez y se guarda). */
   let deviceId: string | null = options.deviceId ?? null;
@@ -935,7 +966,7 @@ export function createLocalClient(options: {
       // dispositivo entiende lo que se le manda).
       appVersion: options.appVersion,
       books: libros,
-      now: reloj,
+      now: () => reloj.now(),
     });
   }
 
@@ -995,6 +1026,14 @@ export function createLocalClient(options: {
 
   /** El arranque, una vez: relee los guardados y procesa los que se entienden. */
   async function arrancaUnaVez(): Promise<void> {
+    try {
+      // El reloj: se carga el desfase guardado con la hora del servidor (para
+      // saber la hora buena aunque el reloj del dispositivo esté mal).
+      await reloj.cargar();
+    } catch {
+      // Si el desfase no se puede leer, el reloj sigue con el del dispositivo
+      // (que puede estar mal, pero la app sigue funcionando).
+    }
     try {
       const persona = await personaDelDispositivo();
       const entendidos = await rereadForeign(store, (texto) => ahoraSeEntiende(texto));
@@ -1149,7 +1188,7 @@ export function createLocalClient(options: {
       houseId,
       libro,
       persona,
-      ...await estadoDe(houseId, libro, reloj(), store),
+      ...await estadoDe(houseId, libro, reloj.now(), store, reloj),
     };
     // Una versión **de cuentas** avisa en cada libro compartido que abre: lo
     // emite la maquinaria (nunca la persona).
@@ -1167,7 +1206,7 @@ export function createLocalClient(options: {
   async function avisaElLibroDeCuentas(casa: Casa): Promise<void> {
     const aviso = bookRequiresDeCuentas(casa.libro);
     if (aviso === null) return;
-    casa.libro.append("book_requires", { proto: aviso.proto, reason: aviso.reason }, reloj());
+    casa.libro.append("book_requires", { proto: aviso.proto, reason: aviso.reason }, reloj.now());
     await store.saveEvents(casa.libro.name, casa.libro.all());
     await mandaElLibro(casa);
   }
@@ -1193,7 +1232,7 @@ export function createLocalClient(options: {
     // Ya está firmado con ese nombre: no hay nada que hacer (y si lo
     // firmara otra vez, sería un `noop`).
     if (yo.name === nombre) return;
-    await escribe(casa, reloj(), [{ kind: "member_profile", data: { name: nombre } }]);
+    await escribe(casa, reloj.now(), [{ kind: "member_profile", data: { name: nombre } }]);
   }
 
   /**
@@ -1522,7 +1561,7 @@ export function createLocalClient(options: {
     // Un libro que necesita una versión más nueva **no se escribe**: una
     // versión vieja no sabe qué pasó y dejaría el libro a medias.
     if (needsUpdate(nombre, libro.known())) throw errorDe("update_required");
-    const at = reloj();
+    const at = reloj.now();
     // El aviso de la maquinaria (si lo hay) va **antes** del suceso: el
     // `book_requires` tiene que quedar **delante** en el libro (si no, una
     // versión vieja seguiría plegando el suceso crítico nuevo).
@@ -1570,7 +1609,7 @@ export function createLocalClient(options: {
     nombre: string,
     libro: Book,
   ): Promise<void> {
-    const ahora = reloj();
+    const ahora = reloj.now();
     await store.saveDeviceState(nombre, {
       personId: persona.personId,
       deviceId: await deviceIdDe(),
@@ -1614,7 +1653,7 @@ export function createLocalClient(options: {
    * libro en el almacén y lo manda a los miembros.
    */
   async function compruebaGuardaYManda(casa: Casa, nuevos: Event[]): Promise<void> {
-    const plegado = await estadoDe(casa.houseId, casa.libro, reloj(), store);
+    const plegado = await estadoDe(casa.houseId, casa.libro, reloj.now(), store, reloj);
     for (const evento of nuevos) {
       const rechazo = rechazoDe(plegado.rechazos, evento);
       if (rechazo !== null) throw errorDe(RECHAZOS[rechazo] ?? rechazo);
@@ -1650,7 +1689,7 @@ export function createLocalClient(options: {
    */
   async function actualizaTuFila(casa: Casa): Promise<void> {
     const versiones = casa.libro.versions();
-    const ahora = reloj();
+    const ahora = reloj.now();
     await store.saveDeviceState(casa.libro.name, {
       personId: casa.persona.personId,
       deviceId: await deviceIdDe(),
@@ -1876,7 +1915,7 @@ export function createLocalClient(options: {
     if (responsable === undefined || responsable.status !== "pending") {
       throw errorDe("responsibility_not_pending");
     }
-    await escribe(casa, reloj(), [{
+    await escribe(casa, reloj.now(), [{
       kind: "responsibility_changed",
       data: { expenseId, personId: persona.personId, status },
     }]);
@@ -1916,12 +1955,12 @@ export function createLocalClient(options: {
         // dispositivos no pueden comprobar su firma y no verían la casa.
         signingPublicKey: persona.signingPublicKey,
         encryptionPublicKey: persona.encryptionPublicKey,
-      }, reloj());
+      }, reloj.now());
       // Y la persona firma su nombre en la casa, **justo después** de crearla
       // (en el mismo envío): así el nombre llega a todos sin que nadie tenga
       // que hacer nada.
       if (nombreDeLaCuenta !== null && nombreValido(nombreDeLaCuenta)) {
-        libro.append("member_profile", { name: nombreDeLaCuenta }, reloj());
+        libro.append("member_profile", { name: nombreDeLaCuenta }, reloj.now());
       }
       await store.saveEvents(nombre, libro.all());
       casasConocidas.add(houseId);
@@ -1929,7 +1968,7 @@ export function createLocalClient(options: {
         houseId,
         libro,
         persona,
-        ...await estadoDe(houseId, libro, reloj(), store),
+        ...await estadoDe(houseId, libro, reloj.now(), store, reloj),
       };
       await mandaElLibro(casa);
       // Y el resumen: para que los demás sepan que este dispositivo existe.
@@ -1973,7 +2012,7 @@ export function createLocalClient(options: {
       if (eventos.length === 0) {
         throw errorDe("validation", [{ field: "", message: "no hay nada que cambiar" }]);
       }
-      await escribe(casa, reloj(), eventos);
+      await escribe(casa, reloj.now(), eventos);
       return casaDeSalida(casa);
     },
     join: async (code) => {
@@ -1990,7 +2029,9 @@ export function createLocalClient(options: {
         esperando = await joinWithInvite(code, {
           book: libro,
           person: persona,
-          now: reloj,
+          now: () => reloj.now(),
+          // Con la hora sospechosa, la invitación no caduca por eso.
+          suspect: () => reloj.isSuspect(),
           // Al admin le llega el `invite_used` de quien entra.
           send: (to, nombre, epoch, eventos) => mandaEventos(persona, nombre, epoch, eventos, to),
         });
@@ -2004,7 +2045,7 @@ export function createLocalClient(options: {
         houseId,
         libro,
         persona,
-        ...await estadoDe(houseId, libro, reloj(), store),
+        ...await estadoDe(houseId, libro, reloj.now(), store, reloj),
       };
       await compruebaGuardaYManda(casa, []);
       casasConocidas.add(houseId);
@@ -2016,7 +2057,7 @@ export function createLocalClient(options: {
         role: esperando.role,
         isTreasurer: false,
         participates: true,
-        joinedAt: new Date(reloj()).toISOString(),
+        joinedAt: new Date(reloj.now()).toISOString(),
         pendingDemotion: null,
         demotionRequestedBy: null,
         surplus: "carry",
@@ -2032,7 +2073,7 @@ export function createLocalClient(options: {
         .filter((plan) => plan.cancelledAt === null && loPuestoDe(casa, plan) < plan.totalCents)
         // Del más antiguo al más reciente (como el servidor).
         .sort((a, b) => a.createdAt - b.createdAt);
-      const hoy = diaDeLaCasa(reloj());
+      const hoy = diaDeLaCasa(reloj.now());
       return planes.map((plan) => paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), hoy));
     },
   };
@@ -2054,7 +2095,7 @@ export function createLocalClient(options: {
           book: casa.libro,
           state: casa.estado,
           person: persona,
-          now: reloj,
+          now: () => reloj.now(),
         });
       } catch (error) {
         const api = traduce(error);
@@ -2094,7 +2135,7 @@ export function createLocalClient(options: {
       ) {
         throw errorDe("validation");
       }
-      const at = reloj();
+      const at = reloj.now();
       const eventos: { kind: string; data: Record<string, unknown> }[] = [];
       if (patch.role !== undefined) {
         if (miembro.role === "admin" && (patch.role === "editor" || patch.role === "member")) {
@@ -2134,7 +2175,7 @@ export function createLocalClient(options: {
       exigeAdmin(casa);
       const miembro = casa.estado.members[userId];
       if (miembro === undefined) throw errorDe("member_not_found");
-      const at = reloj();
+      const at = reloj.now();
       // La casa no puede quedarse sin admins: se mira antes que el saldo, para
       // que ese 409 siga siendo el de siempre (como en el servidor).
       if (esLaUnicaAdmin(casa.estado, userId)) throw errorDe("last_admin");
@@ -2160,7 +2201,7 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       const yo = casa.estado.members[persona.personId];
       if (yo === undefined) throw errorDe("not_found");
-      const at = reloj();
+      const at = reloj.now();
       // La casa no puede quedarse sin admins: se mira antes que el saldo (como en
       // el servidor).
       if (esLaUnicaAdmin(casa.estado, persona.personId)) throw errorDe("last_admin");
@@ -2195,7 +2236,7 @@ export function createLocalClient(options: {
       if (baja.requestedBy === userId && persona.personId !== userId) {
         throw errorDe("own_decision");
       }
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "demotion_cancelled",
         data: { personId: userId, to: baja.to },
       }]);
@@ -2209,7 +2250,7 @@ export function createLocalClient(options: {
       exigeMiembro(casa);
       // El modo de excedente es de cada persona: solo ella cambia el suyo.
       if (mode !== "carry" && mode !== "refund") throw errorDe("validation");
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "member_surplus_changed",
         data: { personId: persona.personId, mode },
       }]);
@@ -2229,7 +2270,7 @@ export function createLocalClient(options: {
       const plan = planVigenteDe(casa, userId);
       // Sin plan vigente no hay nada que devolver (no es un error).
       if (plan === null) return null;
-      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj.now()));
     },
     setPaymentPlan: async (houseId, userId, installments) => {
       const persona = await exigePersona();
@@ -2243,8 +2284,8 @@ export function createLocalClient(options: {
         casa.estado,
         casa.cargos,
         casa.saldos,
-        periodOf(new Date(reloj())),
-        reloj(),
+        periodOf(new Date(reloj.now())),
+        reloj.now(),
       );
       const linea = cuota.people.find((persona) => persona.userId === userId);
       const totalCents = linea?.dueCents ?? 0;
@@ -2254,7 +2295,7 @@ export function createLocalClient(options: {
         throw errorDe("installments_total", undefined, totalCents);
       }
       const planId = uuidDe(aleatorio);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "payment_plan_created",
         data: {
           planId,
@@ -2268,7 +2309,7 @@ export function createLocalClient(options: {
       }]);
       const plan = casa.planes.plans[planId];
       if (plan === undefined) throw errorDe("payment_plan_not_found");
-      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj()));
+      return paymentPlanOut(plan, casa.estado, loPuestoDe(casa, plan), diaDeLaCasa(reloj.now()));
     },
     cancelPaymentPlan: async (houseId, userId) => {
       const persona = await exigePersona();
@@ -2277,7 +2318,7 @@ export function createLocalClient(options: {
       // Sin plan vigente no se puede cancelar nada.
       const plan = planVigenteDe(casa, userId);
       if (plan === null) throw errorDe("payment_plan_not_found");
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "payment_plan_cancelled",
         data: { planId: plan.planId },
       }]);
@@ -2297,7 +2338,7 @@ export function createLocalClient(options: {
       // Los ingresos van **cifrados** con la clave de la casa: en el libro solo
       // se ve el sobre (nadie lo puede abrir, ni los admins).
       const sealed = sealIncome(clave, houseId, persona.personId, ingresosValidos(income));
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "income_updated",
         data: { personId: persona.personId, sealed },
       }]);
@@ -2370,7 +2411,7 @@ export function createLocalClient(options: {
       // casa (los `assigned` llevan sus propios pesos, así que van por
       // porcentajes).
       data.split = splitDe(casa, input.category, input.split);
-      await escribe(casa, reloj(), [{ kind: "expense_created", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "expense_created", data }]);
       const gasto = casa.gastos.expenses[expenseId];
       if (gasto === undefined) throw errorDe("expense_not_found");
       return expenseOut(gasto, casa.estado, casa.correcciones);
@@ -2420,7 +2461,7 @@ export function createLocalClient(options: {
           });
         }
       }
-      await escribe(casa, reloj(), eventos);
+      await escribe(casa, reloj.now(), eventos);
       const actualizado = casa.gastos.expenses[expenseId];
       if (actualizado === undefined) throw errorDe("expense_not_found");
       return expenseOut(actualizado, casa.estado, casa.correcciones);
@@ -2430,7 +2471,7 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
       if (casa.gastos.expenses[expenseId] === undefined) throw errorDe("expense_not_found");
-      await escribe(casa, reloj(), [{ kind: "expense_deleted", data: { expenseId } }]);
+      await escribe(casa, reloj.now(), [{ kind: "expense_deleted", data: { expenseId } }]);
     },
     setAllocations: async (houseId, expenseId, allocations) => {
       const persona = await exigePersona();
@@ -2447,7 +2488,7 @@ export function createLocalClient(options: {
           weight: parte.weight,
         })),
       };
-      await escribe(casa, reloj(), [{ kind: "allocations_updated", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "allocations_updated", data }]);
       const actualizado = casa.gastos.expenses[expenseId];
       if (actualizado === undefined) throw errorDe("expense_not_found");
       return expenseOut(actualizado, casa.estado);
@@ -2467,7 +2508,7 @@ export function createLocalClient(options: {
           book: casa.libro,
           state: casa.estado,
           person: persona,
-          now: reloj,
+          now: () => reloj.now(),
         });
       } catch (error) {
         const api = traduce(error);
@@ -2494,7 +2535,9 @@ export function createLocalClient(options: {
           book: casa.libro,
           state: casa.estado,
           person: persona,
-          now: reloj,
+          now: () => reloj.now(),
+          // Con la hora sospechosa, la invitación no caduca por eso.
+          suspect: () => reloj.isSuspect(),
         });
       } catch (error) {
         const api = traduce(error);
@@ -2520,7 +2563,7 @@ export function createLocalClient(options: {
           book: casa.libro,
           state: casa.estado,
           person: persona,
-          now: reloj,
+          now: () => reloj.now(),
         });
       } catch (error) {
         const api = traduce(error);
@@ -2579,7 +2622,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "charge_skipped",
         data: { chargeId, scope },
       }]);
@@ -2591,7 +2634,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "charge_unskipped",
         data: { chargeId },
       }]);
@@ -2610,7 +2653,7 @@ export function createLocalClient(options: {
           message: "el periodo tiene que ser YYYY-MM",
         }]);
       }
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "charge_postponed",
         data: { chargeId, toPeriod },
       }]);
@@ -2622,7 +2665,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeEditor(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "charge_unpostponed",
         data: { chargeId },
       }]);
@@ -2644,6 +2687,10 @@ export function createLocalClient(options: {
         contributionId,
         userId: aporta,
         amountCents: input.amountCents,
+        // El mes de la aportación: el de la **hora buena** (no el de la hora
+        // del dispositivo, que puede estar muy mal). Es un campo nuevo y
+        // opcional: una versión vieja lo ignora y sigue usando el `createdAt`.
+        period: periodOf(new Date(reloj.now())),
       };
       if (input.note !== undefined) data.note = input.note;
       // El `paidBy` (quién puso el dinero de verdad) es cosa de **quien
@@ -2659,7 +2706,7 @@ export function createLocalClient(options: {
         }
         data.paidBy = { userId: paidBy.userId };
       }
-      await escribe(casa, reloj(), [{ kind: "contribution_created", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "contribution_created", data }]);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
       return contributionOut(aportacion, casa.estado);
@@ -2704,7 +2751,7 @@ export function createLocalClient(options: {
       if (patch.amountCents === undefined && patch.note === undefined) {
         throw errorDe("validation", [{ field: "", message: "no hay nada que cambiar" }]);
       }
-      await escribe(casa, reloj(), [{ kind: "contribution_updated", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "contribution_updated", data }]);
       const aportacion = casa.aportaciones.contributions[contributionId];
       if (aportacion === undefined) throw errorDe("contribution_not_found");
       return contributionOut(aportacion, casa.estado);
@@ -2713,7 +2760,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "contribution_deleted",
         data: { contributionId },
       }]);
@@ -2722,7 +2769,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "contribution_confirmed",
         data: { contributionId },
       }]);
@@ -2734,7 +2781,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "contribution_rejected",
         data: { contributionId },
       }]);
@@ -2781,7 +2828,7 @@ export function createLocalClient(options: {
         }),
       };
       if (input.note !== undefined) data.note = input.note;
-      await escribe(casa, reloj(), [{ kind: "payment_created", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "payment_created", data }]);
       const pago = casa.pagos.payments[paymentId];
       if (pago === undefined) throw errorDe("payment_not_found");
       return paymentOut(pago, casa.estado, casa.cargos);
@@ -2820,13 +2867,13 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{ kind: "payment_deleted", data: { paymentId } }]);
+      await escribe(casa, reloj.now(), [{ kind: "payment_deleted", data: { paymentId } }]);
     },
     confirm: async (houseId, paymentId) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{ kind: "payment_confirmed", data: { paymentId } }]);
+      await escribe(casa, reloj.now(), [{ kind: "payment_confirmed", data: { paymentId } }]);
       const pago = casa.pagos.payments[paymentId];
       if (pago === undefined) throw errorDe("payment_not_found");
       return paymentOut(pago, casa.estado, casa.cargos);
@@ -2835,7 +2882,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{ kind: "payment_rejected", data: { paymentId } }]);
+      await escribe(casa, reloj.now(), [{ kind: "payment_rejected", data: { paymentId } }]);
       const pago = casa.pagos.payments[paymentId];
       if (pago === undefined) throw errorDe("payment_not_found");
       return paymentOut(pago, casa.estado, casa.cargos);
@@ -2848,7 +2895,7 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       // El mes de la compra: el que viene o, si no, el mes de ahora.
-      const periodo = input.period ?? periodOf(new Date(reloj()));
+      const periodo = input.period ?? periodOf(new Date(reloj.now()));
       const chargeId = looseChargeIdOf(periodo);
       const paymentId = uuidDe(aleatorio);
       // Sin pagadores, paga quien registra la compra, entero.
@@ -2884,7 +2931,7 @@ export function createLocalClient(options: {
       };
       if (input.note !== undefined) pago.note = input.note;
       // Los dos eventos, en este orden: el cargo y luego su pago.
-      await escribe(casa, reloj(), [
+      await escribe(casa, reloj.now(), [
         { kind: "charge_created", data: cargo },
         { kind: "payment_created", data: pago },
       ]);
@@ -2971,12 +3018,12 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       // El mes que no viene es el mes en curso.
-      const mes = period ?? periodOf(new Date(reloj()));
+      const mes = period ?? periodOf(new Date(reloj.now()));
       // Un mes que no vale es un mes que no hay (como en el servidor).
       if (parsePeriod(mes) === null) throw errorDe("not_found");
       // Los cargos del mes pedido: se pliegan con el reloj de ese mes (así el
       // mes pedido tiene sus cargos, aunque todavía no haya llegado).
-      return houseQuota(casa.estado, cargosDelMes(casa, mes), casa.saldos, mes, reloj());
+      return houseQuota(casa.estado, cargosDelMes(casa, mes), casa.saldos, mes, reloj.now());
     },
   };
 
@@ -2998,7 +3045,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "name_correction_approved",
         data: { correctionId },
       }]);
@@ -3010,7 +3057,7 @@ export function createLocalClient(options: {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      await escribe(casa, reloj(), [{
+      await escribe(casa, reloj.now(), [{
         kind: "name_correction_rejected",
         data: { correctionId },
       }]);
@@ -3036,7 +3083,7 @@ export function createLocalClient(options: {
         amountCents: input.amountCents,
       };
       if (input.note !== undefined) data.note = input.note;
-      await escribe(casa, reloj(), [{ kind: "refund_created", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "refund_created", data }]);
       const devolucion = casa.devoluciones.refunds[refundId];
       if (devolucion === undefined) throw errorDe("not_found");
       return refundOut(devolucion, casa.estado);
@@ -3087,7 +3134,7 @@ export function createLocalClient(options: {
       }
       const reserveId = textoDe(data, "reserveId");
       if (reserveId === null) throw errorDe("reserve_not_found");
-      await escribe(casa, reloj(), [{ kind: "reserve_created", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "reserve_created", data }]);
       const reserva = casa.reservas.reserves[reserveId];
       if (reserva === undefined) throw errorDe("reserve_not_found");
       return reserveOut(reserva, casa.estado);
@@ -3100,7 +3147,7 @@ export function createLocalClient(options: {
       const data: Record<string, unknown> = { reserveId };
       if (patch.name !== undefined) data.name = patch.name;
       if (patch.targetCents !== undefined) data.targetCents = patch.targetCents;
-      await escribe(casa, reloj(), [{ kind: "reserve_updated", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "reserve_updated", data }]);
       const reserva = casa.reservas.reserves[reserveId];
       if (reserva === undefined) throw errorDe("reserve_not_found");
       return reserveOut(reserva, casa.estado);
@@ -3110,7 +3157,7 @@ export function createLocalClient(options: {
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
       exigeTesorero(casa);
-      await escribe(casa, reloj(), [{ kind: "reserve_deleted", data: { reserveId } }]);
+      await escribe(casa, reloj.now(), [{ kind: "reserve_deleted", data: { reserveId } }]);
     },
     deposit: async (houseId, reserveId, input) => {
       const persona = await exigePersona();
@@ -3123,7 +3170,7 @@ export function createLocalClient(options: {
         amountCents: input.amountCents,
       };
       if (input.note !== undefined) data.note = input.note;
-      await escribe(casa, reloj(), [{ kind: "reserve_deposit", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "reserve_deposit", data }]);
       const reserva = casa.reservas.reserves[reserveId];
       if (reserva === undefined) throw errorDe("reserve_not_found");
       return reserveOut(reserva, casa.estado);
@@ -3139,7 +3186,7 @@ export function createLocalClient(options: {
         amountCents: input.amountCents,
         note: input.note,
       };
-      await escribe(casa, reloj(), [{ kind: "reserve_emergency", data }]);
+      await escribe(casa, reloj.now(), [{ kind: "reserve_emergency", data }]);
       const reserva = casa.reservas.reserves[reserveId];
       if (reserva === undefined) throw errorDe("reserve_not_found");
       return reserveOut(reserva, casa.estado);
@@ -3536,14 +3583,16 @@ export function createLocalClient(options: {
         miembros: Object.keys(casa.estado.members),
         yo: persona.personId,
         misVersiones: casa.libro.versions(),
-        now: reloj(),
+        now: reloj.now(),
+        // Con la hora sospechosa no se descarta ningún dispositivo: se espera más.
+        suspect: reloj.isSuspect(),
       });
     },
     similar: async (houseId, draft) => {
       const persona = await exigePersona();
       const casa = await casaDe(houseId, persona);
       exigeMiembro(casa);
-      const forma = formaDeBorrador(draft, reloj());
+      const forma = formaDeBorrador(draft, reloj.now());
       const parecidos = cambiosQueSuman(casa)
         .filter((cambio) => sonParecidos(cambio.forma, forma))
         .map((cambio) => cambio.id);
@@ -3593,7 +3642,12 @@ export function createLocalClient(options: {
         await actualizaTuFila(casa);
         const estados = await store.loadDeviceStates(casa.libro.name);
         const conocidos = knownDevices(estados, casa.libro.all());
-        const activos = activeDevices(conocidos, Object.keys(casa.estado.members), reloj());
+        const activos = activeDevices(
+          conocidos,
+          Object.keys(casa.estado.members),
+          reloj.now(),
+          reloj.isSuspect(),
+        );
         const mias = casa.libro.versions();
         for (const activo of activos) {
           // Solo los dispositivos de quien pregunta.
@@ -3696,7 +3750,8 @@ export function createLocalClient(options: {
       // El «al día»: la confirmación guardada, si **vale** (si es de esta
       // versión del núcleo y no hay ninguna contradicción).
       const confirmacion = await store.loadUpToDate();
-      const vale = alDiaValido(confirmacion, reloj) && !(await contradicciones(store));
+      const vale = alDiaValido(confirmacion, () => reloj.now()) &&
+        !(await contradicciones(store));
       const upToDate = vale && confirmacion !== null
         ? { version: confirmacion.version, proto: confirmacion.proto, at: confirmacion.at }
         : null;
@@ -3750,7 +3805,11 @@ export function createLocalClient(options: {
         // **Solo** si confirma: lo que esta versión, al día, sigue sin entender ya
         // no puede ser de una versión más nueva: se aparta (y se cuenta).
         if (!confirma) return;
-        await descartaLoQueNoEsDelFuturo(store, (texto) => ahoraSeEntiende(texto), reloj);
+        await descartaLoQueNoEsDelFuturo(
+          store,
+          (texto) => ahoraSeEntiende(texto),
+          () => reloj.now(),
+        );
         // Y **después** de apartar, lo que ya lleva **90 días de servidor**
         // apartado se borra de verdad (nunca con la hora del dispositivo).
         await borraLosApartadosViejos(store, datos.serverAt);
@@ -3849,7 +3908,8 @@ export function createLocalClient(options: {
       const activos = activeDevices(
         conocidos,
         libro.miembros.map((miembro) => miembro.personId),
-        reloj(),
+        reloj.now(),
+        reloj.isSuspect(),
       );
       for (const miembro of libro.miembros) {
         // Quien pregunta no es un «older peer»: esta versión es la suya.
@@ -3931,6 +3991,7 @@ export function createLocalClient(options: {
     debts,
     account,
     compat,
+    reloj,
     dismissDuplicate,
     dismissRejected,
     setName,
@@ -4077,6 +4138,7 @@ async function estadoDe(
   libro: Book,
   ahora: number,
   store: Store,
+  reloj: TrustedClock,
 ): Promise<Omit<Casa, "houseId" | "libro" | "persona">> {
   // Un libro de un tipo que esta versión **no conoce** no se pliega: no hay
   // reductores que lo entiendan (y plegarlo dejaría sus sucesos con el `code`
@@ -4087,14 +4149,14 @@ async function estadoDe(
   // después no cuentan: el libro se ve como estaba, que es correcto aunque
   // viejo).
   const corte = libroParaPlegar(libro);
-  const plegado = await pliegaLaCasa(houseId, corte, ahora, store);
+  const plegado = await pliegaLaCasa(houseId, corte, ahora, store, reloj);
   // Los rechazos: los de todos los reductores. Con un libro cortado se pliega
   // además el libro **entero** (para tener también los rechazos de los sucesos
   // que ya no cuentan: son los que se enseñan, «tus cambios que no han
   // contado»).
   const rechazos = [...plegado.rechazos];
   if (corte !== libro) {
-    const entero = await pliegaLaCasa(houseId, libro, ahora, store);
+    const entero = await pliegaLaCasa(houseId, libro, ahora, store, reloj);
     rechazos.unshift(...entero.rechazos);
   }
   // Los eventos **de una versión más nueva**: los que esta versión no conoce.
@@ -4203,10 +4265,18 @@ async function pliegaLaCasa(
   libro: Book,
   ahora: number,
   store: Store,
+  reloj: TrustedClock,
 ): Promise<PlegadoCasa> {
   const crudo = foldHouse(libro);
   const rechazosCasa = libro.rejected.slice();
-  const estado = applyDueDemotions(crudo, ahora);
+  // Las bajas vencidas: con la hora sospechosa, el plazo (las 24 h) solo se da
+  // por cumplido si otro lo confirma (un suceso de otra persona o una lectura
+  // del servidor posterior al plazo).
+  const estado = applyDueDemotions(crudo, ahora, {
+    serverAt: reloj.serverAt(),
+    eventos: libro.known(),
+    suspect: reloj.isSuspect(),
+  });
   const gastos = foldExpenses(libro, estado);
   const rechazosGastos = libro.rejected.slice();
   // Los ingresos descifrados de cada persona: solo los usa la app (el reparto

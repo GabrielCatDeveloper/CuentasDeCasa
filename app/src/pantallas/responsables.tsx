@@ -259,7 +259,9 @@ export function TeTocaAceptar({ id, expenseId }: { id: string; expenseId: string
   );
   // La parte del mes en curso: la dice el núcleo (el cargo y sus partes), no la
   // interfaz. Si el gasto aún no tiene cargo, no hay nada que enseñar.
-  const cargo = cargos.find((c) => c.period === periodOf(new Date()));
+  // El mes en curso: el de la **hora buena** (la del servidor), no el del reloj
+  // del dispositivo (que puede estar muy mal).
+  const cargo = cargos.find((c) => c.period === periodOf(new Date(cliente.reloj.now())));
   const parte = cargo?.shares.find((s) => s.userId === yo) ?? null;
 
   async function contesta(acepta: boolean) {

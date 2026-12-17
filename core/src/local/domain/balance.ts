@@ -24,6 +24,14 @@ export interface ShareLine {
 export interface ContributionLine {
   amountCents: number;
   status: "pending" | "confirmed" | "rejected";
+  /**
+   * El mes de la aportación (`"YYYY-MM"`), si se sabe.
+   *
+   * Es **opcional**: si no está, el mes sale de la fecha de creación (como
+   * siempre). Lo que lo trae es el suceso de la aportación (un campo nuevo y
+   * opcional): así el mes no depende de la hora del dispositivo que la escribió.
+   */
+  period?: string;
 }
 
 /** Lo que una persona puso de su bolsillo en un pago de gastos. */

@@ -322,17 +322,24 @@ export function knownDevices(estados: StoredDevice[], eventos: Event[]): KnownDe
  * cuenta (ni sale en las columnas ni bloquea el «definitivo»). Es el límite
  * del «definitivo»: de un dispositivo desconocido puede llegar todavía un
  * suceso anterior.
+ *
+ * `suspect` dice si la hora del dispositivo es sospechosa: con una hora
+ * sospechosa **no** se descarta ningún dispositivo (se espera más, nunca menos:
+ * un dispositivo que quizá sigue vivo no puede dejar de contar).
  */
 export function activeDevices(
   conocidos: KnownDevice[],
   miembros: string[],
   now: number,
+  suspect?: boolean,
 ): KnownDevice[] {
   const enLaCasa = new Set(miembros);
   return conocidos.filter((conocido) => {
     // Sin resumen no se sabe qué tiene: el dispositivo no se conoce.
     if (!conocido.tieneResumen) return false;
     if (!enLaCasa.has(conocido.personId)) return false;
+    // Con la hora sospechosa no se descarta ninguno: se espera más.
+    if (suspect === true) return true;
     // Un reloj desajustado no deja de cuenta al dispositivo: si su resumen
     // dice que está en el futuro, sigue activo.
     return now - conocido.at <= ACTIVO;
@@ -387,9 +394,15 @@ export function delivery(params: {
   misVersiones: Record<string, number>;
   /** El reloj de la consulta. */
   now: number;
+  /**
+   * Si la hora del dispositivo es sospechosa (no se fía de ella).
+   *
+   * Con una hora sospechosa no se descarta ningún dispositivo: se espera más.
+   */
+  suspect?: boolean;
 }): EventDelivery {
   const { evento, conocidos, miembros, yo, misVersiones, now } = params;
-  const activos = activeDevices(conocidos, miembros, now);
+  const activos = activeDevices(conocidos, miembros, now, params.suspect);
 
   // **Tus dispositivos**: los activos de quien pregunta (este incluido).
   const mios = activos.filter((conocido) => conocido.personId === yo);

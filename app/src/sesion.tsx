@@ -173,6 +173,10 @@ async function confirmarElAlDia(cliente: LocalClient): Promise<void> {
     // dispositivo puede estar muy mal). Sin ella la lectura **no vale**.
     const serverAt = horaDelServidor(respuesta);
     if (serverAt === null) return;
+    // La hora del servidor es la **buena**: el reloj del dispositivo la corrige
+    // (y avisa si no se puede fiar de ella). Se le dice al cliente antes de
+    // mirar la versión: la hora vale lo mismo se esté o no al día.
+    await cliente.reloj.setServerAt(serverAt);
     // La **forma**: la `version` tiene que ser un texto con forma `N.N.N` y el `proto` un entero ≥ 1.
     // Si no lo es (o si falta), la lectura **no vale**: no se confirma nada (ni se quita lo confirmado).
     if (typeof datos.version !== "string" || !versionConForma(datos.version)) return;
@@ -215,6 +219,8 @@ function conCasasApuntadas(cliente: LocalClient, almacen: IndexedDbStore): Local
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [almacen, setAlmacen] = useState<IndexedDbStore | null>(null);
   const [estado, setEstado] = useState<EstadoSesion>({ tipo: "cargando" });
+  /** El cliente local de la sesión abierta (si lo hay): el que tiene el reloj. */
+  const cliente = estado.tipo === "abierta" || estado.tipo === "archivo" ? estado.cliente : null;
   const [actualizacionRequerida, setActualizacionRequerida] = useState<{ version: string } | null>(
     null,
   );
@@ -227,6 +233,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
    * actualizar (sale la pantalla de «Actualización necesaria»). Sin conexión
    * **no se sabe** (para eso está el `book_requires`, que llega de los demás
    * al sincronizar): así que si la petición falla, no pasa nada.
+   *
+   * Y la cabecera `Date` de la respuesta es la **hora del servidor**: se le dice
+   * al cliente (que corrige su reloj con ella). Así el reloj del dispositivo se
+   * va corrigiendo solo aunque derive.
    */
   useEffect(() => {
     let vivo = true;
@@ -239,6 +249,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
           cache: "no-store",
         });
         if (!respuesta.ok) return;
+        // La hora del servidor (la cabecera `Date`): la buena.
+        const serverAt = horaDelServidor(respuesta);
+        if (serverAt !== null && vivo && cliente !== null) {
+          await cliente.reloj.setServerAt(serverAt);
+        }
         const datos = await respuesta.json() as { version?: string; required?: boolean };
         if (datos.required !== true) return;
         const version = String(datos.version ?? "");
@@ -254,7 +269,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       vivo = false;
       clearInterval(reloj);
     };
-  }, []);
+  }, [cliente]);
 
   useEffect(() => {
     let vivo = true;

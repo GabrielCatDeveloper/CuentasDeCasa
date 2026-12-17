@@ -147,7 +147,11 @@ export function DetalleGasto(
   const yo = cuenta.person.personId;
   // El cargo de este mes: el que dice lo que le toca a cada uno (lo reparte el
   // núcleo, no la interfaz).
-  const cargoDelMes = cargos.find((cargo) => cargo.period === periodOf(new Date()));
+  // El mes en curso: el de la **hora buena** (la del servidor), no el del reloj
+  // del dispositivo (que puede estar muy mal).
+  const cargoDelMes = cargos.find((cargo) =>
+    cargo.period === periodOf(new Date(cliente.reloj.now()))
+  );
   // El primero que falta por aceptar (si lo hay): lo dice el aviso.
   const pendiente = gasto.responsibles.find((responsable) => responsable.status === "pending");
 

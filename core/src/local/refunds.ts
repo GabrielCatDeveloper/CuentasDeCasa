@@ -9,7 +9,6 @@
 // Un evento que no vale **no cuenta**: se queda en el libro y `Book.fold` lo
 // apunta en `book.rejected` con su `code` (para depurar).
 // El dinero va en **céntimos enteros** (nunca decimales).
-import { periodOf } from "../period.ts";
 import type { MemberIncome, Refund } from "../types.ts";
 import { type BalanceState, foldBalances } from "./balances.ts";
 import { type Book, Rejected } from "./book.ts";
@@ -211,8 +210,8 @@ function creditoDe(
  */
 function saldoHasta(period: string, balanceState: BalanceState, userId: string): number {
   const shares = (balanceState.shares[userId] ?? []).filter((parte) => parte.period <= period);
-  const contributions = (balanceState.contributionsDetail[userId] ?? [])
-    .filter((aportacion) => periodOf(new Date(aportacion.createdAt)) <= period)
+  const contributions = (balanceState.contributions[userId] ?? [])
+    .filter((aportacion) => (aportacion.period ?? "") <= period)
     .map((aportacion) => ({ amountCents: aportacion.amountCents, status: aportacion.status }));
   const payments = (balanceState.paymentsDetail[userId] ?? [])
     .filter((pago) => pago.paidAt.slice(0, 7) <= period)

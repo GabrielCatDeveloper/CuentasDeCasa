@@ -14,6 +14,7 @@ import {
   type ForeignMessage,
   sortEvents,
   type Store,
+  type StoredClockOffset,
   type StoredDevice,
   type StoredIdentity,
   type StoredSetAside,
@@ -22,7 +23,7 @@ import {
 } from "@core";
 
 const NOMBRE = "cuentasdecasa";
-const VERSION = 5;
+const VERSION = 6;
 
 /** Abre (o crea) la base de datos. */
 function abrir(nombre: string): Promise<IDBDatabase> {
@@ -46,6 +47,8 @@ function abrir(nombre: string): Promise<IDBDatabase> {
       // Los mensajes apartados (los descartados, pero no borrados: se pueden recuperar), por id
       // (versión 5).
       crear("apartados");
+      // La versión 6 no añade ninguna tabla: el desfase con la hora del
+      // servidor va en la tabla `datos` (con la clave «reloj»).
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error);
@@ -355,6 +358,23 @@ export class IndexedDbStore implements Store {
    */
   async clearUpToDateCandidate(): Promise<void> {
     await hecho(this.tabla("datos", "readwrite").delete("al_dia_candidato"));
+  }
+
+  /**
+   * Guarda el desfase con la hora del servidor (y la hora del servidor).
+   *
+   * La nueva sustituye a la anterior: solo se guarda **uno**.
+   */
+  async saveClockOffset(datos: StoredClockOffset): Promise<void> {
+    await this.escribir("datos", "reloj", {
+      offset: datos.offset,
+      serverAt: datos.serverAt,
+    });
+  }
+
+  /** El desfase guardado con la hora del servidor, o `null` si no hay ninguno. */
+  async loadClockOffset(): Promise<StoredClockOffset | null> {
+    return (await this.leer<StoredClockOffset>("datos", "reloj")) ?? null;
   }
 
   /**

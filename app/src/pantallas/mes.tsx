@@ -44,7 +44,9 @@ export function EsteMes() {
   // cada render, así la pantalla se entera si la casa abierta cambia.
   const casaId = casaActual();
   // El mes que se ve: el de ahora, y el que se elige con las dos flechas.
-  const [mes, setMes] = useState(periodOf(new Date()));
+  // El mes en curso: el de la **hora buena** (la del servidor), no el del reloj
+  // del dispositivo (que puede estar muy mal).
+  const [mes, setMes] = useState(periodOf(new Date(cliente.reloj.now())));
   const [carga, recargar] = useCarga<DatosDelMes | null>(async () => {
     // Sin casa no hay nada que pedirle al núcleo.
     if (casaId === null) return null;

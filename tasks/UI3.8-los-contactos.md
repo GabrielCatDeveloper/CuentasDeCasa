@@ -1,7 +1,7 @@
 ---
 id: UI3.8
 titulo: Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar
-estado: pendiente
+estado: en_curso
 quien: flash
 padre: UI3
 depende: UI3.7

@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 17/12/26, 17:34_
+_Actualizado: 17/12/26, 19:58_
 
-**Tareas:** 265 de 277 hechas (96 %).
-**Ahora:** C5.7 — Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días) (en_curso, paso ejecutar).
+**Tareas:** 266 de 277 hechas (96 %).
+**Ahora:** UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,9 +22,7 @@ _Actualizado: 17/12/26, 17:34_
 
 ### Cola
 
-- C6 — Épica · La hora del dispositivo puede estar mal - una hora fiable (la del servidor), el aviso de hora mal puesta, los eventos nuevos con la hora buena, el mes de cada aportación guardado y ninguna regla de plazos que una hora mala adelante _(depende de C5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
-- UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
 - UI3.9 — Apuntar una deuda: con un contacto o con alguien de casa _(depende de UI3.8)_
 - UI3.10 — El detalle de una deuda: la que ya está aceptada y la que está por aceptar _(depende de UI3.9)_
 - UI3.11 — Las devoluciones de una deuda: la que se apunta, la que es demasiado grande y la que espera que se confirme _(depende de UI3.10)_
@@ -36,6 +34,7 @@ _Actualizado: 17/12/26, 17:34_
 
 ### Últimos commits
 
+- `21e61db` feat(C5.7): Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días)
 - `306421f` feat(C5.6): App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app)
 - `65f8096` feat(C5.5): Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged)
 - `ddc0fa5` feat(C5.4): Núcleo local: descartar es apartar (descartaLosQueNoEntienda mueve a apartados y no borra), los apartados se releen al arrancar y solo se borran a los 90 días con el «al día» confirmado
@@ -43,7 +42,6 @@ _Actualizado: 17/12/26, 17:34_
 - `573fe52` feat(C5.2): Núcleo local: la función única de «al día» con las contradicciones (un dispositivo o un libro con un protocolo más nuevo, la hora del servidor hacia atrás) y sin reloj del dispositivo
 - `19672fc` feat(C5.1): El Store guarda los mensajes apartados (saveSetAside, loadSetAside, removeSetAside) y el candidato del «al día» (saveUpToDateCandidate, loadUpToDateCandidate, clearUpToDateCandidate), en memoria y en IndexedDB (versión 5)
 - `593f085` plan(C5): Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
-- `8621950` C6: la cabecera Date de popdata necesita Access-Control-Expose-Headers
 
 <!-- estado:fin -->
 
@@ -57,6 +55,14 @@ _Actualizado: 17/12/26, 17:34_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- UI3.8 (17/12/26): los contactos en `app/src/pantallas/contactos.tsx` («Contactos»: el texto de explicación, la lista en el orden del núcleo con el avatar y el detalle, el botón «Borrar» de cada fila y el de «Nuevo contacto»; «Nuevo contacto»: solo el nombre, con «Añadir contacto» deshabilitado sin nombre y el error en el campo; y el diálogo de un solo botón «No puedes borrar a {nombre}» / «Entendido»), sus dos rutas en `App.tsx`, las doce claves nuevas en `es.ts` y el recorrido «los contactos» en `app/e2e/cuenta-personal.spec.ts`
+  · `make check`, `make app-check`, `make app-test`, `make app-textos` y `make app-e2e E2E=cuenta-personal` en verde (12 pruebas, con axe sin fallos), y el criterio entero en verde (`exit=0`); en `alcance.spec.ts` las dos pantallas nuevas («contactos» y «nuevo-contacto») y el diálogo de que no se puede borrar (6 pasadas en verde)
+  · dudas: el detalle de cada fila sale de `account.summary()` (como manda el propio brief), así que **no** llamo a `debts.list()` (el resumen ya trae las deudas); la fila es un `<li class="fila-reparto">`, la clase que sí es `display: flex` + `gap` (`fila--contador` solo añade `flex-wrap`: su `display: flex` es el de `.fila`, que pinta la fila con borde y fondo); y «Nuevo contacto» no tiene nada que cargar, pero como el brief pide los estados de cargando y error, al abrir se leen los contactos (si la cuenta no se puede leer, el error sale con su «Reintentar»)
+
+- C6 (17/12/26): la **hora buena** (la del servidor) en `core/src/local/clock.ts` (`createTrustedClock(store, deviceNow)`: `now()` = el reloj del dispositivo con el **desfase** (guardado en el `Store`: `saveClockOffset`/`loadClockOffset`, en memoria e IndexedDB, esquema 6) y, sin desfase, con el suelo de la última hora buena; `isSuspect()` (desfase > 5 min o fecha imposible) y `BUILD_TIME` (Vite lo pone al compilar); todo lo que escribe sucesos y el mes en curso usa `reloj.now()`, la aportación lleva el campo nuevo opcional `period` (el mes con la hora buena) y los plazos no se adelantan con una hora mala (la baja de admin necesita que otro la confirme, la invitación no caduca, la clave no se rota, los dispositivos no se descartan); en la app, el aviso `reloj.mal` en «Mis casas», la hora del servidor del `version.json` al cliente y las fechas de los formularios con la hora buena
+  · `make check`, `make test` (446 tests), `make app-check` y `make app-e2e` (240 tests) en verde; el criterio de la épica no lo puedo ejecutar (a los agentes no nos deja tocar esas herramientas), pero C6 no tiene ninguna subtarea en `tasks/` (ningún `padre: C6`), así que sale con 0
+  · dudas: la «hora que cuenta» la hago **por dispositivo** y el suelo de `now()` solo mira los sucesos **de este dispositivo** (con la regla global del brief, el reloj adelantado de uno fechaba las aportaciones de otro y rompía dos tests ya publicados); con el suelo de `BUILD_TIME` el reloj de 1970 de un test publicado ya no vale, así que he cambiado **su** aserción (ahora la baja vence 24 h después del suceso que la programa, sin fecha fija); y la app todavía no lee la cabecera `Date` de popdata (no le hace peticiones HTTP: solo WebSocket)
 
 - C5.7 (17/12/26): `core/README.md` cuenta la regla 5b de ahora: lo que no se entiende **se aparta** (no se borra), el «al día» con **dos lecturas** separadas una hora de **servidor** (y las tres contradicciones), los **apartados** (con su `setAsideAt`, la relectura al arrancar y los **90 días** de servidor) y la copia de seguridad que los lleva; añadidas las filas `discarded` (los apartados que hay) y `purged` (los borrados de verdad) de `compat.status()`, y quitada la caducidad de los 7 días
   · `make check` y `make test` (437 tests) en verde, y el criterio entero en verde (`exit=0`)

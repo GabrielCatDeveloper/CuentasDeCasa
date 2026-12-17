@@ -12,6 +12,7 @@ import {
 } from "./pantallas/corregir-nombre.tsx";
 import { TuCuenta } from "./pantallas/cuenta.tsx";
 import { MisDeudas } from "./pantallas/cuenta-personal.tsx";
+import { Contactos, NuevoContacto } from "./pantallas/contactos.tsx";
 import { LoQueMeSobre, TuCuota } from "./pantallas/cuota.tsx";
 import { DevolverLoQueSobra } from "./pantallas/devolver.tsx";
 import { Cargando, Pronto } from "./pantallas/estados.tsx";
@@ -80,11 +81,11 @@ function Dentro() {
 }
 
 /**
- * La pantalla de una ruta de la cuenta personal que todavía no está (la de
- * «Apuntar una deuda» y la de «Contactos»): se avisa de que aún no está y se
- * puede volver a «Mis deudas».
+ * La pantalla de la ruta de la cuenta personal que todavía no está (la de
+ * «Apuntar una deuda»): se avisa de que aún no está y se puede volver a «Mis
+ * deudas».
  */
-function AunNo({ clave }: { clave: "deudas.apuntar" | "deudas.contactos" }) {
+function AunNo({ clave }: { clave: "deudas.apuntar" }) {
   const { t } = useT();
   return (
     <Ventana barra={<BarraConVolver titulo={t(clave)} atras="/cuenta/deudas" />}>
@@ -105,10 +106,12 @@ function pantallaDe(ruta: string): ReactNode {
   if (ruta === "/cuenta") return <TuCuenta />;
   // La cuenta personal: «Mis deudas» (o «Sin deudas», si no hay ninguna).
   if (ruta === "/cuenta/deudas") return <MisDeudas />;
-  // Las dos rutas de la cuenta personal que todavía no tienen pantalla (las
-  // crean las subtareas que vienen): se avisa de que aún no está.
+  // Los contactos: la lista y el alta de uno nuevo.
+  if (ruta === "/cuenta/contactos") return <Contactos />;
+  if (ruta === "/cuenta/contactos/nuevo") return <NuevoContacto />;
+  // La ruta de la cuenta personal que todavía no tiene pantalla (la crean las
+  // subtareas que vienen): se avisa de que aún no está.
   if (ruta === "/cuenta/deudas/nueva") return <AunNo clave="deudas.apuntar" />;
-  if (ruta === "/cuenta/contactos") return <AunNo clave="deudas.contactos" />;
   if (ruta === "/gastos") return <Gastos />;
   // La pestaña «Pagos» es el mes de la casa actual.
   if (ruta === "/pagos") return <EsteMes />;

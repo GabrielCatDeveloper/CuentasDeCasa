@@ -1,10 +1,10 @@
 ---
 id: C6
 titulo: Épica · La hora del dispositivo puede estar mal - una hora fiable (la del servidor), el aviso de hora mal puesta, los eventos nuevos con la hora buena, el mes de cada aportación guardado y ninguna regla de plazos que una hora mala adelante
-estado: pendiente
+estado: en_curso
 quien: m3
 depende: C5
-intentos: 0
+intentos: 1
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas C6
 ---

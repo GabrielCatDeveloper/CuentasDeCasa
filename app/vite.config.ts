@@ -9,6 +9,12 @@ const aqui = (ruta: string) => fileURLToPath(new URL(ruta, import.meta.url));
 // versiones), porque Vite los buscaría en `../core/node_modules`, que no existe.
 export default defineConfig({
   plugins: [react()],
+  define: {
+    // La fecha en que se construye la app: el núcleo la usa para saber qué
+    // fecha es «imposible» para el dispositivo (C6: la hora del dispositivo
+    // puede estar muy mal).
+    __BUILD_TIME__: String(Date.now()),
+  },
   resolve: {
     alias: [
       { find: "@core", replacement: aqui("../core/mod.ts") },

@@ -230,9 +230,23 @@ export class Book {
     this.noops.length = 0;
     const contexto = ctx ?? { book: this.name, author: "" };
     let estado = initial;
+    // La hora que cuenta de cada dispositivo: la mayor de las suyas. Un reloj
+    // atrasado no hace que lo suyo parezca más viejo (los sucesos de un
+    // dispositivo van en su orden, así que su reloj es el que manda).
+    //
+    // Los **otros** dispositivos no sirven de referencia: su reloj puede estar
+    // mal (y uno adelantado no puede hacer que lo nuestro parezca más viejo).
+    const horasQueCuentan = new Map<string, number>();
     for (const evento of this.known()) {
+      // La hora que cuenta de este evento: la mayor entre la suya y la del
+      // evento anterior de su dispositivo.
+      const efectiva = Math.max(evento.at, horasQueCuentan.get(evento.device) ?? 0);
+      horasQueCuentan.set(evento.device, efectiva);
+      // El reductor ve el evento con la hora que cuenta (la suya no cambia si
+      // ya era la mayor).
+      const conHora = efectiva === evento.at ? evento : { ...evento, at: efectiva };
       try {
-        estado = reducer(estado, evento, contexto);
+        estado = reducer(estado, conHora, contexto);
       } catch (error) {
         if (error instanceof Rejected) {
           // El evento no vale: no cuenta (el estado sigue como estaba) y se

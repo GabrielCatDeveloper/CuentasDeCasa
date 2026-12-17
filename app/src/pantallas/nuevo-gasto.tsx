@@ -110,8 +110,11 @@ function FormularioNuevoGasto(
   const [frecuencia, setFrecuencia] = useState<Frequency>("monthly");
   const [nombre, setNombre] = useState("");
   const [importe, setImporte] = useState("");
-  const [desde, setDesde] = useState(() => periodOf(new Date()));
-  const [cuando, setCuando] = useState(() => periodOf(new Date()));
+  // El mes que propone el formulario: el de la **hora buena** (la del
+  // servidor), no el del reloj del dispositivo (que puede estar muy mal).
+  const mesDeAhora = periodOf(new Date(cliente.reloj.now()));
+  const [desde, setDesde] = useState(() => mesDeAhora);
+  const [cuando, setCuando] = useState(() => mesDeAhora);
   const [rangoMin, setRangoMin] = useState("");
   const [rangoMax, setRangoMax] = useState("");
   const [preve, setPreve] = useState("");

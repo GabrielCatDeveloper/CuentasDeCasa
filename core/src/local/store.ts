@@ -133,6 +133,25 @@ export interface StoredUpToDateCandidate {
 }
 
 /**
+ * Lo que el dispositivo sabe de la **hora del servidor**: el desfase con su
+ * propio reloj y la hora del servidor.
+ *
+ * Es lo que permite saber la hora buena aunque el reloj del dispositivo esté
+ * mal (la pila de la BIOS gastada, o una hora cambiada a mano).
+ */
+export interface StoredClockOffset {
+  /**
+   * El **desfase**: la hora del servidor menos la del dispositivo (en
+   * milisegundos).
+   *
+   * Con él, la hora del dispositivo se corrige: `deviceNow() + offset`.
+   */
+  offset: number;
+  /** La hora del servidor (la última que se sabe), en milisegundos desde 1970. */
+  serverAt: number;
+}
+
+/**
  * El almacén: lo que guarda el dispositivo.
  *
  * **Todos los métodos son `async`**: el de IndexedDB (que hará la interfaz más
@@ -294,6 +313,20 @@ export interface Store {
 
   /** Borra el candidato del «al día» (ya no vale: ha habido un `clearUpToDate` o una lectura distinta). */
   clearUpToDateCandidate(): Promise<void>;
+
+  /**
+   * Guarda lo que el dispositivo sabe de la **hora del servidor**: el desfase
+   * con su reloj y la hora del servidor.
+   *
+   * Sustituye a lo que había: solo se guarda **uno**.
+   */
+  saveClockOffset(datos: StoredClockOffset): Promise<void>;
+
+  /**
+   * El desfase guardado con la hora del servidor, o `null` si el dispositivo
+   * todavía no ha hablado con ningún servidor.
+   */
+  loadClockOffset(): Promise<StoredClockOffset | null>;
 }
 
 /**
@@ -354,6 +387,8 @@ export class MemoryStore implements Store {
   private discardedCount = 0;
   /** Cuántos mensajes no se pudieron guardar (los que están en la cola de reintentos). */
   private foreignSaveErrors = 0;
+  /** El desfase con la hora del servidor (si el dispositivo ya habló con alguno). */
+  private clockOffset: StoredClockOffset | null = null;
 
   /** Guarda la identidad propia: la nueva sustituye a la anterior. */
   async saveIdentity(identity: StoredIdentity): Promise<void> {
@@ -668,6 +703,24 @@ export class MemoryStore implements Store {
   async clearUpToDateCandidate(): Promise<void> {
     await this.turno();
     this.upToDateCandidate = null;
+  }
+
+  /**
+   * Guarda el desfase con la hora del servidor: la nueva sustituye a la anterior
+   * (solo se guarda uno).
+   */
+  async saveClockOffset(datos: StoredClockOffset): Promise<void> {
+    await this.turno();
+    // Una copia: quien llama no puede cambiar lo que hay guardado en el
+    // dispositivo por la puerta de atrás.
+    this.clockOffset = { offset: datos.offset, serverAt: datos.serverAt };
+  }
+
+  /** El desfase guardado con la hora del servidor, o `null` si no hay ninguno. */
+  async loadClockOffset(): Promise<StoredClockOffset | null> {
+    await this.turno();
+    if (this.clockOffset === null) return null;
+    return { offset: this.clockOffset.offset, serverAt: this.clockOffset.serverAt };
   }
 }
 

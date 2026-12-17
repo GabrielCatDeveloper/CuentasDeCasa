@@ -48,6 +48,22 @@ export function formatPeriod(p: Period): string {
   return `${year}-${month}`;
 }
 
+/**
+ * El periodo (`"YYYY-MM"`) de los datos de un suceso, o `null` si no lo trae o
+ * si no tiene esa forma.
+ *
+ * Un `period` que no vale se **ignora** (como si no estuviera): es un campo
+ * nuevo opcional, y un suceso con un `period` mal formado no puede romper el
+ * plegado (ni las cuentas).
+ */
+export function periodoDeSuceso(data: Record<string, unknown>): string | null {
+  const valor: unknown = Reflect.get(data, "period");
+  if (typeof valor !== "string") return null;
+  const periodo = parsePeriod(valor);
+  if (periodo === null) return null;
+  return formatPeriod(periodo);
+}
+
 /** Meses desde `from` hasta `p`; negativo si `p` es anterior. */
 export function monthsSince(p: Period, from: Period): number {
   return (p.year - from.year) * 12 + (p.month - from.month);

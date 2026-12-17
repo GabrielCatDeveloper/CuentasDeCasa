@@ -52,6 +52,8 @@ const PANTALLAS: string[] = [
   "cuenta",
   "mis-deudas",
   "sin-deudas",
+  "contactos",
+  "nuevo-contacto",
   "gastos",
   "nuevo-gasto",
   "reparto",
@@ -166,6 +168,16 @@ interface Dialogo {
   nombre: string;
   /** El botón que lo abre. */
   abrir: (ctx: Contexto) => Locator;
+  /**
+   * El botón que lo cierra (el de «Cancelar», si no se dice otro).
+   *
+   * Los diálogos de «no puedes…» tienen un solo botón: el de «Entendido».
+   */
+  cerrar?: (ctx: Contexto) => string;
+  /** El título del diálogo (si se dice cuál es). */
+  titulo?: (ctx: Contexto) => string;
+  /** El mensaje del diálogo (si se dice cuál es). */
+  mensaje?: (ctx: Contexto) => string;
 }
 
 /** Una pantalla del recorrido: cómo se llega a ella y qué diálogos tiene. */
@@ -299,6 +311,36 @@ const RECORRIDO: Pantalla[] = [
       // con algo que enseñar se apunta una deuda (la app todavía no puede).
       await apuntarDeuda(ctx.page, "Marta", 4500);
       await ctx.page.goto("/#/cuenta/deudas");
+    },
+  },
+  {
+    id: "contactos",
+    nombre: "Contactos",
+    ir: async (ctx) => {
+      // No hay enlace a esta pantalla: se llega por su ruta. (El contacto que
+      // tiene deudas lo ha apuntado el recorrido al pasar por «Mis deudas».)
+      await ctx.page.goto("/#/cuenta/contactos");
+    },
+    // El contacto que tiene deudas no se puede borrar: sale el diálogo de un
+    // solo botón («Entendido»).
+    dialogos: [{
+      nombre: "No se puede borrar el contacto",
+      abrir: (ctx) =>
+        ctx.page.getByRole("button", {
+          name: ctx.t["contactos.borrar.nombreAccesible"].replace("{nombre}", "Marta"),
+        }),
+      cerrar: (ctx) => ctx.t["comun.entendido"],
+      titulo: (ctx) => ctx.t["contactos.noBorrar.titulo"].replace("{nombre}", "Marta"),
+      mensaje: (ctx) => ctx.t["contactos.noBorrar.texto"],
+    }],
+  },
+  {
+    id: "nuevo-contacto",
+    nombre: "Nuevo contacto",
+    ir: async (ctx) => {
+      await ctx.page.goto("/#/cuenta/contactos");
+      // El botón «Nuevo contacto» de «Contactos».
+      await ctx.page.getByRole("link", { name: ctx.t["contactos.nuevo"] }).click();
     },
   },
   {
@@ -913,6 +955,14 @@ async function comprobarDialogo(ctx: Contexto, pantalla: Pantalla, dialogo: Dial
   await dialogo.abrir(ctx).click();
   await expect(abierto, `el diálogo «${dialogo.nombre}»`).toBeVisible();
 
+  // Su título y su mensaje (si se dicen cuáles son).
+  if (dialogo.titulo !== undefined) {
+    await expect(abierto.getByRole("heading", { name: dialogo.titulo(ctx) })).toBeVisible();
+  }
+  if (dialogo.mensaje !== undefined) {
+    await expect(abierto.getByText(dialogo.mensaje(ctx), { exact: true })).toBeVisible();
+  }
+
   // Se lee hasta el final: lo que está dentro del diálogo se desplaza (con
   // la letra grande, el texto es más alto que el diálogo).
   await page.evaluate(() => {
@@ -950,11 +1000,12 @@ async function comprobarDialogo(ctx: Contexto, pantalla: Pantalla, dialogo: Dial
   await page.keyboard.press("Escape");
   await expect(abierto, `el diálogo «${dialogo.nombre}» (con Escape)`).toHaveCount(0);
 
-  // Y se cierra con su botón («Cancelar»).
+  // Y se cierra con su botón («Cancelar», o el que tenga el diálogo).
+  const cerrar = dialogo.cerrar?.(ctx) ?? t["comun.cancelar"];
   await dialogo.abrir(ctx).click();
   await expect(abierto, `el diálogo «${dialogo.nombre}» (otra vez)`).toBeVisible();
-  await abierto.getByRole("button", { name: t["comun.cancelar"] }).click();
-  await expect(abierto, `el diálogo «${dialogo.nombre}» (con «Cancelar»)`).toHaveCount(0);
+  await abierto.getByRole("button", { name: cerrar }).click();
+  await expect(abierto, `el diálogo «${dialogo.nombre}» (con «${cerrar}»)`).toHaveCount(0);
 }
 
 /** Que se puede volver: el botón de «Volver» está y, al pulsarlo, se vuelve. */

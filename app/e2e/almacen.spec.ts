@@ -69,7 +69,7 @@ function moduloDelAlmacen(carpetaApp: string): string {
 
 test("la base de datos de la version dos se abre y conserva todo", async ({ page }) => {
   // Mientras se prepara el almacén, la página es del mismo origen pero **sin la
-  // app**: si la app abriera antes, la base de datos ya estaría en la versión 5
+  // app**: si la app abriera antes, la base de datos ya estaría en la versión 6
   // y no se podría probar la subida desde la versión 2.
   let preparando = true;
   await page.route("**/*", async (ruta) => {
@@ -144,15 +144,15 @@ test("la base de datos de la version dos se abre y conserva todo", async ({ page
   await page.goto("/");
 
   // Se espera a que la app abra el almacén: la base de datos sube a la
-  // versión 5 (la de ahora: la app la sube siempre hasta su versión). (No se
+  // versión 6 (la de ahora: la app la sube siempre hasta su versión). (No se
   // mira la pantalla: el texto depende del idioma de la pasada, el almacén no.)
   await page.waitForFunction(async (nombre) => {
     const bases = await indexedDB.databases();
     const base = bases.find((b) => b.name === nombre);
-    return (base?.version ?? 0) >= 5;
+    return (base?.version ?? 0) >= 6;
   }, NOMBRE);
 
-  // Y se mira, desde el navegador, que la base de datos está en la versión 5,
+  // Y se mira, desde el navegador, que la base de datos está en la versión 6,
   // que tiene la tabla nueva y que lo de la versión 2 sigue ahí.
   const guardado = await page.evaluate(async (nombre) => {
     const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
@@ -175,9 +175,9 @@ test("la base de datos de la version dos se abre y conserva todo", async ({ page
     return { version, tieneExtranjeros, identidad, eventos, clave };
   }, NOMBRE);
 
-  // La base de datos está en la versión 5 (la de ahora) y tiene la tabla de los
+  // La base de datos está en la versión 6 (la de ahora) y tiene la tabla de los
   // mensajes que este dispositivo no entiende.
-  expect(guardado.version).toBe(5);
+  expect(guardado.version).toBe(6);
   expect(guardado.tieneExtranjeros).toBe(true);
 
   // Y lo de la versión 2 sigue ahí, tal cual: la identidad, el evento y la clave.
@@ -207,7 +207,7 @@ test("la base de datos de la version dos se abre y conserva todo", async ({ page
 
 test("la base de datos de la version tres se abre y conserva todo", async ({ page }) => {
   // Mientras se prepara el almacén, la página es del mismo origen pero **sin la
-  // app**: si la app abriera antes, la base de datos ya estaría en la versión 5
+  // app**: si la app abriera antes, la base de datos ya estaría en la versión 6
   // y no se podría probar la subida desde la versión 3.
   let preparando = true;
   await page.route("**/*", async (ruta) => {
@@ -283,15 +283,15 @@ test("la base de datos de la version tres se abre y conserva todo", async ({ pag
   await page.goto("/");
 
   // Se espera a que la app abra el almacén: la base de datos sube a la
-  // versión 5. (No se mira la pantalla: el texto depende del idioma de la
+  // versión 6. (No se mira la pantalla: el texto depende del idioma de la
   // pasada, el almacén no.)
   await page.waitForFunction(async (nombre) => {
     const bases = await indexedDB.databases();
     const base = bases.find((b) => b.name === nombre);
-    return (base?.version ?? 0) >= 5;
+    return (base?.version ?? 0) >= 6;
   }, NOMBRE);
 
-  // Y se mira, desde el navegador, que la base de datos está en la versión 5 y
+  // Y se mira, desde el navegador, que la base de datos está en la versión 6 y
   // que lo de la versión 3 sigue ahí.
   const guardado = await page.evaluate(async (nombre) => {
     const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
@@ -313,8 +313,8 @@ test("la base de datos de la version tres se abre y conserva todo", async ({ pag
     return { version, identidad, eventos, extranjero };
   }, NOMBRE);
 
-  // La base de datos está en la versión 5.
-  expect(guardado.version).toBe(5);
+  // La base de datos está en la versión 6.
+  expect(guardado.version).toBe(6);
 
   // Y lo de la versión 3 sigue ahí, tal cual: la identidad, el evento y el
   // mensaje que este dispositivo no entendía.
@@ -344,7 +344,7 @@ test("la base de datos de la version tres se abre y conserva todo", async ({ pag
 
 test("la base de datos de la version cuatro se abre y conserva todo", async ({ page }) => {
   // Mientras se prepara el almacén, la página es del mismo origen pero **sin la
-  // app**: si la app abriera antes, la base de datos ya estaría en la versión 5
+  // app**: si la app abriera antes, la base de datos ya estaría en la versión 6
   // y no se podría probar la subida desde la versión 4.
   let preparando = true;
   await page.route("**/*", async (ruta) => {
@@ -420,15 +420,15 @@ test("la base de datos de la version cuatro se abre y conserva todo", async ({ p
   await page.goto("/");
 
   // Se espera a que la app abra el almacén: la base de datos sube a la
-  // versión 5. (No se mira la pantalla: el texto depende del idioma de la
+  // versión 6. (No se mira la pantalla: el texto depende del idioma de la
   // pasada, el almacén no.)
   await page.waitForFunction(async (nombre) => {
     const bases = await indexedDB.databases();
     const base = bases.find((b) => b.name === nombre);
-    return (base?.version ?? 0) >= 5;
+    return (base?.version ?? 0) >= 6;
   }, NOMBRE);
 
-  // Y se mira, desde el navegador, que la base de datos está en la versión 5 y
+  // Y se mira, desde el navegador, que la base de datos está en la versión 6 y
   // que lo de la versión 4 sigue ahí.
   const guardado = await page.evaluate(async (nombre) => {
     const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
@@ -451,8 +451,8 @@ test("la base de datos de la version cuatro se abre y conserva todo", async ({ p
     return { version, tieneApartados, identidad, eventos, extranjero };
   }, NOMBRE);
 
-  // La base de datos está en la versión 5 y tiene la tabla de los apartados.
-  expect(guardado.version).toBe(5);
+  // La base de datos está en la versión 6 y tiene la tabla de los apartados.
+  expect(guardado.version).toBe(6);
   expect(guardado.tieneApartados).toBe(true);
 
   // Y lo de la versión 4 sigue ahí, tal cual: la identidad, el evento y el
@@ -479,6 +479,238 @@ test("la base de datos de la version cuatro se abre y conserva todo", async ({ p
     sig: "x",
   });
   expect(guardado.extranjero).toEqual({ id: "f1", text: "v9|algo|{}", at: 500 });
+});
+
+test("la base de datos de la version cinco se abre y conserva todo", async ({ page }) => {
+  // Mientras se prepara el almacén, la página es del mismo origen pero **sin la
+  // app**: si la app abriera antes, la base de datos ya estaría en la versión 6
+  // y no se podría probar la subida desde la versión 5.
+  let preparando = true;
+  await page.route("**/*", async (ruta) => {
+    if (preparando && ruta.request().resourceType() === "document") {
+      await ruta.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        body: "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"></head><body></body></html>",
+      });
+      return;
+    }
+    await ruta.continue();
+  });
+
+  await page.goto("/");
+
+  // Se borra la base de datos (si existe) y se crea una de la **versión 5**,
+  // con las tablas de entonces y con algo guardado en ellas.
+  await page.evaluate(async (nombre) => {
+    await new Promise<void>((resolver, rechazar) => {
+      const peticion = indexedDB.deleteDatabase(nombre);
+      peticion.onsuccess = () => resolver();
+      peticion.onerror = () => rechazar(peticion.error);
+      peticion.onblocked = () => resolver();
+    });
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open(nombre, 5);
+      peticion.onupgradeneeded = () => {
+        const db = peticion.result;
+        // Las seis tablas de la versión 5.
+        db.createObjectStore("datos");
+        db.createObjectStore("claves");
+        db.createObjectStore("eventos");
+        db.createObjectStore("dispositivos");
+        db.createObjectStore("extranjeros");
+        db.createObjectStore("apartados");
+      };
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const tx = db.transaction(["datos", "eventos", "apartados"], "readwrite");
+    tx.objectStore("datos").put({
+      personId: "p1",
+      signingKey: "s",
+      signingPublicKey: "s",
+      encryptionKey: "e",
+      encryptionPublicKey: "e",
+      deviceId: "d1",
+    }, "identidad");
+    tx.objectStore("eventos").put({
+      v: 1,
+      id: "e1",
+      book: "house:h1",
+      author: "p1",
+      device: "d1",
+      seq: 1,
+      lamport: 1,
+      at: 1000,
+      kind: "house_created",
+      data: {},
+      sig: "x",
+    }, "house:h1");
+    tx.objectStore("apartados").put({
+      id: "s1",
+      text: "v9|algo|{}",
+      at: 2000,
+      setAsideAt: 5000,
+    }, "s1");
+    await new Promise<void>((resolver, rechazar) => {
+      tx.oncomplete = () => resolver();
+      tx.onerror = () => rechazar(tx.error);
+      tx.onabort = () => rechazar(tx.error);
+    });
+    db.close();
+  }, NOMBRE);
+
+  // Ahora sí, la app: abre el almacén del dispositivo (y lo sube de versión).
+  preparando = false;
+  await page.goto("/");
+
+  // Se espera a que la app abra el almacén: la base de datos sube a la
+  // versión 6.
+  await page.waitForFunction(async (nombre) => {
+    const bases = await indexedDB.databases();
+    const base = bases.find((b) => b.name === nombre);
+    return (base?.version ?? 0) >= 6;
+  }, NOMBRE);
+
+  // Y se mira, desde el navegador, que la base de datos está en la versión 6 y
+  // que lo de la versión 5 sigue ahí.
+  const guardado = await page.evaluate(async (nombre) => {
+    const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+      const peticion = indexedDB.open(nombre);
+      peticion.onsuccess = () => resolver(peticion.result);
+      peticion.onerror = () => rechazar(peticion.error);
+    });
+    const leer = async (tabla: string, clave: IDBValidKey): Promise<unknown> =>
+      await new Promise((resolver, rechazar) => {
+        const peticion = db.transaction(tabla, "readonly").objectStore(tabla).get(clave);
+        peticion.onsuccess = () => resolver(peticion.result ?? null);
+        peticion.onerror = () => rechazar(peticion.error);
+      });
+    const version = db.version;
+    const identidad = await leer("datos", "identidad");
+    const eventos = await leer("eventos", "house:h1");
+    const apartados = await leer("apartados", "s1");
+    db.close();
+    return { version, identidad, eventos, apartados };
+  }, NOMBRE);
+
+  // La base de datos está en la versión 6.
+  expect(guardado.version).toBe(6);
+
+  // Y lo de la versión 5 sigue ahí, tal cual: la identidad, el evento y el
+  // apartado que este dispositivo se había apartado.
+  expect(guardado.identidad).toEqual({
+    personId: "p1",
+    signingKey: "s",
+    signingPublicKey: "s",
+    encryptionKey: "e",
+    encryptionPublicKey: "e",
+    deviceId: "d1",
+  });
+  expect(guardado.eventos).toEqual({
+    v: 1,
+    id: "e1",
+    book: "house:h1",
+    author: "p1",
+    device: "d1",
+    seq: 1,
+    lamport: 1,
+    at: 1000,
+    kind: "house_created",
+    data: {},
+    sig: "x",
+  });
+  expect(guardado.apartados).toEqual({ id: "s1", text: "v9|algo|{}", at: 2000, setAsideAt: 5000 });
+});
+
+test("el almacen de la app guarda el desfase con la hora del servidor", async ({ page }, info) => {
+  // El módulo del almacén de la app, compilado (el navegador no sabe TypeScript).
+  const codigo = moduloDelAlmacen(join(info.config.rootDir, ".."));
+
+  // Mientras se prepara el almacén, la página es del mismo origen pero **sin la
+  // app**: el test no depende de la pantalla (que depende del idioma de la
+  // pasada), sino del almacén.
+  await page.route("**/*", async (ruta) => {
+    if (ruta.request().resourceType() === "document") {
+      await ruta.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        body: "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"></head><body></body></html>",
+      });
+      return;
+    }
+    await ruta.continue();
+  });
+
+  // Y el módulo del almacén, tal cual (y el testigo del núcleo, que solo se usa
+  // para `sortEvents`).
+  await page.route("**/nucleo-prueba.js", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "text/javascript; charset=utf-8",
+      body: TESTIGO_NUCLEO,
+    })
+  );
+  await page.route("**/almacen-prueba.js", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "text/javascript; charset=utf-8",
+      body: codigo,
+    })
+  );
+
+  await page.goto("/");
+
+  // Se abre el almacén de la app (el de verdad, el de `src/almacen`) y se
+  // prueban sus métodos contra la base de datos real.
+  const guardado = await page.evaluate(async (nombre) => {
+    const modulo = await import("/almacen-prueba.js");
+    const almacen = await modulo.IndexedDbStore.abrir(nombre);
+
+    /** Lo que hay en la tabla `datos`, con la clave del reloj. */
+    const leerReloj = async () => {
+      const db = await new Promise<IDBDatabase>((resolver, rechazar) => {
+        const peticion = indexedDB.open(nombre);
+        peticion.onsuccess = () => resolver(peticion.result);
+        peticion.onerror = () => rechazar(peticion.error);
+      });
+      const reloj = await new Promise<unknown>((resolver, rechazar) => {
+        const peticion = db.transaction("datos", "readonly").objectStore("datos").get("reloj");
+        peticion.onsuccess = () => resolver(peticion.result ?? null);
+        peticion.onerror = () => rechazar(peticion.error);
+      });
+      db.close();
+      return reloj;
+    };
+
+    // Un almacén vacío no sabe de ningún servidor: no hay desfase.
+    const vacio = await almacen.loadClockOffset();
+
+    // Se guarda el desfase con la hora del servidor (los dos).
+    await almacen.saveClockOffset({ offset: -1000, serverAt: 5000 });
+    const uno = await almacen.loadClockOffset();
+
+    // Y en la base de datos de verdad está en su clave ("reloj").
+    const enLaBase = await leerReloj();
+
+    // Otro desfase **sustituye** al anterior: solo se guarda uno.
+    await almacen.saveClockOffset({ offset: -2000, serverAt: 6000 });
+    const dos = await almacen.loadClockOffset();
+
+    return { vacio, uno, enLaBase, dos };
+  }, NOMBRE);
+
+  // Sin servidor, no hay desfase.
+  expect(guardado.vacio).toBeNull();
+
+  // El desfase sale tal cual, con sus dos campos.
+  expect(guardado.uno).toEqual({ offset: -1000, serverAt: 5000 });
+
+  // Y en la base de datos de verdad está en su clave ("reloj").
+  expect(guardado.enLaBase).toEqual({ offset: -1000, serverAt: 5000 });
+
+  // Otro desfase sustituye al anterior: solo se guarda uno.
+  expect(guardado.dos).toEqual({ offset: -2000, serverAt: 6000 });
 });
 
 test("el almacen de la app guarda el al dia", async ({ page }, info) => {

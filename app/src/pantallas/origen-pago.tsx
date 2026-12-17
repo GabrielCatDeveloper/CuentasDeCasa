@@ -112,7 +112,7 @@ export function DeDondeHaSalidoElDinero({ id, chargeId }: { id: string; chargeId
         chargeIds: [cargo.id],
         // El pagador sin persona es el bote.
         payers: [{ userId: null, amountCents: cargo.amountCents }],
-        paidAt: hoy(),
+        paidAt: hoy(cliente.reloj.now()),
       });
       // Al mes: el cargo ya está pagado y allí se ve.
       ir("/pagos");
@@ -264,7 +264,7 @@ export function PagadoEntreVarios({ id, chargeId }: { id: string; chargeId: stri
         payers: partes
           .map((parte) => ({ userId: parte.userId, amountCents: centimos(parte.userId) }))
           .filter((pagador) => pagador.amountCents > 0),
-        paidAt: hoy(),
+        paidAt: hoy(cliente.reloj.now()),
       });
       // Al mes: el cargo ya está pagado (a la espera de que lo confirme el
       // tesorero) y allí se ve.
@@ -443,9 +443,12 @@ function textoDelMes(periodo: string, locale: string): string {
     .toLocaleLowerCase();
 }
 
-/** La fecha de hoy, como la pone el navegador («YYYY-MM-DD»). */
-function hoy(): string {
-  const fecha = new Date();
+/**
+ * La fecha de hoy («YYYY-MM-DD»), con la **hora buena** (la del servidor): la
+ * del reloj del dispositivo puede estar muy mal.
+ */
+function hoy(momento: number): string {
+  const fecha = new Date(momento);
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
   const dia = String(fecha.getDate()).padStart(2, "0");
   return `${fecha.getFullYear()}-${mes}-${dia}`;

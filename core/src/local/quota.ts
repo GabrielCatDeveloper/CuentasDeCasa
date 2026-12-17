@@ -6,7 +6,6 @@
 // poner. El **mes efectivo** de un cargo es el mes al que está aplazado, o el
 // suyo (como en el servidor).
 // El dinero va en **céntimos enteros** (nunca decimales).
-import { periodOf } from "../period.ts";
 import type { Quota, QuotaPersonLine, SurplusMode } from "../types.ts";
 import { type BalanceState } from "./balances.ts";
 import { type ChargeState, effectivePeriod } from "./charges.ts";
@@ -160,16 +159,17 @@ function partesPorPersona(chargeState: ChargeState): Record<string, LineaDelMes<
 /**
  * Las aportaciones de cada persona, con el mes en que se crearon.
  *
- * El mes de una aportación es el de su **creación** (no el de la decisión).
+ * El mes de una aportación es el que trae su suceso (si lo trae); si no, el de
+ * su **creación** (como siempre).
  */
 function aportacionesPorPersona(
   balanceState: BalanceState,
 ): Record<string, LineaDelMes<ContributionLine>[]> {
   const aportaciones: Record<string, LineaDelMes<ContributionLine>[]> = {};
-  for (const [userId, lista] of Object.entries(balanceState.contributionsDetail)) {
+  for (const [userId, lista] of Object.entries(balanceState.contributions)) {
     for (const aportacion of lista) {
       anota(aportaciones, userId, {
-        mes: periodOf(new Date(aportacion.createdAt)),
+        mes: aportacion.period ?? "",
         linea: { amountCents: aportacion.amountCents, status: aportacion.status },
       });
     }

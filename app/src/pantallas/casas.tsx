@@ -56,6 +56,10 @@ export function MisCasas() {
     // Los cambios por ver: lo que esta versión no puede enseñar. Si no se
     // puede mirar, no se avisa de nada (la lista se ve igual).
     porVer: (await cliente.compat.status().catch(() => null))?.pendingChanges ?? 0,
+    // Si la hora de este dispositivo es sospechosa (no se fía de ella): la app
+    // usa la hora buena (la del servidor), pero conviene arreglar la del
+    // dispositivo.
+    relojMalo: cliente.reloj.isSuspect(),
   }), [cliente, almacen]);
 
   const barra = <BarraPrincipal titulo={t("casas.titulo")} />;
@@ -70,7 +74,16 @@ export function MisCasas() {
     );
   }
 
-  const { casas, huecos, porVer } = carga.datos;
+  const { casas, huecos, porVer, relojMalo } = carga.datos;
+  // El aviso fijo de la hora: la del dispositivo no es buena (la app usa la
+  // del servidor, pero las cuentas del dispositivo pueden verse raras).
+  const avisoDelReloj = relojMalo
+    ? (
+      <Aviso tipo="info">
+        {t("reloj.mal")}
+      </Aviso>
+    )
+    : null;
   // El aviso de los cambios por ver: hay cambios de una versión más nueva que
   // esta versión no puede enseñar, así que dice cuántos hay y pide actualizar.
   const aviso = porVer > 0
@@ -87,6 +100,7 @@ export function MisCasas() {
   if (casas.length === 0 && huecos.length === 0) {
     return (
       <Ventana barra={barra} centrado pantalla="mis-casas">
+        {avisoDelReloj}
         {aviso}
         <div className="vacio">
           <h2 className="t-titulo-seccion">{t("casas.vacio.titulo")}</h2>
@@ -107,6 +121,7 @@ export function MisCasas() {
         </BotonFlotante>
       }
     >
+      {avisoDelReloj}
       {aviso}
       <ul className="lista">
         {casas.map((casa) => (
@@ -198,7 +213,7 @@ export function Casa({ id }: { id: string }) {
       cliente.members.paymentPlan(id, cuenta.person.personId),
       // El mes en curso: es lo que dice la fila «Este mes» (los mismos datos
       // que la pantalla «Este mes»).
-      cliente.balances.month(id, periodOf(new Date())),
+      cliente.balances.month(id, periodOf(new Date(cliente.reloj.now()))),
       // Los eventos del libro de la casa: el `book_requires` que dice por qué
       // hay que actualizar (el núcleo no lo enseña en `compat.status()`).
       almacen === null ? [] : almacen.loadEvents(libro),

@@ -90,6 +90,11 @@ export const ca: Traduccion = {
   "compat.porVer.other":
     "Tens {n} canvis per veure. Són d'una versió més nova de l'app: actualitza-la per veure'ls.",
 
+  // L'avís de l'hora: la del dispositiu no és correcta (l'app fa servir l'hora
+  // bona, la del servidor, però convé arreglar-la).
+  "reloj.mal":
+    "La data o l'hora d'aquest dispositiu no són correctes. CuentasDeCasa fa servir l'hora bona, però convé arreglar-la a la configuració del sistema.",
+
   "reparto.shares": "per percentatges",
   "reparto.income": "equitatiu",
   "reparto.shares.opcion": "Per percentatges",

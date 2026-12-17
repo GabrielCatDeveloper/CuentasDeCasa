@@ -242,7 +242,16 @@ Deno.test("el cliente local programa la baja de un admin a 24 horas", async () =
   assertExists(baja);
   assertExists(baja.pendingDemotion);
   assertEquals(baja.pendingDemotion.to, "removed");
-  assertEquals(baja.pendingDemotion.effectiveAt, new Date(1_000 + 86_400_000).toISOString());
+  // La baja vence 24 h después del suceso que la programa. El reloj del
+  // dispositivo (1 de enero de 1970) es anterior a la app, así que la hora
+  // buena es la de su construcción (C6).
+  const programacion = (await store.loadEvents(houseBookName(house.id)))
+    .find((evento) => evento.kind === "demotion_scheduled");
+  assertExists(programacion);
+  assertEquals(
+    baja.pendingDemotion.effectiveAt,
+    new Date(programacion.at + 86_400_000).toISOString(),
+  );
   const miembros = await client.members.list(house.id);
   assertEquals(miembros.length, 3);
   assertEquals(miembros[1].role, "admin");

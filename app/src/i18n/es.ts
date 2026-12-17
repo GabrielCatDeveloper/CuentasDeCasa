@@ -108,6 +108,11 @@ export const es = {
   "compat.porVer.other":
     "Tienes {n} cambios por ver. Son de una versión más nueva de la app: actualízala para verlos.",
 
+  // El aviso de la hora: la del dispositivo no es correcta (la app usa la hora
+  // buena, la del servidor, pero conviene arreglarla).
+  "reloj.mal":
+    "La fecha o la hora de este dispositivo no son correctas. CuentasDeCasa usa la hora buena, pero conviene arreglarla en los ajustes del sistema.",
+
   "teHanAnadido.titulo": "Mis casas",
   "teHanAnadido.aviso": "{nombre} te ha añadido a «{casa}».",
   "teHanAnadido.aviso.sinAdmin": "Te han añadido a «{casa}».",
@@ -452,6 +457,21 @@ export const es = {
   "deudas.sinDeudas.titulo": "No debes nada ni te deben nada",
   "deudas.sinDeudas.texto":
     "Apunta lo que prestas o lo que te prestan, con gente de tus casas o con quien quieras.",
+
+  // Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el
+  // diálogo de que no se puede borrar a uno que tiene deudas.
+  "contactos.titulo": "Contactos",
+  "contactos.explicacion": "Gente que no usa la app. Solo los ves tú.",
+  "contactos.teDebe": "Te debe {importe}",
+  "contactos.sinDeudas": "Sin deudas",
+  "contactos.nuevo": "Nuevo contacto",
+  "contactos.nombre": "Nombre",
+  "contactos.nombre.falta": "Pon un nombre",
+  "contactos.añadir": "Añadir contacto",
+  "contactos.borrar": "Borrar",
+  "contactos.borrar.nombreAccesible": "Borrar a {nombre}",
+  "contactos.noBorrar.titulo": "No puedes borrar a {nombre}",
+  "contactos.noBorrar.texto": "Ese contacto tiene deudas: no se puede borrar",
 
   "error.not_found": "Casa no encontrada",
   "error.forbidden": "No tienes permiso para esto",

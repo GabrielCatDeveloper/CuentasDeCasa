@@ -391,6 +391,42 @@ test("el version json incompleto no confirma nada", async ({ page }, info) => {
   sinErrores(errores);
 });
 
+/* ---------- La hora del dispositivo ---------- */
+
+test("reloj mal: sale el aviso y la fecha propuesta es la buena", async ({ page }, info) => {
+  const t = textos(info);
+  const errores = vigilar(page);
+
+  // El reloj del **navegador** está en el año 2000 (la pila de la BIOS
+  // gastada): el dispositivo arranca con la fecha mal.
+  await page.clock.setFixedTime(new Date("2000-01-01T00:00:00Z"));
+
+  // El servidor, en cambio, dice que es el 15 de diciembre de 2026 (su
+  // cabecera `Date`).
+  await servirVersionJson(
+    page,
+    { version: "0.1.0", proto: 1, required: false, note: "" },
+    FECHA_DEL_SERVIDOR,
+  );
+
+  await crearCuenta(page, t);
+  const casaId = await crearCasa(page, t);
+
+  // En «Mis casas» sale el aviso: la hora de este dispositivo no es buena
+  // (aunque la app usa la del servidor).
+  await page.goto("/#/casas");
+  await expect(page.getByText(t["reloj.mal"])).toBeVisible();
+  await revisar(page, "Mis casas (con el aviso del reloj)");
+
+  // Y el formulario del gasto nuevo propone la fecha **buena** (la del
+  // servidor), no la del reloj del dispositivo.
+  await page.goto(`/#/casa/${casaId}/gasto/nuevo`);
+  await expect(page.getByLabel(t["gastos.nuevo.desde"])).toHaveValue("2026-12");
+  await revisar(page, "Nuevo gasto (con la hora buena)");
+
+  sinErrores(errores);
+});
+
 /* ---------- El «al día» del almacén ---------- */
 
 /**

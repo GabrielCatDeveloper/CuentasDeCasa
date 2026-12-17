@@ -91,6 +91,11 @@ export const en: Traduccion = {
   "compat.porVer.other":
     "You have {n} changes to see. They're from a newer version of the app: update it to see them.",
 
+  // The notice about the clock: this device's date or time is wrong (the app
+  // uses the right time, the server's, but you should fix the device's).
+  "reloj.mal":
+    "This device's date or time is wrong. CuentasDeCasa uses the right time, but you should fix it in your system settings.",
+
   "reparto.shares": "by percentages",
   "reparto.income": "fair",
   "reparto.shares.opcion": "By percentages",

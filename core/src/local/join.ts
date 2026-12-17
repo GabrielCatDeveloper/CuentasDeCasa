@@ -259,6 +259,13 @@ export function joinWithInvite(
     send?: (to: string[], book: string, epoch: number, events: Event[]) => Promise<void>;
     /** El reloj: `() => Date.now()`. */
     now?: () => number;
+    /**
+     * Si la hora del dispositivo es **sospechosa** (no se fía de ella).
+     *
+     * Con una hora sospechosa, la invitación **no caduca** por eso: se espera
+     * más (nunca menos).
+     */
+    suspect?: () => boolean;
   },
 ): Promise<WaitingJoin> {
   // El código de una casa es "<casa>|<admin>|<secreto>": las tres partes hacen
@@ -278,7 +285,9 @@ export function joinWithInvite(
   const at = deps.now ? deps.now() : Date.now();
   // La caducidad se mira antes que los usos: una invitación caducada no vale
   // aunque no la haya usado nadie.
-  if (invitacion.expiresAt <= at) return rechaza("invite_expired");
+  // Con la hora sospechosa la invitación **no caduca** por eso: la caducidad se
+  // mira con la hora buena, y si esa no es de fiar se espera más.
+  if (invitacion.expiresAt <= at && !sospechosa(deps)) return rechaza("invite_expired");
   // Y una invitación revocada tampoco vale (la revocación es lo que la mata).
   if (revocacionDe(deps.book, invitacion.inviteId) !== null) {
     return rechaza("invite_revoked");
@@ -326,18 +335,26 @@ export function listInvites(
     person: Person;
     /** El reloj: `() => Date.now()`. */
     now?: () => number;
+    /**
+     * Si la hora del dispositivo es **sospechosa** (no se fía de ella).
+     *
+     * Con una hora sospechosa, la invitación **no caduca** por eso.
+     */
+    suspect?: () => boolean;
   },
 ): Promise<LocalHouseInvite[]> {
   if (deps.state.members[deps.person.personId]?.role !== "admin") {
     return rechaza("solo un admin puede ver las invitaciones");
   }
   const now = deps.now ? deps.now() : Date.now();
+  const sospechoso = sospechosa(deps);
   const vigentes: LocalHouseInvite[] = [];
   for (const invitacion of invitacionesDe(deps.book)) {
     // Las revocadas no salen: revocarlas es quitarlas de la lista.
     if (revocacionDe(deps.book, invitacion.inviteId) !== null) continue;
     // Las caducadas tampoco (lo que caduca, caduca: `expiresAt <= now`).
-    if (invitacion.expiresAt <= now) continue;
+    // Con la hora sospechosa no caducan por eso: se espera más.
+    if (invitacion.expiresAt <= now && !sospechoso) continue;
     const uses = usosDe(deps.book, invitacion.inviteId);
     // Y las gastadas: no queda ningún uso libre.
     if (uses >= invitacion.maxUses) continue;
@@ -501,6 +518,17 @@ export function inviteCodeOf(
  */
 function rechaza(mensaje: string): Promise<never> {
   return Promise.reject(new Error(mensaje));
+}
+
+/**
+ * Si la hora del dispositivo es sospechosa (no se fía de ella).
+ *
+ * Sin `suspect` (los tests que fijan la hora a mano) la hora es de fiar: la
+ * que se le pasa es la buena.
+ */
+function sospechosa(deps: { suspect?: () => boolean }): boolean {
+  if (deps.suspect === undefined) return false;
+  return deps.suspect();
 }
 
 /**

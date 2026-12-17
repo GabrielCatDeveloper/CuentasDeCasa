@@ -27,6 +27,9 @@ export * from "./src/local/backup.ts";
 export * from "./src/local/channel.ts";
 // El export del módulo de los libros con clave (L2.1).
 export * from "./src/local/books.ts";
+// El export del reloj del dispositivo (C6): la hora buena (la del servidor) y si
+// la hora del propio dispositivo es de fiar.
+export * from "./src/local/clock.ts";
 // El export del módulo de los cargos de la casa (L4.2): los cargos se calculan
 // al plegar.
 export * from "./src/local/charges.ts";
