@@ -281,6 +281,8 @@ este dispositivo y quién tiene una versión más antigua.
 | `booksNeedingUpdate` | Los libros que necesitan una versión más nueva para plegarse bien.                                                                                                                      |
 | `pendingChanges`     | Los **cambios por ver**: lo que esta versión **no puede enseñar** (los eventos de una versión más nueva, los mensajes guardados sin entender y los libros de un tipo que no se conoce). |
 | `upToDate`           | La confirmación de que la app está **al día** (`{ version, proto, at }`), o `null` si no la hay o no vale.                                                                              |
+| `discarded`          | Cuántos mensajes están **apartados** (los que se descartaron sin borrarlos: se pueden recuperar).                                                                                       |
+| `purged`             | Cuántos apartados se han **borrado de verdad** (los que ya no se pueden recuperar).                                                                                                     |
 | `foreignSaveErrors`  | Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal directo).                                                                                 |
 
 `olderPeers` son filas `{ personId, name, deviceName }` y `booksNeedingUpdate` son filas
@@ -289,14 +291,17 @@ este dispositivo y quién tiene una versión más antigua.
 su resumen (`core/src/local/devices.ts`), y si el último resumen de una persona es de un nivel menor
 que el de esta, esa persona usa una versión más antigua.
 
-**La regla 5b**: un dato que la app **no entiende** solo se descarta si se ha comprobado que la app
-está **al día** y, aun así, no lo entiende. Mientras no se sepa, puede ser de una versión más nueva:
-borrarlo lo perdería para siempre. Por eso:
+**La regla 5b**: un dato que la app **no entiende** solo se **aparta** si se ha comprobado que la
+app está **al día** y, aun así, no lo entiende. Mientras no se sepa, puede ser de una versión más
+nueva: apartarlo lo perdería para siempre. Por eso:
 
 - **No hay límite**: lo que no se entiende se guarda **siempre** (y se vuelve a leer al actualizar
-  la app). `recortaForeign` solo descarta lo que, comprobado que la app está al día, sigue sin
-  entenderse.
-- **Los eventos de un libro no se descartan nunca**, aunque no se entiendan: son la historia firmada
+  la app). `recortaForeign` solo aparta lo que, comprobado que la app está al día, sigue sin
+  entenderse. **Nada se borra** por tamaño, ni por número, ni por estar mucho tiempo guardado.
+- **Apartar no es borrar**: lo apartado se puede recuperar (va en la **copia de seguridad** y se
+  relee al arrancar una versión nueva). Solo se **borra de verdad** a los **90 días** de
+  **servidor** y con la app **al día** en ese momento.
+- **Los eventos de un libro no se apartan nunca**, aunque no se entiendan: son la historia firmada
   de otra persona. Tampoco los libros de un tipo que esta versión no conoce.
 - **Si guardar falla**, el mensaje no se da por recibido: se reintenta, no se pierde (el buzón no lo
   confirma y el canal directo lo guarda en su cola de reintentos).
@@ -313,33 +318,53 @@ borrarlo lo perdería para siempre. Por eso:
 ### El «al día»
 
 El «al día» es la **confirmación** de que la app ha comprobado su `version.json` y de que la versión
-publicada no es mayor que la suya: solo con esa comprobación se puede descartar lo que no se
+publicada no es mayor que la suya: solo con esa comprobación se puede **apartar** lo que no se
 entiende. La guarda el dispositivo (`core/src/local/store.ts`) y la confirma o la borra el cliente
 (`core/src/local/client.ts`).
 
-| Función                                       | Qué hace                                                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `saveUpToDate(datos)`                         | Guarda la confirmación de que la app está al día (la versión publicada y el `proto`; el `CORE_PROTOCOL` de ahora y la hora los pone el cliente). |
-| `loadUpToDate()`                              | La confirmación, o `null`.                                                                                                                       |
-| `clearUpToDate()` (del `Store`)               | Borra la confirmación (ya no está: hay una versión mayor).                                                                                       |
-| `confirmUpToDate({ version, proto })`         | Confirma que la app está al día (y descarta lo que no se entiende).                                                                              |
-| `clearUpToDate()` (de `client.compat`)        | Borra la confirmación desde el cliente.                                                                                                          |
-| `descartaLoQueNoEsDelFuturo(store, entiende)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender.                                                                    |
+| Función                                             | Qué hace                                                                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saveUpToDate(datos)`                               | Guarda la confirmación de que la app está al día (la versión publicada y el `proto`; el `CORE_PROTOCOL` de ahora y la hora los pone el cliente).  |
+| `loadUpToDate()`                                    | La confirmación, o `null`.                                                                                                                        |
+| `clearUpToDate()` (del `Store`)                     | Borra la confirmación (ya no está: hay una versión mayor).                                                                                        |
+| `confirmUpToDate({ version, proto, serverAt })`     | Confirma que la app está al día (con **dos** lecturas separadas una hora de servidor).                                                            |
+| `confirmaUpToDate(store, datos)`                    | Confirma (o no) el «al día»: la primera lectura guarda un **candidato** y la segunda (separada **1 hora** de servidor) confirma.                  |
+| `clearUpToDate()` (de `client.compat`)              | Borra la confirmación desde el cliente (y **también** el candidato).                                                                              |
+| `saveUpToDateCandidate(datos)`                      | Guarda el **candidato** del «al día» (la primera de las dos lecturas).                                                                            |
+| `loadUpToDateCandidate()`                           | El candidato, o `null`.                                                                                                                           |
+| `clearUpToDateCandidate()`                          | Borra el candidato (una lectura distinta, o una versión mayor publicada).                                                                         |
+| `contradicciones(store, serverAt?)`                 | Si hay alguna **contradicción** que quite el «al día» (un dispositivo o un libro con un protocolo más nuevo, o la hora del servidor hacia atrás). |
+| `serverAtEsAdelante(serverAt, anterior)`            | Si la **hora del servidor** nueva no va hacia atrás (si es menor que la que ya se sabía).                                                         |
+| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | **Aparta** (no borra) los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha apartado.                            |
 
-Las reglas del «al día» (las mira `alDiaValido`, en `core/src/local/foreign.ts`):
+Las reglas del «al día» (las mira `alDiaValido` y `contradicciones`, en
+`core/src/local/foreign.ts`):
 
 1. **Solo vale si el `CORE_PROTOCOL` guardado es el de ahora**: si la app se ha actualizado desde
    que se confirmó, no vale (hay que volver a comprobarlo).
-2. **Caduca a los 7 días** (604 800 000 ms): pasado ese tiempo sin volver a comprobarlo, ya no se
-   sabe si la app está al día.
-3. **Sin conexión**, con un error o con un `version.json` que no se entiende, **no se confirma
-   nada** (y no se borra lo que ya estaba confirmado).
-4. Si el `version.json` dice que hay una **versión mayor**, se borra la confirmación (ya no está al
-   día).
+2. **Hacen falta dos lecturas**: la primera guarda un **candidato**
+   (`{ version, proto, coreProto, serverAt }`) y la segunda, con la **misma `version`** y el **mismo
+   `proto`** y una `serverAt` **al menos 1 hora mayor** (3 600 000 ms), confirma. Con una sola
+   lectura **no** se confirma nada.
+3. **Una lectura distinta** (otra `version` u otro `proto`) **borra** el candidato: se empieza de
+   nuevo. Y `clearUpToDate` (una versión mayor publicada) borra **también** el candidato.
+4. **La hora es la del servidor** (la cabecera `Date` de la respuesta del `version.json`):
+   **ningún** plazo de esta regla depende del reloj del dispositivo (que puede estar muy mal: hay
+   ordenadores con la pila de la BIOS gastada que arrancan en el año 2000).
+5. **Una contradicción lo anula**: `contradicciones(store)` da `true` si algún dispositivo guardado
+   tiene un `proto` mayor que el de esta versión, si algún libro tiene un `book_requires` con un
+   `proto` mayor, o si la hora del servidor va hacia atrás (un `serverAt` menor que el de la lectura
+   anterior: entonces se borran **el candidato y la confirmación**).
+6. **Sin conexión**, con un error o con un `version.json` que **no** se entiende, **no** se confirma
+   nada (y no se borra lo que ya estaba confirmado).
+7. Si el `version.json` dice que hay una **versión mayor** (la `version` **o** el `proto`), se borra
+   la confirmación (ya no está al día).
 
-Quien lo comprueba es la **app**: al abrir la sesión lee su `version.json` (`app/src/sesion.tsx`) y
-llama a `client.compat.confirmUpToDate` (o a `client.compat.clearUpToDate`, si la versión publicada
-es mayor).
+Quien lo comprueba es la **app**: al abrir la sesión lee su `version.json` **sin caché** (con un
+`?t=` al azar, porque el service worker **no** puede guardarlo en caché), saca la **hora del
+servidor** de la **cabecera `Date`** y solo llama a `confirmUpToDate` si la `version` **y** el
+`proto` **coinciden** con los de la app (si la publicada es más **vieja**, no hace nada: es una
+caché o una publicación a medias).
 
 ### Los mensajes que no se entienden
 
@@ -347,15 +372,17 @@ es mayor).
 
 Los mensajes que este dispositivo **no entiende** (los de una versión más nueva) se guardan tal cual
 en el almacén, para que al actualizar la app se vuelvan a leer. **No hay límite**: todo lo que no se
-entiende se guarda siempre. Lo único que se descarta es lo que, **comprobado que la app está al
-día**, sigue sin entenderse; lo demás puede ser de una versión más nueva (y borrarlo lo perdería
+entiende se guarda siempre. Lo único que se **aparta** es lo que, **comprobado que la app está al
+día**, sigue sin entenderse; lo demás puede ser de una versión más nueva (y apartarlo lo perdería
 para siempre).
 
-| Función                                             | Qué hace                                                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `recortaForeign(store, now?)`                       | Descarta lo que esta versión, al día, sigue sin entender (si hay un «al día» válido): sin él, no borra nada. |
-| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | Descarta los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha descartado.  |
-| `alDiaValido(confirmacion, now?)`                   | Si la confirmación de «al día» vale (el `CORE_PROTOCOL` de ahora y que no hayan pasado los 7 días).          |
+| Función                                             | Qué hace                                                                                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `recortaForeign(store, now?)`                       | Aparta lo que esta versión, al día, sigue sin entender (si hay un «al día» válido): sin él, no aparta nada.                            |
+| `descartaLoQueNoEsDelFuturo(store, entiende, now?)` | **Aparta** (no borra) los mensajes guardados que esta versión, al día, sigue sin entender, y dice cuántos ha apartado.                 |
+| `apartaLosQueNoEntiende(store, entiende, now?)`     | Aparta los mensajes guardados que esta versión, al día, sigue sin entender (los guarda en **apartados** y los quita de los guardados). |
+| `borraLosApartadosViejos(store, serverAt)`          | Borra de verdad los apartados que tienen **90 días de servidor** (o más) y solo si el «al día» es **válido**.                          |
+| `alDiaValido(confirmacion, now?)`                   | Si la confirmación de «al día» vale (su `CORE_PROTOCOL` es el de ahora: **no caduca**).                                                |
 
 Quién los guarda:
 
@@ -365,6 +392,26 @@ Quién los guarda:
 - el **canal directo** (`core/src/local/sync.ts`): si guardar falla, el mensaje se queda en la
   **cola de reintentos** (se reintenta al siguiente mensaje o al cerrar el motor) y
   `compat.status().foreignSaveErrors` dice cuántos hay.
+
+### Los apartados
+
+Los **apartados** son lo que se descartó **sin borrarlo**: se pueden recuperar. **Descartar es
+apartar**, no borrar.
+
+- **Dónde se guardan**: en `core/src/local/store.ts`, con `saveSetAside`, `loadSetAside` y
+  `removeSetAside`.
+- **Cada apartado lleva su `setAsideAt`**: la **hora del servidor** de la lectura que lo apartó
+  (nunca la del reloj del dispositivo, que puede estar muy mal).
+- **Al arrancar una versión nueva** se **releen** (como los guardados): lo que ahora se entiende se
+  procesa y **se quita de apartados**; lo que no se puede procesar **se queda**.
+- **Borrar de verdad**: solo **después** de una confirmación (una lectura buena **en ese momento**)
+  y si la hora del servidor de esa lectura es **90 días** (7 776 000 000 ms, la constante
+  `NOVENTA_DIAS` de `core/src/local/foreign.ts`) mayor que su `setAsideAt`. **Nunca** con la hora
+  del dispositivo.
+- Van en la **copia de seguridad** (con la `v` del formato **sin** subir: el campo es **opcional**
+  al leer, así que una copia sin apartados sigue valiendo).
+- Los **eventos de un libro** y los **libros de un tipo desconocido** **no** se apartan ni se borran
+  nunca.
 
 ### Los libros de ejemplo congelados
 
@@ -986,8 +1033,14 @@ distintas y no se mezclan.
 
 La copia lleva: **todos los libros** del dispositivo (cada uno con sus **claves** de cada época y
 sus **eventos**), la **identidad** (la persona y este dispositivo), los **estados de los
-dispositivos** (lo que se sabe de cada uno) y los **descartados** (los ids de los cambios que esta
-persona ya ha descartado).
+dispositivos** (lo que se sabe de cada uno), los **descartados** (los ids de los cambios que esta
+persona ya ha descartado) y los **apartados** (los mensajes que se descartaron sin borrarlos: se
+pueden recuperar).
+
+Los **apartados** van en la copia (como los mensajes que no entendía) para que, al restaurarla en
+otro dispositivo, **no se pierdan**. El campo es **opcional** al leer: una copia de una versión
+anterior (sin apartados) **sigue valiendo** (se restaura con la lista vacía), así que la `v` del
+formato **no** sube.
 
 El archivo tiene una cabecera legible (la fecha y cuántos libros hay) y el bloque cifrado: **lo
 único que va en claro es la cabecera**. El bloque va cifrado con la contraseña (como el archivo de

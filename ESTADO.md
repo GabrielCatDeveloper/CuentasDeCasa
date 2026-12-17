@@ -5,10 +5,10 @@ recorrerlo con las flechas, `design/flujo.html` en el navegador.
 
 <!-- estado:inicio — lo genera `make estado-escribir`; no lo edites a mano -->
 
-_Actualizado: 17/12/26, 16:53_
+_Actualizado: 17/12/26, 17:34_
 
-**Tareas:** 264 de 277 hechas (95 %).
-**Ahora:** C5.6 — App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app) (en_curso, paso ejecutar).
+**Tareas:** 265 de 277 hechas (96 %).
+**Ahora:** C5.7 — Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días) (en_curso, paso ejecutar).
 
 ### Etapas
 
@@ -22,7 +22,6 @@ _Actualizado: 17/12/26, 16:53_
 
 ### Cola
 
-- C5.7 — Documentación: la regla 5b en core/README.md (ante la duda, no se borra: la hora del servidor, las dos lecturas, descartar es apartar y los 90 días) _(depende de C5.1 C5.2 C5.3 C5.4 C5.5 C5.6)_
 - C6 — Épica · La hora del dispositivo puede estar mal - una hora fiable (la del servidor), el aviso de hora mal puesta, los eventos nuevos con la hora buena, el mes de cada aportación guardado y ninguna regla de plazos que una hora mala adelante _(depende de C5)_
 - L8 — Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal) _(depende de UI6)_
 - UI3.8 — Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el diálogo de que no se puede borrar _(depende de UI3.7)_
@@ -37,6 +36,7 @@ _Actualizado: 17/12/26, 16:53_
 
 ### Últimos commits
 
+- `306421f` feat(C5.6): App: leer el version.json sin caché y sin dar nada por supuesto (fetch con cache no-store, la hora del servidor de la cabecera Date, la versión y el proto tienen que coincidir con los de la app)
 - `65f8096` feat(C5.5): Núcleo local: los apartados van en la copia de seguridad (sin subir BACKUP_VERSION) y compat.status() cuenta los apartados (discarded) y los borrados de verdad (purged)
 - `ddc0fa5` feat(C5.4): Núcleo local: descartar es apartar (descartaLosQueNoEntienda mueve a apartados y no borra), los apartados se releen al arrancar y solo se borran a los 90 días con el «al día» confirmado
 - `cd11533` feat(C5.3): Núcleo local: confirmar el «al día» necesita dos lecturas separadas una hora (la primera guarda el candidato, la segunda confirma) y la hora del servidor, nunca la del dispositivo
@@ -44,7 +44,6 @@ _Actualizado: 17/12/26, 16:53_
 - `19672fc` feat(C5.1): El Store guarda los mensajes apartados (saveSetAside, loadSetAside, removeSetAside) y el candidato del «al día» (saveUpToDateCandidate, loadUpToDateCandidate, clearUpToDateCandidate), en memoria y en IndexedDB (versión 5)
 - `593f085` plan(C5): Épica · Ante la duda, no se borra - leer version.json sin caché y sin dar nada por supuesto, la hora del servidor y nunca la del dispositivo, las contradicciones quitan el «al día», dos lecturas separadas para confirmarlo y lo descartado se aparta 90 días en vez de borrarse
 - `8621950` C6: la cabecera Date de popdata necesita Access-Control-Expose-Headers
-- `84237ad` La hora del dispositivo puede estar mal: C5 usa solo la hora del servidor y C6 protege las cuentas y los plazos (la hora fiable, el period de las aportaciones, el aviso); UI4 espera a C6
 
 <!-- estado:fin -->
 
@@ -58,6 +57,10 @@ _Actualizado: 17/12/26, 16:53_
 
 <!-- MiniMax (Flash): al acabar cada tarea, añade arriba del todo, como mucho 3 líneas:
      «- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes». Sin repetir el brief. -->
+
+- C5.7 (17/12/26): `core/README.md` cuenta la regla 5b de ahora: lo que no se entiende **se aparta** (no se borra), el «al día» con **dos lecturas** separadas una hora de **servidor** (y las tres contradicciones), los **apartados** (con su `setAsideAt`, la relectura al arrancar y los **90 días** de servidor) y la copia de seguridad que los lleva; añadidas las filas `discarded` (los apartados que hay) y `purged` (los borrados de verdad) de `compat.status()`, y quitada la caducidad de los 7 días
+  · `make check` y `make test` (437 tests) en verde, y el criterio entero en verde (`exit=0`)
+  · dudas: el «7 días» que queda en el README es el del **buzón de popdata-server** (no el del «al día»); la fila `discarded` **no existía** en la tabla (la he añadido con el sentido nuevo) y los candidatos (`saveUpToDateCandidate`, `loadUpToDateCandidate`, `clearUpToDateCandidate`) los he puesto en la tabla del «al día»
 
 - C5.6 (17/12/26): la app lee el `version.json` sin caché (`fetch` con `cache: "no-store"` y un `?t=` al azar) y **sin suponer nada**: la **hora del servidor** (la cabecera `Date`; sin ella la lectura no vale), la `version` con forma `N.N.N` y el `proto` entero ≥ 1; lo publicado más nuevo → `clearUpToDate`, más viejo → nada, y solo si las dos **coinciden** → `confirmUpToDate({ version, proto, serverAt })`; los tres e2e de `app/e2e/versiones.spec.ts` (el del «al día» con el candidato y la segunda lectura que confirma, «el version json se lee sin cache» y «el version json incompleto no confirma nada») y el patrón `**/version.json*` de `alcance.spec.ts`
   · `make check`, `make app-check` y `make app-e2e` (216 tests) en verde, y el criterio entero en verde (`exit=0`)
