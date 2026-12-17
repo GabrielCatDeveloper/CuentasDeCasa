@@ -28,6 +28,7 @@ import {
   type Store,
   type StoredDevice,
   type StoredIdentity,
+  type StoredSetAside,
 } from "./store.ts";
 
 /** La cabecera legible del archivo de copia. */
@@ -39,6 +40,10 @@ export const BACKUP_HEADER = "CuentasDeCasa · copia de seguridad";
  * Sube cada vez que la copia lleva algo que esta versión **no entiende** (un
  * libro de un tipo nuevo, un mensaje guardado…). Una copia con un `v` mayor
  * **no se abre**: es de una versión más nueva de la app.
+ *
+ * Los **apartados** (`setAside`) son un campo **opcional** al leer: una copia
+ * de una versión anterior a esta no los trae y **sigue valiendo** (se restauran
+ * como una lista vacía). Por eso la `v` **no** sube por ellos.
  */
 export const BACKUP_VERSION = 1;
 
@@ -88,6 +93,13 @@ interface BackupContents {
   dismissed: string[];
   /** Los mensajes que este dispositivo **no entendía** (los de una versión más nueva). */
   foreign: ForeignMessage[];
+  /**
+   * Los mensajes **apartados** (los que se descartaron sin borrarlos: se pueden recuperar).
+   *
+   * **Opcional**: una copia de una versión anterior a esta no los tiene (y se restauran como una lista
+   * vacía).
+   */
+  setAside: StoredSetAside[];
 }
 
 /**
@@ -136,6 +148,9 @@ export async function exportBackup(
     // Los mensajes que el dispositivo **no entendía**: también se copian (si no,
     // al restaurar en otro dispositivo se perderían).
     foreign: await store.loadForeign(),
+    // Y los **apartados** (lo que se descartó sin borrarlo): también se copian
+    // (si no, al restaurar en otro dispositivo se perderían).
+    setAside: await store.loadSetAside(),
     createdAt,
   });
   const clave = deriveKey(password, salDeLaCopia(createdAt)).key;
@@ -209,6 +224,10 @@ export async function importBackup(
   // Y los mensajes que el dispositivo no entendía: se **añaden** a los que ya
   // hubiera (una copia de una versión anterior no los trae: no hay ninguno).
   await store.saveForeign(contenido.foreign);
+  // Y los **apartados** (lo que se descartó sin borrarlo): también se **añaden**
+  // a los que ya hubiera (una copia de una versión anterior no los trae: no hay
+  // ninguno).
+  await store.saveSetAside(contenido.setAside);
 }
 
 /**
@@ -292,7 +311,11 @@ function contenidoDe(datos: unknown): BackupContents | null {
   // no los tiene: se restauran como una lista vacía).
   const foreign = mensajesDe(valorDe(datos, "foreign"));
   if (foreign === null) return null;
-  return { version, identity, books, devices, dismissed, foreign };
+  // Los **apartados**: también **opcionales** (una copia de una versión anterior
+  // no los tiene: se restauran como una lista vacía).
+  const setAside = apartadosDe(valorDe(datos, "setAside"));
+  if (setAside === null) return null;
+  return { version, identity, books, devices, dismissed, foreign, setAside };
 }
 
 /**
@@ -399,6 +422,30 @@ function mensajesDe(valor: unknown): ForeignMessage[] | null {
     mensajes.push({ id, text, at });
   }
   return mensajes;
+}
+
+/**
+ * Los mensajes apartados del bloque, o `null` si no se entienden.
+ *
+ * La lista es **opcional**: una copia de una versión anterior a esta no los trae (y se restaura como
+ * una lista vacía).
+ */
+function apartadosDe(valor: unknown): StoredSetAside[] | null {
+  if (valor === undefined) return [];
+  if (!Array.isArray(valor)) return null;
+  const apartados: StoredSetAside[] = [];
+  for (const bruto of valor) {
+    if (typeof bruto !== "object" || bruto === null) return null;
+    const id = textoDe(bruto, "id");
+    const text = textoDe(bruto, "text");
+    const at = numeroDeObjeto(bruto, "at");
+    const setAsideAt = numeroDeObjeto(bruto, "setAsideAt");
+    // Un apartado sin su `setAsideAt` (o con un campo de otro tipo) no se
+    // entiende: la copia no se puede abrir (así no se aplica a medias).
+    if (id === null || text === null || at === null || setAsideAt === null) return null;
+    apartados.push({ id, text, at, setAsideAt });
+  }
+  return apartados;
 }
 
 /** Un evento es un evento si tiene todos sus campos. */

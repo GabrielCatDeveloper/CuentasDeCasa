@@ -363,9 +363,15 @@ export interface CompatStatus {
    */
   upToDate: { version: string; proto: number; at: number } | null;
   /**
-   * Cuántos mensajes se han **descartado** por no entenderlos (acumulado en el dispositivo).
+   * Cuántos mensajes están **apartados** (los que se descartaron sin borrarlos: se pueden recuperar).
+   *
+   * Es el número de apartados que hay **ahora** en el dispositivo.
    */
   discarded: number;
+  /**
+   * Cuántos apartados se han **borrado de verdad** (los que ya no se pueden recuperar).
+   */
+  purged: number;
   /**
    * Cuántos mensajes **no** se pudieron guardar (los que están en la cola de reintentos del canal
    * directo).
@@ -3666,6 +3672,14 @@ export function createLocalClient(options: {
       // Los mensajes guardados sin entender.
       const mensajes = await store.loadForeign();
       const storedMessages = mensajes.length;
+      // Los **apartados** que hay ahora (lo que se descartó sin borrarlo: se
+      // puede recuperar).
+      const apartados = await store.loadSetAside();
+      // Los **borrados de verdad**: el contador de descartados (acumulado, el de
+      // siempre) menos los apartados que **quedan** (lo que ya no se puede
+      // recuperar). Nunca negativo: si el contador fuera menor (no debería
+      // pasar), `purged` es cero.
+      const purgados = Math.max(0, (await store.loadDiscardedCount()) - apartados.length);
       // Los libros que necesitan una versión más nueva para plegarse bien.
       const booksNeedingUpdate: CompatStatus["booksNeedingUpdate"] = [];
       for (const libro of libros) {
@@ -3701,9 +3715,12 @@ export function createLocalClient(options: {
         // versión no conoce (todo lo que esta versión no puede enseñar).
         pendingChanges: newerEvents + storedMessages + unknownBooks,
         upToDate,
-        // Cuántos se han descartado por no entenderlos (el contador del
-        // dispositivo, que no baja nunca).
-        discarded: await store.loadDiscardedCount(),
+        // Cuántos mensajes están **apartados** ahora (los que se descartaron
+        // sin borrarlos: se pueden recuperar).
+        discarded: apartados.length,
+        // Cuántos se han **borrado de verdad** (los que ya no se pueden
+        // recuperar).
+        purged: purgados,
         // Cuántos **no** se pudieron guardar (los que están en la cola de
         // reintentos del canal directo): el contador vive en el almacén (así el
         // cliente y el motor ven el mismo número).

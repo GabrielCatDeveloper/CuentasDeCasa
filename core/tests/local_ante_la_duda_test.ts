@@ -9,11 +9,18 @@
 // solo se borra de verdad a los 90 días de **servidor** (y con el «al día» válido).
 // Estos tests son **sin servidor** y **sin red**: solo el almacén en memoria.
 import { assertEquals, assertExists } from "@std/assert";
+import { sha256 } from "@noble/hashes/sha2.js";
 import {
+  canonicalJson,
   CORE_PROTOCOL,
   createLocalClient,
   createMemoryStore,
   createPerson,
+  deriveKey,
+  exportBackup,
+  importBackup,
+  open,
+  seal,
   sealPackage,
 } from "../mod.ts";
 import type {
@@ -22,6 +29,7 @@ import type {
   PopdataClient,
   PopdataEvent,
   Store,
+  StoredIdentity,
   StoredSetAside,
   StoredUpToDateCandidate,
 } from "../mod.ts";
@@ -45,6 +53,25 @@ const DESCONOCIDO = "v9|algo|{}";
 
 /** Un resumen de un dispositivo: esto **sí** se entiende. */
 const RESUMEN = 'v2|house:h1|{"device":"d1","person":"p1","name":"Móvil","at":1000,"versions":{}}';
+
+/** La contraseña con la que se cifra la copia de seguridad. */
+const CONTRASENA = "contraseña-segura";
+
+/** El AAD del bloque de la copia (el del formato). */
+const AAD = "cdc-backup-v1";
+
+/** La longitud de la sal de PBKDF2: 16 bytes. */
+const SAL = 16;
+
+/** La identidad del dispositivo que hace la copia (sin ella no hay copia). */
+const IDENTIDAD: StoredIdentity = {
+  personId: "11111111-1111-4111-8111-111111111111",
+  signingKey: "clave-de-firma-privada",
+  signingPublicKey: "clave-de-firma-publica",
+  encryptionKey: "clave-de-cifrado-privada",
+  encryptionPublicKey: "clave-de-cifrado-publica",
+  deviceId: "22222222-2222-4222-8222-222222222222",
+};
 
 Deno.test("los apartados se guardan y se quitan", async () => {
   // El almacén como lo ve quien llama: por la **interfaz** `Store`. Si a la
@@ -688,6 +715,8 @@ Deno.test("lo apartado solo se borra a los 90 dias y al dia", async () => {
     serverAt: 5000 + 89 * 24 * 60 * 60 * 1000,
   });
   assertEquals((await store.loadSetAside()).length, 1);
+  // Y nada se ha **borrado de verdad** todavía: el apartado sigue ahí.
+  assertEquals((await cliente.compat.status()).purged, 0);
 
   // Con **90 días** de servidor (7 776 000 000 ms): la lectura confirma y **se
   // borra** de verdad.
@@ -697,6 +726,10 @@ Deno.test("lo apartado solo se borra a los 90 dias y al dia", async () => {
     serverAt: 5000 + 90 * 24 * 60 * 60 * 1000,
   });
   assertEquals(await store.loadSetAside(), []);
+  // Y el estado lo dice: hay un apartado **borrado de verdad** (ya no se puede
+  // recuperar) y ninguno apartado.
+  assertEquals((await cliente.compat.status()).purged, 1);
+  assertEquals((await cliente.compat.status()).discarded, 0);
 
   // Y **sin** confirmación no se borra nada: el apartado se queda (ni aunque la
   // hora de servidor sea enorme: el reloj del dispositivo **no** cuenta).
@@ -709,6 +742,49 @@ Deno.test("lo apartado solo se borra a los 90 dias y al dia", async () => {
     0,
   );
   assertEquals((await store.loadSetAside()).length, 1);
+});
+
+Deno.test("los apartados van en la copia de seguridad", async () => {
+  const store = createMemoryStore();
+  // La copia **necesita** una cuenta: sin identidad no hay copia.
+  await store.saveIdentity(IDENTIDAD);
+
+  // Dos **apartados**: lo que se descartó sin borrarlo (se puede recuperar).
+  const apartados: StoredSetAside[] = [
+    { id: "s1", text: "v9|algo|{}", at: 1000, setAsideAt: 5000 },
+    { id: "s2", text: "v9|otro|{}", at: 2000, setAsideAt: 6000 },
+  ];
+  await store.saveSetAside(apartados);
+
+  const texto = await exportBackup(CONTRASENA, { store, now: () => AHORA });
+
+  // El bloque lleva los apartados (con sus cuatro campos).
+  const bloque = bloqueDe(texto, CONTRASENA);
+  assertEquals(bloque["setAside"], apartados);
+
+  // Y al importarla en otro dispositivo, los apartados **se restauran**.
+  const otro = createMemoryStore();
+  await importBackup(texto, CONTRASENA, { store: otro });
+  assertEquals(await otro.loadSetAside(), apartados);
+});
+
+Deno.test("una copia sin apartados se sigue importando", async () => {
+  const store = createMemoryStore();
+  await store.saveIdentity(IDENTIDAD);
+
+  const texto = await exportBackup(CONTRASENA, { store, now: () => AHORA });
+
+  // Una copia de una versión **anterior**: su bloque no tiene la clave
+  // `"setAside"` (se descifra, se quita la clave y se vuelve a cifrar).
+  const textoSinApartados = copiaSinApartados(texto, CONTRASENA);
+  assertEquals("setAside" in bloqueDe(textoSinApartados, CONTRASENA), false);
+
+  // Se sigue importando (no lanza).
+  const otro = createMemoryStore();
+  await importBackup(textoSinApartados, CONTRASENA, { store: otro });
+
+  // Y los apartados se restauran con la lista **vacía**.
+  assertEquals(await otro.loadSetAside(), []);
 });
 
 /**
@@ -747,5 +823,87 @@ class PopdataFalso implements PopdataClient {
   }
   events(): AsyncIterable<PopdataEvent> {
     return (async function* () {})();
+  }
+}
+
+/**
+ * El bloque de una copia, descifrado con la contraseña: lo que lleva dentro.
+ *
+ * Se abre aquí (y no con una función del módulo) para mirar **el bloque de
+ * verdad** (como en `local_copia_test.ts`).
+ */
+function bloqueDe(texto: string, password: string): Record<string, unknown> {
+  const sobre = deBase64Url(lineaDe(texto, "Bloque: ").slice("Bloque: ".length));
+  if (sobre === null) throw new Error("el bloque no vale");
+  const clave = deriveKey(password, salDe(texto)).key;
+  const contenido = new TextDecoder().decode(
+    open(clave, sobre, new TextEncoder().encode(AAD)),
+  );
+  const datos: unknown = JSON.parse(contenido);
+  if (!esObjeto(datos)) throw new Error("el bloque no vale");
+  return datos;
+}
+
+/**
+ * La misma copia, pero **sin** la clave `"setAside"` del bloque (como una copia
+ * de una versión anterior a esta): se descifra el bloque, se quita la clave y se
+ * vuelve a cifrar (con el mismo AAD y la misma sal).
+ */
+function copiaSinApartados(texto: string, password: string): string {
+  const bloque = bloqueDe(texto, password);
+  // La copia de una versión anterior a esta no trae la clave.
+  delete bloque["setAside"];
+  const clave = deriveKey(password, salDe(texto)).key;
+  const sobre = seal(
+    clave,
+    new TextEncoder().encode(canonicalJson(bloque)),
+    new TextEncoder().encode(AAD),
+  );
+  // Y se vuelve a armar el texto con el bloque nuevo (lo demás no cambia).
+  const lineas = texto.split("\n");
+  const indice = lineas.findIndex((linea) => linea.startsWith("Bloque: "));
+  if (indice < 0) throw new Error("el bloque no vale");
+  lineas[indice] = `Bloque: ${aBase64Url(sobre)}`;
+  return lineas.join("\n");
+}
+
+/** La línea de un texto que empieza por un prefijo (la cabecera de la copia). */
+function lineaDe(texto: string, prefijo: string): string {
+  const linea = texto.split("\n").find((una) => una.startsWith(prefijo));
+  if (linea === undefined) throw new Error("el bloque no vale");
+  return linea;
+}
+
+/** La sal de PBKDF2 de la copia (sale de la cabecera, que va en claro). */
+function salDe(texto: string): Uint8Array {
+  const createdAt = Number(lineaDe(texto, "Fecha: ").slice("Fecha: ".length));
+  return sha256(new TextEncoder().encode(`${AAD}|${createdAt}`)).slice(0, SAL);
+}
+
+/** Un objeto de JSON: un mapa de cadenas. */
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null;
+}
+
+/** Los bytes en base64url: el alfabeto de la URL (`-` y `_`) y sin relleno. */
+function aBase64Url(bytes: Uint8Array): string {
+  let binario = "";
+  for (const byte of bytes) binario += String.fromCharCode(byte);
+  return btoa(binario).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** Los bytes de un texto en base64url, o `null` si el texto no lo es. */
+function deBase64Url(texto: string): Uint8Array | null {
+  if (texto.length === 0 || texto.length % 4 === 1) return null;
+  if (!/^[A-Za-z0-9_-]+$/.test(texto)) return null;
+  const conRelleno = texto.replace(/-/g, "+").replace(/_/g, "/");
+  const relleno = (4 - (conRelleno.length % 4)) % 4;
+  try {
+    const binario = atob(conRelleno + "=".repeat(relleno));
+    const bytes = new Uint8Array(binario.length);
+    for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return bytes;
+  } catch {
+    return null;
   }
 }
