@@ -55,7 +55,7 @@ Las tres pantallas del recorrido **9 · El mes** de las **reservas**:
   - **`reserves.emergency(houseId, reserveId, input)`**: saca dinero de una reserva para una
     emergencia. El `input` es `{ amountCents: number; note?: string }`.
   - **`balances.house(houseId)`**: la caja del bote (`potCents`, `potReservedCents`, `potFreeCents`).
-- **El prototipo** (`design/build/49-reservas.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoReservas()`** (línea 23): el texto `Dinero del bote apartado para los gastos grandes.
     Lo aparta el tesorero.`, la tarjeta `Apartado` (el importe y el apoyo `De {importe} en el bote`), las
     filas de las reservas (el nombre, el detalle `{apartado} de {objetivo}` y el importe `{faltan}`),

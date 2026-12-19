@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "nuevo-contacto.html",
+  "entry": "nuevo-contacto.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T00:24:53.000Z",
+  "updatedAt": "2026-12-19T00:24:53.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

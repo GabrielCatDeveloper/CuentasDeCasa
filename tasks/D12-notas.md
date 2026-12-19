@@ -66,7 +66,7 @@ La épica dice: «la lista de casas con «Piso Gràcia», con el `Distintivo de 
 **Decisión de las subtareas**: la lista es una **`Fila de lista` de tipo `Con distintivo`**, con el
 título **«Piso Gràcia»** y el detalle **«3 personas»** (el mismo detalle que la fila de «Mis casas»),
 en la capa **`Fila · Piso Gràcia`**, con el avatar de ejemplo (`inicialesEn(fila, 'P')`, como en
-`contenidoTeHanAnadido` de `design/build/42-lista-de-gastos.js`) y el distintivo de estado
+`contenidoTeHanAnadido` de `design/opendesign/pantallas/`) y el distintivo de estado
 cambiado a `Estado=Pendiente` con el texto **«Esperando»**.
 
 ## 8 · El «código de persona» de «Recuperar con un contacto»
@@ -119,10 +119,10 @@ La épica dice: «**Pantalla nueva `Esperando a que te acepten`**, después de `
 - **La nota de `Restablecer con el enlace`**: la épica dice que la pantalla «va a la página
   **`05 · Descartado`**, con la nota «Ya no hay contraseñas en un servidor: se recupera con el
   archivo o con un contacto de confianza.»». Esa nota es **la descripción** que ya tiene el
-  recorrido «Restablecer la contraseña con un enlace» en `design/flujos.json` (con otra redacción:
+  recorrido «Restablecer la contraseña con un enlace» en `design/opendesign/recorridos.json` (con otra redacción:
   «Descartado (09/12/2026): ya no hay contraseñas en un servidor. Se entra con el archivo o se
-  recupera con un contacto de confianza.»). Como **`design/flujos.json` no se toca** (lo escribió
+  recupera con un contacto de confianza.»). Como **`design/opendesign/recorridos.json` no se toca** (lo escribió
   el principal), las subtareas **no** escriben la nota en el `.fig`: la pone `vistas.py` en
-  `design/FLUJO.md` y en `design/flujo.html` desde `flujos.json`. Si el principal quiere la nota
-  **exacta** de la épica, hay que cambiar la `descripcion` de `design/flujos.json` (es suya).
+  `design/opendesign/indice.html` y en `design/opendesign/indice.html` desde `flujos.json`. Si el principal quiere la nota
+  **exacta** de la épica, hay que cambiar la `descripcion` de `design/opendesign/recorridos.json` (es suya).
 

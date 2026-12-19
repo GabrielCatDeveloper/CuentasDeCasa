@@ -66,7 +66,7 @@ Las dos últimas pantallas del recorrido **11 · Lo que te toca y los saldos**:
     cada una con `id`, `userId`, `name`, `amountCents`, `note`, `createdById` y `createdAt`.
   - **`members.list(houseId)`**: los miembros (con su `name`, su `role` e `isTreasurer`).
   - **`parseEuros(texto)`**: en `core/src/money.ts`: el texto en euros → céntimos enteros (o `null`).
-- **El prototipo** (`design/build/52-saldos.js` y `design/build/53-devolver-y-casa.js`):
+- **El prototipo** (`design/opendesign/pantallas/` y `design/opendesign/pantallas/`):
   - **`contenidoSaldoDeUnaPersona()`** (línea 122 de `52-saldos.js`): la tarjeta con el importe
     `+12,57 €` (la etiqueta y el apoyo **no** se ven: el importe ya lleva el signo); la sección
     `Ha puesto` y la fila `Bote` (con la fecha `1 de diciembre` de detalle y el importe `50,00 €` de

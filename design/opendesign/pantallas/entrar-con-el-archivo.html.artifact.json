@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "entrar-con-el-archivo.html",
+  "entry": "entrar-con-el-archivo.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T21:45:18.786Z",
+  "updatedAt": "2026-12-18T21:45:18.786Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "casa-con-saldos.html",
+  "entry": "casa-con-saldos.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:13:29.257Z",
+  "updatedAt": "2026-12-18T23:13:29.257Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

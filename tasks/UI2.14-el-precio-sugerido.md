@@ -50,7 +50,7 @@ que da el núcleo**, y si algún día el núcleo lo da, sale.
     siempre es `null`** (lo pone `expenseOut` en `core/src/local/expenses.ts`, línea 215).
   - **`expenses.update(houseId, expenseId, patch)`**: el patch admite `amountCents`.
   - **`charges.list(houseId, { expenseId })`**: los meses del gasto (con su importe y su estado).
-- **El prototipo** (`design/build/64-precio-sugerido.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoPrecioSugerido()`** (línea 24): el aviso `La última vez costó 16,00 € por mes. ¿Lo
     cambias?`, el botón `Poner 16,00 €` y, **debajo**, el gasto de siempre (el resumen, la sección
     «Responsables» con lo que le toca a cada uno, la sección «Meses» y los botones «Editar» y «Dejar

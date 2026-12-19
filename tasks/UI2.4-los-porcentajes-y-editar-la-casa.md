@@ -69,7 +69,7 @@ Dos pantallas (y el `Editar la casa` que ya existe, cambiado):
   - **`members.list(houseId)`** da los miembros: cada uno con **`userId`**, **`name`** (puede venir
     vacía: en local el nombre lo firma la persona con `member_profile`), **`role`**,
     **`isTreasurer`** y **`participates`**.
-- **El prototipo** (`design/build/41-casas.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoPorcentajes()`** (línea 411):
     - un texto de ayuda: `Si cambias a alguien, la diferencia se reparte entre los demás. Quien está
       fijado no se mueve.`

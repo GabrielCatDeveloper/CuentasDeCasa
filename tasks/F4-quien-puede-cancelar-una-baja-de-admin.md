@@ -6,7 +6,7 @@ quien: flash
 depende: F3
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && for p in 'Miembros' 'Miembros (lo ve Carlos)' 'Mi rol (lo ve Bea)' 'No puedes dejar de ser admin'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
+criterio: make diseno && make diseno-lint && for p in 'Miembros' 'Miembros (lo ve Carlos)' 'Mi rol (lo ve Bea)' 'No puedes dejar de ser admin'; do openpencil find design/opendesign/figma/ --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
 ---
 
 # Quién puede cancelar una baja de admin
@@ -26,12 +26,12 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md`, `cdc-prototipo` y `cdc-textos`.
 
 ## Contexto
 
-- Las pantallas de casas y miembros están en `design/build/41-casas.js` (D5).
-- Los recorridos ya los tiene `design/flujos.json` («13 · Roles, tesorero y salir de una casa»).
+- Las pantallas de casas y miembros están en `design/opendesign/pantallas/` (D5).
+- Los recorridos ya los tiene `design/opendesign/recorridos.json` («13 · Roles, tesorero y salir de una casa»).
 
 ## Ficheros
 
-`design/build/41-casas.js`, `design/ui.fig`, `ESTADO.md` (la nota).
+`design/opendesign/pantallas/`, `design/opendesign/figma/`, `ESTADO.md` (la nota).
 
 ## Pantallas (textos literales)
 
@@ -51,7 +51,7 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md`, `cdc-prototipo` y `cdc-textos`.
 
 ## Verificación
 
-El criterio, y mirar las tres imágenes de `design/vistas/pantallas/` tras `make diseno-vistas`.
+El criterio, y mirar las tres imágenes de `design/opendesign/referencia/` tras `make diseno-vistas`.
 
 ## Fuera de alcance
 

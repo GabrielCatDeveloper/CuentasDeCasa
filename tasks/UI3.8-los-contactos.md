@@ -38,11 +38,11 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   dinero en la interfaz**.
 - **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
   (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
-- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/opendesign/referencia/*.png`) queda como
   la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
   OpenDesign**.
 - **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
-  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
+  OpenDesign). Se comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -76,7 +76,7 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   - **`debts.list({ contactId })`**: las deudas de un contacto (para saber si tiene).
 - **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
   `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
-- **El prototipo de OpenPencil** (`design/build/57-contactos.js`):
+- **El prototipo de OpenPencil** (`design/opendesign/pantallas/`):
   - **`contenidoContactos()`** (línea 23): el texto `Gente que no usa la app. Solo los ves tú.`; las
     filas de los contactos (con su avatar y su detalle: `Te debe 25,00 €` o `Sin deudas`); y el
     botón `Nuevo contacto` (primario, ancho). Es una «Ventana · Detalle» con el título `Contactos`.

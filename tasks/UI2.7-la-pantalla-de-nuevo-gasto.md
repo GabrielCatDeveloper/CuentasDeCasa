@@ -74,7 +74,7 @@ La pantalla de **«Nuevo gasto»**, con sus **tres** versiones (fijo, variable y
   - **`houses.get(houseId)`**: la casa (con `fixedSplit` y `variableSplit`: el reparto por defecto).
   - **`periodOf(new Date())`** y **`addMonths(periodo, n)`** de `core/src/period.ts`.
   - **`parseEuros(texto)`** y **`formatCents(centimos)`** de `core/src/money.ts`.
-- **El prototipo** (`design/build/43-nuevo-gasto.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoNuevoGasto()`** (línea 294, el **fijo**):
     - el selector de tipo (abierto): `Fijo`, `Variable`, `Puntual`,
     - el campo `Nombre` («IBI»),

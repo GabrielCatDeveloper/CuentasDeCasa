@@ -46,6 +46,6 @@ Sin animaciones que no se puedan quitar; respeta `prefers-reduced-motion`. Nada 
 
 ## Revisor
 
-En el prototipo: mira las imágenes de `design/vistas/` buscando estados solo por color, botones
+En el prototipo: mira las imágenes de `design/opendesign/referencia/` buscando estados solo por color, botones
 pequeños y estados de foco que falten. En el frontend: recorre la pantalla con el teclado y pasa
 un comprobador automático si el brief lo da (axe o similar); un fallo AA es `CORRECCIONES`.

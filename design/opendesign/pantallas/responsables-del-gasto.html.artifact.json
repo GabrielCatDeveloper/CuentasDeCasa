@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "responsables-del-gasto.html",
+  "entry": "responsables-del-gasto.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T22:03:11.063Z",
+  "updatedAt": "2026-12-18T22:03:11.063Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

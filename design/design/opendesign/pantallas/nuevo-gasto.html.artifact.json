@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "nuevo-gasto.html",
+  "entry": "nuevo-gasto.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T21:57:42.866Z",
+  "updatedAt": "2026-12-18T21:57:42.866Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

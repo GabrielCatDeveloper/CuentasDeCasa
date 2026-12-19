@@ -64,7 +64,7 @@ Las pantallas del recorrido **9 · El mes** que son de **un cargo**:
     - Un pago que paga **solo** el bote **nace confirmado**; si hay pagadores que son personas,
       **nace pendiente** (lo confirma el tesorero).
   - **`addMonths(periodo, n)`** de `core/src/period.ts`.
-- **El prototipo** (`design/build/47-que-hacemos-con-el-pago.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoQueHacemosConElPago()`** (línea 21): el texto `Se previeron 90,00 €.` y las tres
     filas: `Pagado` (detalle `Ya se ha pagado`), `Aplazar` (detalle `Se paga el mes que viene`) y
     `Eliminar` (detalle `Este mes no se paga`).

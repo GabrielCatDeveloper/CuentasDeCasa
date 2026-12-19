@@ -1,4 +1,4 @@
-// Los componentes compartidos del prototipo (design/build/20-componentes.js) y
+// Los componentes compartidos del prototipo (design/opendesign/components.html) y
 // las ventanas base (30-ventanas.js). Las pantallas solo usan esto.
 import {
   type ButtonHTMLAttributes,

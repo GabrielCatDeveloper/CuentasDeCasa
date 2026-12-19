@@ -85,13 +85,13 @@ fecha concreta.
 
 ## 8 · «Sin gastos» y «Rechazar el gasto» no salen en ningún recorrido
 
-Las dos pantallas están en la tabla de la épica, pero **no** en `design/flujos.json` (que no se
+Las dos pantallas están en la tabla de la épica, pero **no** en `design/opendesign/recorridos.json` (que no se
 toca): «Sin gastos» y «Rechazar el gasto» se dibujan y existen, pero salen en la sección «Sin
 recorrido» de «03 · Pantallas» y en el apartado «Pantallas que no están en ningún recorrido» de
-`design/FLUJO.md`.
+`design/opendesign/indice.html`.
 
 **Lo que hay que confirmar**: si quieres que entren en algún recorrido, hay que tocar
-`design/flujos.json` (eso es cosa del principal, no de las subtareas).
+`design/opendesign/recorridos.json` (eso es cosa del principal, no de las subtareas).
 
 ## 9 · El texto de la casilla y el del interruptor
 
@@ -131,4 +131,4 @@ añadir una capa, solo cambiarla).
   un variable sí se edita; el puntual lleva «¿Cuándo?» con un mes.
 - **8**: «Sin gastos» y «Rechazar el gasto» entran en el recorrido «8 · Añadir un gasto»: empieza en
   «Sin gastos» (en lugar de «Gastos») y, tras «Te toca aceptar», sale «Rechazar el gasto» (lo que
-  pasaría si Bea lo rechazara). `design/flujos.json` y el brief de D6.6 ya lo dicen.
+  pasaría si Bea lo rechazara). `design/opendesign/recorridos.json` y el brief de D6.6 ya lo dicen.

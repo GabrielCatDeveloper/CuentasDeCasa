@@ -6,7 +6,7 @@ quien: flash
 depende:
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && test -f design/build/10-tokens.js && test -f design/build/99-main.js && openpencil variables design/ui.fig | grep -q 'accent' && grep -q 'function tok(' design/build/10-tokens.js
+criterio: make diseno && make diseno-lint && test -f design/opendesign/tokens.css && test -f design/opendesign/scripts/regenerar-pantallas.py && openpencil variables design/opendesign/figma/ | grep -q 'accent' && grep -q 'function tok(' design/opendesign/tokens.css
 ---
 
 # Fundamentos del prototipo
@@ -14,24 +14,24 @@ criterio: make diseno && make diseno-lint && test -f design/build/10-tokens.js &
 ## Objetivo
 
 El prototipo de la WebApp se hace en **OpenPencil**, generado desde código (`design/build/*.js` →
-`design/ui.fig`). Lee `design/README.md` entero antes de empezar: ahí está cómo se construye
+`design/opendesign/figma/`). Lee `design/opendesign/README.md` entero antes de empezar: ahí está cómo se construye
 (fundamentos → componentes → ventanas base → pantallas) y sus reglas. Esta tarea pone los
 **fundamentos**: las variables y estilos que usará todo lo demás.
 
 ## Contexto
 
-- `design/build/00-lib.js` ya existe (primitivas de la librería de gordifit). Usa `tok(name)`
+- `design/opendesign/scripts/regenerar-pantallas.py` ya existe (primitivas de la librería de gordifit). Usa `tok(name)`
   para pintar, y `focusRing` necesita los tokens `focus/ring-outer` y `focus/ring-inner`.
 - `make diseno` concatena `design/build/*.js` en orden y lo ejecuta con `openpencil eval`;
   `make diseno-lint` pasa el lint de OpenPencil (0 errores y 0 avisos) y la comprobación de
-  estructura (`design/build/estructura.js`).
+  estructura (`design/opendesign/scripts/verificar-react.py`).
 - Un ejemplo hecho de lo mismo: `/home/gabriel/Proyectos/GabrielCatDev/gordifit/design/build/`
   (`10-tokens.js` y `99-main.js`). **Léelo como referencia, no lo copies a ciegas**: los colores
   y los modos de aquí son otros.
 
 ## Ficheros
 
-`design/build/10-tokens.js`, `design/build/99-main.js` (nuevos), `design/ui.fig` (generado).
+`design/opendesign/tokens.css`, `design/opendesign/scripts/regenerar-pantallas.py` (nuevos), `design/opendesign/figma/` (generado).
 
 ## Contrato
 

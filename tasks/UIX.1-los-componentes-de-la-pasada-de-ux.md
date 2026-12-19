@@ -68,17 +68,17 @@ componentes **listos**.
   - `app/src/estilos/tokens.css`: los tokens (líneas 5–52 en `:root`, 54–78 en el modo oscuro) y
     los estilos de texto `.t-*` (líneas 80–89).
 - **El plano es el prototipo** (D13, ya hecho):
-  - **Control segmentado** (`design/build/20-componentes.js`, `crearControlSegmentado`, línea
+  - **Control segmentado** (`design/opendesign/components.html`, `crearControlSegmentado`, línea
     1671): una fila de **2 a 4** opciones de **igual ancho** que ocupa todo el ancho, con **una**
     elegida. El marco: fondo `bg/inset`, borde `border/subtle`, radio `radius/sm`. Cada segmento:
     alto `ALTO_BOTON` (44), radio `radius/sm`, fondo `bg/raised` si está elegido y `bg/inset` si
     no; el texto, en `text/primary` (semibold) si está elegido y en `text/secondary` si no. Los
     textos **no** saltan de línea.
-  - **Botón `Peligro secundario`** (`design/build/20-componentes.js`, `TIPOS_BOTON`, línea 348):
+  - **Botón `Peligro secundario`** (`design/opendesign/components.html`, `TIPOS_BOTON`, línea 348):
     fondo **transparente** (sin relleno), borde de 1 px en `danger`, texto en `danger`, 44 px de
     alto, radio `radius/md`. Los estados: `Normal`, `Foco`, `Deshabilitado` (gris, con borde a
     trazos) y `Cargando`.
-  - **El velo** (`design/build/10-tokens.js`, líneas 36 y 60): el token `overlay/scrim` vale
+  - **El velo** (`design/opendesign/tokens.css`, líneas 36 y 60): el token `overlay/scrim` vale
     `#0000007A` (48 %) en claro y `#000000A3` (64 %) en oscuro (ver `tasks/UIX-notas.md`, punto 1).
   - **El campo de importe** (D13, punto 10): «En todos los `Campo de importe`, el valor escrito va
     en `text/primary` (hoy parece un texto de ejemplo en gris); el gris queda para cuando está

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "contacto-de-confianza.html",
+  "entry": "contacto-de-confianza.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:41:34.000Z",
+  "updatedAt": "2026-12-18T23:41:34.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

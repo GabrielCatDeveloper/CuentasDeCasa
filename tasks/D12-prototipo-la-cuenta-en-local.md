@@ -33,10 +33,10 @@ Las mismas de D11 (lee su sección «Reglas comunes de las épicas del prototipo
 - cada pantalla con su pestaña;
 - mirar las miniaturas.
 
-La **última** subtarea añade `python3 design/build/vistas.py --estricto D12`. Los recorridos con
-`"tarea": "D12"` de `design/flujos.json` ya los ha escrito el principal, y `flujos.json` no se toca.
+La **última** subtarea añade `python3 design/opendesign/scripts/navegacion.py --estricto D12`. Los recorridos con
+`"tarea": "D12"` de `design/opendesign/recorridos.json` ya los ha escrito el principal, y `flujos.json` no se toca.
 
-Las pantallas que cambian están en `design/build/40-cuenta.js`, `41-casas.js`,
+Las pantallas que cambian están en `design/opendesign/pantallas/`, `41-casas.js`,
 `62-invitaciones.js` y `63-entrar-con-un-codigo.js`.
 
 ## 1 · Crear la cuenta

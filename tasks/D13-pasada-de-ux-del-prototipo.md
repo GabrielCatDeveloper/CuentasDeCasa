@@ -21,16 +21,16 @@ de `cdc-ux` de las pantallas que tocan, mirando sus imágenes.
 
 ## Reglas comunes
 
-- Lo de siempre (`design/README.md`, `cdc-prototipo`): solo instancias de componentes, nada
+- Lo de siempre (`design/opendesign/README.md`, `cdc-prototipo`): solo instancias de componentes, nada
   redibujado en las pantallas; si falta un componente o una variante, se añade a
   `20-componentes.js` (o la ventana a `30-ventanas.js`) en la **primera** subtarea que lo necesita.
 - **Los textos nuevos son los de esta épica, letra por letra.** Ningún otro texto cambia. Si una
   pantalla pide un texto que no está aquí, va a `tasks/D13-notas.md`.
 - Ninguna pantalla cambia de nombre ni desaparece: `flujos.json` no se toca y
-  `python3 design/build/vistas.py --estricto` tiene que seguir pasando.
+  `python3 design/opendesign/scripts/navegacion.py --estricto` tiene que seguir pasando.
 - El criterio de cada subtarea: `make diseno && make diseno-lint`, más un `openpencil eval` que
   mida lo que cambia (ejecútalo contra el `ui.fig` de antes: tiene que fallar). La última añade
-  `python3 design/build/vistas.py --estricto`.
+  `python3 design/opendesign/scripts/navegacion.py --estricto`.
 - Gente del ejemplo, como hasta ahora: Ana (admin y tesorera), Bea (editora), Carlos (miembro).
 
 ## 1 · Un solo control para elegir entre pocas opciones

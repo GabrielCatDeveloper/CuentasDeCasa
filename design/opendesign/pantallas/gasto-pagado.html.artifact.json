@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "gasto-pagado.html",
+  "entry": "gasto-pagado.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:06:12.438Z",
+  "updatedAt": "2026-12-18T23:06:12.438Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

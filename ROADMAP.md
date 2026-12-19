@@ -59,9 +59,11 @@ Cada una depende de su etapa en el servidor.
 
 ## Etapa 3 — Prototipo en OpenPencil (en paralelo con el núcleo)
 
-Decisión de la persona responsable (05/12/2026): el prototipo se hace en **OpenPencil**, con
-**componentes que se comparten** y **ventanas que son la base de otras**. Se genera desde
-`design/build/*.js` (`make diseno`, `make diseno-lint`); cómo está hecho, en `design/README.md`.
+Decisión de la persona responsable (05/12/2026; **el diseño pasa a OpenDesign el 19/12/2026**): el
+prototipo se hizo en **OpenPencil**, con **componentes que se comparten** y **ventanas que son la base
+de otras**; ahora vive en **OpenDesign** (`design/opendesign/`), con su design system, sus tokens y
+sus componentes de referencia. Se genera con `make diseno` y `make diseno-repaso`; cómo está hecho,
+en `design/opendesign/README.md`.
 
 - [ ] **D1** — Fundamentos: colores en claro y oscuro, espaciado, radios y textos.
 - [ ] **D2** — Componentes compartidos con sus variantes y estados.

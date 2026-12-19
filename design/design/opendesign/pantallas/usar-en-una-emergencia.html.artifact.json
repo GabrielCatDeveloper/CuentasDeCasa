@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "usar-en-una-emergencia.html",
+  "entry": "usar-en-una-emergencia.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:01:28.018Z",
+  "updatedAt": "2026-12-18T23:01:28.018Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -13,17 +13,17 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas D10
 
 ## Reglas comunes de las épicas del prototipo
 
-- Lee `design/README.md` y haz como D4–D6: cada pantalla es `pantalla(...)` con su ventana base
+- Lee `design/opendesign/README.md` y haz como D4–D6: cada pantalla es `pantalla(...)` con su ventana base
   y su `Contenido · …` en `04 · Contenidos`; solo instancias de los componentes de D2; nada
   redibujado. Si falta un componente, la **primera** subtarea lo añade a D2 (`20-componentes.js`)
   como variante o componente nuevo, con su nombre en esta épica.
 - **Los textos son literales** (letra por letra, de las tablas de abajo); importes `1.234,56 €`;
   meses «diciembre de 2026». No inventes textos: si falta uno, va a `tasks/<ÉPICA>-notas.md`.
-- Un fichero de pantallas por subtarea (`design/build/4x-*.js`), más `99-main.js` y `design/ui.fig`.
+- Un fichero de pantallas por subtarea (`design/build/4x-*.js`), más `99-main.js` y `design/opendesign/figma/`.
 - El criterio de cada subtarea: `make diseno && make diseno-lint` y que sus pantallas existan
   (`openpencil find ... --name "Pantalla · <nombre>" --type INSTANCE | grep -q Found`, como D6). La
-  **última** subtarea añade `python3 design/build/vistas.py --estricto <ÉPICA>`: los recorridos de
-  esta épica en `design/flujos.json` (ya escritos, con `"tarea": "<ÉPICA>"`) tienen que salir
+  **última** subtarea añade `python3 design/opendesign/scripts/navegacion.py --estricto <ÉPICA>`: los recorridos de
+  esta épica en `design/opendesign/recorridos.json` (ya escritos, con `"tarea": "<ÉPICA>"`) tienen que salir
   enteros. `flujos.json` no se toca.
 - Gente del ejemplo: Ana (admin y tesorera), Bea (editora), Carlos (miembro), en «Piso Gràcia».
 - **Cada pantalla con su pestaña** (F6): `pantalla(page, ventana, nombre, contenido, textos,

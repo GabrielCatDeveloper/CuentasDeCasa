@@ -6,7 +6,7 @@ quien: flash
 depende: D3
 intentos: 1
 reintentos: 3
-criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/40-cuenta.js && for p in 'Entrar' 'Registro' 'Invitación no válida' 'Recuperar con el archivo' 'Restablecer con el enlace' 'Perfil' 'Cambiar la contraseña' 'Contacto de confianza' 'Ayudar a recuperar'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
+criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/opendesign/pantallas/ && for p in 'Entrar' 'Registro' 'Invitación no válida' 'Recuperar con el archivo' 'Restablecer con el enlace' 'Perfil' 'Cambiar la contraseña' 'Contacto de confianza' 'Ayudar a recuperar'; do openpencil find design/opendesign/figma/ --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
 ---
 
 # Pantallas de la cuenta
@@ -14,7 +14,7 @@ criterio: make diseno && make diseno-lint && make diseno-vistas && test -f desig
 ## Objetivo
 
 Las pantallas de la cuenta, cada una con `pantalla(...)` (D3) y su `Contenido · …` en
-`04 · Contenidos`. Solo instancias de componentes y ventanas. Lee `design/README.md`.
+`04 · Contenidos`. Solo instancias de componentes y ventanas. Lee `design/opendesign/README.md`.
 
 ## Contexto
 
@@ -26,7 +26,7 @@ Las pantallas de la cuenta, cada una con `pantalla(...)` (D3) y su `Contenido ·
 
 ## Ficheros
 
-`design/build/40-cuenta.js` (nuevo), `design/build/99-main.js`, `design/ui.fig`.
+`design/opendesign/pantallas/` (nuevo), `design/opendesign/scripts/regenerar-pantallas.py`, `design/opendesign/figma/`.
 
 ## Pantallas (nombre · ventana · contenido)
 

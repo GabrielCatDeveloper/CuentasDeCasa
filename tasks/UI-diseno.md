@@ -14,7 +14,7 @@ lo siguen. Si algo de aquí no cuadra o falta, va a las notas de la épica (`tas
 - `app/src/ui/componentes.tsx`: los componentes del prototipo (`Boton`, `Campo`, `Fila`, `Aviso`,
   `Segmentos`, `Interruptor`, `Dialogo`, `Ventana`, `VentanaFormulario`, `BarraConVolver`,
   `BarraPrincipal`…). Un componente del prototipo que falte se añade **aquí**, con el mismo nombre y
-  las mismas variantes que en `design/build/20-componentes.js`, y su CSS en
+  las mismas variantes que en `design/opendesign/components.html`, y su CSS en
   `app/src/estilos/componentes.css` con los tokens de `tokens.css` (nunca colores sueltos).
 - `app/src/pantallas/<grupo>.tsx`: las pantallas, agrupadas como en el prototipo (una o varias por
   fichero; un fichero no pasa de ~400 líneas).
@@ -40,10 +40,10 @@ lo siguen. Si algo de aquí no cuadra o falta, va a las notas de la épica (`tas
   app-test` y el e2e).
 - **La puerta**: cada tarea de interfaz depende de su tarea `OD` (épica «El diseño en
   OpenDesign»). Una tarea `OD` está hecha cuando sus artefactos existen en OpenDesign; se
-  comprueba con `bash design/opendesign/artefactos.sh <slug>…`. Si falta alguno, se genera con
-  `python3 design/opendesign/regenerar-pantallas.py --reparar`.
+  comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`. Si falta alguno, se genera con
+  `python3 design/opendesign/scripts/regenerar-pantallas.py --reparar`.
 - **Lo que sigue siendo referencia y no plano**: el prototipo de OpenPencil
-  (`design/build/<nn>-*.js`, `design/vistas/pantallas/<nombre>.png`, `design/FLUJO.md`) es la
+  (`design/build/<nn>-*.js`, `design/opendesign/referencia/<nombre>.png`, `design/opendesign/indice.html`) es la
   memoria de cómo se inventó y el detalle de los textos y los estados. **No se toca** en las épicas
   UI, salvo la pasada de UX (D13, que hace M4 tras UI2; UIX pone la app al día) y las pantallas
   nuevas de UI6 y UI7 (con los textos de la épica), que se añaden antes de hacerlas en la app.

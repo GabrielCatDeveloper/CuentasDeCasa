@@ -6,14 +6,14 @@ quien: flash
 depende: D4 F1
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/41-casas.js && for p in 'Mis casas' 'Sin casas' 'Crear una casa' 'Casa' 'Miembros' 'Añadir a alguien' 'Miembro' 'Salir de la casa'; do openpencil find design/ui.fig --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
+criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/opendesign/pantallas/ && for p in 'Mis casas' 'Sin casas' 'Crear una casa' 'Casa' 'Miembros' 'Añadir a alguien' 'Miembro' 'Salir de la casa'; do openpencil find design/opendesign/figma/ --page '03 · Pantallas' --name "Pantalla · $p" --type INSTANCE | grep -q "Found" || { echo "falta $p"; exit 1; }; done
 ---
 
 # Pantallas de casas y miembros
 
 ## Objetivo
 
-Las pantallas de casas y miembros con `pantalla(...)` y su `Contenido · …`. Lee `design/README.md`.
+Las pantallas de casas y miembros con `pantalla(...)` y su `Contenido · …`. Lee `design/opendesign/README.md`.
 
 ## Contexto
 
@@ -24,7 +24,7 @@ Las pantallas de casas y miembros con `pantalla(...)` y su `Contenido · …`. L
 
 ## Ficheros
 
-`design/build/41-casas.js` (nuevo), `design/build/99-main.js`, `design/ui.fig`.
+`design/opendesign/pantallas/` (nuevo), `design/opendesign/scripts/regenerar-pantallas.py`, `design/opendesign/figma/`.
 
 ## Pantallas
 

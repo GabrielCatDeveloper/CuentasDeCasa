@@ -51,7 +51,7 @@ Dos pantallas del recorrido **11 · Lo que te toca y los saldos**:
     `refundedCents`, `pendingCents` y **`balanceCents`**, que es **positivo = debe** y **negativo =
     está a favor**).
   - **`members.list(houseId)`**: los miembros (con su `name` y su rol).
-- **El prototipo** (`design/build/53-devolver-y-casa.js` y `design/build/52-saldos.js`):
+- **El prototipo** (`design/opendesign/pantallas/` y `design/opendesign/pantallas/`):
   - **`contenidoCasaConSaldos()`** (línea 53 de `53-devolver-y-casa.js`): la fila `Aún tienes que
     poner en el bote` (con el importe `38,94 €` de detalle), el botón `Poner dinero` (primario,
     debajo de la fila), la fila `Este mes` (con `Falta por pagar 142,49 € de 172,49 €`), la fila

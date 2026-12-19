@@ -37,11 +37,11 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   dinero en la interfaz**.
 - **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
   (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
-- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/opendesign/referencia/*.png`) queda como
   la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
   OpenDesign**.
 - **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
-  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
+  OpenDesign). Se comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -92,7 +92,7 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
     repaymentId)`**: el acreedor confirma o rechaza una devolución pendiente.
 - **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
   `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
-- **El prototipo de OpenPencil** (`design/build/58-deudas.js`):
+- **El prototipo de OpenPencil** (`design/opendesign/pantallas/`):
   - **`contenidoDeuda()`** (línea 25): el **importe** arriba, en grande (`25,00 €`); el apoyo
     `Quedan de 45,00 €` (pequeño, en `text/secondary`); la nota (`Cena de cumpleaños`, pequeña); la
     sección `Devoluciones` y la fila de cada devolución (con su fecha `3 de diciembre` y su importe

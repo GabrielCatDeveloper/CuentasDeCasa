@@ -6,7 +6,7 @@ quien: flash
 depende: F2
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && test -f design/build/95-recorridos.js && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const s = p.children.filter(n => n.type === 'SECTION').map(n => n.name); for (const t of ['1 · Registro','2 · Entrar','6 · Añadir a alguien']) if (!s.includes(t)) throw new Error('falta ' + t + ': ' + s.join(' | '));" >/dev/null
+criterio: make diseno && make diseno-lint && test -f design/opendesign/pantallas/ && openpencil eval design/opendesign/figma/ --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const s = p.children.filter(n => n.type === 'SECTION').map(n => n.name); for (const t of ['1 · Registro','2 · Entrar','6 · Añadir a alguien']) if (!s.includes(t)) throw new Error('falta ' + t + ': ' + s.join(' | '));" >/dev/null
 ---
 
 # Pantallas agrupadas por recorrido
@@ -15,7 +15,7 @@ criterio: make diseno && make diseno-lint && test -f design/build/95-recorridos.
 
 La persona responsable (06/12/2026): «no están agrupadas por flujos». En `03 · Pantallas` las
 pantallas están todas sueltas. Desde ahora salen **en secciones, una por recorrido** de
-`design/flujos.json` y en su orden («1 · Registro», «2 · Entrar», «3 · Cambiar la contraseña»…),
+`design/opendesign/recorridos.json` y en su orden («1 · Registro», «2 · Entrar», «3 · Cambiar la contraseña»…),
 cada una con sus pantallas de izquierda a derecha en el orden de los pasos y, debajo de cada
 pantalla, el texto del paso.
 
@@ -24,7 +24,7 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md` y `.opencode/skills/cdc-prototipo/S
 ## Contexto
 
 - `build.sh` ya mete al principio del generador `const FLUJOS = [...]`: la lista `flujos` de
-  `design/flujos.json` (cada uno con `titulo`, `tarea?`, `descripcion?` y `pasos: { pantalla,
+  `design/opendesign/recorridos.json` (cada uno con `titulo`, `tarea?`, `descripcion?` y `pasos: { pantalla,
   accion }[]`). No leas el JSON de otra forma.
 - Las pantallas se crean con `pantalla(...)` (`30-ventanas.js`) en `40-…`, `41-…`; `99-main.js`
   llama a todo.
@@ -33,7 +33,7 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md` y `.opencode/skills/cdc-prototipo/S
 
 ## Ficheros
 
-`design/build/95-recorridos.js` (nuevo), `design/build/99-main.js`, `design/ui.fig`, `ESTADO.md`.
+`design/opendesign/pantallas/` (nuevo), `design/opendesign/scripts/regenerar-pantallas.py`, `design/opendesign/figma/`, `ESTADO.md`.
 
 ## Contrato
 

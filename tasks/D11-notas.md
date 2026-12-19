@@ -7,13 +7,13 @@ Decisiones que la épica **no** da y que son del principal. Lo que sí da, se co
 La épica dice: «**Componente nuevo en D2: `Botón flotante`**: un círculo de 56 × 56 con el fondo del botón
 Primario, el icono «+» (**nuevo en D2 si no está**, del mismo trazo)».
 
-En `design/build/00-lib.js` **ya está** el icono `plus` (línea 319): dos barras, una vertical de 3 × 16
+En `design/opendesign/scripts/regenerar-pantallas.py` **ya está** el icono `plus` (línea 319): dos barras, una vertical de 3 × 16
 y otra horizontal de 16 × 3, con las puntas redondeadas (`cornerRadius: 2`). **Se reutiliza ese** y no
 se dibuja otro «+»: el epic dice «nuevo en D2 **si no está**», y está.
 
 ## 2 · El «ojo» sí es un icono nuevo
 
-El icono del botón de la contraseña **no existía**: en `ICONS` (`design/build/00-lib.js`) no hay ningún
+El icono del botón de la contraseña **no existía**: en `ICONS` (`design/opendesign/scripts/regenerar-pantallas.py`) no hay ningún
 ojo. Se añade uno con el mismo trazo que los demás (formas primitivas: un óvalo y una «lente»).
 
 ## 3 · El botón del ojo, sin texto visible

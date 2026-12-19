@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "saldo-de-una-persona.html",
+  "entry": "saldo-de-una-persona.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:21:03.960Z",
+  "updatedAt": "2026-12-18T23:21:03.960Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

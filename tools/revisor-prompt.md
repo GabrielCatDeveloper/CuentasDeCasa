@@ -157,10 +157,10 @@ En las tareas `D*` (prototipo en OpenPencil, `design/`) la lista general cambia 
 ventana redibujados o copiados es `CORRECCIONES`), que cada pantalla salga de su ventana base con
 el hueco cambiado (lo comprueba `make diseno-lint`), que los textos coincidan letra por letra, y
 que nada se pinte con un color a mano en vez de `tok(...)`. Puedes mirar el documento con
-`openpencil tree design/ui.fig`, `openpencil find` y `openpencil eval design/ui.fig --stdin`
-(sin `-o`: solo lee). Las miniaturas de `design/vistas/` y `design/FLUJO.md` tienen que estar
-regeneradas en el diff, y `design/flujos.json` no lo puede tocar Flash. Las reglas de
-`design/README.md` son del proyecto y no se negocian. Para juzgar lo visual de las PNG, usa
+`openpencil tree design/opendesign/figma/`, `openpencil find` y `openpencil eval design/opendesign/figma/ --stdin`
+(sin `-o`: solo lee). Las miniaturas de `design/opendesign/referencia/` y `design/opendesign/indice.html` tienen que estar
+regeneradas en el diff, y `design/opendesign/recorridos.json` no lo puede tocar Flash. Las reglas de
+`design/opendesign/README.md` son del proyecto y no se negocian. Para juzgar lo visual de las PNG, usa
 `taste-visual-audit`: observaciones concretas, sin «limpio» ni «moderno». Si hace falta, también
 `taste-hierarchy-principles` y `taste-spatial-rhythm`. Lo que sea gusto y no un fallo va como nota,
 no como `CORRECCIONES`.
@@ -168,7 +168,7 @@ no como `CORRECCIONES`.
 **No regeneres nada** (cuidar la cuota de M4, decisión del principal, 14/12/2026):
 - **No ejecutes** `make diseno`, `make diseno-lint` ni `make diseno-vistas`, ni nada que escriba en
   `design/`. El criterio ya los pasó antes de llegarte, y lo que generes se tira.
-- Para ver cómo quedó, **mira las PNG que ya están** en `design/vistas/pantallas/`. Mira solo las de
+- Para ver cómo quedó, **mira las PNG que ya están** en `design/opendesign/referencia/`. Mira solo las de
   las pantallas que cambian en el diff: **como mucho 6**, las más representativas.
-- Para comprobar la estructura, usa `openpencil find` y `openpencil eval design/ui.fig --stdin`
+- Para comprobar la estructura, usa `openpencil find` y `openpencil eval design/opendesign/figma/ --stdin`
   (solo leen). Usa una consulta que conteste varias cosas a la vez, en vez de muchas sueltas.

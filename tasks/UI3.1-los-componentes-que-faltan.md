@@ -44,7 +44,7 @@ Los que faltan son estos **cuatro**:
     escrito en el componente**.
   - `.opencode/skills/cdc-dinero/SKILL.md` — el dinero se enseña con `euros(centimos)` y el saldo
     **con signo**: `+` o `−` (signo menos **U+2212**, no un guion).
-- **El plano es el prototipo**: `design/build/20-componentes.js`. Los **nombres** y las **variantes**
+- **El plano es el prototipo**: `design/opendesign/components.html`. Los **nombres** y las **variantes**
   son los de ahí:
   - **Opción** (`crearOpcion`, línea 1173): el círculo (24 × 24) con el punto dentro cuando está
     marcada, y el texto **al lado** (no debajo: las frases de UI3 son largas y apiladas se saldrían

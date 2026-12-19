@@ -72,7 +72,7 @@ de «Tu cuenta», no una sección dentro de ella.
   - **`debts.accept(debtId)`** y **`debts.reject(debtId)`**: acepta o rechaza una deuda (la **otra**
     parte).
   - **`contacts.list()`**: los contactos (gente sin cuenta).
-- **El prototipo** (`design/build/55-cuenta-personal.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoMisDeudas()`** (línea 85): las **dos tarjetas pequeñas** en una fila (`Te deben`
     con `25,00 €` y el apoyo `De 45,00 €`; `Debes` con `20,00 €`, sin apoyo); el texto `Solo lo ves
     tú.`; la sección `Por aceptar` con una **tarjeta** que lleva dentro la fila de la persona (`Bea

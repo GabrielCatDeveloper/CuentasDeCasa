@@ -39,7 +39,7 @@ pide nada a ningún sitio de fuera (ni CDN ni APIs). Lo comprueba el recorrido (
 
 ## Primero, el prototipo
 
-Las pantallas en `design/build/67-leer-tickets.js` y un recorrido «21 · Leer un ticket» en
+Las pantallas en `design/opendesign/pantallas/` y un recorrido «21 · Leer un ticket» en
 `flujos.json` (`cdc-prototipo`). Se entra desde la pestaña «Pagos» con el botón `Leer un ticket`.
 Los textos, **letra por letra** (también para `es.ts`):
 

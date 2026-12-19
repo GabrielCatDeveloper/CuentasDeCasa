@@ -59,7 +59,7 @@ Las dos primeras pantallas del recorrido **11 · Lo que te toca y los saldos**:
   - **`members.list(houseId)`**: los miembros (para saber el nombre de cada persona).
   - **`periodOf(fecha)`** y **`addMonths(periodo, n)`**: los periodos (`"YYYY-MM"`), en
     `core/src/period.ts`.
-- **El prototipo** (`design/build/50-cuota.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoTuCuota()`** (línea 25): la tarjeta de importe con la etiqueta `Este mes te toca
     poner`, el importe y el apoyo `Ya descontados {importe} a tu favor`; las **cinco filas** de los
     cargos (la luz, el internet, el jabón, el Netflix —`No eres responsable`— y el IBI —`Lo va

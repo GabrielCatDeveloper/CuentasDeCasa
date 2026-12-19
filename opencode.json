@@ -26,12 +26,12 @@
           "*Makefile": "deny",
           "*docker-compose.yml": "deny",
           "*Server/*": "deny",
-          "*design/build/build.sh": "deny",
-          "*design/build/lint.sh": "deny",
-          "*design/build/estructura.js": "deny",
-          "*design/build/vistas.py": "deny",
-          "*design/flujos.json": "deny",
-          "*design/build/vistas_de_una_vez.mjs": "deny"
+          "*design/opendesign/scripts/regenerar-pantallas.py": "deny",
+          "*design/opendesign/scripts/verificar-react.py": "deny",
+          "*design/opendesign/scripts/verificar-react.py": "deny",
+          "*design/opendesign/scripts/navegacion.py": "deny",
+          "*design/opendesign/recorridos.json": "deny",
+          "*design/opendesign/scripts/navegacion.py": "deny"
         },
         "bash": {
           "*": "allow",

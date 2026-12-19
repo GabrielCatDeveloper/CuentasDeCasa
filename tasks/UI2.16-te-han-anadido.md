@@ -50,7 +50,7 @@ casa** la han añadido y **quién** la creó (el admin).
       decir «Ana te ha añadido»: dice **en qué casa** te han añadido y, como mucho, **quién es el
       admin** (el primero de la lista de miembros con `role === "admin"`).
   - **`members.list(houseId)`**: los miembros de la casa (con su `userId`, `name` y `role`).
-- **El prototipo** (`design/build/42-lista-de-gastos.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoTeHanAnadido()`** (línea 93): el aviso **`Éxito`** `Ana te ha añadido a «Piso Gràcia».`
     y, debajo, la fila de la casa (`Piso Gràcia`, `3 personas`) con el avatar y el distintivo de rol
     (`Miembro`).

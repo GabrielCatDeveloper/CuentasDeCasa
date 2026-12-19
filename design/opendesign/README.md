@@ -1,79 +1,54 @@
-# Cuentas de Casa en OpenDesign
+# El diseño en OpenDesign · manual
 
-Esta carpeta es la **puente** entre el prototipo de OpenPencil (`design/ui.fig`) y
-[OpenDesign](https://open-design.ai) (OpenCode Design). OpenDesign es, a partir de ahora, donde se
-diseña y se revisa la app; aquí queda el material para que ambos sistemas hablen el mismo idioma.
+Este es el sitio donde vive el diseño de CuentasDeCasa. `../README.md` tiene el mapa de qué es
+cada cosa; aquí está **cómo se trabaja**.
 
-## Qué hay aquí
+## La instancia
 
-| Fichero | Para qué |
+- **OpenDesign** corre en local, en un contenedor Docker: http://127.0.0.1:7456
+- **Proyecto**: `cuentas-de-casa-cff0` → http://127.0.0.1:7456/projects/cuentas-de-casa-cff0
+- **Design system**: `user:cuentas-de-casa` → el contenido de esta carpeta (`DESIGN.md`,
+  `tokens.css`, `components.html`, `manifest.json`).
+- **La instancia viva** está en el volumen de Docker, en `/app/.od`; este repositorio es la copia
+  versionada. Se sincroniza con `scripts/sincronizar.sh`.
+
+```sh
+bash design/opendesign/scripts/sincronizar.sh          # exportar de OpenDesign al repo
+bash design/opendesign/scripts/sincronizar.sh --check  # comprobar que están iguales
+```
+
+## Las herramientas
+
+| Script | Qué hace |
 |---|---|
-| `DESIGN.md` | El contrato de marca. Es lo que lee el agente de OpenDesign antes de dibujar: tema, paleta (claro y oscuro), tipografía, espaciado, radios, vocabulario de componentes, estados, accesibilidad y qué no hacer. |
-| `tokens.css` | Los tokens, **los mismos nombres y valores que la app** (`app/src/estilos/tokens.css`). Un artefacto generado por OpenDesign se copia tal cual al frontend. |
-| `components.html` | Los componentes de referencia (botón, campo, distintivos, fila, interruptor, estados vacío/cargando/error) en claro y oscuro. |
-| `manifest.json` | El manifiesto del paquete de design system para OpenDesign. |
-| `ejemplos/` | La primera pantalla regenerada por OpenDesign (`este-mes.html`) y la comparación con la original de OpenPencil. |
+| `scripts/sincronizar.sh` | Saca la instancia viva de OpenDesign al repositorio (artefactos, importación e índice). |
+| `scripts/regenerar-pantallas.py` | Regenera las pantallas en OpenDesign por recorridos. `--reparar` rehace solo las que falten, una por run. |
+| `scripts/navegacion.py` | Añade el índice y los enlaces entre pantallas (prototipo navegable). |
+| `scripts/artefactos.sh` | ¿Está el artefacto de estas pantallas? Es el criterio de las tareas `OD`. |
+| `scripts/ancho.sh` | ¿Tienen las tres variantes (390 · 768 · 1440)? Es el criterio de las tareas `RD`. |
+| `scripts/volcar-a-react.py` | Exporta el diseño a React: ajusta el componente de cada flujo y deja un commit. |
+| `scripts/verificar-react.py` | Comprueba que la interfaz usa la capa compartida (sin CSS en las pantallas, sin colores sueltos, sin componentes duplicados). |
+| `scripts/cadena.sh` | Encadena las fases: regenerar → repasar → navegar → volcar a React. |
 
-## Dónde está en OpenDesign
-
-- **Design system**: `user:cuentas-de-casa` (152 → 153 en el catálogo).
-- **Proyecto**: `cuentas-de-casa-cff0` — http://127.0.0.1:7456/projects/cuentas-de-casa-cff0
-  - `figma/` — el `ui.fig` importado: `tree.json` (2.805 nodos), `tokens.json`, `thumbnail.png`,
-    `DESIGN-context.md`.
-  - `pantallas/` — las 101 capturas del prototipo actual (referencia visual).
-  - `catalogo.html` — la rejilla con las 101 pantallas.
-  - `DECISIONES.md`, `README-diseno.md`, `tokens.css` — las decisiones y los tokens.
-  - `este-mes.html` — la pantalla regenerada por OpenDesign con el design system.
-
-## El flujo a partir de ahora
-
-1. **Diseñar** en OpenDesign: el agente usa `user:cuentas-de-casa` (el `DESIGN.md` de arriba) y
-   el `figma/` + `pantallas/` como referencia del estado actual.
-2. **Revisar** en el chat de OpenDesign: comentarios sobre el artefacto y revisiones.
-3. **Volcar al código**: el HTML generado usa los mismos tokens, así que sus clases se traducen
-   directamente a `app/src/estilos/componentes.css`.
-
-Si cambia el diseño, se actualiza **aquí** (`DESIGN.md` y `tokens.css`) y se vuelve a subir el
-paquete al design system de OpenDesign; el `design/build/*.js` de OpenPencil sigue siendo el
-generador del `.fig` mientras el prototipo siga siendo la fuente.
-
-## Los dos scripts
-
-### `regenerar-pantallas.py` — regenerar las 101 pantallas en OpenDesign
-
-Recorre los flujos de `design/flujos.json`, agrupa las pantallas de tres en tres y pide una
-generación por grupo (un run de OpenDesign por grupo, **secuencial**: el daemon no admite dos runs
-a la vez porque stagea las skills en un directorio compartido).
+## El ritmo
 
 ```sh
-python3 design/opendesign/regenerar-pantallas.py --dry-run      # ver los 40 grupos
-python3 design/opendesign/regenerar-pantallas.py                 # lanzarlo
-python3 design/opendesign/regenerar-pantallas.py --limite 2      # solo dos grupos
+bash design/opendesign/scripts/sincronizar.sh   # tras cada tanda de generación
+python3 design/opendesign/scripts/verificar-react.py
 ```
 
-Es idempotente: si la pantalla ya tiene su HTML en el proyecto, se salta. El avance está en
-`design/opendesign/regenerar.log` (ignorado por git).
+## Las tareas
 
-### `volcar-a-react.py` — pasar el diseño al frontend
+Las del diseño están en `tasks/`:
 
-Por cada pantalla, llama a la CLI de OpenCode en el repo (que tiene el MCP de OpenDesign
-configurado) y le pide que ajuste el componente React que la implementa, siguiendo
-`.opencode/skills/cdc-frontend/SKILL.md`. Trabaja en la rama `od/regeneracion` y deja un commit
-por pantalla, para poder revisarla una a una.
+- **Épica `OD`** (el diseño en OpenDesign) con una tarea por recorrido: `OD3`, `OD4`, `OD12`, `OD14`,
+  `OD15`, `OD16`, `OD17`. Son la puerta de las tareas de interfaz: una tarea de interfaz no empieza
+  hasta que su `OD` está hecha.
+- **Épica `RD`** (el diseño en tablet y escritorio): el ancho grande, antes de volcar a React.
 
-```sh
-python3 design/opendesign/volcar-a-react.py --dry-run
-python3 design/opendesign/volcar-a-react.py --pantalla este-mes   # solo una
-python3 design/opendesign/volcar-a-react.py                        # todas
-```
+## Lo que no cambia
 
-Se salta las pantallas que OpenDesign todavía no ha generado.
-
-
-## Notas
-
-- `DECISIONES.md` **manda** sobre cualquier criterio del agente: va dentro del proyecto y se le
-  pide que lo lea antes de generar.
-- Nada se distingue solo por color, el dinero va como `1.234,56 €`, el ancho es 390 px y los
-  cuatro estados se dibujan. Si una pantalla generada se salta una de esas reglas, es un fallo del
-  diseño, no del agente.
+- El **núcleo** (`core/`) no se toca: la interfaz le habla por `useSesion()` y el `LocalClient`.
+- Los **tokens** son los de `app/src/estilos/tokens.css`, con los mismos nombres.
+- La **accesibilidad** es la de siempre: contraste AA, 44 px, foco visible, nada solo por color, y
+  los cuatro estados de cada pantalla.

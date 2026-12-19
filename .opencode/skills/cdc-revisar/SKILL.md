@@ -58,7 +58,7 @@ usuarios nuevos; sin `console`.
 **Prototipo (OpenPencil):** `make diseno && make diseno-lint` sin errores ni avisos; cada
 pantalla es instancia de su ventana con el hueco cambiado (lo mira `estructura.js`); textos letra
 por letra; colores con `tok()`; nada redibujado que ya sea componente. **Mira las imágenes**:
-`make diseno-vistas` y abre `design/vistas/pantallas/<pantalla>.png`; texto cortado, solapado o
+`make diseno-vistas` y abre `design/opendesign/referencia/<pantalla>.png`; texto cortado, solapado o
 fuera de la pantalla es `CORRECCIONES`.
 
 **README / ESTADO:** lo que pide el brief y nada más; la nota de `ESTADO.md` arriba de «Notas

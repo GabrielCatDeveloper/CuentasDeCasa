@@ -63,7 +63,7 @@ Las pantallas del recorrido **10 · Cambiar un gasto**:
     `planned`, `paid` o `skipped`, y su `paymentId` / `paymentStatus`).
   - **`payments.list(houseId, { expenseId })`**: los pagos del gasto (para el «Gasto pagado»: cuándo se
     pagó y si salió del bote).
-- **El prototipo** (`design/build/45-cambiar-gasto.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoGasto()`** (línea 72): el resumen `3,00 € · Cada mes · Variable`, la sección
     `Responsables` (una fila por persona con lo que le toca), la sección `Meses` (una fila por mes:
     el mes, lo que se prevé y su distintivo) y los botones `Editar` y `Dejar el gasto`.

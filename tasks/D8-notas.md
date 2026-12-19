@@ -7,7 +7,7 @@ pantallas).
 ## 1 · «Lo que me sobre» necesita un componente de radio, y no hay
 
 La pantalla lleva «dos opciones con radio: «Descontarlo del mes siguiente» (marcada) y «Que me lo
-devuelvan del bote a final de mes»». En `design/build/20-componentes.js` **no hay ningún radio**:
+devuelvan del bote a final de mes»». En `design/opendesign/components.html` **no hay ningún radio**:
 lo más parecido es la `Casilla` (que es una casilla de marcar, con su ✓), y el `Selector` (que es un
 desplegable segmentado, no un radio).
 
@@ -26,7 +26,7 @@ La pantalla `Saldos` lleva «filas con avatar: «Ana» «+2,57 €», «Bea» «
 que se lo devuelvan», «Carlos» «+2,56 €»».
 
 **Lo que se ha hecho**: se reutiliza el ayudante `filaDeResponsableEn(padre, nombre, persona, parte)`
-(`design/build/45-cambiar-gasto.js`, línea 26), que ya existe: hace una `Fila de persona` (variante
+(`design/opendesign/pantallas/`, línea 26), que ya existe: hace una `Fila de persona` (variante
 `Casilla=Sin casilla`), le **tapa** el distintivo y pone el importe con signo en el `Texto · Estado`
 (que es donde va el «+2,57 €»). Para lo de Bea («Quiere que se lo devuelvan») se usa el
 `Texto · Detalle` de la fila, que `filaDeResponsableEn` deja tapado: en D8 se **enseña** y se le
@@ -53,15 +53,15 @@ para ello).
 ## 4 · La pantalla «Casa con saldos» no sale en ningún recorrido
 
 La épica la pide («La pantalla `Casa` de D5 con tres filas más: «Este mes» con «Te toca poner
-38,94 €», «Saldos» y «Reservas del bote»»), pero **no está** en `design/flujos.json`: el recorrido 11
-no la nombra. `design/flujos.json` **no se toca** (los recorridos los decide el principal).
+38,94 €», «Saldos» y «Reservas del bote»»), pero **no está** en `design/opendesign/recorridos.json`: el recorrido 11
+no la nombra. `design/opendesign/recorridos.json` **no se toca** (los recorridos los decide el principal).
 
 **Lo que se ha hecho**: se dibuja igualmente, con el nombre `Casa con saldos`, y sale en la sección
 **«Sin recorrido»** de la página «03 · Pantallas» y en el apartado «Pantallas que no están en
-ningún recorrido» de `design/FLUJO.md`.
+ningún recorrido» de `design/opendesign/indice.html`.
 
 **Lo que hay que confirmar**: que la pantalla existe aunque no salga en el recorrido 11, o que se
-añada al recorrido (eso es cosa tuya: `design/flujos.json`).
+añada al recorrido (eso es cosa tuya: `design/opendesign/recorridos.json`).
 
 ## 5 · La «Tarjeta de importe» de «Tu cuota» y de «Saldos»
 
@@ -110,7 +110,7 @@ ayuda (solo `Texto · Etiqueta` y `Texto · Importe`). Es lo mismo que se hizo e
 La pantalla lleva «botones Primario «Confirmar» y Peligro «Rechazar»».
 
 **Lo que se ha hecho**: los dos botones van **dentro del contenido**, en una `filaDeBotones`
-(`design/build/44-responsables.js`, línea 78), cada uno con la mitad del ancho. Es lo que hace
+(`design/opendesign/pantallas/`, línea 78), cada uno con la mitad del ancho. Es lo que hace
 «Te toca aceptar» (D6.4) con «Aceptar» y «Rechazar».
 
 **Lo que hay que confirmar**: que los dos botones estén dentro del contenido y no en la barra de
@@ -155,4 +155,4 @@ Para que se vea que los números de la épica son coherentes:
 - **3**: la fila del IBI dice **«Lo va apartando el bote»** (no «Es una reserva»). Ya está en el
   brief de D8.2.
 - **4**: `Casa con saldos` entra en el recorrido 11 como **primer paso** («Carlos entra en la casa:
-  este mes le toca poner 38,94 €»). `design/flujos.json` y el brief de D8.6 ya lo dicen.
+  este mes le toca poner 38,94 €»). `design/opendesign/recorridos.json` y el brief de D8.6 ya lo dicen.

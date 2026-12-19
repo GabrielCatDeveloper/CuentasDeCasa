@@ -60,7 +60,7 @@ actual**:
     `estimateMinCents`, `estimateMaxCents`, `seasons`, `pendingNameCorrection`,
     `suggestedAmountCents` y **`split`** (lo añadió **UI2.2**).
   - **`houses.get(houseId)`**: la casa (con `ownOnly` y `shares`).
-- **El prototipo** (`design/build/42-lista-de-gastos.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoGastos()`** (línea 105):
     - el **selector de tipo** arriba (abierto): la opción elegida `Todos` y los cuatro segmentos
       `Todos`, `Fijos`, `Variables`, `Puntuales`.

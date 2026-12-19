@@ -58,7 +58,7 @@ Las dos pantallas siguientes del recorrido **11 · Lo que te toca y los saldos**
     **`isTreasurer`**).
   - **`parseEuros(texto)`**: en `core/src/money.ts`: el texto en euros → céntimos enteros (o `null`
     si no vale).
-- **El prototipo** (`design/build/51-aportar-dinero.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoPonerDinero()`** (línea 21): el campo de importe **`¿Cuánto has puesto?`** (con
     `38,94 €` escrito), el campo **`Nota (opcional)`** (con `Bizum de diciembre`) y el aviso
     `El tesorero tiene que confirmarlo. Hasta entonces no cuenta.` (tipo **Información**). Es una

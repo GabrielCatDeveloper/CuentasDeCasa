@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "invitar-con-un-codigo.html",
+  "entry": "invitar-con-un-codigo.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T00:57:08.000Z",
+  "updatedAt": "2026-12-19T00:57:08.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

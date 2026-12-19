@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "casa-al-dia.html",
+  "entry": "casa-al-dia.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:17:41.719Z",
+  "updatedAt": "2026-12-18T23:17:41.719Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

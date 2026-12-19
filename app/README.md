@@ -17,7 +17,7 @@ make app-build      # app/dist
 - `src/almacen/indexeddb.ts`: el `Store` del núcleo sobre IndexedDB (se comporta igual que el
   `MemoryStore`), y lo que el núcleo no guarda: qué casas conoce el dispositivo y el nombre para
   saludar antes de desbloquear.
-- `src/ui/`: los componentes y las ventanas del prototipo (`design/build/20-componentes.js` y
+- `src/ui/`: los componentes y las ventanas del prototipo (`design/opendesign/components.html` y
   `30-ventanas.js`). Las pantallas solo usan esto.
 - `src/estilos/tokens.css`: los fundamentos del prototipo (`10-tokens.js`), claro y oscuro, y los
   tokens de texto (los tamaños y las escalas).
@@ -28,7 +28,8 @@ make app-build      # app/dist
 
 ## Las pantallas que hay
 
-Cada pantalla es una del prototipo (`design/build/`): su imagen está en `design/vistas/pantallas/`.
+Cada pantalla es una del diseño (`design/opendesign/pantallas/`): su artefacto en OpenDesign, con su
+miniatura de referencia en `design/opendesign/referencia/`.
 
 | Recorrido | Pantallas |
 |---|---|

@@ -6,7 +6,7 @@ quien: flash
 depende: D1
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && test -f design/build/20-componentes.js && for c in 'Botón' 'Campo' 'Campo de importe' 'Selector' 'Interruptor' 'Distintivo de estado' 'Distintivo de rol' 'Avatar' 'Fila de lista' 'Tarjeta' 'Tarjeta de importe' 'Barra superior' 'Barra de pestañas' 'Aviso' 'Estado vacío' 'Esqueleto' 'Contenido · vacío'; do openpencil find design/ui.fig --page '01 · Componentes' --name "$c" | grep -q "Found" || { echo "falta $c"; exit 1; }; done
+criterio: make diseno && make diseno-lint && test -f design/opendesign/components.html && for c in 'Botón' 'Campo' 'Campo de importe' 'Selector' 'Interruptor' 'Distintivo de estado' 'Distintivo de rol' 'Avatar' 'Fila de lista' 'Tarjeta' 'Tarjeta de importe' 'Barra superior' 'Barra de pestañas' 'Aviso' 'Estado vacío' 'Esqueleto' 'Contenido · vacío'; do openpencil find design/opendesign/figma/ --page '01 · Componentes' --name "$c" | grep -q "Found" || { echo "falta $c"; exit 1; }; done
 ---
 
 # Componentes compartidos
@@ -15,19 +15,19 @@ criterio: make diseno && make diseno-lint && test -f design/build/20-componentes
 
 Los componentes que comparten todas las pantallas, en la página `01 · Componentes`, como
 **conjuntos con variantes** (`figma.combineAsVariants`). Las ventanas y las pantallas solo los
-usarán como instancias. Lee `design/README.md` antes de empezar.
+usarán como instancias. Lee `design/opendesign/README.md` antes de empezar.
 
 ## Contexto
 
 - Fundamentos (D1): `tok(...)` y los estilos de texto. Primitivas en `00-lib.js`.
 - Referencia de cómo se hacen conjuntos con variantes:
-  `/home/gabriel/Proyectos/GabrielCatDev/gordifit/design/build/30-components.js` (no copies sus
+  `/home/gabriel/Proyectos/GabrielCatDev/gordifit/design/opendesign/pantallas/` (no copies sus
   componentes: son de otra app).
 
 ## Ficheros
 
-`design/build/20-componentes.js` (nuevo), `design/build/99-main.js` (llamar a
-`buildComponents(paginaComponentes)`), `design/ui.fig`.
+`design/opendesign/components.html` (nuevo), `design/opendesign/scripts/regenerar-pantallas.py` (llamar a
+`buildComponents(paginaComponentes)`), `design/opendesign/figma/`.
 
 ## Contrato
 

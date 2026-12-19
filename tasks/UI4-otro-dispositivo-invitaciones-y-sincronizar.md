@@ -16,7 +16,7 @@ un solo dispositivo (`sesion.tsx` crea el cliente con popdata sin red). Esta ép
 
 ## Qué pantallas
 
-De `design/FLUJO.md` (código en `design/build/40-cuenta.js`, `62-invitaciones.js`,
+De `design/opendesign/indice.html` (código en `design/opendesign/pantallas/`, `62-invitaciones.js`,
 `63-entrar-con-un-codigo.js`, `60-historial.js`):
 
 - **3 · Cambiar la contraseña**: Perfil, Cambiar la contraseña, Guarda tu archivo.
@@ -38,11 +38,11 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   dinero en la interfaz**.
 - **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
   (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
-- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/opendesign/referencia/*.png`) queda como
   la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
   OpenDesign**.
 - **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
-  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
+  OpenDesign). Se comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`.
 
 ## La conexión (lo que no es pantalla)
 

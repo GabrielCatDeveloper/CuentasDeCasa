@@ -6,7 +6,7 @@ quien: flash
 depende: D5
 intentos: 0
 reintentos: 3
-criterio: make diseno && make diseno-lint && openpencil eval design/ui.fig --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const alt = ['Entrar','Registro','Recuperar con el archivo','Invitación no válida'].map(n => p.findOne(x => x.name === 'Pantalla · ' + n)).map(s => s.findOne(x => x.name === 'Tarjeta')).map(t => Math.round(t.height) + '@' + Math.round(t.absoluteBoundingBox.y - t.parent.absoluteBoundingBox.y)); if (new Set(alt).size !== 1) throw new Error('tarjetas distintas: ' + alt.join(' '));" >/dev/null
+criterio: make diseno && make diseno-lint && openpencil eval design/opendesign/figma/ --code "const p = figma.root.children.find(p => p.name.startsWith('03')); const alt = ['Entrar','Registro','Recuperar con el archivo','Invitación no válida'].map(n => p.findOne(x => x.name === 'Pantalla · ' + n)).map(s => s.findOne(x => x.name === 'Tarjeta')).map(t => Math.round(t.height) + '@' + Math.round(t.absoluteBoundingBox.y - t.parent.absoluteBoundingBox.y)); if (new Set(alt).size !== 1) throw new Error('tarjetas distintas: ' + alt.join(' '));" >/dev/null
 ---
 
 # La tarjeta del acceso mide siempre lo mismo
@@ -23,13 +23,13 @@ Lee `.opencode/skills/cdc-ejecutar/SKILL.md` y `.opencode/skills/cdc-prototipo/S
 
 ## Contexto
 
-- `design/build/30-ventanas.js`: `crearAcceso()` (la ventana, auto layout vertical con el
+- `design/opendesign/components.html`: `crearAcceso()` (la ventana, auto layout vertical con el
   logotipo y la `Tarjeta`) y `huecoEnTarjeta(tarjeta)`.
 - `pantalla(...)` conserva `layoutSizingVertical` del hueco al cambiarlo por el contenido.
 
 ## Ficheros
 
-`design/build/30-ventanas.js`, `design/ui.fig`, `ESTADO.md` (la nota).
+`design/opendesign/components.html`, `design/opendesign/figma/`, `ESTADO.md` (la nota).
 
 ## Requisitos
 

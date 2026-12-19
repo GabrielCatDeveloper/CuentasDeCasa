@@ -61,7 +61,7 @@ Las pantallas del recorrido **19 · Un plan de pagos**:
   - **`quota.get(houseId, period?)`**: la cuota de la casa en un mes. Cada persona tiene su línea con
     `userId`, `plannedCents`, `paidCents`, `creditCents` y **`dueCents`** (lo que le queda por poner).
     - El mes es el **en curso**: `periodOf(new Date())`.
-- **El prototipo** (`design/build/65-plan-de-pagos.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoPlanDePagos()`** (línea 24): el texto `Bea tiene 90,00 € por poner en el bote.`, y por
     cada plazo un título `Plazo 1`, `Plazo 2`… con dos campos en una fila: el importe (`Importe`) y
     la fecha (`Antes del`), el botón `Añadir un plazo` y el texto de abajo `Los plazos tienen que sumar

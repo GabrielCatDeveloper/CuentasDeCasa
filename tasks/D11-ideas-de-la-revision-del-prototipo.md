@@ -11,28 +11,28 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas D11
 
 # Épica D11 · Las ideas de la revisión del prototipo
 
-La persona responsable ha recorrido el prototipo y ha dejado **15 comentarios** en `design/ui.fig`
+La persona responsable ha recorrido el prototipo y ha dejado **15 comentarios** en `design/opendesign/figma/`
 (08/12/2026). Esta épica los convierte en cambios. Cada cambio dice de qué comentario sale (entre
 comillas, tal cual lo escribió). Los textos nuevos los ha decidido el principal: **son literales**.
 
-> Los comentarios viven en `design/ui.fig` y **se pierden** al regenerarlo con `make diseno`. Aquí
+> Los comentarios viven en `design/opendesign/figma/` y **se pierden** al regenerarlo con `make diseno`. Aquí
 > está todo lo que dicen: no hace falta leerlos en el fichero.
 
 ## Reglas comunes de las épicas del prototipo
 
-- Lee `design/README.md` y haz como D4–D10: cada pantalla es `pantalla(...)` con su ventana base
+- Lee `design/opendesign/README.md` y haz como D4–D10: cada pantalla es `pantalla(...)` con su ventana base
   y su `Contenido · …` en `04 · Contenidos`; solo instancias de los componentes de D2; nada
   redibujado. Si falta un componente, la **primera** subtarea lo añade a D2 (`20-componentes.js`)
   como variante o componente nuevo, con el nombre que da esta épica.
 - **Los textos son literales** (letra por letra, de esta épica); importes `1.234,56 €`; meses
   «diciembre de 2026». No inventes textos: si falta uno, va a `tasks/D11-notas.md`.
 - Las subtareas tocan los ficheros de pantallas que ya existen (`design/build/4x-*.js`, `5x`, `6x`)
-  o uno nuevo por subtarea, más `99-main.js` y `design/ui.fig`.
+  o uno nuevo por subtarea, más `99-main.js` y `design/opendesign/figma/`.
 - El criterio de cada subtarea: `make diseno && make diseno-lint` y que sus pantallas existan
   (`openpencil find ... --name "Pantalla · <nombre>" --type INSTANCE | grep -q Found`, como D6); y
   para lo que cambia en una pantalla que ya existía, un `openpencil eval` que lo mida (como F7 y
-  F8). La **última** subtarea añade `python3 design/build/vistas.py --estricto D11`: los recorridos
-  con `"tarea": "D11"` en `design/flujos.json` (ya escritos por el principal) tienen que salir
+  F8). La **última** subtarea añade `python3 design/opendesign/scripts/navegacion.py --estricto D11`: los recorridos
+  con `"tarea": "D11"` en `design/opendesign/recorridos.json` (ya escritos por el principal) tienen que salir
   enteros. `flujos.json` no se toca.
 - Gente del ejemplo: Ana (admin y tesorera), Bea (editora), Carlos (miembro), en «Piso Gràcia».
 - Cada pantalla con su pestaña (F6), como hasta ahora.
@@ -208,14 +208,14 @@ Las deudas tienen una nota (`note`). Cuando la tienen, se ve:
 
 Comentario: «esta parte de avisos por telegram de momento no la quiero en desarrollo».
 
-- Página nueva en `design/ui.fig`: **`05 · Descartado`**, después de `04 · Contenidos`. Lleva
+- Página nueva en `design/opendesign/figma/`: **`05 · Descartado`**, después de `04 · Contenidos`. Lleva
   arriba un texto (estilo del subtítulo de `00 · Fundamentos`): **«Lo que se ha dibujado y se ha
   dejado fuera de momento. No se desarrolla.»**
 - Las tres pantallas de los avisos (`Avisos por Telegram`, `Código de Telegram`, `Telegram
   enlazado`) se construyen **en esa página** (y sus `Contenido · …` también, no en `04 ·
   Contenidos`), en la sección del recorrido «Avisos por Telegram» de `flujos.json` (que lleva
   `"descartado": true`). No salen en `03 · Pantallas`.
-- `design/build/95-recorridos.js` y `vistas.py`: un recorrido con `"descartado": true` se ordena en
+- `design/opendesign/pantallas/` y `vistas.py`: un recorrido con `"descartado": true` se ordena en
   `05 · Descartado` y no en `03 · Pantallas`; en `FLUJO.md` y `flujo.html` sale **al final**, bajo
   el título **«Descartado de momento»**, sin número.
 - `Precio sugerido` sale ahora en su propio recorrido, «18 · El precio sugerido» (ya en

@@ -55,7 +55,7 @@ Las pantallas del recorrido **9 · El mes** que son de **la forma del pago**:
     `amountCents` (el total pagado), su `plannedCents` (lo previsto) y su `differenceCents` (la
     diferencia, **con signo**).
   - **`payments.create(houseId, input)`** (como en **UI2.10**).
-- **El prototipo** (`design/build/48-de-donde-sale-el-dinero.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoDeDondeHaSalidoElDinero()`** (línea 107): el título `¿De dónde ha salido el dinero?`,
     el selector de dos opciones (`Del bote` / `De alguien`), la tarjeta `En el bote` (el importe y el
     apoyo `Libre: {importe}`) y el aviso `Solo un tesorero puede pagar desde el bote.`

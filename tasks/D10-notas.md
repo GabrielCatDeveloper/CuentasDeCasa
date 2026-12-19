@@ -49,7 +49,7 @@ con opciones.
 La épica dice «`Tarjeta` con «K7QM-PX3R-9T» en `Importe/Grande` y botón «Copiar»» (en `Código de
 invitación`) y «`Tarjeta` con «/enlazar 482913» y botón «Copiar»» (en `Código de Telegram`).
 
-La `Tarjeta` de D2 (`crearTarjeta`, línea 1233 de `design/build/20-componentes.js`) tiene `Texto ·
+La `Tarjeta` de D2 (`crearTarjeta`, línea 1233 de `design/opendesign/components.html`) tiene `Texto ·
 Título` y `Texto · Apoyo`, pero **no** un hueco donde meter cosas: el `Tarjeta · Contenido` de D3
 (`TARJETA`) sí lo tiene, pero su ranura solo admite **instancias**.
 
@@ -68,7 +68,7 @@ usos · caduca el 12 de diciembre» con botón Fantasma «Anular»».
 
 **Lo que se ha dibujado**: una `Fila de lista` de tipo `Simple` (con su chevron, como toda fila que
 lleva a otra pantalla) y, **al lado**, el botón Fantasma «Anular», con el patrón de «Fila con
-acción» de `Ayudar a recuperar` (D4, `design/build/40-cuenta.js`, líneas 545-559): una `row` con la
+acción» de `Ayudar a recuperar` (D4, `design/opendesign/pantallas/`, líneas 545-559): una `row` con la
 fila (a la que se le quita el chevron con `sinChevron`) y el botón.
 
 **Lo que hay que confirmar**: que el botón «Anular» vaya **al lado** de la fila y no debajo.
@@ -91,7 +91,7 @@ La épica dice: «`Precio sugerido` | Detalle (título «Saco de los gatos») | 
 con un `Aviso` de información «La última vez costó 16,00 € por mes. ¿Lo cambias?» y botón «Poner
 16,00 €»».
 
-La pantalla `Gasto` de D6 (`design/build/45-cambiar-gasto.js`, línea 72) es la del jabón: el resumen
+La pantalla `Gasto` de D6 (`design/opendesign/pantallas/`, línea 72) es la del jabón: el resumen
 «3,00 € · Cada mes · Variable», los responsables y los meses. **El gasto del que habla la épica es
 otro**: el «Saco de los gatos» (16,00 € al mes).
 

@@ -73,7 +73,7 @@ de cada recorrido, en el orden de los recorridos del prototipo):
 ```markdown
 ## Las pantallas que hay
 
-Cada pantalla es una del prototipo (`design/build/`): su imagen está en `design/vistas/pantallas/`.
+Cada pantalla es una del prototipo (`design/build/`): su imagen está en `design/opendesign/referencia/`.
 
 | Recorrido | Pantallas |
 |---|---|

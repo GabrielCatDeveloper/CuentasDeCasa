@@ -10,7 +10,7 @@ en claro y al 64 % en oscuro, en `10-tokens.js`)».
 
 **Decisión de las subtareas**: el token `overlay/scrim` **lleva su propia transparencia**, y es
 distinta en cada modo: `#0000007A` (48 %) en claro y `#000000A3` (64 %) en oscuro. Para eso,
-`hexToRgb` (`design/build/00-lib.js`) acepta los hex de 8 dígitos y `tok()` pone ese alfa en la
+`hexToRgb` (`design/opendesign/scripts/regenerar-pantallas.py`) acepta los hex de 8 dígitos y `tok()` pone ese alfa en la
 **opacidad de la pintura** (no en el nodo), de modo que el velo **no** lleva `opacity` y cambia
 solo con el modo.
 
@@ -93,7 +93,7 @@ con 16 por encima dentro de la tarjeta».
 **Decisión de las subtareas**: `itemSpacing = 16`, `paddingTop = 16` y `paddingBottom = 8`. El
 `Campo` conserva su `itemSpacing` interno de 4 (el de «entre la etiqueta, el campo y su ayuda»).
 
-**Lo que pasa de verdad** (medido en `design/ui.fig`): la tarjeta del acceso **siempre** mide lo
+**Lo que pasa de verdad** (medido en `design/opendesign/figma/`): la tarjeta del acceso **siempre** mide lo
 mismo (724 px, F2) y **recorta** lo que no cabe; con sus dos rellenos de 16 solo deja **692 px**.
 Con 16 de separación, el contenido mide **756 px** en `Registro` y **848 px** en `Registro con
 errores**: el botón «Crear la cuenta» queda **entero fuera de la tarjeta** en las dos pantallas, y
@@ -120,7 +120,7 @@ La épica dice: «`Saldo de una persona`: las filas «Bote» llevan un icono de 
 existe, del mismo trazo y tamaño que los demás) y las de gastos, sin icono».
 
 **Decisión de las subtareas**: el icono del bote **no** existe en D2, así que se **crea** en
-`design/build/20-componentes.js` (función `boteEn`, la misma forma que `cruzEn` y `chevronEn`: un
+`design/opendesign/components.html` (función `boteEn`, la misma forma que `cruzEn` y `chevronEn`: un
 marco con `trazoGirado`). La `Fila de lista` gana un tipo nuevo, **`Tipo=Con importe y bote`**: el
 importe a la derecha y el icono del bote en vez del avatar.
 
@@ -141,7 +141,7 @@ tipo `Primario`. El **nombre de la capa** pasa a ser `Botón · Entendido`, como
 
 ## 10 · Lo que la pasada de `cdc-ux` ha visto en D13.8 y la épica no resuelve
 
-Visto en las imágenes de `design/vistas/pantallas/` al cerrar D13.8. **No se arregla aquí**: lo
+Visto en las imágenes de `design/opendesign/referencia/` al cerrar D13.8. **No se arregla aquí**: lo
 decide el principal.
 
 - **`Sin casas`**: el icono de la casa se ve **cortado** (le faltan el lado derecho y el de abajo),

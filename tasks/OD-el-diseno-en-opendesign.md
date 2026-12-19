@@ -12,7 +12,7 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas OD
 # Épica OD · El diseño en OpenDesign
 
 Decisión de la persona responsable (19/12/2026): **el plano de las pantallas pasa a OpenDesign**.
-El prototipo que se generó en OpenPencil (`design/ui.fig`) y sus PNG siguen en el repo como
+El prototipo que se generó en OpenPencil (`design/opendesign/figma/`) y sus PNG siguen en el repo como
 historia y como referencia, pero **el diseño que manda es el de OpenDesign**:
 
 - **Proyecto de OpenDesign**: `cuentas-de-casa-cff0` (http://127.0.0.1:7456).
@@ -61,14 +61,14 @@ esperan a nada.
 ## Generar lo que falte
 
 ```sh
-python3 design/opendesign/regenerar-pantallas.py --reparar   # una pantalla por run
-python3 design/opendesign/navegacion.py                        # índice y enlaces entre pantallas
+python3 design/opendesign/scripts/regenerar-pantallas.py --reparar   # una pantalla por run
+python3 design/opendesign/scripts/navegacion.py                        # índice y enlaces entre pantallas
 ```
 
 Y para comprobar una pantalla:
 
 ```sh
-bash design/opendesign/artefactos.sh contactos nuevo-contacto
+bash design/opendesign/scripts/artefactos.sh contactos nuevo-contacto
 ```
 
 ## Lo que NO cambia

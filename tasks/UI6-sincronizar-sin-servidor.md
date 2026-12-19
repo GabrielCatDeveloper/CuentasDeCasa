@@ -33,7 +33,7 @@ dos dispositivos se puedan sincronizar **sin popdata**, en la misma red o por Ta
 
 ## Primero, el prototipo
 
-Las pantallas nuevas van antes en el prototipo, en `design/build/66-sincronizar-sin-servidor.js`
+Las pantallas nuevas van antes en el prototipo, en `design/opendesign/pantallas/`
 (como las de `62-invitaciones.js`; `cdc-prototipo`), y en un recorrido nuevo de `flujos.json`
 «20 · Sincronizar sin internet». Se entra desde «Tu cuenta», con una fila `Sincronizar sin internet`.
 Los textos, **letra por letra** (también para `es.ts`):

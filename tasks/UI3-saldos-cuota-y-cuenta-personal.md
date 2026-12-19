@@ -16,7 +16,7 @@ pantallas y sus recorridos (`app/e2e/`) son el modelo más cercano.
 
 ## Qué pantallas
 
-De `design/FLUJO.md`, con su código en `design/build/` y su imagen en `design/vistas/pantallas/`:
+De `design/opendesign/indice.html`, con su código en `design/build/` y su imagen en `design/opendesign/referencia/`:
 
 - **11 · Lo que te toca y los saldos**: Casa con saldos, Tu cuota, Lo que me sobre, Poner dinero,
   Aportación por confirmar, Casa al día, Saldos, Saldo de una persona, Devolver lo que sobra

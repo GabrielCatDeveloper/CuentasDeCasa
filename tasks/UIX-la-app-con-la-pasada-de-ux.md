@@ -12,7 +12,7 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UIX
 # Épica UIX · La app al día con la pasada de UX
 
 D13 ha cambiado el prototipo (lee la épica `tasks/D13-pasada-de-ux-del-prototipo.md` y sus notas,
-y mira las imágenes nuevas de `design/vistas/pantallas/`). Las pantallas que la app ya tiene
+y mira las imágenes nuevas de `design/opendesign/referencia/`). Las pantallas que la app ya tiene
 (UI1 y UI2: acceso, casas, miembros, gastos, nuevo gasto, responsables, porcentajes, el mes…) se
 hicieron con el prototipo de antes. Esta épica las pone al día. Las de UI3 en adelante ya saldrán
 del prototipo nuevo.

@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas de Casa — Pagado entre varios</title>
+<style>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design/opendesign/tokens.css
+ *
+ * Tokens de Cuentas de Casa para OpenDesign. Son los MISMOS tokens que ya
+ * usa la app (`app/src/estilos/tokens.css`), con los mismos nombres, para que
+ * un artefacto generado por OpenDesign se pueda copiar tal cual al frontend
+ * sin renombrar nada.
+ *
+ * Pega el bloque `:root { … }` en el primer `<style>` del artefacto y resuelve
+ * todo con `var(--*)` a partir de ahí. El modo oscuro se activa con
+ * `prefers-color-scheme: dark` (la app lo hace igual).
+ *
+ * Schema notes:
+ *   #Bind 1  — `--bg-base` y `--bg-surface` son distintos a propósito: la
+ *              app es un papel gris muy claro (`#F7F8F7`) con tarjetas
+ *              blancas encima. La separación es de superficie, no de sombra.
+ *   #Bind 2  — el acento (`#0F766E` claro / `#2DD4BF` oscuro) es el color de
+ *              marca y de acción principal. Los estados del dinero
+ *              (pagado / parcial / pendiente) tienen color PROPIO: nunca
+ *              reutilices el acento para "pagado".
+ *   #Bind 3  — cada estado de color trae su versión suave (`--*-soft`),
+ *              que es el fondo de los distintivos.
+ *   #Bind 4  — el foco es un doble anillo (`--focus-ring-inner` +
+ *              `--focus-ring-outer`). No lo sustituyas por un `outline` de
+ *              un solo color.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/* Los fundamentos del prototipo (design/build/10-tokens.js), tal cual: colores en
+ * claro y oscuro, espaciado, radios y textos. Ningún color ni medida va a mano
+ * en el resto de la app: siempre una de estas variables. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg-base: #F7F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-raised: #FFFFFF;
+  --bg-inset: #EEF1EF;
+  --border-subtle: #DDE3E0;
+  --border-strong: #8A9792;
+  --text-primary: #121816;
+  --text-secondary: #4A5652;
+  --text-on-accent: #FFFFFF;
+  --accent: #0F766E;
+  --accent-soft: #E0F2EF;
+  --paid: #15803D;
+  --paid-soft: #E3F4E8;
+  --partial: #1D4ED8;
+  --partial-soft: #E4ECFB;
+  --pending: #B45309;
+  --pending-soft: #FBEFDF;
+  --danger: #B91C1C;
+  --danger-soft: #FBE5E5;
+  --focus-ring-inner: #FFFFFF;
+  --focus-ring-outer: #0F766E;
+  /* El velo de los diálogos: negro al 48 %. */
+  --overlay-scrim: #0000007A;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --alto-barra: 56px;
+  /* El alto de la barra de pestañas: el mínimo de hoy. La app publica el
+   * alto real (con la letra grande las pestañas crecen y el contenido tiene
+   * que reservarlo) en `--alto-pestanas-medido`. */
+  --alto-pestanas: 64px;
+  /* Lo mismo con la barra de acciones de los formularios. */
+  --alto-acciones: 72px;
+  /* El sitio que dejan las barras de abajo, por si la app todavía no ha
+   * publicado su alto real. */
+  --sitio-pestanas: calc(var(--alto-pestanas) + env(safe-area-inset-bottom));
+  --sitio-acciones: calc(var(--alto-acciones) + env(safe-area-inset-bottom));
+  --alto-boton: 44px;
+  --alto-fila: 64px;
+  --lado-flotante: 56px;
+  --ancho-max: 390px;
+
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Los tamaños de texto: los de hoy, en rem (16 px = 1 rem). En rem para que
+   * el tamaño de letra del navegador (y el del ajuste de accesibilidad) los
+   * cambie sin tocar el CSS. */
+  --text-xs: 0.75rem;    /* 12 px */
+  --text-sm: 0.875rem;   /* 14 px */
+  --text-md: 1rem;       /* 16 px */
+  --text-lg: 1.125rem;   /* 18 px */
+  --text-xl: 1.5rem;     /* 24 px */
+  --text-2xl: 2rem;      /* 32 px */
+
+  /* Las escalas: 1 es el tamaño de hoy. Multiplican el token de tamaño.
+   * --escala-texto es la de todo; las otras son por parte. */
+  --escala-texto: 1;
+  --escala-titulos: 1;
+  --escala-importes: 1;
+  --escala-cuerpo: 1;
+
+  /* El tamaño final de cada parte: el token de texto por su escala (la de todo
+   * y la de su parte). Con todas a 1, es el tamaño de hoy. */
+  --titulo-size: calc(var(--text-xl) * var(--escala-texto) * var(--escala-titulos));
+  --titulo-seccion-size: calc(var(--text-lg) * var(--escala-texto) * var(--escala-titulos));
+  --importe-size: calc(var(--text-2xl) * var(--escala-texto) * var(--escala-importes));
+  --importe-pequeno-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-importes));
+  --cuerpo-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-cuerpo));
+  --pequeno-size: calc(var(--text-sm) * var(--escala-texto));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #0E1211;
+    --bg-surface: #161B1A;
+    --bg-raised: #1E2523;
+    --bg-inset: #0A0D0C;
+    --border-subtle: #26302D;
+    --border-strong: #5B6A65;
+    --text-primary: #EEF2F0;
+    --text-secondary: #A9B6B1;
+    --text-on-accent: #0E1211;
+    --accent: #2DD4BF;
+    --accent-soft: #123430;
+    --paid: #4ADE80;
+    --paid-soft: #14301E;
+    --partial: #60A5FA;
+    --partial-soft: #16263F;
+    --pending: #FBBF24;
+    --pending-soft: #3A2A10;
+    --danger: #F87171;
+    --danger-soft: #3B1717;
+    --focus-ring-inner: #0E1211;
+    --focus-ring-outer: #2DD4BF;
+    /* El velo de los diálogos: negro al 64 %. */
+    --overlay-scrim: #000000A3;
+  }
+}
+
+/* Los estilos de texto: el tamaño sale de su token (que ya lleva la escala) y
+ * el interlineado, sin unidad, para que crezca con la letra. */
+.t-titulo-pantalla { font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
+.t-titulo-seccion { font-size: var(--titulo-seccion-size); line-height: 1.3333; font-weight: 600; }
+.t-cuerpo { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 400; }
+.t-cuerpo-fuerte { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 600; }
+.t-pequeno { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 400; }
+.t-etiqueta { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 500; }
+.t-importe-grande { font-size: var(--importe-size); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-importe { font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-secundario { color: var(--text-secondary); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Pantalla · Pagado entre varios
+ *
+ * Reproduce `pantallas/pagado-entre-varios.png` (390 × 844): cómo se reparte
+ * un pago entre varias personas. Armazón `Ventana · Formulario`: cabecera,
+ * contenido y barra de acciones fija.
+ * Nada de este bloque está escrito a mano: todo sale de los tokens de arriba.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  font-family: var(--fuente);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Iconos: un trazo, `currentColor`, 20–24 px. ------------------------------ */
+.icono {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icono--sm { width: 16px; height: 16px; }
+
+/* Cabecera del documento (no es parte de la app). -------------------------- */
+.doc { max-width: var(--ancho-max); margin: 0 auto var(--space-6); }
+.doc h1 { margin: 0 0 var(--space-1); font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
+.doc p { margin: 0; font-size: var(--pequeno-size); line-height: 1.4286; color: var(--text-secondary); }
+
+.bloque { max-width: var(--ancho-max); margin: 0 auto var(--space-7); }
+.rotulo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Armazón de pantalla. ------------------------------------------------------ */
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Cabecera: volver + el nombre del pago. ---------------------------------- */
+.barra-superior {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--alto-barra);
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.barra-superior__titulo {
+  font-size: var(--text-md);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.boton-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alto-boton);
+  height: var(--alto-boton);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Contenido: el margen de abajo deja hueco a la barra de acciones
+ * (72 + 16 px), para que la barra no tape el final. ----------------------- */
+.contenido {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  padding-bottom: calc(var(--alto-acciones) + var(--space-4));
+  background: var(--bg-base);
+}
+
+/* Control segmentado: de dónde sale el dinero. ---------------------------- */
+.segmento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.segmento__opcion { display: block; }
+.segmento__entrada {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.segmento__texto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  cursor: pointer;
+}
+.segmento__entrada:checked + .segmento__texto {
+  min-height: 44px;
+  margin: -1px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.segmento__entrada:focus-visible + .segmento__texto {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+.segmento__entrada:disabled + .segmento__texto { cursor: not-allowed; }
+
+/* Fila de una persona: su parte del pago. --------------------------------- */
+.reparto {
+  display: grid;
+  grid-template-columns: var(--space-7) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+.avatar {
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.reparto__campo { display: grid; gap: var(--space-1); }
+.reparto__nombre {
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+}
+.reparto__valor {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--cuerpo-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botón de texto: repartir a partes iguales. ------------------------------- */
+.boton--texto {
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--cuerpo-size);
+  font-weight: 400;
+  cursor: pointer;
+}
+.boton--texto:focus-visible {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+.boton--texto[disabled] {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* Ayuda: lo que tiene que sumar el pago. --------------------------------- */
+.ayuda {
+  margin: 0;
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  color: var(--text-secondary);
+}
+
+/* Barra de acciones: fija, encima del final de la pantalla. ---------------- */
+.barra-acciones {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--alto-aciones);
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Botones. ------------------------------------------------------------------ */
+.boton {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton--primario { background: var(--accent); color: var(--text-on-accent); }
+.boton--secundario {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.boton[disabled] {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+/* Aviso de error. ----------------------------------------------------------- */
+.aviso {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--danger-soft);
+  border-radius: var(--radius-md);
+}
+.aviso .icono { color: var(--danger); }
+.aviso__titulo {
+  margin: 0 0 var(--space-1);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.aviso__texto {
+  margin: 0;
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  color: var(--text-secondary);
+}
+
+/* Foco: doble anillo (blanco dentro, acento fuera). ------------------------ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+.foco {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+
+/* Botón cargando: el arco gira; con movimiento reducido se queda quieto. --- */
+@keyframes girar { to { transform: rotate(360deg); } }
+.icono--cargando { animation: girar 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .icono--cargando { animation: none; }
+}
+
+/* Estado de carga: los esqueletos se dibujan, no se describen. -------------- */
+.esq {
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+}
+.esq--avatar { width: var(--space-7); height: var(--space-7); border-radius: var(--radius-pill); }
+.esq--linea { width: 40%; height: var(--cuerpo-size); }
+.esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-volver" viewBox="0 0 24 24">
+      <path d="M14.5 5.5 8 12l6.5 6.5"/>
+    </symbol>
+    <symbol id="i-error" viewBox="0 0 24 24">
+      <path d="M12 4 21 19.5H3Z"/>
+      <path d="M12 10v4"/>
+      <path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="i-cargando" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" stroke-dasharray="14 43"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="doc">
+  <h1>Pagado entre varios</h1>
+  <p>Pagos · 390 × 844 · claro y oscuro</p>
+</header>
+
+<main>
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Pagado entre varios · Luz</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Origen del dinero">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios" value="bote">
+            <span class="segmento__texto">Del bote</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios" value="alguien" checked>
+            <span class="segmento__texto">De alguien</span>
+          </label>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">A</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-ana">Ana</label>
+            <div class="reparto__valor">
+              <span id="pv-ana">50,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">B</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-bea">Bea</label>
+            <div class="reparto__valor">
+              <span id="pv-bea">32,30&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">C</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-carlos">Carlos</label>
+            <div class="reparto__valor">
+              <span id="pv-carlos">0,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="boton--texto" type="button">A partes iguales</button>
+
+        <p class="ayuda">Tiene que sumar 82,30&nbsp;€.</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Marcar como pagado</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Vacío · todavía nadie ha puesto su parte</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios · estado vacío">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Origen del dinero">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-vacio" value="bote">
+            <span class="segmento__texto">Del bote</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-vacio" value="alguien" checked>
+            <span class="segmento__texto">De alguien</span>
+          </label>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">A</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-vacio-ana">Ana</label>
+            <div class="reparto__valor">
+              <span id="pv-vacio-ana">0,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">B</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-vacio-bea">Bea</label>
+            <div class="reparto__valor">
+              <span id="pv-vacio-bea">0,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">C</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-vacio-carlos">Carlos</label>
+            <div class="reparto__valor">
+              <span id="pv-vacio-carlos">0,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="boton--texto" type="button">A partes iguales</button>
+
+        <p class="ayuda">Nadie ha puesto su parte todavía. Repártelo a partes iguales.</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Marcar como pagado</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se carga el reparto</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="esq esq--linea" style="width:100%; height:44px"></div>
+
+        <div class="reparto">
+          <span class="esq esq--avatar"></span>
+          <div class="reparto__campo">
+            <div class="esq esq--linea"></div>
+            <div class="esq esq--campo"></div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="esq esq--avatar"></span>
+          <div class="reparto__campo">
+            <div class="esq esq--linea"></div>
+            <div class="esq esq--campo"></div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="esq esq--avatar"></span>
+          <div class="reparto__campo">
+            <div class="esq esq--linea"></div>
+            <div class="esq esq--campo"></div>
+          </div>
+        </div>
+
+        <div class="esq esq--linea" style="width:45%; height:24px"></div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Marcando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · el reparto no cuadra</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Origen del dinero">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-error" value="bote">
+            <span class="segmento__texto">Del bote</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-error" value="alguien" checked>
+            <span class="segmento__texto">De alguien</span>
+          </label>
+        </div>
+
+        <p class="aviso" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-error"/></svg>
+          <span>
+            <span class="aviso__titulo">Los importes no cuadran.</span>
+            <span class="aviso__texto">Tiene que sumar 82,30&nbsp;€.</span>
+          </span>
+        </p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Marcar como pagado</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · este pago ya está pagado</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Origen del dinero">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-desh" value="bote" disabled>
+            <span class="segmento__texto">Del bote</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-desh" value="alguien" checked disabled>
+            <span class="segmento__texto">De alguien</span>
+          </label>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">A</span>
+          <div class="reparto__campo">
+            <span class="reparto__nombre">Ana</span>
+            <div class="reparto__valor" aria-disabled="true">50,00&nbsp;€</div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">B</span>
+          <div class="reparto__campo">
+            <span class="reparto__nombre">Bea</span>
+            <div class="reparto__valor" aria-disabled="true">32,30&nbsp;€</div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">C</span>
+          <div class="reparto__campo">
+            <span class="reparto__nombre">Carlos</span>
+            <div class="reparto__valor" aria-disabled="true">0,00&nbsp;€</div>
+          </div>
+        </div>
+
+        <p class="ayuda">Este pago ya está pagado: no se puede cambiar.</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Marcar como pagado</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «A partes iguales»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Pagado entre varios · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Pagar la luz</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Origen del dinero">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-foco" value="bote">
+            <span class="segmento__texto">Del bote</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="origen-varios-foco" value="alguien" checked>
+            <span class="segmento__texto">De alguien</span>
+          </label>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">A</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-foco-ana">Ana</label>
+            <div class="reparto__valor">
+              <span id="pv-foco-ana">50,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">B</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-foco-bea">Bea</label>
+            <div class="reparto__valor">
+              <span id="pv-foco-bea">32,30&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reparto">
+          <span class="avatar" aria-hidden="true">C</span>
+          <div class="reparto__campo">
+            <label class="reparto__nombre" for="pv-foco-carlos">Carlos</label>
+            <div class="reparto__valor">
+              <span id="pv-foco-carlos">0,00&nbsp;€</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="boton--texto foco" type="button">A partes iguales</button>
+
+        <p class="ayuda">Tiene que sumar 82,30&nbsp;€.</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Marcar como pagado</button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+
+<style data-od-nav>
+  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
+            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
+  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
+              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
+              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
+  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
+  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
+  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
+</style>
+<div data-od-nav><a href="de-donde-ha-salido-el-dinero.html">← de donde ha salido el dinero</a><a class="od-nav__indice" href="indice.html">Índice</a><span class="od-nav__hueco">Pagado entre varios</span><a href="ha-sobrado.html">ha sobrado →</a></div></body>
+</html>

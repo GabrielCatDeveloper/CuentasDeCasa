@@ -10,13 +10,13 @@ núcleo, no con un servidor; donde esta skill dice «servidor» o `createClient`
 local y `useSesion()`). Lo demás de aquí sigue valiendo. **El plano es OpenDesign** (proyecto
 `cuentas-de-casa-cff0`, design system `user:cuentas-de-casa`): cada pantalla es un artefacto
 `<slug>.html` en la raíz del proyecto de OpenDesign, y de ahí salen la estructura, los componentes,
-los textos y los estados. El prototipo de OpenPencil (`design/ui.fig`, `design/vistas/`) queda como
+los textos y los estados. El prototipo de OpenPencil (`design/opendesign/figma/`, `design/opendesign/referencia/`) queda como
 referencia de detalle y como memoria de cómo se inventó.
 
 **El trabajo, en orden**: el artefacto de OpenDesign es el plano → se **exporta a React** → se
 **adapta al backend** (la pantalla habla con `core/` por `useSesion()` y el `LocalClient`) → se
 comprueba. Una tarea de interfaz no empieza hasta que su tarea `OD` está hecha (el artefacto
-existe); se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
+existe); se comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`.
 
 ## La frontera con el núcleo
 
@@ -71,4 +71,4 @@ Nunca pintar HTML de datos (`innerHTML` y similares); nada de tokens en la URL n
 
 Cada pantalla: los cuatro estados, textos literales, sin `fetch` directo, errores en su campo,
 navegable con teclado y con foco visible; compárala con su artefacto de OpenDesign (y con la
-miniatura del prototipo en `design/vistas/pantallas/`, que es la misma referencia).
+miniatura del prototipo en `design/opendesign/referencia/`, que es la misma referencia).

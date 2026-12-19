@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "no-puedes-dejar-de-ser-admin.html",
+  "entry": "no-puedes-dejar-de-ser-admin.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T00:06:01.000Z",
+  "updatedAt": "2026-12-19T00:06:01.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

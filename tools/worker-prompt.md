@@ -46,8 +46,8 @@ hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt 
 
 - **Siempre**: `cdc-ejecutar`.
 - Núcleo (`core/`): `cdc-nucleo` y `cdc-nucleo-tests`.
-- Prototipo (`design/`): `cdc-prototipo`, `cdc-ux` y `cdc-accesibilidad`. Para el oficio visual,
-  las `taste-*` que toquen (ver `cdc-prototipo`): no las cargues todas.
+- Diseño (`design/opendesign/`): `cdc-prototipo`, `cdc-ux` y `cdc-accesibilidad`. Para el oficio
+  visual, las `taste-*` que toquen (ver `cdc-prototipo`): no las cargues todas.
 - Frontend: `cdc-frontend`, `cdc-ux`, `cdc-accesibilidad` y `cdc-seguridad`.
 - Importes, repartos, cargos, pagos o saldos: `cdc-dinero`.
 - Cualquier texto visible: `cdc-textos`.
@@ -88,15 +88,20 @@ hay: léelas **antes** de empezar, no cuando algo falle. El brief y este prompt 
   `- <ID> (<fecha>): qué has cerrado · qué queda o qué dudas tienes`.
   Sin repetir el brief. En `ESTADO.md` no toques nada más (ni «Te toca a ti»).
 
-## Tareas del prototipo (D*)
+## Tareas del diseño (D* y OD*)
 
-Las tareas `D*` son del **prototipo en OpenPencil** (`design/`), no del núcleo. Antes de nada,
-lee `design/README.md`: cómo se construye (fundamentos → componentes → ventanas base →
-pantallas) y sus reglas. Se comprueban con `make diseno` y `make diseno-lint`, no con
-`make test`. Todo es **instancia** (nada de copiar un componente o redibujarlo), cada pantalla
-sale de su ventana base con el hueco cambiado, y los textos van letra por letra como en el brief.
-`openpencil eval` sale con 0 aunque falle: mira la salida de `make diseno`.
-Al acabar, `make diseno-vistas` regenera las miniaturas (`design/vistas/`) y el recorrido
-(`design/FLUJO.md`, `design/flujo.html`) desde `design/flujos.json`. Esos recorridos los decide el
-principal: **no edites `design/flujos.json`**, y si una pantalla tuya no sale en ningún recorrido,
-dilo en el informe.
+El diseño de la app vive en **OpenDesign** (`design/opendesign/`), no en un fichero de Figma: cada
+pantalla es un artefacto `<slug>.html` en el proyecto de OpenDesign, con sus cuatro estados y los
+tokens de la app. Antes de nada, lee `design/opendesign/README.md`.
+
+- Las tareas `D*` (prototipo) están **hechas**: el `.fig` y su generador están en el historial de git
+  (`git log --diff-filter=D -- design/`). Si alguna vez hay que volver a ellos, se recuperan con
+  `git checkout <commit> -- design/build design/ui.fig`.
+- Las tareas `OD*` son **el diseño en OpenDesign**, una por recorrido. El criterio de cada una es
+  `bash design/opendesign/scripts/artefactos.sh <slug>…`: sale con 0 cuando el artefacto existe en
+  OpenDesign. Para generarlo: `make diseno-repaso` (una pantalla por run) y luego
+  `make diseno-sincronizar` para dejarlo en el repositorio.
+- Los **recorridos** (`design/opendesign/recorridos.json`) los decide el principal: **no los
+  edites**; si una pantalla tuya no sale en ningún recorrido, dilo en el informe.
+- Todo es **instancia** (nada de copiar un componente o redibujarlo) y los textos van letra por
+  letra como en el brief.

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "precio-sugerido.html",
+  "entry": "precio-sugerido.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T01:07:40.000Z",
+  "updatedAt": "2026-12-19T01:07:40.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

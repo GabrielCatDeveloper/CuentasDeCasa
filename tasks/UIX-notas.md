@@ -12,7 +12,7 @@ existe; si no, el botón no sale todavía y se apunta en las notas)».
 tiene estas pantallas de dinero: «Reservas del bote» (`app/src/pantallas/reservas.tsx`), «¿De
 dónde ha salido el dinero?» y «Pagado entre varios» (`app/src/pantallas/origen-pago.tsx»). La
 pantalla de **aportar dinero al bote** (la del prototipo `Poner dinero`, en
-`design/build/51-aportar-dinero.js`) es de **UI3** (la cuenta personal, los saldos y la cuota).
+`design/opendesign/pantallas/`) es de **UI3** (la cuenta personal, los saldos y la cuota).
 
 **Lo que se hace, entonces**: en la pantalla de la casa **no sale ningún botón «Poner dinero»**, y
 **no se apunta a ninguna ruta** (una ruta a la que no se llega es un callejón sin salida).
@@ -120,7 +120,7 @@ diálogo nativo `<dialog>` con `::backdrop`)».
 **Decisión de las subtareas**:
 
 - El token se llama **`--overlay-scrim`** (en el CSS, los guiones) y vale **`#0000007A`** (48 %)
-  en claro y **`#000000A3`** (64 %) en oscuro (los valores de `design/build/10-tokens.js`, línea
+  en claro y **`#000000A3`** (64 %) en oscuro (los valores de `design/opendesign/tokens.css`, línea
   36 y 60, y de `tasks/D13-notas.md`, punto 1).
 - El velo es el **`::backdrop`** del `<dialog>` nativo (que es lo que ya hay en
   `app/src/estilos/componentes.css`, en `.dialogo::backdrop`, con `rgb(0 0 0 / 0.4)`): se cambia

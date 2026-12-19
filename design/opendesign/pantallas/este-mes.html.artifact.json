@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "este-mes.html",
+  "entry": "este-mes.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T20:50:24.857Z",
+  "updatedAt": "2026-12-18T20:50:24.857Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "de-donde-ha-salido-el-dinero.html",
+  "entry": "de-donde-ha-salido-el-dinero.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T22:54:57.814Z",
+  "updatedAt": "2026-12-18T22:54:57.814Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

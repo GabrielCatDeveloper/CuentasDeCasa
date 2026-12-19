@@ -7,7 +7,7 @@ padre: OD
 depende: ninguna
 intentos: 0
 reintentos: 2
-criterio: bash design/opendesign/artefactos.sh apuntar-una-deuda-lo-ve-bea mis-deudas deuda-por-aceptar apuntar-una-devolucion devolucion-demasiado-grande devolucion-por-confirmar
+criterio: bash design/opendesign/scripts/artefactos.sh apuntar-una-deuda-lo-ve-bea mis-deudas deuda-por-aceptar apuntar-una-devolucion devolucion-demasiado-grande devolucion-por-confirmar
 ---
 
 # Diseño en OpenDesign · 16 · Una deuda con alguien de casa
@@ -32,13 +32,13 @@ Las deudas con alguien de casa: las que esperan a que se acepte, las devolucione
 ## Cómo se comprueba
 
 ```sh
-bash design/opendesign/artefactos.sh apuntar-una-deuda-lo-ve-bea mis-deudas deuda-por-aceptar apuntar-una-devolucion devolucion-demasiado-grande devolucion-por-confirmar
+bash design/opendesign/scripts/artefactos.sh apuntar-una-deuda-lo-ve-bea mis-deudas deuda-por-aceptar apuntar-una-devolucion devolucion-demasiado-grande devolucion-por-confirmar
 ```
 
 Sale con 0 si están todos. Si falta alguno, se genera con:
 
 ```sh
-python3 design/opendesign/regenerar-pantallas.py --reparar
+python3 design/opendesign/scripts/regenerar-pantallas.py --reparar
 ```
 
 y se vuelve a comprobar.
@@ -53,5 +53,5 @@ empezar: **el artefacto es el plano**, se exporta a React y se adapta al backend
 
 El diseño system es `user:cuentas-de-casa`: el contrato de marca está en
 `design/opendesign/DESIGN.md` y los tokens en `design/opendesign/tokens.css` (los mismos que los
-de `app/src/estilos/tokens.css`). El prototipo de OpenPencil (`design/ui.fig`) queda como
+de `app/src/estilos/tokens.css`). El prototipo de OpenPencil (`design/opendesign/figma/`) queda como
 referencia, no como plano.

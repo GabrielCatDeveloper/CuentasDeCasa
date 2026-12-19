@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "saldos.html",
+  "entry": "saldos.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:19:51.547Z",
+  "updatedAt": "2026-12-18T23:19:51.547Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

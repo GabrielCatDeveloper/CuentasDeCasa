@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "salir-de-la-casa.html",
+  "entry": "salir-de-la-casa.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T00:06:01.000Z",
+  "updatedAt": "2026-12-19T00:06:01.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

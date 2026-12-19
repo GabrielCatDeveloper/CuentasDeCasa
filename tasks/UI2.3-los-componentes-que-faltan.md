@@ -48,7 +48,7 @@ prototipo (`Estado=Marcada`, `Estado=Sin marcar`).
   - `.opencode/skills/cdc-textos/SKILL.md` — los textos salen de `t("clave")`; **ningún texto
     escrito en el componente**.
   - `.opencode/skills/cdc-dinero/SKILL.md` — el dinero se enseña con `euros(centimos)`.
-- **El plano es el prototipo**: `design/build/20-componentes.js`. Los **nombres** y las **variantes**
+- **El plano es el prototipo**: `design/opendesign/components.html`. Los **nombres** y las **variantes**
   son los de ahí:
   - **Fila de gasto** (`crearFilaGasto`, línea 1248): el nombre, el detalle (cada cuánto se paga) a
     la izquierda y el importe a la derecha; en la variante `Con estado`, el **distintivo debajo del
@@ -232,7 +232,7 @@ export function TarjetaImporte(
   - `estado.pendiente`: `Pendiente`
   - `estado.aplazado`: `Aplazado`
   - `estado.noSePaga`: `No se paga`
-  (Los **textos del prototipo**, de `ESTADOS_DISTINTIVO` en `design/build/20-componentes.js`, línea 816.)
+  (Los **textos del prototipo**, de `ESTADOS_DISTINTIVO` en `design/opendesign/components.html`, línea 816.)
   **Las cinco claves se añaden solo a `es.ts`**: `ca.ts` y `en.ts` **no se tocan** (las traducciones
   las hace el principal por tandas; `make app-textos` dice qué falta y **no falla** por eso).
 - El **icono** del distintivo va **con su texto**: el estado **no** se dice solo con el color.

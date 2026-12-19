@@ -99,7 +99,7 @@ la app: los e2e de estrés y de alcance tienen que pasar.
 
 ## La pasada de UX antes de entregar
 
-Mira cada pantalla que has hecho (`design/vistas/pantallas/<Pantalla>.png`, o la app en el
+Mira cada pantalla que has hecho (`design/opendesign/referencia/<Pantalla>.png`, o la app en el
 navegador) y responde, una a una:
 
 1. ¿Se entiende en 3 segundos qué es y qué hago aquí?

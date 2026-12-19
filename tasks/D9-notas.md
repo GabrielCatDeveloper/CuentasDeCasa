@@ -97,7 +97,7 @@ y «Asignado»). La épica solo da dos opciones («Me deben» y «Debo»).
 
 **Lo que se ha dibujado**: el `Selector` de D2 **abierto**, con los dos primeros segmentos
 renombrados a «Me deben» y «Debo», el tercero **tapado** y el resaltado en «Me deben». Es el mismo
-truco que usa `selectorDeDosEn` en `design/build/48-de-donde-sale-el-dinero.js` (para «Del bote» y
+truco que usa `selectorDeDosEn` en `design/opendesign/pantallas/` (para «Del bote» y
 «De alguien»).
 
 ## 10 · Las personas de «¿Quién?» no llevan nada a la derecha
@@ -134,4 +134,4 @@ error «La devolución es mayor que lo que queda por pagar».
   que Marta le debe 45,00 € de la «Cena del sábado», sin aviso) y `Apuntar una deuda (lo ve Bea)`
   (recorrido 16: Bea compró las entradas y apunta que Ana le debe 20,00 €; aviso «Ana tendrá que
   aceptarlo.»). Así cuadra con «Bea dice que le debes 20,00 €» de `Mis deudas`. D9.3, D9.7 y
-  `design/flujos.json` ya lo dicen.
+  `design/opendesign/recorridos.json` ya lo dicen.

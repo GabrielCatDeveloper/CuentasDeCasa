@@ -1,55 +1,58 @@
-# El prototipo (OpenPencil)
+# Diseño · CuentasDeCasa
 
-`design/ui.fig` es el prototipo de la WebApp. Se genera entero desde `design/build/*.js` con
-`make diseno` y se comprueba con `make diseno-lint` (0 errores y 0 avisos). Ábrelo con OpenPencil.
+**El diseño vive en OpenDesign.** Decisión del principal (19/12/2026).
 
-Mientras sea 100 % generado, **la verdad es el generador**: si alguien retoca el `.fig` a mano, se
-pasa a ediciones quirúrgicas y se apunta aquí.
+Este directorio tiene **todo** el diseño, versionado con git:
 
-## Cómo está hecho
+```
+design/opendesign/
+├── README.md          el mapa: qué es cada cosa y cómo se trabaja con ella
+├── DESIGN.md          el contrato de marca (lo que lee el agente antes de dibujar)
+├── tokens.css         los tokens: los mismos nombres y valores que los de la app
+├── components.html    los componentes de referencia (botón, campo, distintivo…)
+├── manifest.json      el manifiesto del paquete de design system para OpenDesign
+├── DECISIONES.md      las decisiones de diseño, con fecha y por qué
+├── recorridos.json    los 21 recorridos de la app, pantalla a pantalla
+├── indice.html        el índice navegable: todas las pantallas, con miniatura y enlace
+├── pantallas/         los artefactos: un HTML por pantalla, con sus estados
+├── figma/             la importación del diseño: árbol de nodos, tokens, contexto
+├── referencia/        las capturas del prototipo (la referencia visual)
+├── ejemplos/          una pantalla regenerada y su comparación con el original
+├── scripts/           las herramientas (generar, sincronizar, comprobar, volcar a React)
+└── logs/              los registros de las ejecuciones (no se versionan)
+```
 
-Tres capas, y cada una solo usa la anterior. Nada se copia: todo es **instancia**, así que un
-cambio en un componente o en una ventana base llega a todas las pantallas.
+## Lo que se movió aquí
 
-1. **Fundamentos** (`10-tokens.js`): variables de color (modo claro y oscuro), espaciado, radios
-   y estilos de texto. Ningún color ni tamaño va a mano: siempre `tok(...)` o un estilo.
-2. **Componentes compartidos** (`20-componentes.js`, página «01 · Componentes»): conjuntos con
-   variantes (botón, campo, fila de lista, distintivo…). Las pantallas solo los usan como
-   instancias.
-3. **Ventanas base** (`30-ventanas.js`, página «02 · Ventanas»): el armazón de cada tipo de
-   pantalla (acceso, app, detalle, formulario, diálogo). Cada una tiene un **hueco**: una
-   instancia del componente `Contenido · vacío` (se llama `Contenido` al crearla; al guardar,
-   OpenPencil le pone el nombre de su componente, así que se busca por el componente). Una ventana puede ser la
-   base de otra: la de detalle lleva dentro una instancia de la de app.
-4. **Pantallas** (`40-…`, página «03 · Pantallas»): cada pantalla es una **instancia de su ventana
-   base** cuyo hueco se cambia (`swapComponent`) por el componente de su contenido
-   (`Contenido · Casas`, página «04 · Contenidos»). OpenPencil no deja meter capas dentro de una
-   instancia: el contenido es un componente propio y se intercambia.
+| Antes | Ahora |
+|---|---|
+| `design/ui.fig` (el binario de Figma) | `design/opendesign/figma/` (importado: árbol, tokens, contexto) |
+| `design/build/*.js` (el generador del prototipo) | `design/opendesign/DESIGN.md` + `tokens.css` + `components.html` |
+| `design/vistas/` (las capturas) | `design/opendesign/referencia/` |
+| `design/flujos.json` | `design/opendesign/recorridos.json` |
+| `design/DECISIONES.md` | `design/opendesign/DECISIONES.md` |
+| `design/FLUJO.md`, `design/flujo.html` | `design/opendesign/indice.html` (navegable y con las miniaturas) |
 
-## Reglas
+La versión vieja (el `.fig` y su generador) está en el historial de git: `git log --diff-filter=D --
+design/` la enseña.
 
-- **Nombres de capa `Tipo · Qué es`**: «Botón · Entrar», «Campo · Usuario», «Pantalla · Casas».
-  Lo de detrás del punto es el nombre accesible que heredará el frontend.
-- **Móvil primero**: 390 × 844. El escritorio llega en una etapa posterior.
-- **Radios** en `[0, 2, 4, 6, 8, 12, 16, 20, 24, 32]` o `9999` (píldora); **espaciado** múltiplo
-  de 4 (lo exige el lint).
-- **Contraste AA**: texto 4,5:1 (3:1 si es grande), componentes y bordes 3:1. Área pulsable de
-  44 × 44.
-- **Nada se distingue solo por color**: pagado, pendiente o parcial llevan icono y texto.
-- **Los estados se dibujan**: vacío, cargando, error, deshabilitado y foco.
-- **Los textos son los del brief, letra por letra.** Los de error que vienen del servidor se
-  copian de `../Server` (son los que verá la persona).
-- Dinero como lo formatea el núcleo: `1.234,56 €`.
+## El flujo
 
-## Lo que hay
+1. **El diseño** se hace en OpenDesign (proyecto `cuentas-de-casa-cff0`, design system
+   `user:cuentas-de-casa`). Cada pantalla es un artefacto `<slug>.html` con sus estados.
+2. **Se exporta al repositorio**: `bash design/opendesign/scripts/sincronizar.sh`.
+3. **Se adapta al backend**: el componente React de `app/src/pantallas/` habla con `core/` por
+   `useSesion()` y el `LocalClient`. Nada de `fetch` directo, nada de lógica de dinero en la
+   interfaz.
+4. **Se comprueba**: `python3 design/opendesign/scripts/verificar-react.py` (que la interfaz use la
+   capa compartida) y `make check && make app-check && make app-test`.
 
-- `build/00-lib.js`: primitivas (`frame`, `text`, `rect`, `stack`, `row`, `icon`, `focusRing`…),
-  de la librería de gordifit. `focusRing` usa `tok('focus/ring-outer')` y `'focus/ring-inner'`.
-- `build/build.sh` y `build/lint.sh`: los usa `make`. El lint también corre
-  `build/estructura.js`, que comprueba que cada pantalla es una instancia de una ventana base con
-  su hueco cambiado y que ninguna pantalla es un marco suelto.
-- `flujos.json`: los recorridos pantalla a pantalla (los decide el principal).
-  `make diseno-vistas` exporta una miniatura y una imagen grande de cada pantalla
-  (`vistas/miniaturas/`, `vistas/pantallas/`) y escribe [`FLUJO.md`](FLUJO.md) (se ve en GitHub)
-  y `flujo.html` (ábrelo en el navegador y avanza con las flechas).
-- `DECISIONES.md`: las decisiones de diseño, con fecha y porqué.
+El repositorio es la fuente de verdad; el volumen del contenedor es la instancia viva, y se
+sincroniza con el paso 2.
+
+## Lo que sigue igual
+
+- **El núcleo** (`core/`): no se toca. La interfaz le habla, no lo reescribe.
+- **Los tokens**: los de `app/src/estilos/tokens.css`, con los mismos nombres.
+- **El generador de OpenPencil**: está en el historial de git. Si alguna vez hay que rehacer el
+  prototipo antiguo, se recupera con `git checkout <commit> -- design/build design/ui.fig`.

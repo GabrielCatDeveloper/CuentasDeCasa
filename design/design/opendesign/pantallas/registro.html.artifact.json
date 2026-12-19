@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "registro.html",
+  "entry": "registro.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T21:38:04.091Z",
+  "updatedAt": "2026-12-18T21:38:04.091Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

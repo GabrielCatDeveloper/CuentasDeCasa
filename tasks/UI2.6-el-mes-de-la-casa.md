@@ -55,7 +55,7 @@ pantalla «Este mes» del prototipo):
   - **`periodOf(new Date())`** y **`addMonths(periodo, n)`** de `core/src/period.ts` (exportados por
     `core/mod.ts`): el mes en curso y el siguiente. **El mes en curso se calcula con `periodOf(new
     Date())`**, nunca escrito a mano.
-- **El prototipo** (`design/build/46-mes.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoEsteMes()`** (línea 25):
     - la **cabecera**: la flecha del mes anterior, el **mes** (`diciembre de 2026`, en minúscula con
       «de» y el año) y la flecha del mes siguiente.

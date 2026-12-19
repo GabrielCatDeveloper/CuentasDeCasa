@@ -15,8 +15,8 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UI2
 
 ## Qué pantallas
 
-Las de estos recorridos de `design/FLUJO.md`, con su código en `design/build/` y su imagen en
-`design/vistas/pantallas/`:
+Las de estos recorridos de `design/opendesign/indice.html`, con su código en `design/build/` y su imagen en
+`design/opendesign/referencia/`:
 
 - **7 · Me añaden a una casa**: «Te han añadido» (`42-lista-de-gastos.js`).
 - **8 · Añadir un gasto**: Sin gastos, Nuevo gasto (fijo, variable, variable por temporadas,

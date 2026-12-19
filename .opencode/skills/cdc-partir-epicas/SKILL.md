@@ -29,7 +29,7 @@ solo añadir) aparte; README y escenario al final.
 tests contra el servidor; lógica pura con sus tests sin servidor; `core/README.md` al final.
 
 **Prototipo:** 1) componentes que falten (si la épica nombra alguno); 2..n) un fichero de
-pantallas `design/build/4x-*.js` por grupo de la épica (5–8 pantallas); la última añade
+pantallas `design/opendesign/pantallas/*.html` por grupo de la épica (5–8 pantallas); la última añade
 `vistas.py --estricto <ÉPICA>` al criterio. Piden en `## Informe` la pasada de UX de
 `cdc-ux`. **Ninguna lleva `modelo: m4`**: M4 solo entra cuando el revisor (M3) no puede y
 lo pide él.
@@ -54,7 +54,7 @@ líneas para explicarse, parte la subtarea.
 ### Las comprobaciones con `openpencil eval` (prototipo)
 
 Tres criterios de D7–D8 fallaron por la comprobación, no por el trabajo de Flash. Antes de cerrar
-el brief, **ejecuta el `--code` contra el `design/ui.fig` de ahora** y mira que falla por lo que
+el brief, **ejecuta el `--code` contra el `design/opendesign/figma/` de ahora** y mira que falla por lo que
 falta, no por un error de JavaScript:
 
 - En una instancia, `mainComponent.name` es el nombre de la **variante** (`Estado=Marcada`); el del

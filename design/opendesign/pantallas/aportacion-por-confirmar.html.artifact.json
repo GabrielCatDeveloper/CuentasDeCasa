@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "aportacion-por-confirmar.html",
+  "entry": "aportacion-por-confirmar.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:17:08.325Z",
+  "updatedAt": "2026-12-18T23:17:08.325Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -39,11 +39,11 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   dinero en la interfaz**.
 - **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
   (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
-- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/opendesign/referencia/*.png`) queda como
   la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
   OpenDesign**.
 - **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
-  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
+  OpenDesign). Se comprueba con `bash design/opendesign/scripts/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -84,7 +84,7 @@ El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-
   - **`parseEuros(texto)`**: en `core/src/money.ts`: el texto en euros → céntimos enteros (o `null`).
 - **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
   `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
-- **El prototipo de OpenPencil** (`design/build/56-apuntar-una-deuda.js`):
+- **El prototipo de OpenPencil** (`design/opendesign/pantallas/`):
   - **`contenidoApuntarUnaDeuda(nombre, datos)`** (línea 25): el **control segmentado** de la
     dirección (`Me deben` / `Debo`, con `Me deben` elegida); la sección `¿Quién?`; las secciones de
     personas (con su título: `De tus casas` y `Tus contactos`) y las filas de personas (con su

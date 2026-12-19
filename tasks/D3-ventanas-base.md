@@ -6,7 +6,7 @@ quien: flash
 depende: D2
 intentos: 3
 reintentos: 3
-criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/build/30-ventanas.js && for v in 'Ventana · Acceso' 'Ventana · App' 'Ventana · Detalle' 'Ventana · Formulario' 'Diálogo · Confirmar'; do openpencil find design/ui.fig --page '02 · Ventanas' --name "$v" --type COMPONENT | grep -q "Found" || { echo "falta $v"; exit 1; }; done
+criterio: make diseno && make diseno-lint && make diseno-vistas && test -f design/opendesign/components.html && for v in 'Ventana · Acceso' 'Ventana · App' 'Ventana · Detalle' 'Ventana · Formulario' 'Diálogo · Confirmar'; do openpencil find design/opendesign/figma/ --page '02 · Ventanas' --name "$v" --type COMPONENT | grep -q "Found" || { echo "falta $v"; exit 1; }; done
 ---
 
 # Ventanas base
@@ -16,7 +16,7 @@ criterio: make diseno && make diseno-lint && make diseno-vistas && test -f desig
 Las ventanas que son la base de las pantallas (decisión de la persona responsable: «ventanas que
 sean la base de otras»), en la página `02 · Ventanas`. Cada una es un **componente** con un
 **hueco de contenido**, y unas se construyen sobre otras, así que un cambio en la base llega a
-todas. Lee `design/README.md` (sección «Cómo está hecho»).
+todas. Lee `design/opendesign/README.md` (sección «Cómo está hecho»).
 
 ## Contexto
 
@@ -26,11 +26,11 @@ todas. Lee `design/README.md` (sección «Cómo está hecho»).
   pantalla será un componente propio que se intercambia en el hueco (`swapComponent`). Probado:
   el intercambio funciona también con el hueco dentro de una ventana anidada, y los cambios de la
   base se propagan.
-- `make diseno-lint` corre `design/build/estructura.js`, que exige un único hueco en cada ventana.
+- `make diseno-lint` corre `design/opendesign/scripts/verificar-react.py`, que exige un único hueco en cada ventana.
 
 ## Ficheros
 
-`design/build/30-ventanas.js` (nuevo), `design/build/99-main.js`, `design/ui.fig`.
+`design/opendesign/components.html` (nuevo), `design/opendesign/scripts/regenerar-pantallas.py`, `design/opendesign/figma/`.
 
 ## Contrato
 

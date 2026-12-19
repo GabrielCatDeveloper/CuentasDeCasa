@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "gasto-por-aceptar.html",
+  "entry": "gasto-por-aceptar.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T22:00:40.301Z",
+  "updatedAt": "2026-12-18T22:00:40.301Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

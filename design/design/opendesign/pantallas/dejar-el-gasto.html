@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas de Casa — Dejar el gasto</title>
+<style>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design/opendesign/tokens.css
+ *
+ * Tokens de Cuentas de Casa para OpenDesign. Son los MISMOS tokens que ya
+ * usa la app (`app/src/estilos/tokens.css`), con los mismos nombres, para que
+ * un artefacto generado por OpenDesign se pueda copiar tal cual al frontend
+ * sin renombrar nada.
+ *
+ * Pega el bloque `:root { … }` en el primer `<style>` del artefacto y resuelve
+ * todo con `var(--*)` a partir de ahí. El modo oscuro se activa con
+ * `prefers-color-scheme: dark` (la app lo hace igual).
+ *
+ * Schema notes:
+ *   #Bind 1  — `--bg-base` y `--bg-surface` son distintos a propósito: la
+ *              app es un papel gris muy claro (`#F7F8F7`) con tarjetas
+ *              blancas encima. La separación es de superficie, no de sombra.
+ *   #Bind 2  — el acento (`#0F766E` claro / `#2DD4BF` oscuro) es el color de
+ *              marca y de acción principal. Los estados del dinero
+ *              (pagado / parcial / pendiente) tienen color PROPIO: nunca
+ *              reutilices el acento para "pagado".
+ *   #Bind 3  — cada estado de color trae su versión suave (`--*-soft`),
+ *              que es el fondo de los distintivos.
+ *   #Bind 4  — el foco es un doble anillo (`--focus-ring-inner` +
+ *              `--focus-ring-outer`). No lo sustituyas por un `outline` de
+ *              un solo color.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/* Los fundamentos del prototipo (design/build/10-tokens.js), tal cual: colores en
+ * claro y oscuro, espaciado, radios y textos. Ningún color ni medida va a mano
+ * en el resto de la app: siempre una de estas variables. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg-base: #F7F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-raised: #FFFFFF;
+  --bg-inset: #EEF1EF;
+  --border-subtle: #DDE3E0;
+  --border-strong: #8A9792;
+  --text-primary: #121816;
+  --text-secondary: #4A5652;
+  --text-on-accent: #FFFFFF;
+  --accent: #0F766E;
+  --accent-soft: #E0F2EF;
+  --paid: #15803D;
+  --paid-soft: #E3F4E8;
+  --partial: #1D4ED8;
+  --partial-soft: #E4ECFB;
+  --pending: #B45309;
+  --pending-soft: #FBEFDF;
+  --danger: #B91C1C;
+  --danger-soft: #FBE5E5;
+  --focus-ring-inner: #FFFFFF;
+  --focus-ring-outer: #0F766E;
+  /* El velo de los diálogos: negro al 48 %. */
+  --overlay-scrim: #0000007A;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --alto-barra: 56px;
+  /* El alto de la barra de pestañas: el mínimo de hoy. La app publica el
+   * alto real (con la letra grande las pestañas crecen y el contenido tiene
+   * que reservarlo) en `--alto-pestanas-medido`. */
+  --alto-pestanas: 64px;
+  /* Lo mismo con la barra de acciones de los formularios. */
+  --alto-acciones: 72px;
+  /* El sitio que dejan las barras de abajo, por si la app todavía no ha
+   * publicado su alto real. */
+  --sitio-pestanas: calc(var(--alto-pestanas) + env(safe-area-inset-bottom));
+  --sitio-acciones: calc(var(--alto-acciones) + env(safe-area-inset-bottom));
+  --alto-boton: 44px;
+  --alto-fila: 64px;
+  --lado-flotante: 56px;
+  --ancho-max: 390px;
+
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Los tamaños de texto: los de hoy, en rem (16 px = 1 rem). En rem para que
+   * el tamaño de letra del navegador (y el del ajuste de accesibilidad) los
+   * cambie sin tocar el CSS. */
+  --text-xs: 0.75rem;    /* 12 px */
+  --text-sm: 0.875rem;   /* 14 px */
+  --text-md: 1rem;       /* 16 px */
+  --text-lg: 1.125rem;   /* 18 px */
+  --text-xl: 1.5rem;     /* 24 px */
+  --text-2xl: 2rem;      /* 32 px */
+
+  /* Las escalas: 1 es el tamaño de hoy. Multiplican el token de tamaño.
+   * --escala-texto es la de todo; las otras son por parte. */
+  --escala-texto: 1;
+  --escala-titulos: 1;
+  --escala-importes: 1;
+  --escala-cuerpo: 1;
+
+  /* El tamaño final de cada parte: el token de texto por su escala (la de todo
+   * y la de su parte). Con todas a 1, es el tamaño de hoy. */
+  --titulo-size: calc(var(--text-xl) * var(--escala-texto) * var(--escala-titulos));
+  --titulo-seccion-size: calc(var(--text-lg) * var(--escala-texto) * var(--escala-titulos));
+  --importe-size: calc(var(--text-2xl) * var(--escala-texto) * var(--escala-importes));
+  --importe-pequeno-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-importes));
+  --cuerpo-size: calc(var(--text-md) * var(--escala-texto) * var(--escala-cuerpo));
+  --pequeno-size: calc(var(--text-sm) * var(--escala-texto));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #0E1211;
+    --bg-surface: #161B1A;
+    --bg-raised: #1E2523;
+    --bg-inset: #0A0D0C;
+    --border-subtle: #26302D;
+    --border-strong: #5B6A65;
+    --text-primary: #EEF2F0;
+    --text-secondary: #A9B6B1;
+    --text-on-accent: #0E1211;
+    --accent: #2DD4BF;
+    --accent-soft: #123430;
+    --paid: #4ADE80;
+    --paid-soft: #14301E;
+    --partial: #60A5FA;
+    --partial-soft: #16263F;
+    --pending: #FBBF24;
+    --pending-soft: #3A2A10;
+    --danger: #F87171;
+    --danger-soft: #3B1717;
+    --focus-ring-inner: #0E1211;
+    --focus-ring-outer: #2DD4BF;
+    /* El velo de los diálogos: negro al 64 %. */
+    --overlay-scrim: #000000A3;
+  }
+}
+
+/* Los estilos de texto: el tamaño sale de su token (que ya lleva la escala) y
+ * el interlineado, sin unidad, para que crezca con la letra. */
+.t-titulo-pantalla { font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
+.t-titulo-seccion { font-size: var(--titulo-seccion-size); line-height: 1.3333; font-weight: 600; }
+.t-cuerpo { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 400; }
+.t-cuerpo-fuerte { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 600; }
+.t-pequeno { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 400; }
+.t-etiqueta { font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 500; }
+.t-importe-grande { font-size: var(--importe-size); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-importe { font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-secundario { color: var(--text-secondary); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Pantalla · Dejar el gasto
+ *
+ * Reproduce `pantallas/dejar-el-gasto.png` (390 × 844): la confirmación para
+ * dejar de prever un gasto. Armazón `Diálogo · Confirmar`: la app de casa
+ * detrás, el velo y la tarjeta de diálogo.
+ * Nada de este bloque está escrito a mano: todo sale de los tokens de arriba.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  font-family: var(--fuente);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Iconos: un trazo, `currentColor`, 20–24 px. ------------------------------ */
+.icono {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icono--sm { width: 16px; height: 16px; }
+
+/* Cabecera del documento (no es parte de la app). -------------------------- */
+.doc { max-width: var(--ancho-max); margin: 0 auto var(--space-6); }
+.doc h1 { margin: 0 0 var(--space-1); font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
+.doc p { margin: 0; font-size: var(--pequeno-size); line-height: 1.4286; color: var(--text-secondary); }
+
+.bloque { max-width: var(--ancho-max); margin: 0 auto var(--space-7); }
+.rotulo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Armazón de pantalla. ------------------------------------------------------ */
+.pantalla {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+}
+
+/* La casa de fondo: cabecera con selector y pestañas. --------------------- */
+.barra-casa {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--alto-barra);
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.casa-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--alto-boton);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+  cursor: pointer;
+}
+.casa-selector .icono { width: 20px; height: 20px; color: var(--text-secondary); }
+
+.contenido {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+}
+
+/* Barra de pestañas. -------------------------------------------------------- */
+.pestanas {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: var(--alto-pestanas);
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+.pestana {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: 6px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.pestana__texto {
+  font-size: var(--text-sm);
+  line-height: 1.4286;
+}
+.pestana--activa { color: var(--accent); }
+.pestana--activa .pestana__texto {
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* El velo y la tarjeta de diálogo. ----------------------------------------- */
+.velo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--overlay-scrim);
+}
+.dialogo {
+  width: 100%;
+  max-width: var(--ancho-max);
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.dialogo__titulo {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.dialogo__texto {
+  margin: 0;
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.dialogo__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* Aviso de error. ----------------------------------------------------------- */
+.aviso {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--danger-soft);
+  border-radius: var(--radius-md);
+}
+.aviso .icono { color: var(--danger); }
+.aviso__titulo {
+  margin: 0 0 var(--space-1);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.aviso__texto {
+  margin: 0;
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  color: var(--text-secondary);
+}
+
+/* Foco: doble anillo (blanco dentro, acento fuera). ------------------------ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+.foco {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+
+/* Botones. ------------------------------------------------------------------ */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton--peligro { background: var(--danger); color: var(--text-on-accent); }
+.boton--texto {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  font-weight: 400;
+}
+.boton[disabled] {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+.boton--texto[disabled] {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+
+/* Botón cargando: el arco gira; con movimiento reducido se queda quieto. --- */
+@keyframes girar { to { transform: rotate(360deg); } }
+.icono--cargando { animation: girar 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .icono--cargando { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chevron-abajo" viewBox="0 0 24 24">
+      <path d="M5.5 9.5 12 16l6.5-6.5"/>
+    </symbol>
+    <symbol id="i-error" viewBox="0 0 24 24">
+      <path d="M12 4 21 19.5H3Z"/>
+      <path d="M12 10v4"/>
+      <path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="i-cargando" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" stroke-dasharray="14 43"/>
+    </symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="6"/>
+      <rect x="9.5" y="13" width="5" height="8" rx="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-gastos" viewBox="0 0 24 24">
+      <rect x="4" y="12" width="4" height="8" rx="2" fill="currentColor" stroke="none"/>
+      <rect x="10" y="7" width="4" height="13" rx="2" fill="currentColor" stroke="none"/>
+      <rect x="16" y="3" width="4" height="17" rx="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-pagos" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 6.5V12h4"/>
+    </symbol>
+    <symbol id="i-cuenta" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <circle cx="12" cy="9.5" r="2.5" fill="currentColor" stroke="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="doc">
+  <h1>Dejar el gasto</h1>
+  <p>Diálogo de confirmación sobre el velo · 390 × 844</p>
+</header>
+
+<main>
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Dejar el gasto · Netflix</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Dejar el gasto">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Mi casa
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido"></div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+      <div class="velo">
+        <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo" aria-describedby="dlg-texto">
+          <h2 class="dialogo__titulo" id="dlg-titulo">¿Dejar «Netflix»?</h2>
+          <p class="dialogo__texto" id="dlg-texto">Desde este mes ya no se prevé. Lo ya pagado se queda como está.</p>
+          <div class="dialogo__acciones">
+            <button class="boton boton--texto" type="button">Cancelar</button>
+            <button class="boton boton--peligro" type="button">Dejarlo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está dejando el gasto</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Dejar el gasto · estado cargando">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Mi casa
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido"></div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+      <div class="velo">
+        <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo-cargando" aria-describedby="dlg-texto-cargando">
+          <h2 class="dialogo__titulo" id="dlg-titulo-cargando">¿Dejar «Netflix»?</h2>
+          <p class="dialogo__texto" id="dlg-texto-cargando">Desde este mes ya no se prevé. Lo ya pagado se queda como está.</p>
+          <div class="dialogo__acciones">
+            <button class="boton boton--texto" type="button" tabindex="-1">Cancelar</button>
+            <button class="boton boton--peligro" type="button" disabled>
+              <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+              Dejando…
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · no se ha podido dejar el gasto</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Dejar el gasto · estado de error">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Mi casa
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido"></div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+      <div class="velo">
+        <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo-error">
+          <h2 class="dialogo__titulo" id="dlg-titulo-error">¿Dejar «Netflix»?</h2>
+          <p class="aviso" role="alert">
+            <svg class="icono" aria-hidden="true"><use href="#i-error"/></svg>
+            <span>
+              <span class="aviso__titulo">No se ha podido dejar el gasto.</span>
+              <span class="aviso__texto">Vuelve a intentarlo en un momento.</span>
+            </span>
+          </p>
+          <div class="dialogo__acciones">
+            <button class="boton boton--texto" type="button">Cancelar</button>
+            <button class="boton boton--peligro" type="button">Dejarlo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · este gasto ya no se prevé</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Dejar el gasto · estado deshabilitado">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Mi casa
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido"></div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+      <div class="velo">
+        <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo-deshabilitado" aria-describedby="dlg-texto-deshabilitado">
+          <h2 class="dialogo__titulo" id="dlg-titulo-deshabilitado">¿Dejar «Netflix»?</h2>
+          <p class="dialogo__texto" id="dlg-texto-deshabilitado">Este gasto ya no se prevé: solo queda el histórico de lo que se pagó.</p>
+          <div class="dialogo__acciones">
+            <button class="boton boton--texto" type="button">Cancelar</button>
+            <button class="boton boton--peligro" type="button" disabled>Dejarlo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Dejarlo»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Dejar el gasto · estado de foco">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Mi casa
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido"></div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+      <div class="velo">
+        <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo-foco" aria-describedby="dlg-texto-foco">
+          <h2 class="dialogo__titulo" id="dlg-titulo-foco">¿Dejar «Netflix»?</h2>
+          <p class="dialogo__texto" id="dlg-texto-foco">Desde este mes ya no se prevé. Lo ya pagado se queda como está.</p>
+          <div class="dialogo__acciones">
+            <button class="boton boton--texto" type="button">Cancelar</button>
+            <button class="boton boton--peligro foco" type="button">Dejarlo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+
+<style data-od-nav>
+  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
+            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
+  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
+              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
+              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
+  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
+  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
+  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
+</style>
+<div data-od-nav><a href="editar-gasto.html">← editar gasto</a><a class="od-nav__indice" href="indice.html">Índice</a><span class="od-nav__hueco">Dejar el gasto</span><a href="gasto-pagado.html">gasto pagado →</a></div></body>
+</html>

@@ -6,7 +6,7 @@
   "description": "App de reparto de gastos de casa. Movil primero (390x844), claro por defecto con un oscuro propio, acento verde azulado y estados del dinero con icono + texto + color.",
   "source": {
     "type": "project",
-    "origin": "Proyecto CuentasDeCasa (GabrielCatDev): prototipo generado en OpenPencil (design/ui.fig), decisiones en design/DECISIONES.md y tokens en app/src/estilos/tokens.css"
+    "origin": "Proyecto CuentasDeCasa (GabrielCatDev): prototipo generado en OpenPencil (design/opendesign/figma/), decisiones en design/opendesign/DECISIONES.md y tokens en app/src/estilos/tokens.css"
   },
   "files": {
     "design": "DESIGN.md",

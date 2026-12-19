@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "te-han-anadido.html",
+  "entry": "te-han-anadido.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T21:55:31.144Z",
+  "updatedAt": "2026-12-18T21:55:31.144Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

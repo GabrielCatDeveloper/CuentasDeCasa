@@ -7,7 +7,7 @@ padre: OD
 depende: ninguna
 intentos: 0
 reintentos: 2
-criterio: bash design/opendesign/artefactos.sh sin-deudas contactos nuevo-contacto apuntar-una-deuda deuda no-se-puede-borrar-el-contacto
+criterio: bash design/opendesign/scripts/artefactos.sh sin-deudas contactos nuevo-contacto apuntar-una-deuda deuda no-se-puede-borrar-el-contacto
 ---
 
 # Diseño en OpenDesign · 15 · Le presto dinero a alguien que no usa la app
@@ -32,13 +32,13 @@ Los contactos de la cuenta personal: la lista, el alta, la deuda y el diálogo d
 ## Cómo se comprueba
 
 ```sh
-bash design/opendesign/artefactos.sh sin-deudas contactos nuevo-contacto apuntar-una-deuda deuda no-se-puede-borrar-el-contacto
+bash design/opendesign/scripts/artefactos.sh sin-deudas contactos nuevo-contacto apuntar-una-deuda deuda no-se-puede-borrar-el-contacto
 ```
 
 Sale con 0 si están todos. Si falta alguno, se genera con:
 
 ```sh
-python3 design/opendesign/regenerar-pantallas.py --reparar
+python3 design/opendesign/scripts/regenerar-pantallas.py --reparar
 ```
 
 y se vuelve a comprobar.
@@ -53,5 +53,5 @@ empezar: **el artefacto es el plano**, se exporta a React y se adapta al backend
 
 El diseño system es `user:cuentas-de-casa`: el contrato de marca está en
 `design/opendesign/DESIGN.md` y los tokens en `design/opendesign/tokens.css` (los mismos que los
-de `app/src/estilos/tokens.css`). El prototipo de OpenPencil (`design/ui.fig`) queda como
+de `app/src/estilos/tokens.css`). El prototipo de OpenPencil (`design/opendesign/figma/`) queda como
 referencia, no como plano.

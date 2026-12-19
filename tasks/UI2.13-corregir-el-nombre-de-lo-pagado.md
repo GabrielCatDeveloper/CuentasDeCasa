@@ -56,7 +56,7 @@ Las pantallas del recorrido **10b · Corregir el nombre de algo pagado**:
   - **`nameCorrections.approve(houseId, correctionId)`** y
     **`nameCorrections.reject(houseId, correctionId)`**: otra persona de la casa decide.
   - **`charges.list(houseId, { expenseId })`**: los meses del gasto (con su estado y su importe).
-- **El prototipo** (`design/build/60-corregir-nombre.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoCorregirElNombre()`** (línea 22): el campo `Nombre` («Jabón de manos»), el aviso
     `Hay 3 meses ya pagados como «Jabon». Para corregirlo también ahí, otra persona de la casa tiene
     que aprobarlo.` y la fila con interruptor `Corregirlo también en lo pagado`.

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "dejar-el-gasto.html",
+  "entry": "dejar-el-gasto.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:05:33.854Z",
+  "updatedAt": "2026-12-18T23:05:33.854Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "source": "offline-fig",
+  "label": "ui.fig",
+  "decoded": true,
+  "container": "zip",
+  "nodeCount": 2805,
+  "assetCount": 0,
+  "hasThumbnail": true,
+  "fonts": [
+    {
+      "family": "Inter",
+      "styles": [
+        "Bold",
+        "Semi Bold",
+        "Regular",
+        "Medium"
+      ]
+    }
+  ],
+  "unsupportedNodes": [],
+  "warnings": [],
+  "figMeta": {
+    "client_meta": {
+      "background_color": {
+        "r": 0.9599999785423279,
+        "g": 0.9599999785423279,
+        "b": 0.9599999785423279,
+        "a": 1
+      },
+      "thumbnail_size": {
+        "width": 222,
+        "height": 512
+      },
+      "render_coordinates": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 3328
+      }
+    },
+    "file_name": "Untitled",
+    "developer_related_links": [],
+    "exported_at": "2026-12-15T08:44:23.634Z"
+  },
+  "exportedAt": "2026-12-18T20:38:35.193Z"
+}

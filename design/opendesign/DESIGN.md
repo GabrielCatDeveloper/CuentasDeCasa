@@ -5,8 +5,8 @@
 > modo oscuro propio (no es una inversión). Acento verde azulado: se lee como hogar y como
 > dinero en orden, sin ser el verde de «pagado».
 
-Fuente: el prototipo generado en OpenPencil (`design/ui.fig`, generado desde `design/build/*.js`),
-las decisiones de diseño (`design/DECISIONES.md`) y los tokens que ya usa la app
+Fuente: el diseño importado a OpenDesign (`design/opendesign/figma/`), las decisiones de diseño
+(`design/opendesign/DECISIONES.md`) y los tokens que ya usa la app
 (`app/src/estilos/tokens.css`).
 
 ## 1. Tema visual y atmósfera

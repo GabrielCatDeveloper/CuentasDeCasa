@@ -46,14 +46,20 @@ estado-escribir: ## Lo mismo, y lo guarda en ESTADO.md (bloque generado)
 congelar: ## Genera los libros de ejemplo congelados de esta versión (core/tests/congelados/v0.1)
 	$(RUN) deno run --allow-read --allow-write=core/tests/congelados core/tests/congelar.ts
 
-diseno: ## Genera el prototipo design/ui.fig desde design/build/*.js (OpenPencil)
-	bash design/build/build.sh
+diseno: ## Regenera las pantallas del diseño en OpenDesign (por recorridos)
+	python3 design/opendesign/scripts/regenerar-pantallas.py
 
-diseno-lint: ## Lint del prototipo (0 errores y 0 avisos) y su estructura
-	bash design/build/lint.sh
+diseno-repaso: ## Rehace solo las pantallas cuyo artefacto no quedó (una por run)
+	python3 design/opendesign/scripts/regenerar-pantallas.py --reparar
 
-diseno-vistas: ## Miniaturas de cada pantalla y el recorrido pantalla a pantalla (design/FLUJO.md, design/flujo.html)
-	python3 design/build/vistas.py
+diseno-sincronizar: ## Saca la instancia viva de OpenDesign al repositorio
+	bash design/opendesign/scripts/sincronizar.sh
+
+diseno-navegar: ## El índice y los enlaces entre pantallas (prototipo navegable)
+	python3 design/opendesign/scripts/navegacion.py
+
+diseno-lint: ## Comprueba que la interfaz usa la capa compartida (sin CSS en las pantallas)
+	python3 design/opendesign/scripts/verificar-react.py
 
 app-instalar: ## Instala las dependencias de la interfaz (app/)
 	$(NODE) node:22-alpine npm ci

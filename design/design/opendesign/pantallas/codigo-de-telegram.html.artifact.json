@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "codigo-de-telegram.html",
+  "entry": "codigo-de-telegram.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T01:16:39.000Z",
+  "updatedAt": "2026-12-19T01:16:39.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

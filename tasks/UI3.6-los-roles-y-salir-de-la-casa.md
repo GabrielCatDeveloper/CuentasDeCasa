@@ -63,7 +63,7 @@ Lo que falta del recorrido **13 · Roles, tesorero y salir de una casa** (los «
   - **`houses.get(houseId)`**: la casa, con `myRole` (el rol de quien mira).
   - **`balances.house(houseId)`**: el saldo de la casa (por si hace falta saber si hay saldo
     pendiente; **no hace falta**: el núcleo lo dice al dejar).
-- **El prototipo** (`design/build/41-casas.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoMiRolDeBea()`** (línea 372): el **distintivo de rol** (`Admin`), el aviso de tipo
     **Información** `Has decidido dejar de ser admin: dejarás de serlo en 24 h. Solo tú puedes
     cancelarlo.` y el botón `Seguir siendo admin` (secundario, ancho).

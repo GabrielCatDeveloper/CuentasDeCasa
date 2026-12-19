@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "trayendo-tus-casas.html",
+  "entry": "trayendo-tus-casas.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T21:47:12.219Z",
+  "updatedAt": "2026-12-18T21:47:12.219Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

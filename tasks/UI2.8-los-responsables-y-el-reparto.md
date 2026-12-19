@@ -59,7 +59,7 @@ Tres pantallas (y un diálogo) del recorrido **8 · Añadir un gasto**:
   - **`charges.list(houseId, { expenseId })`**: los cargos del gasto, con sus `shares` (cada parte con
     `userId`, `name` y `amountCents`): es de ahí lo que le toca a cada uno.
   - **`members.list(houseId)`**: los miembros de la casa (para las filas de personas).
-- **El prototipo** (`design/build/44-responsables.js`):
+- **El prototipo** (`design/opendesign/pantallas/`):
   - **`contenidoResponsables()`** (línea 102): el texto
     `¿Quién se hace responsable de este gasto? Tendrán que aceptarlo; mientras tanto, ya cuenta.`,
     el interruptor **`Todos los que participan`** y una fila por persona (con su casilla marcada o

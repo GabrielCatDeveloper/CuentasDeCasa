@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "correccion-pendiente.html",
+  "entry": "correccion-pendiente.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-18T23:09:41.216Z",
+  "updatedAt": "2026-12-18T23:09:41.216Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

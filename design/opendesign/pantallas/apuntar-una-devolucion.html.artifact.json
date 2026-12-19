@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "apuntar-una-devolucion.html",
+  "entry": "apuntar-una-devolucion.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T00:49:24.000Z",
+  "updatedAt": "2026-12-19T00:49:24.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}
