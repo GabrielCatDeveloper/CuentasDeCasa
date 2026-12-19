@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cuentas de Casa — Devolución demasiado grande</title>
+<title>Cuentas de Casa — Restablecer con el enlace</title>
 <style>
 /* ─────────────────────────────────────────────────────────────────────────
  * design/opendesign/tokens.css
@@ -163,18 +163,16 @@
 .t-secundario { color: var(--text-secondary); }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * Pantalla · Apuntar una devolución
+ * Pantalla · Restablecer con el enlace
  *
- * Reproduce `pantallas/apuntar-una-devolucion.png` (390 × 844): el formulario
- * para devolverle a Carlos una deuda. Armazón `Ventana · Formulario`:
- * cabecera, contenido y barra de acciones fija de 72 px.
+ * Reproduce `pantallas/restablecer-con-el-enlace.png` (390 × 844): la nueva
+ * contraseña que se pone con el enlace recibido. Armazón `Ventana · Acceso`:
+ * logotipo y tarjeta de tamaño fijo, con los errores abajo del todo de la
+ * tarjeta para que los campos no se muevan.
  *
- * Medido en la referencia: la pregunta «¿Cuánto le devuelves?» es de 16 px/600
- * en una caja de 20 px; el campo de 44 px con radio 6 y borde de 1 px, con el
- * importe de 16 px/600 pegado a la derecha (a 13 px del borde); la ayuda
- * «Quedan 20,00 €» de 14 px a 12 px del campo; la fecha de 14 px/500 con su
- * valor de 16 px; y el aviso de información de 80 px con el icono «dial» en
- * acento, a 12 px del texto.
+ * Medido en la referencia: el título de 24 px/700 en dos líneas, los dos
+ * campos con su botón de ojo y el botón principal de 44 px, todo con 12 px
+ * entre las piezas.
  * Nada de este bloque está escrito a mano: todo sale de los tokens de arriba.
  * ───────────────────────────────────────────────────────────────────────── */
 
@@ -221,69 +219,43 @@ body {
   color: var(--text-secondary);
 }
 
-/* Armazón de pantalla. ------------------------------------------------------ */
+/* Armazón `Ventana · Acceso`: logotipo + tarjeta de tamaño fijo. ----------- */
 .pantalla {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 844px;
-  overflow: hidden;
+  overflow-y: auto;
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
 }
-
-/* Cabecera: volver y a quién se le devuelve. ------------------------------- */
-.barra-superior {
+.logotipo {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--alto-barra);
-  padding: 0 var(--space-4);
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.barra-superior__titulo {
-  font-size: var(--text-md);
-  line-height: 1.5;
-  font-weight: 600;
-}
-.boton-volver {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--alto-boton);
-  height: var(--alto-boton);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-/* Contenido: rejilla con 12 px entre las piezas. --------------------------- */
-.contenido {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  padding-bottom: calc(var(--alto-acciones) + var(--space-4));
-  background: var(--bg-base);
-}
-
-/* Campo: la pregunta, el valor y, debajo, la ayuda o el error. ------------- */
-.campo { display: grid; gap: var(--space-1); }
-.pregunta {
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.4286;
-  font-weight: 400;
+  padding: var(--space-8) var(--space-4) 0;
+  font-size: var(--titulo-size);
+  line-height: 1.3333;
+  font-weight: 700;
+  text-align: center;
 }
+.tarjeta-acceso {
+  flex: 1 0 auto;
+  margin: var(--space-6) var(--space-4);
+  padding: var(--space-7) var(--space-4) var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.titulo-form {
+  margin: 0 0 var(--space-3);
+  font-size: var(--titulo-size);
+  line-height: 1.3333;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Campos. ------------------------------------------------------------------ */
+.campo { display: grid; gap: var(--space-1); }
 .campo__etiqueta {
   font-size: var(--text-sm);
   line-height: 1.4286;
@@ -307,64 +279,32 @@ body {
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--focus-ring-inner);
 }
-.campo__valor--importe { justify-content: flex-end; }
-.campo__valor--error { border-color: var(--danger); }
 .campo__valor[aria-disabled="true"] {
   background: var(--bg-inset);
   color: var(--text-secondary);
 }
-.campo__importe {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  white-space: nowrap;
-}
+.campo__texto { flex: 1 1 auto; }
 .campo__ayuda {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   font-size: var(--text-sm);
   line-height: 1.4286;
   color: var(--text-secondary);
 }
-.campo__error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.4286;
-  color: var(--danger);
-  font-weight: 500;
-}
-.campo__error .icono { flex: none; }
 
-/* Aviso de información: el icono «dial» en acento y el texto. ------------- */
-.aviso {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  align-items: start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--bg-inset);
-  border-radius: var(--radius-md);
-}
-.aviso .icono { color: var(--accent); }
-.aviso span {
-  font-size: var(--cuerpo-size);
-  line-height: 1.5;
-  color: var(--text-primary);
-}
-
-/* Barra de acciones: fija, encima del final de la pantalla. ---------------- */
-.barra-acciones {
-  flex: none;
-  display: flex;
+/* Botón de ojo: la contraseña se puede ver. --------------------------------- */
+.boton-ojo {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  height: var(--alto-acciones);
-  padding: 0 var(--space-4);
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
+  justify-content: center;
+  width: var(--alto-boton);
+  height: var(--alto-boton);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
 }
-.barra-acciones .boton { flex: 1 1 0; width: auto; min-width: 0; }
 
 /* Botones. ------------------------------------------------------------------ */
 .boton {
@@ -378,20 +318,63 @@ body {
   border-radius: var(--radius-md);
   font: inherit;
   font-weight: 600;
-  white-space: nowrap;
   cursor: pointer;
 }
-.boton--primario { background: var(--accent); color: var(--text-on-accent); }
+.boton--principal {
+  width: 100%;
+  margin-top: var(--space-3);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.boton--principal[disabled] {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
 .boton--secundario {
-  background: var(--bg-surface);
+  background: transparent;
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
-.boton[disabled] {
-  background: var(--bg-inset);
+
+/* Acciones fantasma: las que están debajo del botón. ---------------------- */
+.accion-fantasma {
+  display: block;
+  width: 100%;
+  min-height: var(--alto-boton);
+  margin-top: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--cuerpo-size);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.accion-fantasma + .accion-fantasma { margin-top: var(--space-7); }
+.accion-fantasma[disabled] {
   color: var(--text-secondary);
-  border-color: var(--border-subtle);
   cursor: not-allowed;
+}
+
+/* Aviso de error: al final de la tarjeta, para que los campos no se muevan. - */
+.aviso-error {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--danger-soft);
+  border-radius: var(--radius-md);
+}
+.aviso-error .icono { color: var(--danger); }
+.aviso-error__texto {
+  margin: 0;
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
 }
 
 /* Foco: doble anillo (blanco dentro, acento fuera). ------------------------ */
@@ -418,25 +401,21 @@ body {
   background: var(--bg-inset);
   border-radius: var(--radius-sm);
 }
-.esq--pregunta { width: 130px; height: var(--cuerpo-size); }
-.esq--campo { width: 100%; height: var(--alto-boton); }
-.esq--linea { width: 30%; height: var(--text-sm); }
-.esq--aviso { width: 100%; height: 80px; border-radius: var(--radius-md); }
+.esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
+.esq--linea { width: 40%; height: var(--cuerpo-size); margin: 0 auto; }
+.esq--bloque { width: 100%; height: 6rem; border-radius: var(--radius-md); }
 </style>
 </head>
 <body>
 
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="i-volver" viewBox="0 0 24 24">
-      <path d="M14.5 5.5 8 12l6.5 6.5"/>
+    <symbol id="i-ojo" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
     </symbol>
-    <symbol id="i-dial" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9"/>
-      <circle cx="12" cy="12" r="4"/>
-    </symbol>
-    <symbol id="i-cruz" viewBox="0 0 16 16">
-      <path d="M4 4l8 8M12 4l-8 8"/>
+    <symbol id="i-cruz" viewBox="0 0 24 24">
+      <path d="M7 7 17 17M17 7 7 17"/>
     </symbol>
     <symbol id="i-cargando" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9" stroke-dasharray="14 43"/>
@@ -445,55 +424,44 @@ body {
 </svg>
 
 <header class="doc">
-  <h1>Devolución demasiado grande</h1>
-  <p>Pagos · 390 × 844 · claro y oscuro</p>
+  <h1>Restablecer con el enlace</h1>
+  <p>Acceso · 390 × 844 · claro y oscuro</p>
 </header>
 
 <main>
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
-    <h2 class="rotulo">Devolución demasiado grande · a Carlos</h2>
+    <h2 class="rotulo">Restablecer con el enlace · nueva contraseña</h2>
 
-    <div class="pantalla" role="group" aria-label="Pantalla · Devolución demasiado grande">
+    <div class="pantalla" role="group" aria-label="Pantalla · Restablecer con el enlace">
 
-      <header class="barra-superior">
-        <button class="boton-volver" type="button" aria-label="Volver">
-          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
-        </button>
-        <span class="barra-superior__titulo">Devolver a Carlos</span>
-      </header>
+      <p class="logotipo">CuentasDeCasa</p>
 
-      <div class="contenido">
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Contraseña nueva para @ana</h1>
 
         <div class="campo">
-          <p class="pregunta" id="grande-cantidad">¿Cuánto le devuelves?</p>
-          <div class="campo__valor campo__valor--importe campo__valor--error" aria-labelledby="grande-cantidad" aria-describedby="grande-error">
-            <span class="campo__importe">30,00&nbsp;€</span>
-          </div>
-          <p class="campo__error" id="grande-error" role="alert">
-            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
-            <span>La devolución es mayor que lo que queda por pagar</span>
-          </p>
-        </div>
-
-        <div class="campo">
-          <label class="campo__etiqueta" for="grande-fecha">Fecha</label>
+          <label class="campo__etiqueta" for="reset-clave">Contraseña nueva</label>
           <div class="campo__valor">
-            <span id="grande-fecha">5 de diciembre de 2026</span>
+            <span class="campo__texto" id="reset-clave"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
           </div>
         </div>
 
-        <p class="aviso">
-          <svg class="icono" aria-hidden="true"><use href="#i-dial"/></svg>
-          <span>Carlos tiene que confirmar que lo ha recibido.</span>
-        </p>
+        <div class="campo">
+          <label class="campo__etiqueta" for="reset-repetir">Repite la contraseña nueva</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reset-repetir"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
 
-      </div>
-
-      <div class="barra-acciones">
-        <button class="boton boton--secundario" type="button">Cancelar</button>
-        <button class="boton boton--primario" type="button">Apuntar la devolución</button>
+        <button class="boton boton--principal" type="button">Guardar la contraseña</button>
       </div>
 
     </div>
@@ -501,39 +469,28 @@ body {
 
   <!-- ═══ Estado cargando ════════════════════════════════════════════════ -->
   <section class="bloque">
-    <h2 class="rotulo">Cargando · se comprueba lo que queda por pagar</h2>
+    <h2 class="rotulo">Cargando · se comprueba el enlace</h2>
 
-    <div class="pantalla" role="group" aria-label="Pantalla · Devolución demasiado grande · estado cargando">
+    <div class="pantalla" role="group" aria-label="Pantalla · Restablecer con el enlace · estado cargando">
 
-      <header class="barra-superior">
-        <button class="boton-volver" type="button" aria-label="Volver">
-          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
-        </button>
-        <span class="barra-superior__titulo">Devolver a Carlos</span>
-      </header>
+      <p class="logotipo">CuentasDeCasa</p>
 
-      <div class="contenido" aria-hidden="true">
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Contraseña nueva para @ana</h1>
 
         <div class="campo">
-          <div class="esq esq--pregunta"></div>
-          <div class="esq esq--campo"></div>
-          <div class="esq esq--linea" style="width:60%"></div>
-        </div>
-
-        <div class="campo">
-          <div class="esq esq--linea" style="width:18%"></div>
+          <div class="esq esq--linea"></div>
           <div class="esq esq--campo"></div>
         </div>
 
-        <div class="esq esq--aviso"></div>
+        <div class="campo">
+          <div class="esq esq--linea"></div>
+          <div class="esq esq--campo"></div>
+        </div>
 
-      </div>
-
-      <div class="barra-acciones">
-        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
-        <button class="boton boton--primario" type="button" disabled>
+        <button class="boton boton--principal" type="button" disabled>
           <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
-          Apuntando…
+          Guardando…
         </button>
       </div>
 
@@ -542,47 +499,41 @@ body {
 
   <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
   <section class="bloque">
-    <h2 class="rotulo">Error · no se ha podido apuntar la devolución</h2>
+    <h2 class="rotulo">Error · las contraseñas no coinciden</h2>
 
-    <div class="pantalla" role="group" aria-label="Pantalla · Devolución demasiado grande · estado de error">
+    <div class="pantalla" role="group" aria-label="Pantalla · Restablecer con el enlace · estado de error">
 
-      <header class="barra-superior">
-        <button class="boton-volver" type="button" aria-label="Volver">
-          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
-        </button>
-        <span class="barra-superior__titulo">Devolver a Carlos</span>
-      </header>
+      <p class="logotipo">CuentasDeCasa</p>
 
-      <div class="contenido">
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Contraseña nueva para @ana</h1>
 
         <div class="campo">
-          <p class="pregunta" id="grande-cantidad-error">¿Cuánto le devuelves?</p>
-          <div class="campo__valor campo__valor--importe campo__valor--error" aria-labelledby="grande-cantidad-error" aria-describedby="grande-error-servidor">
-            <span class="campo__importe">30,00&nbsp;€</span>
-          </div>
-          <p class="campo__error" id="grande-error-servidor" role="alert">
-            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
-            <span>No se ha podido apuntar la devolución: inténtalo de nuevo.</span>
-          </p>
-        </div>
-
-        <div class="campo">
-          <label class="campo__etiqueta" for="grande-fecha-error">Fecha</label>
+          <label class="campo__etiqueta" for="reset-clave-error">Contraseña nueva</label>
           <div class="campo__valor">
-            <span id="grande-fecha-error">5 de diciembre de 2026</span>
+            <span class="campo__texto" id="reset-clave-error">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
           </div>
         </div>
 
-        <p class="aviso">
-          <svg class="icono" aria-hidden="true"><use href="#i-dial"/></svg>
-          <span>Carlos tiene que confirmar que lo ha recibido.</span>
-        </p>
+        <div class="campo">
+          <label class="campo__etiqueta" for="reset-repetir-error">Repite la contraseña nueva</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reset-repetir-error">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
 
-      </div>
+        <button class="boton boton--principal" type="button">Guardar la contraseña</button>
 
-      <div class="barra-acciones">
-        <button class="boton boton--secundario" type="button">Cancelar</button>
-        <button class="boton boton--primario" type="button">Reintentar</button>
+        <div class="aviso-error" role="alert">
+          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <p class="aviso-error__texto">Las dos contraseñas no coinciden. Vuelve a escribirlas.</p>
+        </div>
       </div>
 
     </div>
@@ -590,47 +541,38 @@ body {
 
   <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
   <section class="bloque">
-    <h2 class="rotulo">Deshabilitado · el importe sigue siendo demasiado grande</h2>
+    <h2 class="rotulo">Deshabilitado · el enlace ha caducado</h2>
 
-    <div class="pantalla" role="group" aria-label="Pantalla · Devolución demasiado grande · estado deshabilitado">
+    <div class="pantalla" role="group" aria-label="Pantalla · Restablecer con el enlace · estado deshabilitado">
 
-      <header class="barra-superior">
-        <button class="boton-volver" type="button" aria-label="Volver">
-          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
-        </button>
-        <span class="barra-superior__titulo">Devolver a Carlos</span>
-      </header>
+      <p class="logotipo">CuentasDeCasa</p>
 
-      <div class="contenido">
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Contraseña nueva para @ana</h1>
 
         <div class="campo">
-          <p class="pregunta" id="grande-cantidad-deshabilitado">¿Cuánto le devuelves?</p>
-          <div class="campo__valor campo__valor--importe campo__valor--error" aria-labelledby="grande-cantidad-deshabilitado" aria-describedby="grande-error-deshabilitado" aria-disabled="true">
-            <span class="campo__importe">30,00&nbsp;€</span>
-          </div>
-          <p class="campo__error" id="grande-error-deshabilitado">
-            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
-            <span>La devolución es mayor que lo que queda por pagar</span>
-          </p>
-        </div>
-
-        <div class="campo">
-          <label class="campo__etiqueta" for="grande-fecha-deshabilitado">Fecha</label>
+          <label class="campo__etiqueta" for="reset-clave-deshabilitado">Contraseña nueva</label>
           <div class="campo__valor" aria-disabled="true">
-            <span id="grande-fecha-deshabilitado">5 de diciembre de 2026</span>
+            <span class="campo__texto" id="reset-clave-deshabilitado"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
           </div>
         </div>
 
-        <p class="aviso">
-          <svg class="icono" aria-hidden="true"><use href="#i-dial"/></svg>
-          <span>Carlos tiene que confirmar que lo ha recibido.</span>
-        </p>
+        <div class="campo">
+          <label class="campo__etiqueta" for="reset-repetir-deshabilitado">Repite la contraseña nueva</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reset-repetir-deshabilitado"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
 
-      </div>
+        <p class="campo__ayuda">El enlace ha caducado: pide uno nuevo para poder cambiar la contraseña.</p>
 
-      <div class="barra-acciones">
-        <button class="boton boton--secundario" type="button">Cancelar</button>
-        <button class="boton boton--primario" type="button" disabled>Apuntar la devolución</button>
+        <button class="boton boton--principal" type="button" disabled>Guardar la contraseña</button>
       </div>
 
     </div>
@@ -638,47 +580,36 @@ body {
 
   <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
   <section class="bloque">
-    <h2 class="rotulo">Foco · el doble anillo en el campo del importe</h2>
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña nueva</h2>
 
-    <div class="pantalla" role="group" aria-label="Pantalla · Devolución demasiado grande · estado de foco">
+    <div class="pantalla" role="group" aria-label="Pantalla · Restablecer con el enlace · estado de foco">
 
-      <header class="barra-superior">
-        <button class="boton-volver" type="button" aria-label="Volver">
-          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
-        </button>
-        <span class="barra-superior__titulo">Devolver a Carlos</span>
-      </header>
+      <p class="logotipo">CuentasDeCasa</p>
 
-      <div class="contenido">
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Contraseña nueva para @ana</h1>
 
         <div class="campo">
-          <p class="pregunta" id="grande-cantidad-foco">¿Cuánto le devuelves?</p>
-          <div class="campo__valor campo__valor--importe campo__valor--error foco" aria-labelledby="grande-cantidad-foco" aria-describedby="grande-error-foco">
-            <span class="campo__importe">30,00&nbsp;€</span>
+          <label class="campo__etiqueta" for="reset-clave-foco">Contraseña nueva</label>
+          <div class="campo__valor foco" aria-labelledby="reset-clave-foco">
+            <span class="campo__texto" id="reset-clave-foco"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
           </div>
-          <p class="campo__error" id="grande-error-foco">
-            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
-            <span>La devolución es mayor que lo que queda por pagar</span>
-          </p>
         </div>
 
         <div class="campo">
-          <label class="campo__etiqueta" for="grande-fecha-foco">Fecha</label>
+          <label class="campo__etiqueta" for="reset-repetir-foco">Repite la contraseña nueva</label>
           <div class="campo__valor">
-            <span id="grande-fecha-foco">5 de diciembre de 2026</span>
+            <span class="campo__texto" id="reset-repetir-foco"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
           </div>
         </div>
 
-        <p class="aviso">
-          <svg class="icono" aria-hidden="true"><use href="#i-dial"/></svg>
-          <span>Carlos tiene que confirmar que lo ha recibido.</span>
-        </p>
-
-      </div>
-
-      <div class="barra-acciones">
-        <button class="boton boton--secundario" type="button">Cancelar</button>
-        <button class="boton boton--primario" type="button">Apuntar la devolución</button>
+        <button class="boton boton--principal" type="button">Guardar la contraseña</button>
       </div>
 
     </div>

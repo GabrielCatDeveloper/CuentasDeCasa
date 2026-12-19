@@ -1,8 +1,8 @@
 {
   "version": 1,
   "kind": "html",
-  "title": "saldos.html",
-  "entry": "saldos.html",
+  "title": "restablecer-con-el-enlace.html",
+  "entry": "restablecer-con-el-enlace.html",
   "renderer": "html",
   "status": "complete",
   "exports": [
@@ -10,8 +10,8 @@
     "pdf",
     "zip"
   ],
-  "createdAt": "2026-12-18T23:19:51.547Z",
-  "updatedAt": "2026-12-18T23:19:51.547Z",
+  "createdAt": "2026-12-19T01:19:53.000Z",
+  "updatedAt": "2026-12-19T01:19:53.000Z",
   "metadata": {
     "inferred": true,
     "reconciled": true

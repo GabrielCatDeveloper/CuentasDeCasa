@@ -13,7 +13,7 @@
 #   bash design/opendesign/scripts/sincronizar.sh --check  # solo comprobar
 set -euo pipefail
 
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 DESTINO="$RAIZ/design/opendesign"
 PROYECTO="${OD_PROYECTO:-cuentas-de-casa-cff0}"
 CONTENEDOR="${OD_CONTENEDOR:-open-design}"
@@ -41,14 +41,15 @@ exportar() {
       docker exec "$CONTENEDOR" cat "$ORIGEN/figma/$fichero" > "$DESTINO/figma/$fichero"
     fi
   done
-  # El índice navegable. En el contenedor, las miniaturas están en `pantallas/`;
-  # en el repositorio, en `referencia/`. Se escribe el índice de las dos formas
-  # para que se pueda abrir desde cualquier sitio.
+  # El índice navegable. En el contenedor, el índice y los artefactos están en la
+  # misma carpeta (`href="<slug>.html"`) y las miniaturas en `pantallas/`. En el
+  # repositorio, el índice vive un nivel arriba: se ajustan los enlaces.
   docker exec "$CONTENEDOR" cat "$ORIGEN/indice.html" > "$DESTINO/indice.html"
-  sed -i 's|src="pantallas/|src="referencia/pantallas/|g' "$DESTINO/indice.html"
-  # Una copia dentro de `pantallas/`, con los enlaces ajustados a ese nivel:
-  # desde cualquier artefacto, el botón «Índice» la encuentra.
-  sed 's|href="pantallas/|href="|g; s|src="referencia/pantallas/|src="../referencia/pantallas/|g' \
+  sed -i 's|href="\([a-z0-9-]*\)\.html"|href="pantallas/\1.html"|g; s|src="pantallas/\([a-z0-9-]*\)\.png"|src="referencia/pantallas/\1.png"|g' \
+    "$DESTINO/indice.html"
+  # Una copia dentro de `pantallas/`, donde los enlaces van sin carpeta: desde
+  # cualquier artefacto, el botón «Índice» la encuentra.
+  sed 's|src="referencia/pantallas/\([a-z0-9-]*\)\.png"|src="../referencia/pantallas/\1.png"|g' \
     "$DESTINO/indice.html" > "$DESTINO/pantallas/indice.html"
 }
 

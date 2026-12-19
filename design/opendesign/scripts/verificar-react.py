@@ -26,7 +26,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[3]
 PANTALLAS = RAIZ / "app" / "src" / "pantallas"
 CSS = RAIZ / "app" / "src" / "estilos" / "componentes.css"
 TOKENS = RAIZ / "app" / "src" / "estilos" / "tokens.css"
