@@ -7,8 +7,16 @@ description: Cómo se construye la interfaz de la WebApp de CuentasDeCasa sobre 
 
 **Lo que manda ahora es `tasks/UI-diseno.md`** (la app es local: habla con el `LocalClient` del
 núcleo, no con un servidor; donde esta skill dice «servidor» o `createClient`, léelo como el núcleo
-local y `useSesion()`). Lo demás de aquí sigue valiendo. El prototipo validado (`design/ui.fig`, `design/vistas/`) es
-el plano: pantallas, textos, componentes y estados salen de él.
+local y `useSesion()`). Lo demás de aquí sigue valiendo. **El plano es OpenDesign** (proyecto
+`cuentas-de-casa-cff0`, design system `user:cuentas-de-casa`): cada pantalla es un artefacto
+`<slug>.html` en la raíz del proyecto de OpenDesign, y de ahí salen la estructura, los componentes,
+los textos y los estados. El prototipo de OpenPencil (`design/ui.fig`, `design/vistas/`) queda como
+referencia de detalle y como memoria de cómo se inventó.
+
+**El trabajo, en orden**: el artefacto de OpenDesign es el plano → se **exporta a React** → se
+**adapta al backend** (la pantalla habla con `core/` por `useSesion()` y el `LocalClient`) → se
+comprueba. Una tarea de interfaz no empieza hasta que su tarea `OD` está hecha (el artefacto
+existe); se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## La frontera con el núcleo
 
@@ -42,13 +50,15 @@ Los cuatro se implementan siempre, aunque el brief solo enseñe uno.
 ## Formato y textos
 
 - Dinero con `formatCents`, meses con las funciones del núcleo, fechas como `cdc-textos`.
-- Los textos, letra por letra del prototipo; los errores, del servidor. Ninguno inventado.
+- Los textos, letra por letra del diseño (el artefacto de OpenDesign); los errores, del servidor.
+  Ninguno inventado.
 
 ## Diseño
 
-- Colores, espacios, radios y tipografía: los tokens de `design/build/10-tokens.js`, como
+- Colores, espacios, radios y tipografía: los tokens de `app/src/estilos/tokens.css` (los mismos
+  que los del design system `user:cuentas-de-casa`, en `design/opendesign/tokens.css`), como
   variables CSS con el mismo nombre (`--bg-base`, `--text-secondary`); modo claro y oscuro.
-- Componentes con el mismo nombre y las mismas variantes que en el prototipo (`Botón` Tipo/Estado).
+- Componentes con el mismo nombre y las mismas variantes que en el diseño (`Botón` Tipo/Estado).
 - El nombre de capa `Tipo · Qué es` da el nombre accesible del elemento.
 - Accesibilidad: `cdc-accesibilidad` (obligatoria, no un extra).
 
@@ -60,4 +70,5 @@ Nunca pintar HTML de datos (`innerHTML` y similares); nada de tokens en la URL n
 ## Revisor
 
 Cada pantalla: los cuatro estados, textos literales, sin `fetch` directo, errores en su campo,
-navegable con teclado y con foco visible; compárala con su imagen de `design/vistas/pantallas/`.
+navegable con teclado y con foco visible; compárala con su artefacto de OpenDesign (y con la
+miniatura del prototipo en `design/vistas/pantallas/`, que es la misma referencia).

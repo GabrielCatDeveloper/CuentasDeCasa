@@ -4,7 +4,7 @@ titulo: El detalle de una deuda: la que ya está aceptada y la que está por ace
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.9
+depende: UI3.9 OD16
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/deuda.tsx && grep -qF 'export function Deuda' app/src/pantallas/deuda.tsx && grep -qF 'export function DeudaPorAceptar' app/src/pantallas/deuda.tsx && grep -qF 'deuda.detalle.titulo' app/src/i18n/es.ts && grep -qF 'deuda.porAceptar.titulo' app/src/i18n/es.ts && grep -q 'una deuda por aceptar' app/e2e/cuenta-personal.spec.ts
@@ -20,6 +20,28 @@ Las dos pantallas del detalle de una deuda (el recorrido **16 · Una deuda con a
    ha hecho.
 2. **«Deuda por aceptar»**: la deuda que alguien apunta y que todavía no has aceptado (con los
    botones de aceptar y rechazar).
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+  - `apuntar-una-deuda-lo-ve-bea.html`
+  - `mis-deudas.html`
+  - `deuda-por-aceptar.html`
+  - `apuntar-una-devolucion.html`
+  - `devolucion-demasiado-grande.html`
+  - `devolucion-por-confirmar.html`
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -68,7 +90,9 @@ Las dos pantallas del detalle de una deuda (el recorrido **16 · Una deuda con a
       al momento; la registra el **deudor** → queda **pendiente** hasta que el acreedor la confirme.
   - **`debts.confirmRepayment(debtId, repaymentId)`** y **`debts.rejectRepayment(debtId,
     repaymentId)`**: el acreedor confirma o rechaza una devolución pendiente.
-- **El prototipo** (`design/build/58-deudas.js`):
+- **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
+  `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
+- **El prototipo de OpenPencil** (`design/build/58-deudas.js`):
   - **`contenidoDeuda()`** (línea 25): el **importe** arriba, en grande (`25,00 €`); el apoyo
     `Quedan de 45,00 €` (pequeño, en `text/secondary`); la nota (`Cena de cumpleaños`, pequeña); la
     sección `Devoluciones` y la fila de cada devolución (con su fecha `3 de diciembre` y su importe

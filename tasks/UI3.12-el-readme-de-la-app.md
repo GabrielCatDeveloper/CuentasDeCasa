@@ -4,7 +4,7 @@ titulo: El README de la app al día: los saldos, la cuota y la cuenta personal
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11
+depende: UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11 OD15 OD16
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && grep -qF 'Las pantallas que hay' app/README.md && grep -qF '11 · Lo que te toca y los saldos' app/README.md && grep -qF '13 · Roles, tesorero y salir de una casa' app/README.md && grep -qF '15 · Le presto dinero a alguien que no usa la app' app/README.md && grep -qF '16 · Una deuda con alguien de casa' app/README.md && grep -q 'e2e/saldos.spec.ts' app/README.md && grep -q 'e2e/cuenta-personal.spec.ts' app/README.md && ! grep -qF 'es de **UI3**' app/README.md
@@ -17,6 +17,22 @@ criterio: make check && make app-check && grep -qF 'Las pantallas que hay' app/R
 Que `app/README.md` diga **qué pantallas hay** después de UI3 y **qué falta**, con precisión: los
 recorridos nuevos (11, 13, 15 y 16), las pantallas de cada uno, dónde está la cuenta personal y qué
 sigue pendiente.
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## Contexto
 

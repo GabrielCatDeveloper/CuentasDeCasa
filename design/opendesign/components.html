@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas de Casa — componentes de referencia</title>
+<style>
+/* Los valores salen todos de tokens.css. Nada aquí está escrito a mano. */
+@import url("./tokens.css");
+
+:root { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--fuente);
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+}
+
+h1 { font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; margin: 0 0 4px; }
+h2 { font-size: var(--titulo-seccion-size); line-height: 1.3333; font-weight: 600; margin: 32px 0 12px; }
+p.sub { color: var(--text-secondary); margin: 0 0 24px; font-size: var(--pequeno-size); }
+
+.lienzo {
+  max-width: 390px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tarjeta {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.caja { display: grid; gap: var(--space-3); }
+.fila { display: flex; align-items: center; gap: var(--space-3); }
+.entre { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.columna { display: grid; gap: 2px; }
+.secundario { color: var(--text-secondary); }
+
+/* Botones ---------------------------------------------------------------- */
+.b {
+  min-height: var(--alto-boton);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.b--primario { background: var(--accent); color: var(--text-on-accent); }
+.b--secundario { background: transparent; color: var(--text-primary); border-color: var(--border-strong); }
+.b--fantasma { background: transparent; color: var(--text-secondary); border-color: transparent; }
+.b--deshabilitado { background: var(--bg-inset); color: var(--text-secondary); border-color: var(--border-subtle); cursor: not-allowed; }
+.b:focus-visible, .campo:focus-visible, .ficha:focus-visible {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-inner);
+}
+
+/* Campos ------------------------------------------------------------------ */
+.campo { display: grid; gap: var(--space-1); }
+.campo label { font-size: var(--pequeno-size); font-weight: 500; }
+.campo input {
+  min-height: var(--alto-boton);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  padding: 0 var(--space-3);
+  font: inherit;
+}
+.campo--error input { border-color: var(--danger); }
+.campo .ayuda { font-size: var(--text-xs); color: var(--text-secondary); }
+.campo .error { font-size: var(--text-xs); color: var(--danger); font-weight: 500; }
+
+/* Distintivos (icono + texto + color) ------------------------------------- */
+.d {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.d--pagado { background: var(--paid-soft); color: var(--paid); }
+.d--parcial { background: var(--partial-soft); color: var(--partial); }
+.d--pendiente { background: var(--pending-soft); color: var(--pending); }
+.d--error { background: var(--danger-soft); color: var(--danger); }
+.d--acento { background: var(--accent-soft); color: var(--accent); }
+.d svg { width: 14px; height: 14px; }
+
+/* Filas de lista ---------------------------------------------------------- */
+.ficha {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ficha:last-child { border-bottom: 0; }
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  display: grid; place-items: center;
+  font-weight: 600; font-size: var(--text-sm);
+}
+.valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+.importe { font-size: var(--importe-pequeno-size); font-weight: 600; font-variant-numeric: tabular-nums; }
+.importe--grande { font-size: var(--importe-size); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+/* Interruptor ------------------------------------------------------------- */
+.pila { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pila .palanca {
+  width: 44px; height: 26px; border-radius: var(--radius-pill);
+  background: var(--bg-inset); border: 1px solid var(--border-strong);
+  position: relative;
+}
+.pila .palanca::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: var(--radius-pill);
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+}
+.pila .palanca--on { background: var(--accent); border-color: var(--accent); }
+.pila .palanca--on::after { left: 20px; background: var(--text-on-accent); border-color: transparent; }
+
+/* Estados: vacío, cargando, deshabilitado -------------------------------- */
+.vacio { text-align: center; padding: var(--space-6) var(--space-4); color: var(--text-secondary); }
+.esq { background: var(--bg-inset); border-radius: var(--radius-sm); height: 12px; }
+.esq--linea { width: 70%; }
+.esq--bloque { height: 56px; border-radius: var(--radius-md); }
+.esq--avatar { width: 40px; height: 40px; border-radius: var(--radius-pill); }
+
+.nota { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="lienzo">
+
+  <header>
+    <h1>Cuentas de Casa</h1>
+    <p class="sub">Componentes de referencia · 390 px · claro y oscuro</p>
+  </header>
+
+  <h2>Botones</h2>
+  <div class="tarjeta caja">
+    <button class="b b--primario">Guardar</button>
+    <button class="b b--secundario">Cancelar</button>
+    <button class="b b--fantasma">Omitir</button>
+    <button class="b b--deshabilitado" disabled>Guardar</button>
+    <p class="nota">Alto 44 px. El primario usa `--accent`; nunca hay dos primarios en la misma pantalla.</p>
+  </div>
+
+  <h2>Campos</h2>
+  <div class="tarjeta caja">
+    <div class="campo">
+      <label for="c1">Usuario</label>
+      <input id="c1" value="Ana" />
+      <span class="ayuda">El nombre que te verán los demás.</span>
+    </div>
+    <div class="campo campo--error">
+      <label for="c2">Contraseña</label>
+      <input id="c2" value="incorrecta" />
+      <span class="error">La contraseña no es la de tu archivo.</span>
+    </div>
+  </div>
+
+  <h2>Estados del dinero (icono + texto + color)</h2>
+  <div class="tarjeta fila" style="flex-wrap:wrap; gap:8px">
+    <span class="d d--pagado">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5 6.5 12 13 4.5"/></svg>
+      Pagado
+    </span>
+    <span class="d d--parcial">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+      Parcial
+    </span>
+    <span class="d d--pendiente">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/></svg>
+      Pendiente
+    </span>
+    <span class="d d--error">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2 15 14H1L8 2Z"/><path d="M8 6.5V10M8 12h.01"/></svg>
+      Error
+    </span>
+    <span class="d d--acento">Casa</span>
+  </div>
+
+  <h2>Fila de lista</h2>
+  <div class="tarjeta">
+    <div class="ficha">
+      <div class="avatar">AB</div>
+      <div class="columna">
+        <span>Ana</span>
+        <span class="secundario" style="font-size:var(--text-xs)">Admin</span>
+      </div>
+      <span class="valor">1.234,56 €</span>
+    </div>
+    <div class="ficha">
+      <div class="avatar">CS</div>
+      <div class="columna">
+        <span>Carlos</span>
+        <span class="secundario" style="font-size:var(--text-xs)">Miembro</span>
+      </div>
+      <span class="d d--pendiente">Pendiente</span>
+    </div>
+  </div>
+
+  <h2>Importe y cabecera</h2>
+  <div class="tarjeta caja">
+    <span class="secundario" style="font-size:var(--text-sm)">Aún tienes que poner en el bote</span>
+    <span class="importe--grande">82,40 €</span>
+    <div class="entre">
+      <span class="secundario">Estás al día</span>
+      <span class="d d--pagado">Pagado</span>
+    </div>
+  </div>
+
+  <h2>Interruptor</h2>
+  <div class="tarjeta pila">
+    <div class="columna">
+      <span>Cada uno ve solo lo suyo</span>
+      <span class="secundario" style="font-size:var(--text-xs)">Los ingresos no se muestran.</span>
+    </div>
+    <div class="palanca palanca--on" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></div>
+  </div>
+
+  <h2>Estados</h2>
+  <div class="tarjeta caja">
+    <div class="vacio">
+      <p style="margin:0 0 12px">Todavía no hay ningún gasto.</p>
+      <button class="b b--primario">Añadir un gasto</button>
+    </div>
+    <div class="fila">
+      <div class="esq esq--avatar"></div>
+      <div class="columna" style="flex:1">
+        <div class="esq esq--linea"></div>
+        <div class="esq esq--linea" style="width:45%"></div>
+      </div>
+    </div>
+    <div class="esq esq--bloque"></div>
+  </div>
+
+</div>
+</body>
+</html>

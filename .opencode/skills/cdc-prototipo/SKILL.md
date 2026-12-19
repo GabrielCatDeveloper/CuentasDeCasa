@@ -1,9 +1,35 @@
 ---
 name: cdc-prototipo
-description: Cómo se hace el prototipo de la WebApp de CuentasDeCasa en OpenPencil - capas (fundamentos, componentes, ventanas base, pantallas), tok(), COMP y variante(), VENTANA y pantalla(), cambiar el hueco con swapComponent, el lint, el criterio con openpencil find, las vistas y cómo comprobar que se ve bien. Léela en cualquier tarea D* o de pantallas.
+description: El diseño de la WebApp de CuentasDeCasa vive en OpenDesign (proyecto cuentas-de-casa-cff0, design system user:cuentas-de-casa) - el artefacto de cada pantalla es el plano, se exporta a React y se adapta al backend. Esta skill explica cómo se lee ese diseño y cómo se conserva el prototipo de OpenPencil (design/ui.fig) como memoria y referencia de detalle. Léela en cualquier tarea D* o de pantallas.
 ---
 
-# El prototipo en OpenPencil
+# El diseño: OpenDesign, con el prototipo de OpenPencil como memoria
+
+**Decisión del principal (19/12/2026):** el plano de las pantallas es **OpenDesign**, no el
+prototipo de OpenPencil.
+
+- **El diseño**: proyecto de OpenDesign `cuentas-de-casa-cff0`, design system
+  `user:cuentas-de-casa` (la marca en `design/opendesign/DESIGN.md`, los tokens en
+  `design/opendesign/tokens.css`). Cada pantalla es un artefacto `<slug>.html` en la raíz del
+  proyecto, con sus cuatro estados, sus tokens y sus textos literales. El índice del proyecto
+  (`indice.html`) los recorre todos, con enlaces de una pantalla a otra.
+- **El prototipo de OpenPencil** (`design/ui.fig`, generado desde `design/build/*.js`, y sus PNG en
+  `design/vistas/pantallas/`): **la memoria de cómo se inventó** y la referencia de detalle (la
+  letra de los textos, el Component Set de cada componente, el lint). Sus scripts están protegidos
+  en `opencode.json` y **no se tocan** en las épicas de interfaz.
+- **La UX de cada pantalla** (qué se ve primero, una acción principal, los cuatro estados,
+  confirmar y deshacer) sigue en `cdc-ux`. **El oficio visual** sigue en las `taste-*`.
+
+Para **leer** el diseño de una pantalla:
+
+```sh
+bash design/opendesign/artefactos.sh <slug>…      # ¿está en OpenDesign?
+```
+
+y el artefacto, con el MCP `open-design` (`get_artifact` con project `cuentas-de-casa-cff0`).
+
+Lo de abajo es **cómo se genera el prototipo de OpenPencil**: sigue siendo la memoria del diseño,
+y sus tareas D* siguen usándolo.
 
 Lee `design/README.md` (manda sobre esto) y `design/DECISIONES.md`. La UX de cada pantalla (qué
 se ve primero, una acción principal, los cuatro estados, confirmar y deshacer) está en `cdc-ux`.

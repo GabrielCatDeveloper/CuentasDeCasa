@@ -4,3 +4,8 @@ node_modules/
 *.cuentasdecasa-tmp.*
 .deno/
 design/.build/
+design/opendesign/regenerar.log
+design/opendesign/regenerar.out
+design/opendesign/volcar.log
+design/opendesign/navegacion.log
+design/opendesign/cadena.out

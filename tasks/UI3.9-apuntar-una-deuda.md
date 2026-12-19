@@ -4,7 +4,7 @@ titulo: Apuntar una deuda: con un contacto o con alguien de casa
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.8
+depende: UI3.8 OD16
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/apuntar-deuda.tsx && grep -qF 'export function ApuntarUnaDeuda' app/src/pantallas/apuntar-deuda.tsx && grep -qF 'deuda.nueva.titulo' app/src/i18n/es.ts && grep -qF 'deuda.nueva.quien' app/src/i18n/es.ts && grep -q 'apuntar una deuda' app/e2e/cuenta-personal.spec.ts
@@ -22,6 +22,28 @@ app** y **16 · Una deuda con alguien de casa**):
   contacto»),
 - el **importe** y la **nota**,
 - y el aviso (solo cuando a quien se apunta hay que aceptarlo).
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+  - `apuntar-una-deuda-lo-ve-bea.html`
+  - `mis-deudas.html`
+  - `deuda-por-aceptar.html`
+  - `apuntar-una-devolucion.html`
+  - `devolucion-demasiado-grande.html`
+  - `devolucion-por-confirmar.html`
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -60,7 +82,9 @@ app** y **16 · Una deuda con alguien de casa**):
     tus casas»).
   - **`houses.list()`**: las casas de quien mira.
   - **`parseEuros(texto)`**: en `core/src/money.ts`: el texto en euros → céntimos enteros (o `null`).
-- **El prototipo** (`design/build/56-apuntar-una-deuda.js`):
+- **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
+  `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
+- **El prototipo de OpenPencil** (`design/build/56-apuntar-una-deuda.js`):
   - **`contenidoApuntarUnaDeuda(nombre, datos)`** (línea 25): el **control segmentado** de la
     dirección (`Me deben` / `Debo`, con `Me deben` elegida); la sección `¿Quién?`; las secciones de
     personas (con su título: `De tus casas` y `Tus contactos`) y las filas de personas (con su

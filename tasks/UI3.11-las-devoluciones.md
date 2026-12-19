@@ -4,7 +4,7 @@ titulo: Las devoluciones de una deuda: la que se apunta, la que es demasiado gra
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.10
+depende: UI3.10 OD16
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/devolucion.tsx && grep -qF 'export function ApuntarUnaDevolucion' app/src/pantallas/devolucion.tsx && grep -qF 'export function DevolucionPorConfirmar' app/src/pantallas/devolucion.tsx && grep -qF 'devolucion.nueva.titulo' app/src/i18n/es.ts && grep -qF 'devolucion.nueva.aviso' app/src/i18n/es.ts && grep -q 'una devolución por confirmar' app/e2e/cuenta-personal.spec.ts
@@ -21,6 +21,28 @@ casa**):
 2. **«Devolución demasiado grande»**: el mismo formulario, con el importe **en error** (no se puede
    devolver más de lo que queda).
 3. **«Devolución por confirmar»**: lo que alguien ha devuelto y espera que se confirme.
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+  - `apuntar-una-deuda-lo-ve-bea.html`
+  - `mis-deudas.html`
+  - `deuda-por-aceptar.html`
+  - `apuntar-una-devolucion.html`
+  - `devolucion-demasiado-grande.html`
+  - `devolucion-por-confirmar.html`
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -64,7 +86,9 @@ casa**):
       confirme.
   - **`debts.confirmRepayment(debtId, repaymentId)`** y **`debts.rejectRepayment(debtId,
     repaymentId)`**: el acreedor confirma o rechaza una devolución pendiente.
-- **El prototipo** (`design/build/59-devoluciones.js`):
+- **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
+  `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
+- **El prototipo de OpenPencil** (`design/build/59-devoluciones.js`):
   - **`contenidoApuntarUnaDevolucion()`** (línea 25): el campo de importe **`¿Cuánto le
     devuelves?`** (con `20,00 €`); el texto de ayuda **`Quedan 20,00 €`** (pequeño, en
     `text/secondary`); el campo **`Fecha`** (con `5 de diciembre de 2026`); y el aviso de tipo

@@ -1,8 +1,8 @@
 # Diseño · La interfaz de CuentasDeCasa (épicas UI2–UI7)
 
-Lo decide el principal (13/12/2026). Las épicas UI2–UI7 lo siguen. Si algo de aquí no cuadra o falta,
-va a las notas de la épica (`tasks/UIx-notas.md`); **no se improvisa**. UI1 ya está hecha: es el modelo
-(`app/src/pantallas/*.tsx`, `app/README.md`).
+Lo decide el principal (13/12/2026; **plano en OpenDesign desde el 19/12/2026**). Las épicas UI2–UI7
+lo siguen. Si algo de aquí no cuadra o falta, va a las notas de la épica (`tasks/UIx-notas.md`);
+**no se improvisa**. UI1 ya está hecha: es el modelo (`app/src/pantallas/*.tsx`, `app/README.md`).
 
 ## La pila y dónde va cada cosa
 
@@ -23,13 +23,32 @@ va a las notas de la épica (`tasks/UIx-notas.md`); **no se improvisa**. UI1 ya 
 - `app/src/reparto/`, y otras carpetas de lógica pura: cálculos de la interfaz que no son del núcleo,
   con sus tests `*_test.ts` (Deno, `make app-test`), como `porcentajes.ts`.
 
-## El plano: el prototipo
+## El plano: OpenDesign
 
-Cada pantalla de la app es una del prototipo: su código en `design/build/<nn>-*.js`, su imagen en
-`design/vistas/pantallas/<nombre>.png` y su recorrido en `design/FLUJO.md`. De ahí salen la
-estructura, los componentes, los textos y los estados. **El prototipo no se toca** en las épicas UI, salvo la pasada de UX
-(D13, que hace M4 tras UI2; UIX pone la app al día) y las pantallas nuevas de UI6 y UI7 (con los
-textos de la épica), que se añaden antes de hacerlas en la app.
+**Decisión del principal (19/12/2026):** el diseño de las pantallas pasa a **OpenDesign**.
+
+- **Proyecto**: `cuentas-de-casa-cff0` (OpenDesign, en local). **Design system**:
+  `user:cuentas-de-casa`, con la marca en `design/opendesign/DESIGN.md` y los tokens en
+  `design/opendesign/tokens.css` (los mismos nombres y valores que los de
+  `app/src/estilos/tokens.css`).
+- **Cada pantalla** es un artefacto `<slug>.html` en la raíz del proyecto de OpenDesign, con sus
+  cuatro estados, sus tokens y sus textos literales. El prototipo se recorre en
+  `indice.html` (el índice del proyecto) y con los enlaces de una pantalla a otra.
+- **Cómo se trabaja**: el artefacto es el plano → se **exporta a React** → se **adapta al backend**
+  (la pantalla habla con `core/` por `useSesion()` y el `LocalClient`; nada de `fetch` directo, nada
+  de lógica de dinero en la interfaz) → se comprueba (`make check && make app-check && make
+  app-test` y el e2e).
+- **La puerta**: cada tarea de interfaz depende de su tarea `OD` (épica «El diseño en
+  OpenDesign»). Una tarea `OD` está hecha cuando sus artefactos existen en OpenDesign; se
+  comprueba con `bash design/opendesign/artefactos.sh <slug>…`. Si falta alguno, se genera con
+  `python3 design/opendesign/regenerar-pantallas.py --reparar`.
+- **Lo que sigue siendo referencia y no plano**: el prototipo de OpenPencil
+  (`design/build/<nn>-*.js`, `design/vistas/pantallas/<nombre>.png`, `design/FLUJO.md`) es la
+  memoria de cómo se inventó y el detalle de los textos y los estados. **No se toca** en las épicas
+  UI, salvo la pasada de UX (D13, que hace M4 tras UI2; UIX pone la app al día) y las pantallas
+  nuevas de UI6 y UI7 (con los textos de la épica), que se añaden antes de hacerlas en la app.
+- **Sin interfaz, en paralelo**: las épicas de núcleo (C, N, L, W) no esperan a ningún diseño, así
+  que pueden ir en paralelo mientras la interfaz espera a OpenDesign.
 
 ## Los textos
 

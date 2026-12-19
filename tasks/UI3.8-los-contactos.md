@@ -4,7 +4,7 @@ titulo: Los contactos de la cuenta personal: la lista, el alta de uno nuevo y el
 estado: en_curso
 quien: flash
 padre: UI3
-depende: UI3.7
+depende: UI3.7 OD15
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/contactos.tsx && grep -qF 'export function Contactos' app/src/pantallas/contactos.tsx && grep -qF 'export function NuevoContacto' app/src/pantallas/contactos.tsx && grep -qF 'contactos.titulo' app/src/i18n/es.ts && grep -qF 'contactos.noBorrar.texto' app/src/i18n/es.ts && grep -q 'los contactos' app/e2e/cuenta-personal.spec.ts
@@ -21,6 +21,28 @@ la app**):
 2. **«Nuevo contacto»**: el alta de uno nuevo (solo el nombre).
 3. **«No se puede borrar el contacto»**: el diálogo que explica por qué no se puede borrar a un
    contacto que tiene deudas.
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+  - `sin-deudas.html`
+  - `contactos.html`
+  - `nuevo-contacto.html`
+  - `apuntar-una-deuda.html`
+  - `deuda.html`
+  - `no-se-puede-borrar-el-contacto.html`
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## Contexto
 
@@ -52,7 +74,9 @@ la app**):
   - **`contacts.remove(contactId)`**: borra un contacto. Si el contacto **tiene deudas**, el núcleo
     lanza el error **`contact_has_debts`** («Ese contacto tiene deudas: no se puede borrar»).
   - **`debts.list({ contactId })`**: las deudas de un contacto (para saber si tiene).
-- **El prototipo** (`design/build/57-contactos.js`):
+- **El plano: OpenDesign** (artefactos de este recorrido en el proyecto
+  `cuentas-de-casa-cff0`): el de arriba. **El diseño que manda es el de OpenDesign.**
+- **El prototipo de OpenPencil** (`design/build/57-contactos.js`):
   - **`contenidoContactos()`** (línea 23): el texto `Gente que no usa la app. Solo los ves tú.`; las
     filas de los contactos (con su avatar y su detalle: `Te debe 25,00 €` o `Sin deudas`); y el
     botón `Nuevo contacto` (primario, ancho). Es una «Ventana · Detalle» con el título `Contactos`.

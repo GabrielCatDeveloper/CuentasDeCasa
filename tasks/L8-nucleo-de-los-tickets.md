@@ -3,7 +3,7 @@ id: L8
 titulo: Épica · Núcleo de los tickets - los productos de una compra y los nombres que cada persona pone a lo que dice el ticket (en su libro personal)
 estado: pendiente
 quien: m3
-depende: UI6
+depende: ninguna
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas L8
@@ -14,6 +14,11 @@ criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas L8
 **Lee `tasks/L-diseno.md`.** Como L4–L6: eventos, plegado, cliente local y tests (`make check &&
 make test`). Decisión de la persona responsable (13/12/2026): leer tickets (foto o PDF) y repartir
 cada producto en una casa; lo que la app recuerda de cada producto, solo lo ve quien lo puso.
+
+> **Cambio del 19/12/2026 (persona responsable):** esta épica ya **no depende de UI6**. Es trabajo
+> de núcleo, sin interfaz, así que puede ir **en paralelo** mientras la interfaz espera al diseño
+> de OpenDesign. Lo único que dependía de la interfaz era el orden, no la técnica: si al integrar
+> aparece un hueco (un evento que la app no sabe pintar todavía), se anota en las notas y se sigue.
 
 ## 1. Los productos de una compra
 

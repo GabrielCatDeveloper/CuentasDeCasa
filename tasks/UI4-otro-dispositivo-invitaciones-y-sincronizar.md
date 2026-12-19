@@ -3,7 +3,7 @@ id: UI4
 titulo: Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata)
 estado: pendiente
 quien: m3
-depende: UI3 C6
+depende: UI3 C6 OD3 OD4 OD12 OD14 OD17
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UI4
@@ -27,6 +27,22 @@ De `design/FLUJO.md` (código en `design/build/40-cuenta.js`, `62-invitaciones.j
 - **14 · Una invitación que ya no vale** y **17 · Invitar a Carlos con un código**: Invitar con un
   código, Código de invitación, Entrar con un código, Esperando a que te acepten, Código no válido,
   Historial.
+
+## El plano (OpenDesign)
+
+El diseño de estas pantallas vive en **OpenDesign** (proyecto `cuentas-de-casa-cff0`, design system
+`user:cuentas-de-casa`):
+
+- **El artefacto es el plano.** Se exporta a React y se adapta al backend: la pantalla habla con
+  `core/` por `useSesion()` y el `LocalClient`; **nada de `fetch` directo** y **nada de lógica de
+  dinero en la interfaz**.
+- **La marca y los tokens** están en `design/opendesign/DESIGN.md` y `design/opendesign/tokens.css`
+  (los mismos nombres y valores que los de `app/src/estilos/tokens.css`).
+- **El prototipo de OpenPencil** (`design/build/*.js` y `design/vistas/pantallas/*.png`) queda como
+  la memoria de cómo se inventó y como referencia de detalle: **el diseño que manda es el de
+  OpenDesign**.
+- **Esta tarea no empieza hasta que su tarea `OD` está hecha** (el artefacto existe en
+  OpenDesign). Se comprueba con `bash design/opendesign/artefactos.sh <slug>…`.
 
 ## La conexión (lo que no es pantalla)
 
