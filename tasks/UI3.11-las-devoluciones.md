@@ -4,7 +4,7 @@ titulo: Las devoluciones de una deuda: la que se apunta, la que es demasiado gra
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.10 OD16
+depende: UI3.10 OD16 RD
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/devolucion.tsx && grep -qF 'export function ApuntarUnaDevolucion' app/src/pantallas/devolucion.tsx && grep -qF 'export function DevolucionPorConfirmar' app/src/pantallas/devolucion.tsx && grep -qF 'devolucion.nueva.titulo' app/src/i18n/es.ts && grep -qF 'devolucion.nueva.aviso' app/src/i18n/es.ts && grep -q 'una devolución por confirmar' app/e2e/cuenta-personal.spec.ts

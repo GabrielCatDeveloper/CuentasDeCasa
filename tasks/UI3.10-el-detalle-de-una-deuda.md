@@ -4,7 +4,7 @@ titulo: El detalle de una deuda: la que ya está aceptada y la que está por ace
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.9 OD16
+depende: UI3.9 OD16 RD
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/deuda.tsx && grep -qF 'export function Deuda' app/src/pantallas/deuda.tsx && grep -qF 'export function DeudaPorAceptar' app/src/pantallas/deuda.tsx && grep -qF 'deuda.detalle.titulo' app/src/i18n/es.ts && grep -qF 'deuda.porAceptar.titulo' app/src/i18n/es.ts && grep -q 'una deuda por aceptar' app/e2e/cuenta-personal.spec.ts

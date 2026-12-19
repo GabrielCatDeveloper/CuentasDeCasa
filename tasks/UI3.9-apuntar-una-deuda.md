@@ -4,7 +4,7 @@ titulo: Apuntar una deuda: con un contacto o con alguien de casa
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.8 OD16
+depende: UI3.8 OD16 RD
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && make app-textos && test -f app/src/pantallas/apuntar-deuda.tsx && grep -qF 'export function ApuntarUnaDeuda' app/src/pantallas/apuntar-deuda.tsx && grep -qF 'deuda.nueva.titulo' app/src/i18n/es.ts && grep -qF 'deuda.nueva.quien' app/src/i18n/es.ts && grep -q 'apuntar una deuda' app/e2e/cuenta-personal.spec.ts

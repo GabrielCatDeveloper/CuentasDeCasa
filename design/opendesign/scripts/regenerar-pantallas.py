@@ -158,7 +158,7 @@ def ya_hecha(pantalla_slug: str) -> bool:
 
 def grupos(limite_pantallas: int, solo_faltantes: bool = False) -> list[tuple[str, list[tuple[str, str]]]]:
     flujos = json.loads((ROOT / "design" / "opendesign" / "recorridos.json").read_text(encoding="utf-8"))
-    pngs = {p[:-4] for p in os.listdir(ROOT / "design" / "opendesign" / "referencia")}
+    pngs = {p[:-4] for p in os.listdir(ROOT / "design" / "opendesign" / "referencia" / "pantallas")}
     vistos: set[str] = set()
     lista: list[tuple[str, list[tuple[str, str]]]] = []
     for flujo in flujos["flujos"]:

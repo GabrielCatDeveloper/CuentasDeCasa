@@ -3,7 +3,7 @@ id: UI4
 titulo: Épica · Entrar en otro dispositivo con el archivo, la contraseña y el contacto de confianza, las invitaciones con código y con QR, y sincronizar de verdad entre dispositivos (WebRTC y el buzón de popdata)
 estado: pendiente
 quien: m3
-depende: UI3 C6 OD3 OD4 OD12 OD14 OD17
+depende: UI3 C6 OD3 OD4 OD12 OD14 OD17 RD
 intentos: 0
 reintentos: 2
 criterio: bash ~/.local/share/catdev-bucle/tools/cola.sh hijas UI4

@@ -45,11 +45,10 @@ exportar() {
   # en el repositorio, en `referencia/`. Se escribe el índice de las dos formas
   # para que se pueda abrir desde cualquier sitio.
   docker exec "$CONTENEDOR" cat "$ORIGEN/indice.html" > "$DESTINO/indice.html"
-  sed -i 's|src="pantallas/|src="referencia/|g; s|href="pantallas/|href="pantallas/|g' \
-    "$DESTINO/indice.html"
+  sed -i 's|src="pantallas/|src="referencia/pantallas/|g' "$DESTINO/indice.html"
   # Una copia dentro de `pantallas/`, con los enlaces ajustados a ese nivel:
   # desde cualquier artefacto, el botón «Índice» la encuentra.
-  sed 's|href="pantallas/|href="|g; s|src="referencia/|src="../referencia/|g' \
+  sed 's|href="pantallas/|href="|g; s|src="referencia/pantallas/|src="../referencia/pantallas/|g' \
     "$DESTINO/indice.html" > "$DESTINO/pantallas/indice.html"
 }
 

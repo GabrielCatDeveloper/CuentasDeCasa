@@ -57,7 +57,7 @@ def log(registro: dict) -> None:
 
 
 def pantalla_existe(sl: str) -> bool:
-    return (ROOT / "design" / "opendesign" / "referencia" / f"{sl}.png").exists()
+    return (ROOT / "design" / "opendesign" / "referencia" / "pantallas" / f"{sl}.png").exists()
 
 
 def quitar_barra(contenido: str) -> str:
@@ -134,7 +134,7 @@ def main() -> int:
     args = ap.parse_args()
 
     flujos = json.loads((ROOT / "design" / "opendesign" / "recorridos.json").read_text(encoding="utf-8"))
-    pngs = {p[:-4] for p in os.listdir(ROOT / "design" / "opendesign" / "referencia")}
+    pngs = {p[:-4] for p in os.listdir(ROOT / "design" / "opendesign" / "referencia" / "pantallas")}
 
     orden: list[tuple[str, str]] = []          # (nombre, slug) en orden de lectura
     vecinos: dict[str, tuple[str | None, str | None]] = {}

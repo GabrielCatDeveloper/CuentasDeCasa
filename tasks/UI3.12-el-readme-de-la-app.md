@@ -4,7 +4,7 @@ titulo: El README de la app al día: los saldos, la cuota y la cuenta personal
 estado: pendiente
 quien: flash
 padre: UI3
-depende: UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11 OD15 OD16
+depende: UI3.2 UI3.3 UI3.4 UI3.5 UI3.6 UI3.7 UI3.8 UI3.9 UI3.10 UI3.11 OD15 OD16 RD
 intentos: 0
 reintentos: 3
 criterio: make check && make app-check && grep -qF 'Las pantallas que hay' app/README.md && grep -qF '11 · Lo que te toca y los saldos' app/README.md && grep -qF '13 · Roles, tesorero y salir de una casa' app/README.md && grep -qF '15 · Le presto dinero a alguien que no usa la app' app/README.md && grep -qF '16 · Una deuda con alguien de casa' app/README.md && grep -q 'e2e/saldos.spec.ts' app/README.md && grep -q 'e2e/cuenta-personal.spec.ts' app/README.md && ! grep -qF 'es de **UI3**' app/README.md
