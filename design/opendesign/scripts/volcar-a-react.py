@@ -65,6 +65,22 @@ def existe_artefacto(sl: str) -> bool:
         return False
 
 
+def tiene_variantes(sl: str) -> bool:
+    """¿El artefacto tiene ya las variantes de tablet y escritorio?
+
+    Exportar a React antes de que el diseño sepa cómo es en ancho grande sale
+    corto, así que una pantalla sin variantes no se porta todavía.
+    """
+    try:
+        with urllib.request.urlopen(
+            f"{DASHBOARD}/api/projects/{PROJECT}/files/{sl}.html", timeout=30
+        ) as r:
+            html = r.read().decode("utf-8", "replace")
+    except Exception:
+        return False
+    return 'data-od-ancho="768"' in html and 'data-od-ancho="1440"' in html
+
+
 def flujos() -> list[tuple[str, list[str]]]:
     datos = json.loads((ROOT / "design" / "opendesign" / "recorridos.json").read_text(encoding="utf-8"))
     pngs = {p[:-4] for p in os.listdir(ROOT / "design" / "opendesign" / "referencia")}
@@ -145,11 +161,18 @@ def main() -> int:
             continue
         if faltan:
             log({"event": "artefactos_parciales", "detalle": f"{titulo}: faltan {faltan}"})
+        # Solo se portan las pantallas que ya tienen el diseño responsive.
+        listas = [sl for sl in disponibles if tiene_variantes(sl)]
+        sin_variantes = [sl for sl in disponibles if sl not in listas]
+        if sin_variantes:
+            log({"event": "sin_variantes", "detalle": f"{titulo}: {sin_variantes}"})
+        if not listas:
+            continue
         if args.dry_run:
-            log({"event": "dry-run", "detalle": f"{titulo} -> {disponibles}"})
+            log({"event": "dry-run", "detalle": f"{titulo} -> {listas}"})
             continue
         antes = git("status", "--porcelain")
-        comando = [CLI, "run", "--auto", "--model", args.modelo, prompt_de(titulo, disponibles)]
+        comando = [CLI, "run", "--auto", "--model", args.modelo, prompt_de(titulo, listas)]
         inicio = time.time()
         try:
             proc = subprocess.run(comando, cwd=ROOT, capture_output=True, text=True,

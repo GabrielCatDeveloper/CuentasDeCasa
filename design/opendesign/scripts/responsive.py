@@ -36,16 +36,35 @@ PROYECTO = "cuentas-de-casa-cff0"
 LOG = ROOT / "design" / "opendesign" / "logs" / "responsive.log"
 
 REGLAS = """Reglas (manda DECISIONES.md y DESIGN.md sobre cualquier otro criterio):
-- El artefacto lleva **las tres variantes** en el mismo fichero, cada una marcada:
-  `<div class="variante" data-od-ancho="390">`, `<div data-od-ancho="768">` y
-  `<div data-od-ancho="1440">`. La de 390 es la que ya hay: no la cambies.
-- La de 390 manda: el ancho grande se **suma**, no sustituye.
+
+**El archivo es solo el diseño.** Nada de texto que describa las variantes (nada de «Variante de
+390 px (móvil)» ni explicaciones): solo el diseño, como en la variante de 390.
+
+**La variante de 390 px no se toca**: es la referencia y se queda como está.
+
+**La de 768 px (tablet)**:
+- La columna mide `--ancho-columna-tablet` (720px), **centrada**, con 24px de margen lateral.
+- Las **listas largas** (más de seis filas) van en **dos columnas**; las cortas, en una.
+- El diálogo mide 420px y va centrado.
+- La barra de pestañas **sigue abajo** (es lo que se usa con el pulgar).
+
+**La de 1440 px (escritorio)**:
+- La columna mide `--ancho-columna-escritorio` (960px).
+- **La barra de pestañas pasa a barra lateral a la izquierda** (`--ancho-barra-lateral`: 240px), con
+  las pestañas **en vertical** y el mismo orden y las mismas etiquetas; el contenido se queda a su
+  derecha. El botón flotante «+» sube arriba a la derecha de la barra lateral.
+- Las listas van en dos columnas.
+- El diálogo mide 480px y va centrado.
+
+**En los tres anchos**:
 - Todo con los tokens de `tokens.css` (pega su bloque `:root` tal cual). Si hace falta una medida
   nueva, **token nuevo** en `tokens.css`, nunca un valor suelto.
 - Sin JS, sin fuentes externas; un solo archivo por pantalla.
 - Los cuatro estados en cada variante; foco visible; nada solo por color; 44 px de área pulsable.
 - Nada se desborda a 320 px, ni con la letra al 200 %: lo que no cabe baja de línea o se esconde.
 - El dinero como `1.234,56 €`; en español.
+- **La columna se estira; el contenido no**: las filas de lista siguen con su alto (`--alto-fila`) y
+  los textos con su medida.
 """
 
 
