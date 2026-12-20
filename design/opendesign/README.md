@@ -12,6 +12,24 @@ cada cosa; aquí está **cómo se trabaja**.
 - **La instancia viva** está en el volumen de Docker, en `/app/.od`; este repositorio es la copia
   versionada. Se sincroniza con `scripts/sincronizar.sh`.
 
+### El contenedor, en este host
+
+El compose está en `~/open-design/deploy`, con dos ficheros locales:
+
+- `docker-compose.linux.yml` (el del repo): red del host, para que el agente y el MCP se ven.
+- `docker-compose.override.yml` (este repo, copiado a `~/open-design/deploy/`): los ajustes de esta
+  máquina. **El importante**: el contenedor usa `network_mode: host`, así que Docker le deja el
+  `/etc/resolv.conf` **sin nameservers** (filtra los `127.x` del host, que usa systemd-resolved) y
+  el agente se queda sin DNS: «Can't reach opencode.ai. Check the network connection». Por eso se
+  monta el `resolv.conf` del host en su sitio.
+
+Si el contenedor se recrea, hay que **volver a sembrar las credenciales** (su home es un tmpfs):
+
+```sh
+opendesign-seed
+```
+
+
 ```sh
 bash design/opendesign/scripts/sincronizar.sh          # exportar de OpenDesign al repo
 bash design/opendesign/scripts/sincronizar.sh --check  # comprobar que están iguales

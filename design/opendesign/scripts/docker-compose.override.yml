@@ -1,0 +1,18 @@
+# Ajustes locales de este host (openSUSE Leap 16.1).
+#
+# - `cpus: !reset null`: este kernel no soporta cuotas de CPU (cgroup sin CFS).
+# - El contenedor usa `network_mode: host` y por eso su `/etc/resolv.conf` lo
+#   dejó Docker **sin nameservers** (filtra los 127.x del host, que usa
+#   systemd-resolved). Se monta el del host en su sitio: sin esto, el agente no
+#   puede ni hablar con el proveedor ("Can't reach opencode.ai").
+services:
+  open-design:
+    cpus: !reset null
+    volumes: !override
+      - open_design_data:/app/.od
+      - ${HOME}/.local/bin:/mnt/host-local-bin:ro
+      - ${HOME}/.opencode/bin:/mnt/host-opencode:ro
+      - ${HOME}/.local/share/claude:${HOME}/.local/share/claude:ro
+      - ${HOME}/.claude:/home/open-design/.claude:ro
+      - /usr/lib64:/lib64:ro
+      - /etc/resolv.conf:/etc/resolv.conf:ro
