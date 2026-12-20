@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "entrar-con-error.html",
+  "entry": "entrar-con-error.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T01:36:55.000Z",
+  "updatedAt": "2026-12-19T01:36:55.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

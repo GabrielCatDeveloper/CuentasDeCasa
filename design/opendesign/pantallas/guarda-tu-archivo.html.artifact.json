@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "guarda-tu-archivo.html",
+  "entry": "guarda-tu-archivo.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-19T01:31:32.000Z",
+  "updatedAt": "2026-12-19T01:31:32.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

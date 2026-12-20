@@ -265,7 +265,8 @@ body {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--alto-boton);
-  padding: 0 var(--space-3);
+  /* El ojo se guarda 24 px a la derecha; a la izquierda, 12. */
+  padding: 0 var(--space-6) 0 var(--space-3);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -394,10 +395,10 @@ body {
 /* Aviso de error: al final de la tarjeta, para que los campos no se muevan. - */
 .aviso-error {
   display: grid;
-  grid-template-columns: 16px 1fr;
+  grid-template-columns: 24px 1fr;
   align-items: start;
   gap: var(--space-3);
-  margin-top: var(--space-6);
+  margin-top: var(--space-3);
   padding: var(--space-4);
   background: var(--danger-soft);
   border-radius: var(--radius-md);
@@ -434,7 +435,7 @@ body {
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-ojo" viewBox="0 0 24 24">
-      <path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/>
+      <path d="M1 12s3-7 11-7 11 7 11 7-3 7-11 7-11-7-11-7z"/>
       <circle cx="12" cy="12" r="3"/>
     </symbol>
     <symbol id="i-cruz" viewBox="0 0 24 24">
@@ -473,7 +474,7 @@ body {
           <div class="campo__valor">
             <span class="campo__texto" id="archivo-clave"></span>
             <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
-              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
             </button>
           </div>
         </div>
@@ -504,7 +505,7 @@ body {
           <div class="campo__valor">
             <span class="campo__texto" id="archivo-clave-cargando"></span>
             <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
-              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
             </button>
           </div>
         </div>
@@ -538,7 +539,7 @@ body {
           <div class="campo__valor">
             <span class="campo__texto" id="archivo-clave-error"></span>
             <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
-              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
             </button>
           </div>
         </div>
@@ -546,7 +547,7 @@ body {
         <button class="boton boton--principal" type="button">Entrar</button>
 
         <div class="aviso-error" role="alert">
-          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <svg class="icono" aria-hidden="true"><use href="#i-cruz"/></svg>
           <p class="aviso-error__texto">No se ha podido leer el archivo. Elige otro.</p>
         </div>
       </div>
@@ -574,7 +575,7 @@ body {
           <div class="campo__valor" aria-disabled="true">
             <span class="campo__texto" id="archivo-clave-vacia"></span>
             <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
-              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
             </button>
           </div>
           <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
@@ -606,7 +607,7 @@ body {
           <div class="campo__valor foco">
             <span class="campo__texto" id="archivo-clave-foco"></span>
             <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
-              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
             </button>
           </div>
         </div>
@@ -619,6 +620,17 @@ body {
 
 </main>
 
+
+<style data-od-nav>
+  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
+            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
+  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
+              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
+              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
+  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
+  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
+  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
+</style>
 
 <style data-od-nav>
   .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
