@@ -58,6 +58,15 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. Los cortes son
+   * min-width; la columna se estira, el contenido no. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 

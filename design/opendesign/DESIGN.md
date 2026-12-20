@@ -132,6 +132,13 @@ Métricas fijas del armazón:
 | Token | Valor | Qué es |
 |---|---|---|
 | `--ancho-max` | `390px` | Ancho máximo de la app (móvil primero) |
+| `--ancho-columna` | `390px` | La columna de la app en el móvil (lo que hoy es `--ancho-max`) |
+| `--ancho-columna-tablet` | `720px` | La columna a partir de `--bp-tablet` |
+| `--ancho-columna-escritorio` | `960px` | La columna a partir de `--bp-escritorio` |
+| `--bp-tablet` | `768px` | El corte de tablet (media query) |
+| `--bp-escritorio` | `1024px` | El corte de escritorio (media query) |
+| `--margen-lateral` | `16px` | El margen de la columna respecto al borde (sube con el ancho) |
+| `--ancho-barra-lateral` | `240px` | La barra lateral de navegación (escritorio) |
 | `--alto-barra` | `56px` | Barra de cabecera |
 | `--alto-pestanas` | `64px` | Barra de pestañas (mínimo; crece con letra grande) |
 | `--alto-acciones` | `72px` | Barra de acciones del formulario (fija) |
@@ -152,7 +159,53 @@ Métricas fijas del armazón:
   final.
 - `Diálogo · Confirmar` — confirmación modal sobre el velo.
 
-## 5. Radios, bordes y elevación
+## 5. Anchos tablet y escritorio
+
+**Móvil primero, siempre.** La app se diseña a 390 px y lo que hay a partir de ahí es la misma app
+con más sitio: **nada cambia de forma por ser más ancha**, solo de sitio.
+
+### Los tres anchos
+
+| Ancho | Cuándo | Qué pasa |
+|---|---|---|
+| **Móvil** | hasta 767 px | lo de hoy: una columna de 390 px, las pestañas abajo, el diálogo a pantalla casi completa |
+| **Tablet** | desde 768 px | la columna crece a 720 px y se centra, con 24 px de margen lateral; **las listas largas pasan a dos columnas**; el diálogo se estrecha a 420 px |
+| **Escritorio** | desde 1024 px | la columna llega a 960 px; **la barra de pestañas pasa a barra lateral** a la izquierda (240 px) y el contenido se queda a la derecha; las listas a dos columnas; el diálogo a 480 px |
+
+### Las reglas
+
+- **Los cortes son `min-width`**, nunca `max-width`: lo que no cabe en el móvil sigue siendo lo que
+  no cabe, y lo de arriba es lo que se adds encima.
+- **La columna se estira, el contenido no.** Las filas de lista siguen con su alto (`--alto-fila`),
+  los importes con su tamaño y los textos con su medida: una línea de 960 px de texto es ilegible.
+  Lo que se estira es **el hueco**, no el texto.
+- **Las listas a dos columnas** solo cuando la lista es larga y plana (gastos, miembros, deudas,
+  contactos, el historial): cada columna es una lista completa, no la lista partida por la mitad.
+- **La barra lateral** (escritorio) lleva lo que llevaba la barra de pestañas, en vertical, con el
+  mismo orden y las mismas etiquetas. El botón flotante «+» se va con ella (arriba a la derecha de
+  la barra lateral), porque abajo a la derecha se solapa con el contenido.
+- **El diálogo** se estrecha y se centra; el velo no cambia.
+- **La barra de acciones del formulario** sigue fija abajo en los tres anchos: es la que se usa con
+  el pulgar.
+- **A 320 px, con la letra al 200 % y con las escalas a 1,5**, nada se desborda (esto lo mide
+  `RD5`): lo que no cabe baja de línea o se esconde; nunca se recorta.
+
+### Los tokens del ancho grande
+
+| Token | Valor | Para qué |
+|---|---|---|
+| `--ancho-columna` | `390px` | La columna en el móvil |
+| `--ancho-columna-tablet` | `720px` | La columna desde `--bp-tablet` |
+| `--ancho-columna-escritorio` | `960px` | La columna desde `--bp-escritorio` |
+| `--bp-tablet` | `768px` | El corte de tablet |
+| `--bp-escritorio` | `1024px` | El corte de escritorio |
+| `--margen-lateral` | `16px` | El margen de la columna (24 en tablet, 32 en escritorio) |
+| `--ancho-barra-lateral` | `240px` | La barra lateral de navegación |
+
+Los tres anchos van **en el mismo artefacto**, marcados con `data-od-ancho="390"`,
+`data-od-ancho="768"` y `data-od-ancho="1440"`.
+
+## 6. Radios, bordes y elevación
 
 Radios: `--radius-sm: 6px` (chips, distintivos) · `--radius-md: 12px` (campos, botones
 secundarios) · `--radius-lg: 16px` (tarjetas) · `--radius-pill: 9999px` (píldoras, avatares).
