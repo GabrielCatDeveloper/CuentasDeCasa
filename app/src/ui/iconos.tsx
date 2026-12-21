@@ -3,7 +3,7 @@
 // texto, así que van con `aria-hidden`.
 import type { ReactNode } from "react";
 
-function Svg({ tam = 24, children }: { tam?: number; children: ReactNode }) {
+function Svg({ tam = 24, className, children }: { tam?: number; className?: string; children: ReactNode }) {
   return (
     <svg
       width={tam}
@@ -16,6 +16,7 @@ function Svg({ tam = 24, children }: { tam?: number; children: ReactNode }) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      className={className}
     >
       {children}
     </svg>
@@ -47,6 +48,16 @@ export const IconoCuenta = () => (
 );
 export const IconoCheck = ({ tam = 16 }: { tam?: number }) => (
   <Svg tam={tam}><path d="M5 12l5 5 9-10" /></Svg>
+);
+/**
+ * El arco que gira: el icono del botón mientras se guarda (el del prototipo).
+ *
+ * Es un círculo con un trozo de trazo: al girar parece una rueda.
+ */
+export const IconoCargando = ({ tam = 24 }: { tam?: number }) => (
+  <Svg tam={tam} className="icono--cargando">
+    <circle cx="12" cy="12" r="9" strokeDasharray="14 43" />
+  </Svg>
 );
 /** El reloj: el icono del estado «Pendiente». */
 export const IconoPendiente = ({ tam = 16 }: { tam?: number }) => (

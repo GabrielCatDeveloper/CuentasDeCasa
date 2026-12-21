@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -495,6 +510,78 @@ button.fila { cursor: pointer; }
 .esq--bloque { height: 3.5rem; border-radius: var(--radius-md); }
 .esq--linea { height: var(--cuerpo-size); }
 .esq--tarjeta { height: 9rem; border-radius: var(--radius-md); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .filas:has(> .fila:nth-child(7)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .cuerpo-escritorio { display: grid; grid-template-columns: minmax(0, var(--ancho-barra-lateral)) minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
+.variante[data-od-ancho="1440"] .barra-lateral { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-3); background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
+.variante[data-od-ancho="1440"] .filas:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+.lateral-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--alto-boton); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; text-align: left; width: 100%; }
+.lateral-item__texto { font-size: var(--cuerpo-size); line-height: 1.5; }
+.lateral-item--activa { background: var(--accent-soft); color: var(--accent); }
+.lateral-item--activa .lateral-item__texto { font-weight: 600; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .barra-superior,
+.variante:not([data-od-ancho="390"]) .contenido,
+.variante:not([data-od-ancho="390"]) .cuerpo-escritorio,
+.variante:not([data-od-ancho="390"]) .barra-lateral,
+.variante:not([data-od-ancho="390"]) .lateral-item,
+.variante:not([data-od-ancho="390"]) .tarjeta,
+.variante:not([data-od-ancho="390"]) .filas,
+.variante:not([data-od-ancho="390"]) .fila,
+.variante:not([data-od-ancho="390"]) .fila__texto,
+.variante:not([data-od-ancho="390"]) .aviso,
+.variante:not([data-od-ancho="390"]) .nota,
+.variante:not([data-od-ancho="390"]) .boton { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .fila { flex-wrap: wrap; }
+.variante:not([data-od-ancho="390"]) .fila__titulo,
+.variante:not([data-od-ancho="390"]) .fila__detalle,
+.variante:not([data-od-ancho="390"]) .identidad__nombre,
+.variante:not([data-od-ancho="390"]) .identidad__alias,
+.variante:not([data-od-ancho="390"]) .codigo__titulo,
+.variante:not([data-od-ancho="390"]) .codigo__ayuda,
+.variante:not([data-od-ancho="390"]) .codigo__valor,
+.variante:not([data-od-ancho="390"]) .aviso__titulo,
+.variante:not([data-od-ancho="390"]) .aviso__texto,
+.variante:not([data-od-ancho="390"]) .nota,
+.variante:not([data-od-ancho="390"]) .barra-superior__titulo,
+.variante:not([data-od-ancho="390"]) .lateral-item__texto { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .distintivo { white-space: normal; height: auto; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+  .variante[data-od-ancho="1440"] .cuerpo-escritorio { grid-template-columns: minmax(0, 1fr); }
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+  .variante[data-od-ancho="1440"] .lateral-item { width: auto; }
+  .variante[data-od-ancho="1440"] .filas:has(> :nth-child(2)) { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: column; }
+  .variante[data-od-ancho="1440"] .lateral-item { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -541,7 +628,11 @@ button.fila { cursor: pointer; }
   <p>Perfil · 390 × 844 · modo claro y modo oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -909,6 +1000,777 @@ button.fila { cursor: pointer; }
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Tu cuenta · Ana</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Edad</span>
+              <span class="fila__detalle">34</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Trabajo e ingresos</span>
+              <span class="fila__detalle fila__importe">Trabaja · 1.800,00&nbsp;€ al mes</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contraseña</span>
+              <span class="fila__detalle">Cambiar la contraseña</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contacto de confianza</span>
+              <span class="fila__detalle">Bea</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="fila">
+            <span class="fila__texto">
+              <span class="fila__titulo">Archivo de recuperacion</span>
+            </span>
+            <span class="distintivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+              Desactivado
+            </span>
+          </div>
+        </div>
+
+        <p class="nota">Has entrado en una casa desde que lo descargaste.</p>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Copia de seguridad</span>
+              <span class="fila__detalle">Todo lo de tus casas en un archivo</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <button class="accion-fantasma" type="button">Bloquear la app</button>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+        <div class="esq esq--tarjeta"></div>
+        <div class="filas">
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+        </div>
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      <div class="contenido">
+        <div class="aviso" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+          <div>
+            <p class="aviso__titulo">No se ha podido cargar tu cuenta.</p>
+            <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+          </div>
+        </div>
+        <p class="aviso-acciones">
+          <button class="boton boton--primario" type="button">Reintentar</button>
+        </p>
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · la copia de seguridad está desactivada</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contacto de confianza</span>
+              <span class="fila__detalle">Bea</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="fila">
+            <span class="fila__texto">
+              <span class="fila__titulo">Archivo de recuperacion</span>
+            </span>
+            <span class="distintivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+              Desactivado
+            </span>
+          </div>
+        </div>
+
+        <p class="nota">Has entrado en una casa desde que lo descargaste.</p>
+
+        <div class="filas">
+          <div class="fila" aria-disabled="true">
+            <span class="fila__texto">
+              <span class="fila__titulo">Copia de seguridad</span>
+              <span class="fila__detalle">Todo lo de tus casas en un archivo</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+
+        <button class="accion-fantasma" type="button">Bloquear la app</button>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila foco" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Edad</span>
+              <span class="fila__detalle">34</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Tu cuenta · Ana</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Edad</span>
+              <span class="fila__detalle">34</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Trabajo e ingresos</span>
+              <span class="fila__detalle fila__importe">Trabaja · 1.800,00&nbsp;€ al mes</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contraseña</span>
+              <span class="fila__detalle">Cambiar la contraseña</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contacto de confianza</span>
+              <span class="fila__detalle">Bea</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="fila">
+            <span class="fila__texto">
+              <span class="fila__titulo">Archivo de recuperacion</span>
+            </span>
+            <span class="distintivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+              Desactivado
+            </span>
+          </div>
+        </div>
+
+        <p class="nota">Has entrado en una casa desde que lo descargaste.</p>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Copia de seguridad</span>
+              <span class="fila__detalle">Todo lo de tus casas en un archivo</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <button class="accion-fantasma" type="button">Bloquear la app</button>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido" aria-hidden="true">
+        <div class="esq esq--tarjeta"></div>
+        <div class="filas">
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+          <div class="esq esq--bloque"></div>
+        </div>
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+        <div class="aviso" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+          <div>
+            <p class="aviso__titulo">No se ha podido cargar tu cuenta.</p>
+            <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+          </div>
+        </div>
+        <p class="aviso-acciones">
+          <button class="boton boton--primario" type="button">Reintentar</button>
+        </p>
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · la copia de seguridad está desactivada</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Contacto de confianza</span>
+              <span class="fila__detalle">Bea</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="fila">
+            <span class="fila__texto">
+              <span class="fila__titulo">Archivo de recuperacion</span>
+            </span>
+            <span class="distintivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+              Desactivado
+            </span>
+          </div>
+        </div>
+
+        <p class="nota">Has entrado en una casa desde que lo descargaste.</p>
+
+        <div class="filas">
+          <div class="fila" aria-disabled="true">
+            <span class="fila__texto">
+              <span class="fila__titulo">Copia de seguridad</span>
+              <span class="fila__detalle">Todo lo de tus casas en un archivo</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+
+        <button class="accion-fantasma" type="button">Bloquear la app</button>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Tu cuenta · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Tu cuenta</span>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta" aria-label="Identidad">
+          <div class="identidad">
+            <span class="identidad__nombre">Ana</span>
+            <span class="identidad__alias">@ana</span>
+          </div>
+          <div class="codigo">
+            <span class="codigo__titulo">Tu código de persona</span>
+            <span class="codigo__ayuda">Pásalo a quien te quiera añadir a una casa.</span>
+            <span class="codigo__valor">cdc1-9f2c...</span>
+          </div>
+          <button class="boton boton--secundario" type="button">Copiar el código</button>
+        </section>
+
+        <div class="filas">
+          <button class="fila foco" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Nombre</span>
+              <span class="fila__detalle">Ana</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Edad</span>
+              <span class="fila__detalle">34</span>
+            </span>
+            <svg class="icono" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

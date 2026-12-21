@@ -25,7 +25,7 @@ import {
   Ventana,
   VentanaFormulario,
 } from "../ui/componentes.tsx";
-import { IconoAbajo, IconoCheck, IconoMas } from "../ui/iconos.tsx";
+import { IconoAbajo, IconoCargando, IconoCheck, IconoMas } from "../ui/iconos.tsx";
 import { Cargando, ErrorDeCarga } from "./estados.tsx";
 import { textoDePlazo } from "./plan-pagos.tsx";
 
@@ -160,12 +160,14 @@ export function CrearCasa() {
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const falta = nombre.trim() === "" ? t("crearCasa.nombre.falta") : null;
+  const vacio = nombre.trim() === "";
+  const falta = vacio ? t("crearCasa.nombre.falta") : null;
 
   async function crear() {
     setEnviado(true);
     if (falta) return;
     setOcupado(true);
+    setError(null);
     try {
       const casa = await cliente.houses.create(nombre.trim());
       abrirCasa(casa.id);
@@ -180,19 +182,37 @@ export function CrearCasa() {
       titulo={t("crearCasa.titulo")}
       atras="/"
       onGuardar={() => void crear()}
-      guardar={t("crearCasa.crear")}
+      // Mientras se crea, el botón lo dice y enseña el arco girando (en el
+      // diseño: «Creando…»). El texto va literal porque en i18n no hay clave
+      // para él: si algún día la hay, esto pasa a ser `t("crearCasa.creando")`.
+      guardar={ocupado
+        ? (
+          <>
+            <IconoCargando />
+            Creando…
+          </>
+        )
+        : t("crearCasa.crear")}
       ocupado={ocupado}
+      // Sin nombre no se puede crear: el botón sale desactivado (en el diseño).
+      deshabilitado={vacio}
       pantalla="crear-casa"
     >
+      {/* El error del servidor va debajo del campo, como en el diseño; mientras
+          se crea, el nombre no se toca. */}
       <Campo
         etiqueta={t("crearCasa.nombre")}
+        // Sin nombre, el campo avisa de lo que falta (en el diseño). Va literal
+        // porque en i18n no hay clave para él.
+        ayuda={vacio ? "Escribe un nombre para la casa." : undefined}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
-        error={enviado ? falta : null}
+        error={error ?? (enviado ? falta : null)}
         autoComplete="off"
+        readOnly={ocupado}
+        aria-disabled={ocupado || undefined}
       />
       <p className="t-pequeno t-secundario" style={{ margin: 0 }}>{t("crearCasa.nota")}</p>
-      {error && <Aviso>{error}</Aviso>}
     </VentanaFormulario>
   );
 }
@@ -266,12 +286,32 @@ export function Casa({ id }: { id: string }) {
   );
 
   if (carga.estado === "cargando") {
-    return <Ventana barra={barra} pantalla="casa"><Cargando /></Ventana>;
+    return (
+      <Ventana barra={barra} pantalla="casa">
+        {/* El estado de carga se dibuja (en el diseño): la tarjeta, el botón y
+            las filas. Lo que se ve no se describe; lo que se anuncia es que
+            se está cargando. */}
+        <p className="solo-lector" role="status" aria-live="polite">{t("comun.cargando")}</p>
+        <div className="esqueleto" aria-hidden="true">
+          <div className="tarjeta">
+            <div className="esq esq--linea" />
+            <div className="esq esq--importe" />
+          </div>
+          <div className="esq esq--boton" />
+          <div className="esq esq--fila" />
+          <div className="esq esq--fila" />
+          <div className="esq esq--fila" />
+        </div>
+      </Ventana>
+    );
   }
   if (carga.estado === "error") {
     return (
-      <Ventana barra={barra} pantalla="casa">
-        <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+      <Ventana barra={barra} centrado pantalla="casa">
+        {/* El error va en el centro, con el botón debajo (en el diseño). */}
+        <div className="estado-error">
+          <ErrorDeCarga error={carga.error} onReintentar={recargar} />
+        </div>
       </Ventana>
     );
   }
@@ -315,8 +355,10 @@ export function Casa({ id }: { id: string }) {
       {mensaje && <Aviso>{mensaje}</Aviso>}
       {falta > 0
         ? (
-          <section className="tarjeta tarjeta--debe" aria-labelledby="casa-debe">
-            <span id="casa-debe" className="t-etiqueta">{t("casa.debes")}</span>
+          // La tarjeta de lo que queda por poner: como en el diseño, la
+          // etiqueta en gris y el importe grande (los plazos del plan debajo).
+          <section className="tarjeta" aria-labelledby="casa-debe">
+            <span id="casa-debe" className="t-pequeno t-secundario">{t("casa.debes")}</span>
             <span className="t-importe-grande">{euros(falta)}</span>
             {/* Los plazos del plan de quien mira: debajo del importe, uno por línea. */}
             {plan?.installments.map((plazo) => (
@@ -330,30 +372,22 @@ export function Casa({ id }: { id: string }) {
           </section>
         )
         : (
-          <section className="tarjeta tarjeta--al-dia">
+          // «Estás al día»: el ✓ en verde (es un estado, no una acción) y con
+          // el texto al lado: el estado no se dice solo con el color.
+          <section className="tarjeta">
             <span className="tarjeta__cabecera t-cuerpo-fuerte">
-              <IconoCheck tam={20} /> {t("casa.alDia")}
+              <span style={{ color: "var(--paid)" }}><IconoCheck tam={20} /></span> {t("casa.alDia")}
             </span>
-            <span className="t-pequeno t-secundario">{t("casa.alDia.texto")}</span>
+            <span className="t-cuerpo t-secundario">{t("casa.alDia.texto")}</span>
           </section>
         )}
+      {/* El botón va debajo de la tarjeta y encima de las filas: no es una fila. */}
+      {falta > 0 && (
+        <BotonEnlace a={`${base}/poner-dinero`} tipo="primario" ancho>
+          {t("cuota.ponerDinero")}
+        </BotonEnlace>
+      )}
       <ul className="lista">
-        {/* Lo que falta por poner va la primera: es lo que se viene a mirar.
-            La fila no sale si no hay nada que poner. */}
-        {falta > 0 && (
-          <li>
-            <Fila titulo={t("casa.debes")} detalle={euros(falta)} />
-          </li>
-        )}
-        {/* El botón va justo debajo de la fila de lo que falta: dentro de una
-            «Fila» no se puede meter un botón. */}
-        {falta > 0 && (
-          <li>
-            <BotonEnlace a={`${base}/poner-dinero`} tipo="primario" ancho>
-              {t("cuota.ponerDinero")}
-            </BotonEnlace>
-          </li>
-        )}
         {/* La fila del mes en curso: lo que falta por pagar. */}
         <li>
           <Fila

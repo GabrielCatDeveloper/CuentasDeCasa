@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "visor.html",
+  "entry": "visor.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-12-20T13:21:18.000Z",
+  "updatedAt": "2026-12-20T13:21:18.000Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

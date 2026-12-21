@@ -92,6 +92,17 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -177,12 +188,13 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding: var(--space-6) var(--space-4) var(--space-8);
+  padding: var(--space-6) 0 var(--space-8);
   background: var(--bg-inset);
   color: var(--text-primary);
   font-family: var(--fuente);
   font-size: var(--cuerpo-size);
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -201,7 +213,7 @@ body {
 .icono--sm { width: 16px; height: 16px; }
 
 /* Cabecera del documento (no es parte de la app). -------------------------- */
-.doc { max-width: var(--ancho-max); margin: 0 auto var(--space-6); }
+.doc { max-width: min(100%, calc(var(--ancho-columna-escritorio) + var(--space-8))); margin: 0 auto var(--space-6); padding: 0 var(--space-4); }
 .doc h1 { margin: 0 0 var(--space-1); font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
 .doc p { margin: 0; font-size: var(--pequeno-size); line-height: 1.4286; color: var(--text-secondary); }
 
@@ -219,7 +231,7 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 844px;
+  height: var(--alto-pantalla);
   overflow: hidden;
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
@@ -459,6 +471,47 @@ button.fila { cursor: pointer; }
 .esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
 .esq--pista { width: 100%; height: 44px; border-radius: var(--radius-md); }
 .esq--linea { width: 45%; height: var(--text-sm); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--space-4) var(--space-8); }
+.variante { min-width: 0; }
+.variante__titulo { margin: 0 0 var(--space-4); font-size: var(--titulo-seccion-size); line-height: 1.3333; font-weight: 600; color: var(--text-primary); }
+.variante__nota { margin: 0 0 var(--space-4); font-size: var(--pequeno-size); line-height: 1.4286; color: var(--text-secondary); max-width: 65ch; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-tablet)); }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .contenido { max-width: var(--ancho-columna-tablet); width: 100%; margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: 100%; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .contenido { max-width: var(--ancho-columna-escritorio); width: 100%; margin-inline: auto; }
+
+/* Protección contra desbordes (320 px / 200% texto) */
+.pantalla, .contenido, .barra-superior, .barra-acciones, .campo, .campo__valor, .campo__texto, .fila, .fila__texto, .segmento { min-width: 0; }
+.fila { flex-wrap: wrap; }
+.campo__valor { flex-wrap: wrap; }
+.campo__texto, .campo__importe, .fila__titulo, .fila__detalle, .barra-superior__titulo { overflow-wrap: anywhere; }
+.barra-acciones { flex-wrap: wrap; height: auto; min-height: var(--alto-acciones); padding-block: var(--space-3); }
+.boton { min-width: 0; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
+@media (max-width: 480px) {
+  .segmento { grid-template-columns: 1fr; }
+  .barra-acciones { flex-direction: column; align-items: stretch; }
+  .boton { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -485,12 +538,16 @@ button.fila { cursor: pointer; }
 
 <header class="doc">
   <h1>Nuevo gasto</h1>
-  <p>Gasto fijo · 390 × 844 · modo claro y modo oscuro</p>
+  <p>Formulario de gasto fijo. Tres variantes de ancho en el mismo archivo: 390, 768 y 1.440 px.</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
 
-  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <div class="variante" data-od-ancho="390">
+    <h2 class="variante__titulo">Variante de 390 px (móvil)</h2>
+    <p class="variante__nota">La referencia base. Esta variante no cambia: las de 768 y 1.440 se suman a partir de ella.</p>
+    <div class="variante__rejilla">
+<!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
     <h2 class="rotulo">Nuevo gasto · IBI, cada año</h2>
 
@@ -854,30 +911,769 @@ button.fila { cursor: pointer; }
 
     </div>
   </section>
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <h2 class="variante__titulo">Variante de 768 px (tablet)</h2>
+    <p class="variante__nota">Mismo contenido y los mismos estados. El ancho crece para aprovechar la tableta; la barra de acciones se mantiene.</p>
+    <div class="variante__rejilla">
+<!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Nuevo gasto · IBI, cada año</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-768" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-768" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-768" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-768">Nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-nombre-768">IBI</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-768">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-768">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-etiqueta-768">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-etiqueta-768" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-768">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-768">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está añadiendo el gasto</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="esq esq--pista"></div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Nombre</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Importe</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">¿Cada cuánto?</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Desde</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="esq esq--campo campo--separado" style="height: var(--alto-fila)"></div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Añadiendo gasto…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · ya hay un gasto con ese nombre</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-768" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-768" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-768" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-error-768">Nombre</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="ng-nombre-error-768">IBI</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-error"/></svg>
+            <span>Ya hay un gasto con ese nombre.</span>
+          </p>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-error-768">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-error-768">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-error-etiqueta-768">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-error-etiqueta-768" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-error-768">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-error-768">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre y el importe</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-768" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-768" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-768" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-vacio-768">Nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-nombre-vacio-768"></span>
+          </div>
+          <p class="campo__ayuda">Escribe el nombre y el importe del gasto para poder añadirlo.</p>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-vacio-768">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-vacio-768"></span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-desactivado-etiqueta-768">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-desactivado-etiqueta-768" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-vacio-768">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-vacio-768">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-768" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-768" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-768" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-foco-768">Nombre</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="ng-nombre-foco-768">IBI</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-foco-768">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-foco-768">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-foco-etiqueta-768">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-foco-etiqueta-768" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-foco-768">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-foco-768">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <h2 class="variante__titulo">Variante de 1.440 px (escritorio)</h2>
+    <p class="variante__nota">Mismo contenido y los mismos estados. En escritorio el formulario se centra en una columna cómoda.</p>
+    <div class="variante__rejilla">
+<!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Nuevo gasto · IBI, cada año</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-1440" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-1440" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-1440" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-1440">Nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-nombre-1440">IBI</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-1440">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-1440">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-etiqueta-1440">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-etiqueta-1440" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-1440">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-1440">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está añadiendo el gasto</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="esq esq--pista"></div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Nombre</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Importe</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">¿Cada cuánto?</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta">Desde</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <div class="esq esq--campo campo--separado" style="height: var(--alto-fila)"></div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Añadiendo gasto…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · ya hay un gasto con ese nombre</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-1440" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-1440" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-error-1440" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-error-1440">Nombre</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="ng-nombre-error-1440">IBI</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-error"/></svg>
+            <span>Ya hay un gasto con ese nombre.</span>
+          </p>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-error-1440">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-error-1440">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-error-etiqueta-1440">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-error-etiqueta-1440" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-error-1440">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-error-1440">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre y el importe</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-1440" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-1440" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-desactivado-1440" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-vacio-1440">Nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-nombre-vacio-1440"></span>
+          </div>
+          <p class="campo__ayuda">Escribe el nombre y el importe del gasto para poder añadirlo.</p>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-vacio-1440">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-vacio-1440"></span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-desactivado-etiqueta-1440">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-desactivado-etiqueta-1440" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-vacio-1440">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-vacio-1440">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Nuevo gasto · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Nuevo gasto</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="segmento" role="radiogroup" aria-label="Tipo de gasto">
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-1440" value="fijo" checked>
+            <span class="segmento__texto">Fijo</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-1440" value="variable">
+            <span class="segmento__texto">Variable</span>
+          </label>
+          <label class="segmento__opcion">
+            <input class="segmento__entrada" type="radio" name="tipo-gasto-nuevo-foco-1440" value="puntual">
+            <span class="segmento__texto">Puntual</span>
+          </label>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-nombre-foco-1440">Nombre</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="ng-nombre-foco-1440">IBI</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-importe-foco-1440">Importe</label>
+          <div class="campo__valor campo__valor--importe">
+            <span class="campo__importe" id="ng-importe-foco-1440">600,00&nbsp;€</span>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <span class="campo__etiqueta" id="ng-cada-cuanto-foco-etiqueta-1440">¿Cada cuánto?</span>
+          <div class="campo__valor" role="button" aria-labelledby="ng-cada-cuanto-foco-etiqueta-1440" tabindex="0">
+            <span class="campo__texto">Cada año</span>
+            <svg class="icono icono--sm icono--flecha" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+          </div>
+        </div>
+
+        <div class="campo campo--separado">
+          <label class="campo__etiqueta" for="ng-desde-foco-1440">Desde</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ng-desde-foco-1440">enero de 2026</span>
+          </div>
+        </div>
+
+        <button class="fila campo--separado" type="button">
+          <span class="fila__texto">
+            <span class="fila__titulo">Responsables y reparto</span>
+            <span class="fila__detalle">Todos · Por porcentajes</span>
+          </span>
+          <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Añadir gasto</button>
+      </div>
+
+    </div>
+  </section>
+    </div>
+  </div>
 
 </main>
 
 
 <style data-od-nav>
-  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
-            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
+  .od-nav { margin: 24px auto 48px; max-width: min(100%, calc(var(--ancho-columna-escritorio) + var(--space-8))); display: flex; gap: 8px;
+            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; padding: 0 var(--space-4); box-sizing: border-box; }
   .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
               text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
-              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
+              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); min-height: 44px; display: inline-flex; align-items: center; }
   .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
   .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
   .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
 </style>
-
-<style data-od-nav>
-  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
-            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
-  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
-              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
-              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
-  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
-  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
-  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
-</style>
-<div data-od-nav><a href="sin-gastos.html">← sin gastos</a><a class="od-nav__indice" href="indice.html">Índice</a><span class="od-nav__hueco">Nuevo gasto</span><a href="nuevo-gasto-variable.html">nuevo gasto variable →</a></div></body>
+<nav class="od-nav" aria-label="Navegación entre pantallas">
+  <a href="sin-gastos.html">← sin gastos</a>
+  <span class="od-nav__hueco">Nuevo gasto</span>
+  <a href="indice.html" class="od-nav__indice">Índice</a>
+  <a href="nuevo-gasto-variable.html">nuevo gasto variable →</a>
+</nav>
+</body>
 </html>

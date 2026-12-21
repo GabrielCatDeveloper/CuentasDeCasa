@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -460,6 +475,67 @@ button.opcion { cursor: pointer; }
 .esq--linea-corta { width: 55%; height: var(--cuerpo-size); }
 .esq--fila { width: 100%; height: var(--alto-fila); border-radius: var(--radius-md); }
 .esq--palanca { width: 44px; height: 26px; border-radius: var(--radius-pill); flex: none; }
+
+/* El formulario conserva su medida: crece la columna, no el campo. */
+.variante[data-od-ancho="768"] .contenido { max-width: min(100%, var(--ancho-columna-tablet)); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="1440"] .contenido { max-width: min(100%, var(--ancho-columna-escritorio)); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="1440"] .opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.variante:not([data-od-ancho="390"]) .barra-acciones { justify-content: center; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .barra-superior,
+.variante:not([data-od-ancho="390"]) .contenido,
+.variante:not([data-od-ancho="390"]) .barra-acciones,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .boton,
+.variante:not([data-od-ancho="390"]) .aviso,
+.variante:not([data-od-ancho="390"]) .opciones,
+.variante:not([data-od-ancho="390"]) .opcion,
+.variante:not([data-od-ancho="390"]) .segmento,
+.variante:not([data-od-ancho="390"]) .miembro,
+.variante:not([data-od-ancho="390"]) .miembro__texto,
+.variante:not([data-od-ancho="390"]) .cuerpo-escritorio,
+.variante:not([data-od-ancho="390"]) .barra-lateral,
+.variante:not([data-od-ancho="390"]) .barra-lateral__accion,
+.variante:not([data-od-ancho="390"]) .lateral-item,
+.variante:not([data-od-ancho="390"]) .pestanas { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .barra-superior,
+.variante:not([data-od-ancho="390"]) .barra-acciones,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .boton,
+.variante:not([data-od-ancho="390"]) .opcion,
+.variante:not([data-od-ancho="390"]) .miembro,
+.variante:not([data-od-ancho="390"]) .pestanas { flex-wrap: wrap; }
+.variante:not([data-od-ancho="390"]) .barra-superior__titulo,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .opcion__titulo,
+.variante:not([data-od-ancho="390"]) .opcion__detalle,
+.variante:not([data-od-ancho="390"]) .miembro__nombre,
+.variante:not([data-od-ancho="390"]) .miembro__alias,
+.variante:not([data-od-ancho="390"]) .aviso__titulo,
+.variante:not([data-od-ancho="390"]) .aviso__texto,
+.variante:not([data-od-ancho="390"]) .nota,
+.variante:not([data-od-ancho="390"]) .pestana__texto,
+.variante:not([data-od-ancho="390"]) .lateral-item__texto { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .pestanas { height: auto; min-height: var(--alto-pestanas); }
+.variante:not([data-od-ancho="390"]) .barra-acciones { height: auto; min-height: var(--alto-acciones); padding-block: var(--space-3); }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+  .variante[data-od-ancho="1440"] .opciones { grid-template-columns: 1fr; }
+  .variante[data-od-ancho="390"] .segmento,
+  .variante[data-od-ancho="768"] .segmento,
+  .variante[data-od-ancho="1440"] .segmento { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .variante:not([data-od-ancho="390"]) .barra-acciones { flex-direction: column; align-items: stretch; }
+}
 </style>
 </head>
 <body>
@@ -486,7 +562,11 @@ button.opcion { cursor: pointer; }
   <p>Nombre, reparto por defecto y privacidad · 390 × 844</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -818,6 +898,685 @@ button.opcion { cursor: pointer; }
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Editar la casa · Piso García</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-768">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ec-nombre-768">Piso García</span>
+          </div>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los datos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="campo">
+          <span class="campo__etiqueta">Nombre de la casa</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <span class="esq esq--linea campo--separado" style="width: 40%"></span>
+
+        <div class="opciones campo--separado">
+          <div class="esq esq--fila"></div>
+          <div class="esq esq--fila"></div>
+          <div class="esq esq--fila"></div>
+        </div>
+
+        <div class="interruptor">
+          <span class="esq esq--palanca"></span>
+          <span class="esq esq--linea-corta"></span>
+        </div>
+
+        <span class="esq esq--linea campo--separado" style="width: 25%"></span>
+
+        <div class="esq esq--campo campo--separado"></div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Guardando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · ya hay una casa con ese nombre</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-error-768">Nombre de la casa</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="ec-nombre-error-768">Piso García</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-error"/></svg>
+            <span>Ya hay una casa con ese nombre.</span>
+          </p>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-vacio-768">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ec-nombre-vacio-768"></span>
+          </div>
+          <p class="campo__ayuda">Escribe un nombre para la casa.</p>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre de la casa»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-foco-768">Nombre de la casa</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="ec-nombre-foco-768">Piso García</span>
+          </div>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Editar la casa · Piso García</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-1440">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ec-nombre-1440">Piso García</span>
+          </div>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los datos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="campo">
+          <span class="campo__etiqueta">Nombre de la casa</span>
+          <div class="esq esq--campo"></div>
+        </div>
+
+        <span class="esq esq--linea campo--separado" style="width: 40%"></span>
+
+        <div class="opciones campo--separado">
+          <div class="esq esq--fila"></div>
+          <div class="esq esq--fila"></div>
+          <div class="esq esq--fila"></div>
+        </div>
+
+        <div class="interruptor">
+          <span class="esq esq--palanca"></span>
+          <span class="esq esq--linea-corta"></span>
+        </div>
+
+        <span class="esq esq--linea campo--separado" style="width: 25%"></span>
+
+        <div class="esq esq--campo campo--separado"></div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button" tabindex="-1">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Guardando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · ya hay una casa con ese nombre</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-error-1440">Nombre de la casa</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="ec-nombre-error-1440">Piso García</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-error"/></svg>
+            <span>Ya hay una casa con ese nombre.</span>
+          </p>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-vacio-1440">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="ec-nombre-vacio-1440"></span>
+          </div>
+          <p class="campo__ayuda">Escribe un nombre para la casa.</p>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre de la casa»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Editar la casa · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Editar la casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="ec-nombre-foco-1440">Nombre de la casa</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="ec-nombre-foco-1440">Piso García</span>
+          </div>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Reparto de los gastos nuevos</p>
+
+        <div class="opciones campo--separado">
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos fijos</span>
+              <span class="opcion__detalle">Por porcentajes</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Gastos variables</span>
+              <span class="opcion__detalle">Equitativo (por ingresos)</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="opcion" type="button">
+            <span class="opcion__texto">
+              <span class="opcion__titulo">Porcentajes</span>
+              <span class="opcion__detalle">Ana 50 % · Bea 25 % · Carlos 25 %</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <div class="interruptor">
+          <button class="palanca" type="button" role="switch" aria-checked="true" aria-label="Cada uno ve solo lo suyo"></button>
+          <span class="interruptor__texto">Cada uno ve solo lo suyo</span>
+        </div>
+
+        <p class="campo__etiqueta campo--separado">Miembros</p>
+
+        <button class="boton boton--secundario campo--separado" type="button">Añadir a alguien</button>
+
+        <p class="campo__ayuda campo--separado">Para cambiar el rol de alguien o quitarlo de la casa, pulsa en su nombre en «Miembros».</p>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Guardar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

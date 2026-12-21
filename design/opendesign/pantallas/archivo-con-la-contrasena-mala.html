@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -437,6 +452,57 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .icono--cargando { animation: none; }
 }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .tarjeta-acceso,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .archivos,
+.variante:not([data-od-ancho="390"]) .archivo,
+.variante:not([data-od-ancho="390"]) .archivo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error,
+.variante:not([data-od-ancho="390"]) .accion-cambiar,
+.variante:not([data-od-ancho="390"]) .titulo-form { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .archivo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error__texto,
+.variante:not([data-od-ancho="390"]) .texto-form,
+.variante:not([data-od-ancho="390"]) .titulo-form { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .archivo { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
 </style>
 </head>
 <body>
@@ -461,7 +527,11 @@ body {
   <p>Acceso con el archivo de recuperación · 390 × 844 · claro y oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -643,6 +713,385 @@ body {
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">La contraseña escrita no abre el archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-768">Contraseña del archivo</label>
+          <div class="campo__valor campo__valor--error" aria-describedby="archivo-contrasena-mala-error-768">
+            <span class="campo__texto" id="archivo-contrasena-mala-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" id="archivo-contrasena-mala-error-768" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Esa contraseña no abre este archivo.</span>
+          </p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío ════════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Vacío · todavía no hay contraseña escrita</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado vacío">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-vacio-768">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-vacio-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está comprobando la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-cargando-768">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-cargando-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Comprobando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · el archivo no se puede editar</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-deshabilitado-768">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-deshabilitado-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Mientras el archivo se abre no puedes escribir la contraseña.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-foco-768">Contraseña del archivo</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="archivo-contrasena-mala-foco-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">La contraseña escrita no abre el archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-1440">Contraseña del archivo</label>
+          <div class="campo__valor campo__valor--error" aria-describedby="archivo-contrasena-mala-error-1440">
+            <span class="campo__texto" id="archivo-contrasena-mala-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" id="archivo-contrasena-mala-error-1440" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Esa contraseña no abre este archivo.</span>
+          </p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío ════════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Vacío · todavía no hay contraseña escrita</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado vacío">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-vacio-1440">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-vacio-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está comprobando la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-cargando-1440">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-cargando-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Comprobando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · el archivo no se puede editar</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-deshabilitado-1440">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-contrasena-mala-deshabilitado-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Mientras el archivo se abre no puedes escribir la contraseña.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo con la contraseña mala · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <p class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</p>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-contrasena-mala-foco-1440">Contraseña del archivo</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="archivo-contrasena-mala-foco-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono icono--sm" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

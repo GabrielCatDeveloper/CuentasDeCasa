@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -422,6 +437,57 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .icono--cargando { animation: none; }
 }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .tarjeta-acceso,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .archivos,
+.variante:not([data-od-ancho="390"]) .archivo,
+.variante:not([data-od-ancho="390"]) .archivo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error,
+.variante:not([data-od-ancho="390"]) .accion-cambiar,
+.variante:not([data-od-ancho="390"]) .titulo-form { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .archivo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error__texto,
+.variante:not([data-od-ancho="390"]) .texto-form,
+.variante:not([data-od-ancho="390"]) .titulo-form { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .archivo { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
 </style>
 </head>
 <body>
@@ -446,7 +512,11 @@ body {
   <p>Entrar con el archivo de recuperación · 390 × 844 · claro y oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -626,6 +696,381 @@ body {
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Archivo elegido · el de Bea</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-768">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-cargando-768">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-cargando-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Comprobando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · el archivo no se ha podido leer</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado de error">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-error-768">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-error-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <div class="aviso-error" role="alert">
+          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <p class="aviso-error__texto">No se ha podido leer el archivo. Elige otro.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-vacia-768">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-elegido-clave-vacia-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-foco-768">Contraseña del archivo</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="archivo-elegido-clave-foco-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Archivo elegido · el de Bea</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-1440">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-cargando-1440">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-cargando-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Comprobando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · el archivo no se ha podido leer</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado de error">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-error-1440">Contraseña del archivo</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="archivo-elegido-clave-error-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <div class="aviso-error" role="alert">
+          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <p class="aviso-error__texto">No se ha podido leer el archivo. Elige otro.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-vacia-1440">Contraseña del archivo</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="archivo-elegido-clave-vacia-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe la contraseña con la que descargaste el archivo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña del archivo</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Archivo elegido · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Entrar con el archivo</h1>
+
+        <div class="archivos">
+          <div class="archivo">
+            <span class="archivo__texto">Archivo de Bea · 3 de diciembre de 2026</span>
+          </div>
+          <button class="accion-cambiar" type="button">Cambiar</button>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="archivo-elegido-clave-foco-1440">Contraseña del archivo</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="archivo-elegido-clave-foco-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña del archivo">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

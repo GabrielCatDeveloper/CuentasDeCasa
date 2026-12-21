@@ -92,6 +92,20 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --margen-lateral-tablet: 24px;
+  --ancho-barra-lateral: 240px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -494,6 +508,60 @@ body {
 .esq--importe { width: 72px; height: var(--cuerpo-size); }
 .esq--pastilla { width: 180px; height: 28px; border-radius: var(--radius-pill); }
 .esq--boton { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--space-4) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-tablet)); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .contenido { max-width: var(--ancho-columna-tablet); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="768"] .lista-gastos { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+.variante[data-od-ancho="768"] .lista-gastos:has(> .gasto:nth-child(7)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: 100%; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .cuerpo-escritorio { display: grid; grid-template-columns: minmax(0, var(--ancho-barra-lateral)) minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
+.variante[data-od-ancho="1440"] .barra-lateral { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-3); background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
+.variante[data-od-ancho="1440"] .contenido { max-width: var(--ancho-columna-escritorio); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="1440"] .lista-gastos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+.lateral-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--alto-boton); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; text-align: left; width: 100%; }
+.lateral-item__texto { font-size: var(--cuerpo-size); line-height: 1.5; }
+.lateral-item--activa { background: var(--accent-soft); color: var(--accent); }
+.lateral-item--activa .lateral-item__texto { font-weight: 600; }
+
+/* Protección contra desbordes (320 px / 200% texto) */
+.pantalla, .contenido, .barra-casa, .casa-selector, .gasto, .gasto__texto, .gasto__nombre, .gasto__detalle, .gasto__pie, .filtro, .lista-gastos, .cuerpo-escritorio { min-width: 0; }
+.gasto { flex-wrap: wrap; }
+.gasto__nombre, .gasto__detalle, .vacio__texto, .aviso__titulo, .aviso__texto, .nota { overflow-wrap: anywhere; }
+.casa-selector { flex-wrap: wrap; }
+.filtro { min-width: 0; }
+.filtro__texto { min-width: 0; overflow-wrap: anywhere; text-align: center; padding-inline: var(--space-1); }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+  .variante[data-od-ancho="1440"] .cuerpo-escritorio { grid-template-columns: minmax(0, 1fr); }
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+  .variante[data-od-ancho="1440"] .lateral-item { width: auto; }
+  .variante[data-od-ancho="768"] .lista-gastos:has(> .gasto:nth-child(7)),
+  .variante[data-od-ancho="1440"] .lista-gastos { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: column; }
+  .variante[data-od-ancho="1440"] .lateral-item { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -534,10 +602,13 @@ body {
 
 <header class="doc">
   <h1>Gastos</h1>
-  <p>La pestaña «Gastos» de la casa, con filtro por tipo · 390 × 844</p>
+  <p>La pestaña «Gastos» de la casa, con filtro por tipo.</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -1017,19 +1088,987 @@ body {
     </div>
   </section>
 
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Gastos · Piso García</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-768" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-768" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-768" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-768" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario" type="button">Nuevo gasto</button>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Vacío · todavía no hay gastos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado vacío">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-768" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-768" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-768" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-768" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="vacio">
+          <p class="vacio__titulo">Aún no hay gastos</p>
+          <p class="vacio__texto">Añade los gastos de la casa para repartirlos.</p>
+        </div>
+
+        <button class="boton boton--primario" type="button">Nuevo gasto</button>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los gastos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado cargando">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="esq esq--boton" style="height: 44px"></div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--linea-corta"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--linea-corta"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--pastilla"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+        </div>
+
+        <span class="esq esq--boton"></span>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · no se han podido cargar los gastos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado de error">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <div class="aviso" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+          <div>
+            <p class="aviso__titulo">No se han podido cargar los gastos.</p>
+            <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+          </div>
+        </div>
+        <p class="aviso-acciones">
+          <button class="boton boton--primario" type="button">Reintentar</button>
+        </p>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · aún no te han aceptado en la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado deshabilitado">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-768" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-768" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-768" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-768" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario" type="button" disabled>Nuevo gasto</button>
+
+        <p class="nota">Te tienen que aceptar en la casa para poder apuntar gastos.</p>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nuevo gasto»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado de foco">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-768" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-768" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-768" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-768" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario foco" type="button">Nuevo gasto</button>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Gastos · Piso García</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-1440" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-1440" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-1440" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-1440" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario" type="button">Nuevo gasto</button>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Vacío · todavía no hay gastos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado vacío">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-1440" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-1440" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-1440" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-vacio-1440" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="vacio">
+          <p class="vacio__titulo">Aún no hay gastos</p>
+          <p class="vacio__texto">Añade los gastos de la casa para repartirlos.</p>
+        </div>
+
+        <button class="boton boton--primario" type="button">Nuevo gasto</button>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los gastos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado cargando">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido" aria-hidden="true">
+
+        <div class="esq esq--boton" style="height: 44px"></div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--linea-corta"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--linea-corta"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="esq esq--linea"></span>
+            <span class="esq esq--pastilla"></span>
+          </span>
+          <span class="esq esq--importe"></span>
+        </div>
+        </div>
+
+        <span class="esq esq--boton"></span>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · no se han podido cargar los gastos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado de error">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido">
+
+        <div class="aviso" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+          <div>
+            <p class="aviso__titulo">No se han podido cargar los gastos.</p>
+            <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+          </div>
+        </div>
+        <p class="aviso-acciones">
+          <button class="boton boton--primario" type="button">Reintentar</button>
+        </p>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · aún no te han aceptado en la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado deshabilitado">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-1440" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-1440" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-1440" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-desactivado-1440" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario" type="button" disabled>Nuevo gasto</button>
+
+        <p class="nota">Te tienen que aceptar en la casa para poder apuntar gastos.</p>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nuevo gasto»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Gastos · estado de foco">
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso García
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+            <span class="lateral-item__texto">Inicio</span>
+          </button>
+          <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+            <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+            <span class="lateral-item__texto">Gastos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+            <span class="lateral-item__texto">Pagos</span>
+          </button>
+          <button class="lateral-item" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+            <span class="lateral-item__texto">Cuenta</span>
+          </button>
+        </nav>
+        <div class="contenido">
+
+        <div class="filtro" role="radiogroup" aria-label="Filtrar por tipo de gasto">
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-1440" value="todos" checked>
+            <span class="filtro__texto">Todos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-1440" value="fijos">
+            <span class="filtro__texto">Fijos</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-1440" value="variables">
+            <span class="filtro__texto">Variables</span>
+          </label>
+          <label class="filtro__opcion">
+            <input class="filtro__entrada" type="radio" name="filtro-gastos-foco-1440" value="puntuales">
+            <span class="filtro__texto">Puntuales</span>
+          </label>
+        </div>
+
+        <div class="lista-gastos">
+<div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">IBI</span>
+            <span class="gasto__detalle">Cada año</span>
+          </span>
+          <span class="gasto__importe">600,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Luz</span>
+            <span class="gasto__detalle">Cada mes · entre 60,00 y 90,00&nbsp;€</span>
+          </span>
+          <span class="gasto__importe">90,00&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Netflix</span>
+            <span class="gasto__pie">
+              <span class="gasto__detalle">Cada mes</span>
+              <span class="distintivo distintivo--pendiente">
+                <svg class="icono icono--sm" aria-hidden="true"><use href="#i-reloj"/></svg>
+                Bea tiene que aceptarlo
+              </span>
+            </span>
+          </span>
+          <span class="gasto__importe">12,99&nbsp;€</span>
+        </div>
+
+        <div class="gasto">
+          <span class="gasto__texto">
+            <span class="gasto__nombre">Pintura del salón</span>
+            <span class="gasto__detalle">Una vez</span>
+          </span>
+          <span class="gasto__importe">180,00&nbsp;€</span>
+        </div>
+        </div>
+
+        <button class="boton boton--primario foco" type="button">Nuevo gasto</button>
+
+      </div>
+      </div>
+    </div>
+  </section>
+
+
+    </div>
+  </div>
 </main>
 
-
-<style data-od-nav>
-  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
-            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
-  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
-              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
-              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
-  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
-  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
-  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
-</style>
 
 <style data-od-nav>
   .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;

@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -378,6 +393,53 @@ body {
 .esq--linea-corta { width: 28%; height: var(--text-sm); }
 .esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
 .esq--boton { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .contenido { max-width: var(--ancho-columna); width: 100%; margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .contenido { max-width: var(--ancho-columna); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+.variante:not([data-od-ancho="390"]) .barra-acciones { justify-content: center; }
+.variante:not([data-od-ancho="390"]) .boton { flex: 0 1 calc((var(--ancho-columna) - var(--space-3)) / 2); }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .barra-superior,
+.variante:not([data-od-ancho="390"]) .contenido,
+.variante:not([data-od-ancho="390"]) .barra-acciones,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .boton { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .barra-superior__titulo { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .boton { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
 </style>
 </head>
 <body>
@@ -403,7 +465,11 @@ body {
   <p>Formulario · 390 × 844 · modo claro y modo oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -577,6 +643,369 @@ body {
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Crear una casa · nombre por poner</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-768">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="casa-nombre-768"></span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está creando la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-cargando-768">Nombre de la casa</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="casa-nombre-cargando-768">Piso Gracia</span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Creando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · el servidor dice que el nombre ya existe</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-error-768">Nombre de la casa</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="casa-nombre-error-768">Piso Gracia</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-aviso"/></svg>
+            <span>Ya hay una casa con ese nombre.</span>
+          </p>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-vacia-768">Nombre de la casa</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="casa-nombre-vacia-768"></span>
+          </div>
+          <p class="campo__ayuda">Escribe un nombre para la casa.</p>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre de la casa»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-foco-768">Nombre de la casa</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="casa-nombre-foco-768"></span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Crear una casa · nombre por poner</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-1440">Nombre de la casa</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="casa-nombre-1440"></span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se está creando la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado cargando">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-cargando-1440">Nombre de la casa</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="casa-nombre-cargando-1440">Piso Gracia</span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Creando…
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · el servidor dice que el nombre ya existe</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado de error">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-error-1440">Nombre de la casa</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="casa-nombre-error-1440">Piso Gracia</span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-aviso"/></svg>
+            <span>Ya hay una casa con ese nombre.</span>
+          </p>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta el nombre de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado deshabilitado">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-vacia-1440">Nombre de la casa</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="casa-nombre-vacia-1440"></span>
+          </div>
+          <p class="campo__ayuda">Escribe un nombre para la casa.</p>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button" disabled>Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Nombre de la casa»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Crear una casa · estado de foco">
+
+      <header class="barra-superior">
+        <button class="boton-volver" type="button" aria-label="Volver">
+          <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        </button>
+        <span class="barra-superior__titulo">Crear una casa</span>
+      </header>
+
+      <div class="contenido">
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="casa-nombre-foco-1440">Nombre de la casa</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="casa-nombre-foco-1440"></span>
+          </div>
+          <p class="campo__ayuda">Serás admin de la casa.</p>
+        </div>
+
+      </div>
+
+      <div class="barra-acciones">
+        <button class="boton boton--secundario" type="button">Cancelar</button>
+        <button class="boton boton--primario" type="button">Crear la casa</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

@@ -365,13 +365,17 @@ export function Ventana(
 
 /** La ventana de formulario: la de detalle, con «Cancelar» y «Guardar» fijos abajo. */
 export function VentanaFormulario(
-  { titulo, atras, children, onGuardar, guardar, ocupado = false, pantalla }: {
+  { titulo, atras, children, onGuardar, guardar, ocupado = false, deshabilitado = false, pantalla }: {
     titulo: string;
     atras: string;
     children: ReactNode;
     onGuardar: () => void;
-    guardar?: string;
+    /** Lo que dice el botón de guardar (el texto, con su icono si hace falta). */
+    guardar?: ReactNode;
+    /** El botón está ocupado: se está guardando. */
     ocupado?: boolean;
+    /** El botón no se puede pulsar todavía (falta algo por rellenar). */
+    deshabilitado?: boolean;
     /** El identificador de la pantalla (para las pruebas de alcance). */
     pantalla?: string;
   },
@@ -401,7 +405,7 @@ export function VentanaFormulario(
         * quedaban encimados. */}
       <div className="acciones" ref={acciones}>
         <Boton tipo="secundario" onClick={() => volver(atras)}>{t("comun.cancelar")}</Boton>
-        <Boton type="submit" form={id} disabled={ocupado} aria-busy={ocupado}>
+        <Boton type="submit" form={id} disabled={ocupado || deshabilitado} aria-busy={ocupado}>
           {guardar ?? t("comun.guardar")}
         </Boton>
       </div>

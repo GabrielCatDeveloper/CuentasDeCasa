@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --margen-lateral-tablet: 24px;
+  --ancho-barra-lateral: 240px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -431,6 +446,54 @@ body {
 .esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
 .esq--aviso { width: 100%; height: 8rem; border-radius: var(--radius-md); }
 .esq--linea { width: 40%; height: var(--text-md); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--space-4) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-tablet)); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .tarjeta-acceso,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-info,
+.variante:not([data-od-ancho="390"]) .aviso-error,
+.variante:not([data-od-ancho="390"]) .pila,
+.variante:not([data-od-ancho="390"]) .explicacion,
+.variante:not([data-od-ancho="390"]) .titulo-form { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .aviso-info__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error__texto,
+.variante:not([data-od-ancho="390"]) .explicacion,
+.variante:not([data-od-ancho="390"]) .titulo-form { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .campo__valor { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
 </style>
 </head>
 <body>
@@ -456,7 +519,11 @@ body {
   <p>Acceso · 390 × 844 · claro y oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -751,6 +818,611 @@ body {
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Registro con errores · faltan datos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-768">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-768">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-768">Contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-contrasena-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-768">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca palanca--on" type="button" role="switch" aria-checked="true" aria-label="¿Trabajas?"></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-768">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-sueldo-768"></span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>si trabajas, indica cuánto cobras al mes (más o menos)</span>
+          </p>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la cuenta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso" aria-hidden="true">
+        <div class="esq esq--titulo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--aviso"></div>
+        <div class="esq esq--linea"></div>
+        <div class="esq esq--campo"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · no se ha podido crear la cuenta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado de error">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-error-768">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-error-768">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-error-768">Contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-contrasena-error-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-error-768">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-error-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-error" role="alert">
+          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <p class="aviso-error__texto">No se ha podido crear la cuenta: inténtalo de nuevo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Reintentar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · no trabajas, así que el sueldo no hace falta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-off-768">Tu nombre</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-nombre-off-768">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-off-768">Contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-contrasena-off-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Al menos 8 caracteres.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-off-768">Repite la contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-repetir-off-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Las dos tienen que ser iguales.</p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca" type="button" role="switch" aria-checked="false" aria-label="¿Trabajas?" disabled></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-off-768">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-sueldo-off-768"></span>
+          </div>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-foco-768">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-foco-768">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-foco-768">Contraseña</label>
+          <div class="campo__valor campo__valor--error foco" aria-labelledby="reg-contrasena-foco-768">
+            <span class="campo__texto" id="reg-contrasena-foco-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-foco-768">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-foco-768">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca palanca--on" type="button" role="switch" aria-checked="true" aria-label="¿Trabajas?"></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-foco-768">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-sueldo-foco-768"></span>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>si trabajas, indica cuánto cobras al mes (más o menos)</span>
+          </p>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Registro con errores · faltan datos</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-1440">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-1440">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-1440">Contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-contrasena-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-1440">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca palanca--on" type="button" role="switch" aria-checked="true" aria-label="¿Trabajas?"></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-1440">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-sueldo-1440"></span>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>si trabajas, indica cuánto cobras al mes (más o menos)</span>
+          </p>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la cuenta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso" aria-hidden="true">
+        <div class="esq esq--titulo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--campo"></div>
+        <div class="esq esq--aviso"></div>
+        <div class="esq esq--linea"></div>
+        <div class="esq esq--campo"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error · no se ha podido crear la cuenta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado de error">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-error-1440">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-error-1440">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-error-1440">Contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-contrasena-error-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-error-1440">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-error-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error" role="alert">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-error" role="alert">
+          <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+          <p class="aviso-error__texto">No se ha podido crear la cuenta: inténtalo de nuevo.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Reintentar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · no trabajas, así que el sueldo no hace falta</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-off-1440">Tu nombre</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-nombre-off-1440">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-off-1440">Contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-contrasena-off-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Al menos 8 caracteres.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-off-1440">Repite la contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-repetir-off-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Las dos tienen que ser iguales.</p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca" type="button" role="switch" aria-checked="false" aria-label="¿Trabajas?" disabled></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-off-1440">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="reg-sueldo-off-1440"></span>
+          </div>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Registro con errores · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Crear una cuenta</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-nombre-foco-1440">Tu nombre</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="reg-nombre-foco-1440">Carlos</span>
+          </div>
+          <p class="campo__ayuda">Así te verán en tus casas.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-contrasena-foco-1440">Contraseña</label>
+          <div class="campo__valor campo__valor--error foco" aria-labelledby="reg-contrasena-foco-1440">
+            <span class="campo__texto" id="reg-contrasena-foco-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>la contraseña necesita al menos 8 caracteres</span>
+          </p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-repetir-foco-1440">Repite la contraseña</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-repetir-foco-1440">••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña repetida">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>Las contraseñas no coinciden</span>
+          </p>
+        </div>
+
+        <div class="aviso-info">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="aviso-info__texto">Tu contraseña no sale de tus dispositivos y nadie puede recuperarla. Al terminar te daremos un archivo para no perder la cuenta.</p>
+        </div>
+
+        <div class="pila">
+          <button class="palanca palanca--on" type="button" role="switch" aria-checked="true" aria-label="¿Trabajas?"></button>
+          <span class="pila__etiqueta">¿Trabajas?</span>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="reg-sueldo-foco-1440">¿Cuánto cobras al mes, más o menos?</label>
+          <div class="campo__valor campo__valor--error">
+            <span class="campo__texto" id="reg-sueldo-foco-1440"></span>
+          </div>
+          <p class="campo__error">
+            <svg class="icono icono--sm" aria-hidden="true"><use href="#i-cruz"/></svg>
+            <span>si trabajas, indica cuánto cobras al mes (más o menos)</span>
+          </p>
+          <p class="campo__ayuda campo__ayuda--nota">Nadie lo ve, ni los admins de tus casas: solo la app lo usa para repartir de forma equitativa.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button">Crear la cuenta</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

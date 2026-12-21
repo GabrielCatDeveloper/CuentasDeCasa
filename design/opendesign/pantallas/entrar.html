@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --margen-lateral-tablet: 24px;
+  --ancho-barra-lateral: 240px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -397,6 +412,55 @@ body {
 .esq--campo { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
 .esq--linea { width: 40%; height: var(--cuerpo-size); margin: 0 auto; }
 .esq--bloque { width: 100%; height: 6rem; border-radius: var(--radius-md); }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .tarjeta-acceso { max-width: var(--ancho-tarjeta-acceso); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .tarjeta-acceso,
+.variante:not([data-od-ancho="390"]) .campo,
+.variante:not([data-od-ancho="390"]) .campo__valor,
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .aviso-info,
+.variante:not([data-od-ancho="390"]) .aviso-error,
+.variante:not([data-od-ancho="390"]) .pila,
+.variante:not([data-od-ancho="390"]) .explicacion,
+.variante:not([data-od-ancho="390"]) .titulo-form { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .campo__texto,
+.variante:not([data-od-ancho="390"]) .campo__ayuda,
+.variante:not([data-od-ancho="390"]) .campo__error,
+.variante:not([data-od-ancho="390"]) .aviso-info__texto,
+.variante:not([data-od-ancho="390"]) .aviso-error__texto,
+.variante:not([data-od-ancho="390"]) .explicacion,
+.variante:not([data-od-ancho="390"]) .titulo-form { overflow-wrap: anywhere; }
+.variante:not([data-od-ancho="390"]) .campo__valor { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+}
 </style>
 </head>
 <body>
@@ -426,7 +490,11 @@ body {
   <p>Acceso a la cuenta · 390 × 844 · modo claro y modo oscuro</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
+
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -551,6 +619,271 @@ body {
 
     </div>
   </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Entrar · hola, Ana</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-768">Contraseña</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="entrar-clave-768">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-cargando-768">Contraseña</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="entrar-clave-cargando-768">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Entrando…
+        </button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-vacia-768">Contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="entrar-clave-vacia-768"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe tu contraseña para entrar.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-foco-768">Contraseña</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="entrar-clave-foco-768">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Entrar · hola, Ana</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-1440">Contraseña</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="entrar-clave-1440">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se comprueba la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado cargando">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-cargando-1440">Contraseña</label>
+          <div class="campo__valor">
+            <span class="campo__texto" id="entrar-clave-cargando-1440">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>
+          <svg class="icono icono--cargando" aria-hidden="true"><use href="#i-cargando"/></svg>
+          Entrando…
+        </button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · falta la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado deshabilitado">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-vacia-1440">Contraseña</label>
+          <div class="campo__valor" aria-disabled="true">
+            <span class="campo__texto" id="entrar-clave-vacia-1440"></span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña" disabled>
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+          <p class="campo__ayuda">Escribe tu contraseña para entrar.</p>
+        </div>
+
+        <button class="boton boton--principal" type="button" disabled>Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en la contraseña</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Entrar · estado de foco">
+
+      <p class="logotipo">CuentasDeCasa</p>
+
+      <div class="tarjeta-acceso">
+        <h1 class="titulo-form">Hola, Ana</h1>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="entrar-clave-foco-1440">Contraseña</label>
+          <div class="campo__valor foco">
+            <span class="campo__texto" id="entrar-clave-foco-1440">•••••••••</span>
+            <button class="boton-ojo" type="button" aria-label="Ver la contraseña">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="boton boton--principal" type="button">Entrar</button>
+
+        <button class="accion-fantasma" type="button">Crear una cuenta</button>
+        <button class="accion-fantasma" type="button">Entrar con el archivo</button>
+      </div>
+
+    </div>
+  </section>
+
+    </div>
+  </div>
 
 </main>
 

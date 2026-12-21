@@ -92,6 +92,21 @@
   --alto-fila: 64px;
   --lado-flotante: 56px;
   --ancho-max: 390px;
+  /* Los anchos: el móvil primero, y lo de arriba se suma. */
+  --ancho-columna: 390px;
+  --ancho-columna-tablet: 720px;
+  --ancho-columna-escritorio: 960px;
+  --bp-tablet: 768px;
+  --bp-escritorio: 1024px;
+  --margen-lateral: 16px;
+  --ancho-barra-lateral: 240px;
+  --ancho-tarjeta-acceso: calc(var(--ancho-columna) - 2 * var(--space-4));
+  --margen-lateral-tablet: 24px;
+  --alto-pantalla: 844px;
+  --alto-pantalla-escritorio: 720px;
+  --alto-pantalla-compacta: 640px;
+  --ancho-dialogo-tablet: 420px;
+  --ancho-dialogo-escritorio: 480px;
 
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -176,12 +191,13 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding: var(--space-6) var(--space-4) var(--space-8);
+  padding: var(--space-6) 0 var(--space-8);
   background: var(--bg-inset);
   color: var(--text-primary);
   font-family: var(--fuente);
   font-size: var(--cuerpo-size);
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -202,7 +218,7 @@ body {
 .icono--estado { width: 20px; height: 20px; color: var(--paid); }
 
 /* Cabecera del documento (no es parte de la app). -------------------------- */
-.doc { max-width: var(--ancho-max); margin: 0 auto var(--space-6); }
+.doc { max-width: min(100%, calc(var(--ancho-columna-escritorio) + var(--space-8))); margin: 0 auto var(--space-6); padding: 0 var(--space-4); }
 .doc h1 { margin: 0 0 var(--space-1); font-size: var(--titulo-size); line-height: 1.3333; font-weight: 700; }
 .doc p { margin: 0; font-size: var(--pequeno-size); line-height: 1.4286; color: var(--text-secondary); }
 
@@ -455,6 +471,76 @@ body {
   gap: var(--space-4);
   justify-items: center;
 }
+
+/* ─── Variantes de ancho (390 / 768 / 1440) ─────────────────────────────── */
+.pagina-variantes { display: grid; gap: var(--space-8); padding: 0 var(--margen-lateral) var(--space-8); }
+.variante { min-width: 0; }
+.variante__rejilla { display: grid; gap: var(--space-7); align-items: start; }
+
+/* 390 */
+.variante[data-od-ancho="390"] .variante__rejilla { max-width: var(--ancho-columna); }
+.variante[data-od-ancho="390"] .bloque { max-width: var(--ancho-columna); margin: 0; }
+
+/* 768 */
+.variante[data-od-ancho="768"] { padding-inline: var(--margen-lateral-tablet); }
+.variante[data-od-ancho="768"] .variante__rejilla { max-width: var(--ancho-columna-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="768"] .pantalla { height: auto; min-height: var(--alto-pantalla); }
+.variante[data-od-ancho="768"] .dialogo { max-width: var(--ancho-dialogo-tablet); margin-inline: auto; }
+.variante[data-od-ancho="768"] .filas:has(> .fila:nth-child(7)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 1440 */
+.variante[data-od-ancho="1440"] .variante__rejilla { max-width: min(100%, var(--ancho-columna-escritorio)); margin-inline: auto; }
+.variante[data-od-ancho="1440"] .bloque { max-width: 100%; margin: 0; }
+.variante[data-od-ancho="1440"] .pantalla { height: auto; min-height: var(--alto-pantalla-escritorio); }
+.variante[data-od-ancho="1440"] .cuerpo-escritorio { display: grid; grid-template-columns: minmax(0, var(--ancho-barra-lateral)) minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
+.variante[data-od-ancho="1440"] .barra-lateral { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-3); background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
+.variante[data-od-ancho="1440"] .contenido { max-width: var(--ancho-columna-escritorio); width: 100%; margin-inline: auto; }
+.variante[data-od-ancho="1440"] .filas:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.variante[data-od-ancho="1440"] .dialogo { max-width: var(--ancho-dialogo-escritorio); margin-inline: auto; }
+.lateral-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--alto-boton); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; text-align: left; width: 100%; }
+.lateral-item__texto { font-size: var(--cuerpo-size); line-height: 1.5; }
+.lateral-item--activa { background: var(--accent-soft); color: var(--accent); }
+.lateral-item--activa .lateral-item__texto { font-weight: 600; }
+
+/* Protección contra desbordes (320 px / 200 % texto) */
+.variante:not([data-od-ancho="390"]) .pantalla,
+.variante:not([data-od-ancho="390"]) .barra-casa,
+.variante:not([data-od-ancho="390"]) .contenido,
+.variante:not([data-od-ancho="390"]) .cuerpo-escritorio,
+.variante:not([data-od-ancho="390"]) .barra-lateral,
+.variante:not([data-od-ancho="390"]) .lateral-item,
+.variante:not([data-od-ancho="390"]) .casa-selector,
+.variante:not([data-od-ancho="390"]) .tarjeta,
+.variante:not([data-od-ancho="390"]) .filas,
+.variante:not([data-od-ancho="390"]) .fila,
+.variante:not([data-od-ancho="390"]) .fila__texto,
+.variante:not([data-od-ancho="390"]) .monto__texto,
+.variante:not([data-od-ancho="390"]) .monto__importe,
+.variante:not([data-od-ancho="390"]) .aviso,
+.variante:not([data-od-ancho="390"]) .boton { min-width: 0; }
+.variante:not([data-od-ancho="390"]) .fila { flex-wrap: wrap; }
+.variante:not([data-od-ancho="390"]) .fila__titulo,
+.variante:not([data-od-ancho="390"]) .fila__detalle,
+.variante:not([data-od-ancho="390"]) .monto__texto,
+.variante:not([data-od-ancho="390"]) .monto__importe,
+.variante:not([data-od-ancho="390"]) .al-dia__texto,
+.variante:not([data-od-ancho="390"]) .aviso__titulo,
+.variante:not([data-od-ancho="390"]) .aviso__texto,
+.variante:not([data-od-ancho="390"]) .casa-selector { overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  .variante[data-od-ancho="768"] .pantalla,
+  .variante[data-od-ancho="1440"] .pantalla { min-height: var(--alto-pantalla-compacta); }
+  .variante[data-od-ancho="1440"] .cuerpo-escritorio { grid-template-columns: minmax(0, 1fr); }
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+  .variante[data-od-ancho="1440"] .lateral-item { width: auto; }
+  .variante[data-od-ancho="1440"] .filas:has(> :nth-child(2)) { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .variante[data-od-ancho="1440"] .barra-lateral { flex-direction: column; }
+  .variante[data-od-ancho="1440"] .lateral-item { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -497,10 +583,13 @@ body {
 
 <header class="doc">
   <h1>Casa</h1>
-  <p>Inicio de la casa · 390 × 844 · modo claro y modo oscuro</p>
+  <p>Inicio de la casa. Tres variantes de ancho en el mismo archivo: 390, 768 y 1.440 px.</p>
 </header>
 
-<main>
+<main class="pagina-variantes">
+
+  <div class="variante" data-od-ancho="390">
+    <div class="variante__rejilla">
 
   <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
   <section class="bloque">
@@ -878,30 +967,815 @@ body {
 
     </div>
   </section>
+        </div>
+  </div>
+
+  <div class="variante" data-od-ancho="768">
+    <div class="variante__rejilla">
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Casa · Piso Gracia</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario" type="button">Poner dinero</button>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío · estás al día ═════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Estás al día · no queda nada por poner</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado vacío, estás al día">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta tarjeta-al-dia">
+          <p class="al-dia__titulo">
+            <svg class="icono icono--estado" aria-hidden="true"><use href="#i-pagado"/></svg>
+            <span>Estás al día</span>
+          </p>
+          <p class="al-dia__texto">No te queda nada por poner en el bote.</p>
+        </section>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Todo pagado</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los datos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado cargando">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido" aria-hidden="true">
+
+        <div class="tarjeta">
+          <div class="esq esq--linea"></div>
+          <div class="esq esq--importe"></div>
+        </div>
+
+        <div class="esq esq--boton"></div>
+
+        <div class="esq esq--fila"></div>
+        <div class="esq esq--fila"></div>
+        <div class="esq esq--fila"></div>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado de error">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido contenido--centrado">
+        <div class="estado-error">
+          <div class="aviso" role="alert">
+            <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+            <div>
+              <p class="aviso__titulo">No se ha podido cargar la casa.</p>
+              <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+            </div>
+          </div>
+          <button class="boton boton--secundario" type="button">Reintentar</button>
+        </div>
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · aún no te han aceptado en la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado deshabilitado">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario" type="button" disabled>Poner dinero</button>
+
+        <p class="nota">Te tienen que aceptar en la casa para poder poner dinero.</p>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Poner dinero»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado de foco">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      <div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario foco" type="button">Poner dinero</button>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones de la app">
+        <button class="pestana pestana--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="pestana__texto">Inicio</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="pestana__texto">Gastos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="pestana__texto">Pagos</span>
+        </button>
+        <button class="pestana" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="pestana__texto">Cuenta</span>
+        </button>
+      </nav>
+
+    </div>
+  </section>
+        </div>
+  </div>
+
+  <div class="variante" data-od-ancho="1440">
+    <div class="variante__rejilla">
+
+  <!-- ═══ Estado normal ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Casa · Piso Gracia</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario" type="button">Poner dinero</button>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado vacío · estás al día ═════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Estás al día · no queda nada por poner</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado vacío, estás al día">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta tarjeta-al-dia">
+          <p class="al-dia__titulo">
+            <svg class="icono icono--estado" aria-hidden="true"><use href="#i-pagado"/></svg>
+            <span>Estás al día</span>
+          </p>
+          <p class="al-dia__texto">No te queda nada por poner en el bote.</p>
+        </section>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Todo pagado</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado cargando ═════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Cargando · se cargan los datos de la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado cargando">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido" aria-hidden="true">
+
+        <div class="tarjeta">
+          <div class="esq esq--linea"></div>
+          <div class="esq esq--importe"></div>
+        </div>
+
+        <div class="esq esq--boton"></div>
+
+        <div class="esq esq--fila"></div>
+        <div class="esq esq--fila"></div>
+        <div class="esq esq--fila"></div>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de error ══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Error</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado de error">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido contenido--centrado">
+        <div class="estado-error">
+          <div class="aviso" role="alert">
+            <svg class="icono" aria-hidden="true"><use href="#i-aviso"/></svg>
+            <div>
+              <p class="aviso__titulo">No se ha podido cargar la casa.</p>
+              <p class="aviso__texto">Vuelve a intentarlo en un momento.</p>
+            </div>
+          </div>
+          <button class="boton boton--secundario" type="button">Reintentar</button>
+        </div>
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado deshabilitado ═════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Deshabilitado · aún no te han aceptado en la casa</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado deshabilitado">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario" type="button" disabled>Poner dinero</button>
+
+        <p class="nota">Te tienen que aceptar en la casa para poder poner dinero.</p>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+
+  <!-- ═══ Estado de foco ═══════════════════════════════════════════════════ -->
+  <section class="bloque">
+    <h2 class="rotulo">Foco · el doble anillo en «Poner dinero»</h2>
+
+    <div class="pantalla" role="group" aria-label="Pantalla · Casa · estado de foco">
+
+      <header class="barra-casa">
+        <button class="casa-selector" type="button" aria-haspopup="listbox">
+          Piso Gracia
+          <svg class="icono" aria-hidden="true"><use href="#i-chevron-abajo"/></svg>
+        </button>
+      </header>
+
+      
+      <div class="cuerpo-escritorio">
+        <nav class="barra-lateral" aria-label="Secciones de la app">
+        <button class="lateral-item lateral-item--activa" type="button" aria-current="page">
+          <svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg>
+          <span class="lateral-item__texto">Inicio</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-gastos"/></svg>
+          <span class="lateral-item__texto">Gastos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-pagos"/></svg>
+          <span class="lateral-item__texto">Pagos</span>
+        </button>
+        <button class="lateral-item" type="button">
+          <svg class="icono" aria-hidden="true"><use href="#i-cuenta"/></svg>
+          <span class="lateral-item__texto">Cuenta</span>
+        </button>
+        </nav>
+<div class="contenido">
+
+        <section class="tarjeta tarjeta-monto">
+          <p class="monto__texto">Aún tienes que poner en el bote</p>
+          <p class="monto__importe">90,00 €</p>
+        </section>
+
+        <button class="boton boton--primario foco" type="button">Poner dinero</button>
+
+        <nav class="filas" aria-label="Secciones de la casa">
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Este mes</span>
+              <span class="fila__detalle">Falta por pagar 142,49 € de 172,49 €</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Miembros</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="fila" type="button">
+            <span class="fila__texto">
+              <span class="fila__titulo">Reparto</span>
+              <span class="fila__detalle">Fijos por porcentajes · Variables equitativo</span>
+            </span>
+            <svg class="icono icono--flecha" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </nav>
+
+      </div>
+      </div>
+
+      
+
+    </div>
+  </section>
+        </div>
+  </div>
 
 </main>
 
-
 <style data-od-nav>
-  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
-            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
+  .od-nav { margin: 24px auto 48px; max-width: min(100%, var(--ancho-pagina, 1440px)); display: flex; gap: 8px;
+            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; padding: 0 var(--space-4); box-sizing: border-box; }
   .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
               text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
-              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
+              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); min-height: 44px; display: inline-flex; align-items: center; }
   .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
   .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
   .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
 </style>
+<nav class="od-nav" aria-label="Navegación entre pantallas">
+  <a href="cambiar-la-contrasena.html">← Cambiar la contrasena</a>
+  <span class="od-nav__hueco">Casa</span>
+  <a href="indice.html" class="od-nav__indice">Índice</a>
+  <a href="casa-al-dia.html">Casa al dia →</a>
+</nav>
 
-<style data-od-nav>
-  .od-nav { margin: 24px auto 48px; max-width: 390px; display: flex; gap: 8px;
-            align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; }
-  .od-nav a { font-size: 12px; font-weight: 500; color: var(--text-secondary, #4A5652);
-              text-decoration: none; border: 1px solid var(--border-subtle, #DDE3E0);
-              border-radius: 9999px; padding: 6px 10px; background: var(--bg-surface, #fff); }
-  .od-nav a:hover { border-color: var(--accent, #0F766E); color: var(--accent, #0F766E); }
-  .od-nav .od-nav__indice { color: var(--accent, #0F766E); border-color: var(--accent, #0F766E); }
-  .od-nav .od-nav__hueco { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary, #4A5652); }
-</style>
-<div data-od-nav><a href="crear-una-casa.html">← crear una casa</a><a class="od-nav__indice" href="indice.html">Índice</a><span class="od-nav__hueco">Casa</span><span class="od-nav__hueco"></span></div></body>
+</body>
 </html>

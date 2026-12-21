@@ -181,13 +181,13 @@ button, input, select { font: inherit; color: inherit; }
    * grande), el segundo baja a otra fila en vez de salirse del ancho. */
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
 }
 /* Cada botón ocupa la mitad de la barra (o toda, si el otro no cabe al lado). */
 .acciones .boton {
-  flex: 1 1 50%;
+  flex: 1 1 0;
   min-width: min-content;
   max-width: 100%;
 }
@@ -230,7 +230,18 @@ button, input, select { font: inherit; color: inherit; }
  * de un «Rechazar» no tiene por qué ocupar media fila cada uno. */
 .boton.boton--pequeno { flex: none; width: auto; }
 .boton:active { filter: brightness(0.92); }
-.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+/* El botón desactivado: gris, con el texto del color secundario (en el
+ * diseño). */
+.boton:disabled {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+/* El arco que gira: el icono del botón mientras se guarda. Con movimiento
+ * reducido no gira (la regla general de abajo lo apaga). */
+@keyframes girar { to { transform: rotate(360deg); } }
+.icono--cargando { animation: girar 800ms linear infinite; }
 /* Un botón o una fila desactivados (una casa que hay que actualizar): se ven
  * apagados, pero se pueden pulsar para que digan por qué (el mensaje de
  * `update_required`). */
@@ -395,6 +406,20 @@ a.fila, button.fila { cursor: pointer; }
 .aviso svg { flex: none; margin-top: 2px; }
 .aviso--error svg { color: var(--danger); }
 .aviso--info svg { color: var(--accent); }
+
+/* El estado de error: el aviso y el botón, en el centro (como en el diseño). */
+.estado-error { display: grid; gap: var(--space-4); justify-items: center; }
+.estado-error .aviso { width: 100%; }
+
+/* ---------- Esqueletos (el estado de carga se dibuja) ---------- */
+
+/* Los huecos de lo que va a venir: ni un spinner a pantalla completa. */
+.esqueleto { display: grid; gap: var(--space-3); }
+.esq { background: var(--bg-inset); border-radius: var(--radius-sm); }
+.esq--linea { width: 62%; height: var(--text-md); }
+.esq--importe { width: 45%; height: var(--importe-size); margin-top: var(--space-2); }
+.esq--boton { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
+.esq--fila { width: 100%; height: var(--alto-fila); border-radius: var(--radius-lg); }
 
 /* ---------- Estado vacío ---------- */
 
