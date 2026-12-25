@@ -1,6 +1,6 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 25/12/2026 a las 15:50 por el coordinador (AI.apps)._
+_Actualizado el 25/12/2026 a las 16:38 por el coordinador (AI.apps)._
 
 **Ahora:** sin tarea en curso.
 
@@ -23,3 +23,4 @@ _Actualizado el 25/12/2026 a las 15:50 por el coordinador (AI.apps)._
 ## Avisos recientes
 
 - [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
+- [CuentasDeCasa] tarea bloqueada: F0.1 agotó los intentos de Flash/M3 y los de M4. Necesita a una persona; el bucle sigue con las demás.
