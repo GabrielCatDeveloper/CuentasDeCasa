@@ -1,6 +1,6 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 25/12/2026 a las 08:37 por el coordinador (AI.apps)._
+_Actualizado el 25/12/2026 a las 08:47 por el coordinador (AI.apps)._
 
 **Ahora:** sin tarea en curso.
 
@@ -14,16 +14,16 @@ _Actualizado el 25/12/2026 a las 08:37 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- b23d31a docs: estado del proyecto
 - fdcd481 docs: estado del proyecto
 - 898cdcb docs: estado del proyecto
 - b903886 docs: estado del proyecto
 - eb595b2 docs: estado del proyecto
-- f9624c5 docs: estado del proyecto
 
 ## Avisos recientes
 
-- 2026-12-25 07:56:40 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
 - 2026-12-25 08:06:48 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
 - 2026-12-25 08:16:56 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
 - 2026-12-25 08:27:04 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
 - 2026-12-25 08:37:12 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
+- 2026-12-25 08:47:20 [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
