@@ -384,6 +384,8 @@ importes a mano.
 
 ### D1 · Alcance de F1: qué se registra y cómo se calcula
 
+> **Decidido (Gabriel, 25/12/2026):** como recomienda M4.
+
 El encargo dice «registrar lo necesario y calcular cuánto tiene que pagar cada persona». Faltan
 los tipos de gasto, los modos de reparto y el periodo del cálculo.
 
@@ -404,6 +406,8 @@ la primera versión.
 
 ### D2 · Cómo se guarda el historial de cambios desde F1
 
+> **Decidido (Gabriel, 25/12/2026):** como recomienda M4.
+
 El esquema va versionado y cada actualización migra, en cualquier caso. La pregunta es qué se
 migra.
 
@@ -423,6 +427,8 @@ es que F1 lleva algo más de maquinaria, aunque sin claves ni cifrado, porque no
 
 ### D3 · Herramienta de prototipado (decisión común, de AI.apps)
 
+> **Decidido (Gabriel, 25/12/2026):** OpenPencil 0.19.0; los recorridos van en `flujos.json` y los monta `/opt/ai/prototipo/navegable.mjs` (ver `docs/PROCEDIMIENTO.md` de AI.apps).
+
 El procedimiento exige un prototipo interactivo por fase; OpenPencil 0.19.0 no cubre los
 recorridos entre pantallas.
 
@@ -436,6 +442,8 @@ banco de pruebas.
 
 ### D4 · Copia de seguridad: cuándo
 
+> **Decidido (Gabriel, 25/12/2026):** en F2, como recomienda M4.
+
 En el legado la copia va con la cuenta (F4). Hasta F4, los datos están en un solo dispositivo.
 
 **Recomendación:** en F2, con una contraseña propia del archivo, junto con «borrar todo de este
@@ -448,6 +456,8 @@ pérdida del dispositivo, y F2 ya tiene pagos y saldos que no se pueden reescrib
 **Cuándo:** antes del prototipo de F2 (o de F1, si se quiere en F1).
 
 ### D5 · Versión de la imagen de popdata
+
+> **Fijada provisionalmente:** `gabrielcatdev/popdata-server:d93d08e` (último `main`, 38 pruebas en verde). Se confirma antes del UML de F4.
 
 Hay que fijar la versión (etiqueta o digest) de la imagen Docker de WebRTC-PopData-Server
 contra la que se prueba F4. En el legado se construía desde el repositorio hermano, sin fijar.
