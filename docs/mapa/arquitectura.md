@@ -1136,4 +1136,7 @@ que cambia es el **número** de la tabla de **D-W** y el texto del `message`
 
 - `docs/mapa/dominio.md`: las entidades, las identidades estables, el catálogo del
   registro de cambios y las dudas del modelo.
+- `docs/mapa/seguridad.md`: el modelo de amenazas de toda la app — qué se
+  protege, de quién y con qué medida — y las **siete cosas que hay que corregir
+  en este documento antes de F1** (§7 de ese mapa).
 - `docs/uml/F0/`: los diagramas.

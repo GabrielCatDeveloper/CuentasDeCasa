@@ -1934,4 +1934,5 @@ estorba.** F3.
 | `core/src/local/domain/plan-pago.ts` | Las temporadas y los plazos de un plan de pagos. |
 | `core/src/local/client.ts` | La tabla de errores (`ERRORES`) y los rechazos del reductor (`RECHAZOS`). |
 | `docs/mapa/arquitectura.md` | Los crates, los módulos y la lista de comandos. |
+| `docs/mapa/seguridad.md` | El modelo de amenazas de toda la app: qué se protege, de quién y con qué medida; y lo que hay que corregir **antes de F1**. |
 | `docs/uml/F0/` | Los diagramas de clases y de componentes. |

@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 26/12/2026 a las 12:33 por el coordinador (AI.apps)._
+_Actualizado el 26/12/2026 a las 16:33 por el coordinador (AI.apps)._
 
-**Ahora:** F0.2 — Mapa completo: pantallas, navegación y sistema de diseño de toda la app (hecha; intento 10, m3)
+**Ahora:** F0.3 — Mapa completo: modelo de amenazas y requisitos de seguridad de toda la app (hecha; intento 4, m3)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 26/12/2026 a las 12:33 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- 7f6616f feat(F0.2): Mapa completo: pantallas, navegación y sistema de diseño de toda la app
 - 68c0647 feat(F0.1): Mapa completo: dominio, registro de cambios y arquitectura del backend de todas las fases
 - 9ac0e1c plan(F0): modelo de amenazas de toda la app antes de diseñar F1
 - 8ea78ae plan(F0): el mapa completo de la app antes de diseñar F1
 - e0dc94a plan(F1): tareas de diseño de la fase
-- 7aae6c0 docs(roadmap): decisiones D1-D5 de Gabriel
 
 ## Avisos recientes
 
