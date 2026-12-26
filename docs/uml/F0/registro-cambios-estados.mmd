@@ -1,0 +1,34 @@
+%% Diagrama de estados y de flujo del REGISTRO DE CAMBIOS (decision D2).
+%% Fuente: docs/mapa/dominio.md, seccion "El registro de cambios".
+%% Como crece un cambio y que hace una version vieja con lo que no entiende.
+%% Este fichero es la FUENTE del diagrama: el bloque equivalente de
+%% docs/uml/F0/dominio.md lo reproduce. Si se cambia uno, se cambia el otro.
+
+stateDiagram-v2
+    direction LR
+    [*] --> Conocido: El evento es de un tipo que esta versión entiende
+    [*] --> Desconocido: El evento es de un tipo de una versión más nueva
+    [*] --> CampoDesconocido: El evento es de un tipo conocido con un campo nuevo
+
+    Conocido --> Conocido: Se pliega y cuenta
+    Conocido --> Rechazado: No cumple la regla de su tipo
+    Rechazado --> Conocido: Se actualiza la app y se vuelve a plegar
+
+    Desconocido --> Guardado: Se guarda tal cual, no cuenta
+    CampoDesconocido --> Conocido: Se ignora el campo; el evento cuenta igual
+    Guardado --> Conocido: Se actualiza la app y se vuelve a plegar
+
+    note right of Rechazado
+        NO se borra nunca.
+        Se apunta con su code,
+        para depurar.
+    end note
+
+    note right of Guardado
+        Si es crítico (dinero,
+        miembros o permisos),
+        el libro queda marcado
+        con book_requires y la
+        versión vieja pide
+        actualizar la app.
+    end note

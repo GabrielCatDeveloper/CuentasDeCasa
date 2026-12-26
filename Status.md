@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 26/12/2026 a las 00:54 por el coordinador (AI.apps)._
+_Actualizado el 26/12/2026 a las 06:09 por el coordinador (AI.apps)._
 
-**Ahora:** sin tarea en curso.
+**Ahora:** F0.1 — Mapa completo: dominio, registro de cambios y arquitectura del backend de todas las fases (hecha; intento 6, m3)
 
 ## Fases
 
@@ -23,3 +23,4 @@ _Actualizado el 26/12/2026 a las 00:54 por el coordinador (AI.apps)._
 ## Avisos recientes
 
 - [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
+- [CuentasDeCasa] ronda sin solución: F0.1: la ronda 1 de 3 no ha llegado a la solución; empieza la 2 con lo aprendido.

@@ -1,0 +1,315 @@
+%% Diagrama de clases del dominio de CuentasDeCasa (todas las fases, F1-F9).
+%% Fuente: docs/mapa/dominio.md. Render: mermaid.
+%% El dominio NO tiene herencia: todo son composiciones y referencias por id.
+%% Las marcas <<F1>>..<<F9>> indican la fase en la que aparece cada entidad;
+%% <<derivado Fn>>, que no se guarda (se calcula); <<valor Fn>>, que es un campo
+%% de otra cosa y no una entidad.
+%% Este fichero es la FUENTE del diagrama: el bloque equivalente de
+%% docs/uml/F0/dominio.md lo reproduce. Si se cambia uno, se cambia el otro.
+
+classDiagram
+    direction LR
+
+    class Casa {
+        <<F1>>
+        +houseId : UUID
+        +name : String
+        +fixedSplit : enum
+        +variableSplit : enum
+        +shares : Vec~Porcentaje~
+        +ownOnly : bool
+        +createdById : PersonId
+    }
+
+    class Miembro {
+        <<F1>>
+        +personId : UUID
+        +name : String
+        +role : enum
+        +participa : bool
+        +isTesorero : bool
+        +surplus : enum
+        +joinedAt : i64
+    }
+
+    class PersonaVirtual {
+        <<F1>>
+        +personId : UUID
+        +name : String
+    }
+
+    class CuentaReal {
+        <<F4>>
+        +personId : UUID
+        +claveFirma : PublicKey
+        +claveCifrado : PublicKey
+        +contactoConfianza : PersonId?
+        +age : u16
+    }
+
+    class Vinculo {
+        <<F4>>
+        +houseId : UUID
+        +personId : UUID
+        +vinculadoAt : i64
+    }
+
+    class Dispositivo {
+        <<F1 el id, F4 la entidad>>
+        +deviceId : UUID
+        +personId : UUID
+        +ultimaSenal : i64
+    }
+
+    class Invitacion {
+        <<F4>>
+        +inviteId : UUID
+        +role : enum
+        +expiresAt : i64
+        +usos : u32
+    }
+
+    class Entrega {
+        <<derivado F4>>
+        +eventId : UUID
+        +tusDispositivos : bool
+        +laCasa : bool
+    }
+
+    class Gasto {
+        <<F1>>
+        +expenseId : UUID
+        +name : String
+        +category : enum
+        +amountCents : i64
+        +frequency : enum
+        +startPeriod : Period
+        +active : bool
+        +responsables : Vec~PersonId~
+    }
+
+    class Reparto {
+        <<F1>>
+        +modo : enum
+        +participantes : Vec~PersonId~
+        +porcentajes : Vec~Porcentaje~
+        +pesos : Vec~Peso~
+    }
+
+    class Temporada {
+        <<F6>>
+        +fromMonth : u8
+        +toMonth : u8
+        +amountCents : i64
+    }
+
+    class Cargo {
+        <<F1>>
+        +chargeId : String
+        +expenseId : UUID?
+        +period : Period
+        +status : enum
+        +postponedTo : Period?
+        +partes : Vec~Parte~
+    }
+
+    class Parte {
+        <<F1>>
+        +personId : UUID
+        +amountCents : i64
+        +estado : enum
+    }
+
+    class Pago {
+        <<F2>>
+        +paymentId : UUID
+        +expenseId : UUID?
+        +isPurchase : bool
+        +paidAt : Date
+        +amountCents : i64
+        +estado : enum
+    }
+
+    class Aportacion {
+        <<F2>>
+        +contributionId : UUID
+        +personId : UUID
+        +amountCents : i64
+        +estado : enum
+        +period : Period?
+    }
+
+    class Bote {
+        <<derivado F2>>
+        +potCents : i64
+        +potReservedCents : i64
+        +potFreeCents : i64
+    }
+
+    class Saldo {
+        <<derivado F2>>
+        +chargedCents : i64
+        +contributedCents : i64
+        +paidOutOfPocketCents : i64
+        +refundedCents : i64
+        +balanceCents : i64
+    }
+
+    class Cuota {
+        <<derivado F3>>
+        +plannedCents : i64
+        +paidCents : i64
+        +creditCents : i64
+        +dueCents : i64
+    }
+
+    class Devolucion {
+        <<F3>>
+        +refundId : UUID
+        +personId : UUID
+        +amountCents : i64
+    }
+
+    class Reserva {
+        <<F3>>
+        +reserveId : UUID
+        +expenseId : UUID?
+        +targetCents : i64
+        +reservedCents : i64
+        +toReplenishCents : i64
+    }
+
+    class MovimientoReserva {
+        <<F3>>
+        +movementId : UUID
+        +tipo : enum
+        +amountCents : i64
+    }
+
+    class Contacto {
+        <<F5>>
+        +contactId : UUID
+        +name : String
+    }
+
+    class Deuda {
+        <<F5>>
+        +debtId : UUID
+        +direction : enum
+        +counterparty : enum
+        +amountCents : i64
+        +remainingCents : i64
+        +status : enum
+    }
+
+    class DevolucionDeuda {
+        <<F5>>
+        +repaymentId : UUID
+        +amountCents : i64
+        +status : enum
+    }
+
+    class ResumenPersonal {
+        <<derivado F5>>
+        +owedToMeCents : i64
+        +iOweCents : i64
+        +netCents : i64
+    }
+
+    class PlanDePagos {
+        <<F6>>
+        +planId : UUID
+        +personId : UUID
+        +totalCents : i64
+        +paidCents : i64
+        +status : enum
+    }
+
+    class Plazo {
+        <<F6>>
+        +position : u32
+        +amountCents : i64
+        +dueOn : Date
+        +status : enum
+    }
+
+    class CorreccionDeNombre {
+        <<F6>>
+        +correctionId : UUID
+        +oldName : String
+        +newName : String
+        +status : enum
+    }
+
+    class Ticket {
+        <<valor F8>>
+        +shop : String
+        +date : Date
+        +totalCents : i64
+    }
+
+    class Producto {
+        <<valor F8>>
+        +name : String
+        +amountCents : i64
+        +target : enum
+    }
+
+    class NombreAcortado {
+        <<F8>>
+        +key : String
+        +name : String
+        +lastHouseId : UUID?
+    }
+
+    class AjustesVisuales {
+        <<F9>>
+        +titles : enum
+        +amounts : enum
+        +text : enum
+        +contrast : bool
+        +lessMotion : bool
+    }
+
+    Casa "1" o-- "*" Miembro : contiene
+    Miembro "*" --> "1" PersonaVirtual : es
+    PersonaVirtual "1" --> "0..1" CuentaReal : tiene la cuenta, mismo personId
+    Casa "1" o-- "*" Vinculo : registra
+    Vinculo "*" --> "1" PersonaVirtual : de
+    Dispositivo "*" --> "1" PersonaVirtual : de
+    Casa "1" o-- "*" Invitacion : ofrece
+    Entrega ..> Dispositivo : se deriva de
+    Casa "1" o-- "*" Gasto : registra
+    Gasto "1" *-- "1" Reparto : reparte
+    Gasto "1" o-- "*" Temporada : tiene
+    Gasto "1" --> "*" Cargo : genera
+    Cargo "1" *-- "*" Parte : reparte
+    Pago "1" --> "*" Cargo : cubre
+    Aportacion "*" --> "1" PersonaVirtual : de
+    Bote ..> Aportacion : se deriva de
+    Bote ..> Pago : se deriva de
+    Bote ..> Devolucion : se deriva de
+    Bote ..> Reserva : se deriva de
+    Saldo ..> Cargo : se deriva de
+    Saldo ..> Aportacion : se deriva de
+    Saldo ..> Pago : se deriva de
+    Saldo ..> Devolucion : se deriva de
+    Cuota ..> Cargo : se deriva de
+    Cuota ..> Saldo : se deriva de
+    Reserva "1" *-- "*" MovimientoReserva : mueve
+    Reserva "*" --> "0..1" Gasto : para
+    Devolucion "*" --> "1" PersonaVirtual : recibe
+    Deuda "1" --> "0..1" Contacto : con
+    Deuda "1" --> "0..1" PersonaVirtual : con
+    Deuda "1" *-- "*" DevolucionDeuda : se devuelve con
+    ResumenPersonal ..> Deuda : se deriva de
+    PlanDePagos "1" *-- "*" Plazo : reparte
+    PlanDePagos "*" --> "1" Miembro : de
+    CorreccionDeNombre "*" --> "1" Gasto : corrige
+    Cargo "1" o-- "0..1" Ticket : guarda
+    Ticket "1" *-- "*" Producto : trae
+    NombreAcortado "*" --> "0..1" Casa : última casa
+    AjustesVisuales "*" --> "1" PersonaVirtual : de
+
+    note for Casa "ownOnly: solo si entra D8 (igual que el reparto por ingresos)"
+    note for CuentaReal "age: la recibe crear_cuenta y la valida el backend"

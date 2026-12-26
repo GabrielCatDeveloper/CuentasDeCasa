@@ -1,0 +1,44 @@
+%% Diagrama de componentes del backend de CuentasDeCasa (Rust + Tauri V2).
+%% Fuente: docs/mapa/arquitectura.md. Render: mermaid.
+%% Regla del proyecto: la interfaz (React) solo presenta y llama; aqui no hay nada
+%% de interfaz. Todo lo de calculo vive en el backend.
+%% [F1]..[F9] marcan la fase en la que se toca cada pieza.
+%% Este fichero es la FUENTE del diagrama: el bloque equivalente de
+%% docs/uml/F0/backend.md lo reproduce. Si se cambia uno, se cambia el otro.
+
+flowchart TB
+    WS["cuentasdecasa (workspace)"]
+
+    subgraph CRATES["crates/"]
+        CORE["cdc-domain<br/>dominio puro"]
+        CALC["cdc-calc<br/>plegar libros -> estado"]
+        CRYPTO["cdc-crypto<br/>firmas, sellados, HKDF"]
+        STORE["cdc-store<br/>el almacén"]
+        SYNC["cdc-sync<br/>F4"]
+        APP["cdc-tapi + cdc-app<br/>Tauri + React"]
+        FIX["cdc-fixtures<br/>almacenes congelados"]
+    end
+
+    WS --> CORE
+    WS --> CALC
+    WS --> CRYPTO
+    WS --> STORE
+    WS --> SYNC
+    WS --> APP
+    WS --> FIX
+
+    APP -->|"depende"| STORE
+    APP -->|"depende"| SYNC
+    APP -->|"depende"| CALC
+    APP -->|"depende"| CORE
+    SYNC -->|"depende"| STORE
+    SYNC -->|"depende"| CRYPTO
+    SYNC -->|"depende"| CORE
+    CALC -->|"depende"| CORE
+    STORE -->|"depende"| CRYPTO
+    STORE -->|"depende"| CORE
+    FIX -->|"datos"| STORE
+
+    style CORE fill:#E0F2EF,stroke:#0F766E
+    style APP fill:#FBEFDF,stroke:#B45309
+    style SYNC fill:#EEF1EF,stroke:#8A9792
