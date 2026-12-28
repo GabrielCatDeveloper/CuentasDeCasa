@@ -77,8 +77,9 @@ El backend **nunca** decide con la hora del aparato. Los plazos (que son de F4) 
 la hora del servidor, con el desfase guardado; ante la duda, **se espera más**.
 
 **Consecuencia para los crates.** El módulo `clock` es una **abstracción** con dos
-implementaciones: la del dispositivo (F1-F3) y la del servidor con desfase (F4+). El
-dominio no la usa para decidir: la recibe como dato.
+implementaciones: la del dispositivo y la del servidor con desfase. El dominio no la
+usa para decidir: la recibe como dato. El módulo nace en **F4** (§2.2): en F1–F3 no hay
+reloj en el dominio, el `now` lo inyecta el comando (§3.3 del mapa del dominio).
 
 ---
 
@@ -840,7 +841,7 @@ F1-F3**: se dejan los **huecos** y los **tipos**, con valores por defecto.
 | **`Miembro.role`** | Se guarda con su valor por defecto. Nadie lo lee. | Se aplica: F4 no reescribe la historia de las casas de F1. |
 | **`Miembro.isTreasurer`** | Se guarda con `false`. | Pasa a ser un permiso real. |
 | **`Miembro.participates`** | El campo existe desde F1 y lo cambia `cambiar_participacion` (F1). | Sigue siendo lo que decide si alguien entra en el reparto. |
-| **El reloj** | El módulo `clock` es una **abstracción** con la implementación del dispositivo. | Se cambia la implementación por la del servidor con desfase. **El dominio no cambia.** |
+| **El reloj** | No hay módulo `clock`: el `now` lo **inyecta** el comando (el reloj del aparato). | Nace el módulo `clock`, con la implementación del servidor con desfase. **El dominio no cambia.** |
 | **El `period`** | Los eventos que lo necesitan llevan `period` opcional. | Es el patrón para que ningún mes dependa de la hora. |
 | **`book_requires`** | El motor de libros **reconoce el `kind`** desde F1 (no está en el `REGISTRY` de sucesos: ningún reductor lo pliega y así no sale en el historial, como en el legado). | F4 lo emite de verdad. |
 | **El registro de `kind`** | La tabla de `kind` que conoce esta versión, por **tipo de libro**. | Es lo que decide si lo que llega es «de una versión más nueva». |

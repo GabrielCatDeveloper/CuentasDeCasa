@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 28/12/2026 a las 06:20 por el coordinador (AI.apps)._
+_Actualizado el 28/12/2026 a las 11:05 por el coordinador (AI.apps)._
 
-**Ahora:** F1.1 — Estudio UX/UI de la fase F1 (hecha; intento 11, m3)
+**Ahora:** F0.4 — Cómo crece cada pieza de la app y revisión a fondo del UML global (hecha; intento 4, m3)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 28/12/2026 a las 06:20 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- 67ea606 chore: Spec Kit 1.5.1 para OpenCode, con la constitución común
+- 7677c4f feat(F1.1): Estudio UX/UI de la fase F1
 - cc33e1b feat(F0.3): Mapa completo: modelo de amenazas y requisitos de seguridad de toda la app
 - 7f6616f feat(F0.2): Mapa completo: pantallas, navegación y sistema de diseño de toda la app
 - 68c0647 feat(F0.1): Mapa completo: dominio, registro de cambios y arquitectura del backend de todas las fases
-- 9ac0e1c plan(F0): modelo de amenazas de toda la app antes de diseñar F1
-- 8ea78ae plan(F0): el mapa completo de la app antes de diseñar F1
 
 ## Avisos recientes
 

@@ -20,11 +20,13 @@ classDiagram
         <<F1>>
         +houseId : UUID
         +name : String
+        +createdById : PersonId
+        +epoch : i64
         +fixedSplit : enum
         +variableSplit : enum
-        +shares : Vec~Porcentaje~
         +ownOnly : bool
-        +createdById : PersonId
+        +shares : Vec~Porcentaje~?
+        +pendingInviteId : UUID?
     }
 
     class Miembro {
@@ -32,10 +34,20 @@ classDiagram
         +personId : UUID
         +name : String
         +role : enum
-        +participa : bool
-        +isTesorero : bool
+        +isTreasurer : bool
+        +participates : bool
         +surplus : enum
-        +joinedAt : i64
+        +joinedAt : Date
+        +pendingDemotion : Demotion?
+        +demotionRequestedBy : PersonId?
+        +works : bool?
+        +monthlyIncomeCents : i64?
+    }
+
+    class Demotion {
+        <<valor F4>>
+        +to : enum
+        +effectiveAt : Date
     }
 
     class PersonaVirtual {
@@ -47,9 +59,12 @@ classDiagram
     class CuentaReal {
         <<F4>>
         +personId : UUID
-        +claveFirma : PublicKey
-        +claveCifrado : PublicKey
-        +contactoConfianza : PersonId?
+        +signingPublicKey : PublicKey
+        +encryptionPublicKey : PublicKey
+        +passwordHash : bytes
+        +recoveryFile : bytes
+        +personCode : String
+        +trustedContact : PersonId?
         +age : u16
     }
 
@@ -57,22 +72,26 @@ classDiagram
         <<F4>>
         +houseId : UUID
         +personId : UUID
-        +vinculadoAt : i64
+        +signingPublicKey : PublicKey
+        +encryptionPublicKey : PublicKey
     }
 
     class Dispositivo {
         <<F1 el id, F4 la entidad>>
         +deviceId : UUID
         +personId : UUID
-        +ultimaSenal : i64
+        +lastSeenAt : Date
     }
 
     class Invitacion {
         <<F4>>
         +inviteId : UUID
         +role : enum
-        +expiresAt : i64
-        +usos : u32
+        +expiresAt : Date
+        +revokedAt : Date?
+        +uses : u32
+        +maxUses : u32
+        +createdAt : Date
     }
 
     class Entrega {
@@ -91,7 +110,28 @@ classDiagram
         +frequency : enum
         +startPeriod : Period
         +active : bool
-        +responsables : Vec~PersonId~
+        +split : enum
+        +allocations : Vec~Allocation~
+        +responsibleMode : enum
+        +responsibles : Vec~Responsable~
+        +estimateMinCents : i64?
+        +estimateMaxCents : i64?
+        +seasons : Vec~Temporada~
+        +pendingNameCorrection : NameCorrection?
+        +suggestedAmountCents : i64?
+    }
+
+    class Allocation {
+        <<valor F1>>
+        +personId : UUID
+        +weight : i64
+    }
+
+    class Responsable {
+        <<valor F1>>
+        +personId : UUID
+        +name : String?
+        +status : enum
     }
 
     class Reparto {
@@ -107,6 +147,8 @@ classDiagram
         +fromMonth : u8
         +toMonth : u8
         +amountCents : i64
+        +estimateMinCents : i64?
+        +estimateMaxCents : i64?
     }
 
     class Cargo {
@@ -114,16 +156,23 @@ classDiagram
         +chargeId : String
         +expenseId : UUID?
         +period : Period
-        +status : enum
+        +name : String
+        +category : enum
+        +amountCents : i64
+        +plannedAmountCents : i64?
         +postponedTo : Period?
-        +partes : Vec~Parte~
+        +status : enum
+        +shares : Vec~Parte~
+        +paymentId : UUID?
+        +paymentStatus : enum?
     }
 
     class Parte {
         <<F1>>
         +personId : UUID
+        +weight : i64
         +amountCents : i64
-        +estado : enum
+        +status : enum
     }
 
     class Pago {
@@ -132,8 +181,25 @@ classDiagram
         +expenseId : UUID?
         +isPurchase : bool
         +paidAt : Date
+        +note : String?
+        +status : enum
         +amountCents : i64
-        +estado : enum
+        +plannedCents : i64
+        +differenceCents : i64
+        +payers : Vec~Pagador~
+        +charges : Vec~ChargeId~
+        +createdById : PersonId
+        +createdAt : Date
+        +decidedById : PersonId?
+        +decidedAt : Date?
+        +reserveId : UUID?
+    }
+
+    class Pagador {
+        <<valor F2>>
+        +personId : UUID?
+        +amountCents : i64
+        +paidBy : UUID?
     }
 
     class Aportacion {
@@ -141,8 +207,14 @@ classDiagram
         +contributionId : UUID
         +personId : UUID
         +amountCents : i64
-        +estado : enum
+        +note : String?
+        +status : enum
+        +createdById : PersonId
+        +createdAt : Date
+        +decidedById : PersonId?
+        +decidedAt : Date?
         +period : Period?
+        +paidBy : UUID?
     }
 
     class Bote {
@@ -158,6 +230,7 @@ classDiagram
         +contributedCents : i64
         +paidOutOfPocketCents : i64
         +refundedCents : i64
+        +pendingCents : i64
         +balanceCents : i64
     }
 
@@ -174,45 +247,78 @@ classDiagram
         +refundId : UUID
         +personId : UUID
         +amountCents : i64
+        +note : String?
+        +createdById : PersonId
+        +createdAt : Date
     }
 
     class Reserva {
         <<F3>>
         +reserveId : UUID
         +expenseId : UUID?
-        +targetCents : i64
+        +name : String?
+        +targetCents : i64?
         +reservedCents : i64
         +toReplenishCents : i64
+        +missingCents : i64
+        +movements : Vec~MovimientoReserva~
     }
 
     class MovimientoReserva {
-        <<F3>>
+        <<valor F3>>
         +movementId : UUID
         +tipo : enum
         +amountCents : i64
+        +note : String?
     }
 
     class Contacto {
         <<F5>>
         +contactId : UUID
         +name : String
+        +createdAt : Date
     }
 
     class Deuda {
         <<F5>>
         +debtId : UUID
         +direction : enum
-        +counterparty : enum
+        +counterparty : Counterparty
         +amountCents : i64
+        +repaidCents : i64
         +remainingCents : i64
+        +note : String?
         +status : enum
+        +createdById : PersonId
+        +createdAt : Date
+        +decidedAt : Date?
+        +origin : Origin?
+        +repayments : Vec~DevolucionDeuda~
+    }
+
+    class Counterparty {
+        <<valor F5>>
+        +kind : enum
+        +id : UUID
+        +name : String
+        +username : String?
+    }
+
+    class Origin {
+        <<valor F5>>
+        +kind : enum
+        +houseId : UUID
+        +houseName : String
     }
 
     class DevolucionDeuda {
         <<F5>>
         +repaymentId : UUID
         +amountCents : i64
+        +paidAt : Date
+        +note : String?
         +status : enum
+        +createdById : PersonId
     }
 
     class ResumenPersonal {
@@ -229,29 +335,43 @@ classDiagram
         +totalCents : i64
         +paidCents : i64
         +status : enum
+        +createdAt : Date
+        +createdById : PersonId
+        +installments : Vec~Plazo~
     }
 
     class Plazo {
-        <<F6>>
+        <<valor F6>>
         +position : u32
         +amountCents : i64
         +dueOn : Date
+        +paidCents : i64
         +status : enum
     }
 
     class CorreccionDeNombre {
         <<F6>>
         +correctionId : UUID
+        +target : enum
+        +expenseId : UUID?
+        +chargeId : String?
         +oldName : String
         +newName : String
+        +chargesCount : i64
         +status : enum
+        +requestedById : PersonId
+        +decidedById : PersonId?
+        +createdAt : Date
+        +decidedAt : Date?
     }
 
     class Ticket {
         <<valor F8>>
+        +ticketId : UUID
         +shop : String
         +date : Date
         +totalCents : i64
+        +items : Vec~Producto~
     }
 
     class Producto {
@@ -287,6 +407,8 @@ classDiagram
     Entrega ..> Dispositivo : se deriva de
     Casa "1" o-- "*" Gasto : registra
     Gasto "1" *-- "1" Reparto : reparte
+    Gasto "1" *-- "*" Allocation : reparte por pesos
+    Gasto "1" *-- "*" Responsable : responde
     Gasto "1" o-- "*" Temporada : tiene
     Gasto "1" --> "*" Cargo : genera
     Cargo "1" *-- "*" Parte : reparte
@@ -311,9 +433,9 @@ classDiagram
     ResumenPersonal ..> Deuda : se deriva de
     PlanDePagos "1" *-- "*" Plazo : reparte
     PlanDePagos "*" --> "1" Miembro : de
-    CorreccionDeNombre "*" --> "1" Gasto : corrige
+    CorreccionDeNombre "*" --> "0..1" Gasto : corrige
+    CorreccionDeNombre "*" --> "0..1" Cargo : corrige
     Cargo "1" o-- "0..1" Ticket : guarda
-    Ticket "1" *-- "*" Producto : trae
     NombreAcortado "*" --> "0..1" Casa : última casa
     AjustesVisuales "*" --> "1" PersonaVirtual : de
 
@@ -329,13 +451,16 @@ classDiagram
 | `<<derivado Fn>>` | **No se guarda.** Se calcula a partir de otras entidades. |
 | `<<valor Fn>>` | **No es una entidad**: es un campo de otra (el ticket va dentro de la compra). |
 | `Casa`, `Miembro`, `Gasto`… | Una **entidad**: tiene un id estable y se guarda (en el registro de cambios). |
-| `Cargo`, `Parte` | **Tampoco se guardan**: se calculan del catálogo de gastos y del mes. El id del cargo es **determinista** (`<expenseId>:<YYYY-MM>`). La `Parte` se calcula con el método del resto mayor. |
+| `Cargo`, `Parte` | **No se guardan enteros**: se calculan del catálogo de gastos y del mes. El id del cargo es **determinista** (`<expenseId>:<YYYY-MM>`). La `Parte` se calcula con el método del resto mayor. **Pero su estado sí se guarda**, vía los cambios (se salta, se aplaza, se paga). |
 | `PersonaVirtual` | La **identidad** (su `personId`); `Miembro` es esa identidad dentro de una casa. Desde F4, una persona puede ser miembro de varias casas (por eso `Miembro` es `*` → `1`). |
 | `CuentaReal` | **No** es otra identidad: es la misma persona con claves y contraseña, y **no tiene id propio** (su id es el `personId`). |
-| `Vinculo` | El suceso `person_linked` del libro de una casa: deja constancia de que esa persona ya tiene cuenta (sus claves públicas y cuándo). |
+| `Vinculo` | El suceso `person_linked` del libro de una casa: deja constancia de que esa persona ya tiene cuenta (sus claves públicas). **No tiene id propio**: lo que lo identifica es el par `(houseId, personId)`. |
+| `Allocation`, `Responsable`, `Pagador`, `Counterparty`, `Origin`, `Demotion` | **Un campo de otra entidad**, no una entidad: son los elementos de un array o de una estructura dentro de la entidad que los contiene. |
+| `MovimientoReserva`, `Plazo`, `Producto` | También son **campos** (`Reserva.movements`, `PlanDePagos.installments`, `Ticket.items`): no tienen id propio. |
 | `Dispositivo` | Un aparato de una persona. En F1–F3 existe solo su `deviceId` (local, sin cuenta); desde F4 es una entidad con sus resúmenes y lo que le falta. |
 | `ownOnly` (en `Casa`) | **Solo si entra D8**, igual que el reparto por ingresos: el mapa le guarda sitio, pero no está decidido. |
 | `age` (en `CuentaReal`) | La **comprobación de edad**: la recibe `crear_cuenta` y la valida el backend (18 o más, o 16–17 con `emancipado`). |
+| `createdById` / `decidedById` (en las entidades) | **Se derivan**: son el `author` del evento que creó la cosa o que la decidió (§4.13 del mapa del dominio). No se guardan aparte. |
 | `1` / `*` | Cuántos hay de cada lado. `o` es «opcional». |
 | `..>` | Una **dependencia de cálculo**: A necesita a B para existir, pero B no sabe de A. |
 
@@ -343,31 +468,39 @@ classDiagram
 
 | Entidad | Fase | Libro | Se guarda |
 |---|---|---|---|
-| Casa, Miembro, PersonaVirtual, Gasto, Reparto | F1 | `house:` | sí, como cambios |
-| Cargo, Parte | F1 | `house:` | no: se calculan al plegar |
-| Pago, Aportación | F2 | `house:` | sí |
+| Casa, Miembro, Persona virtual, Gasto, Reparto | F1 | `house:` | sí, como cambios |
+| Cargo, Parte de cargo | F1 | `house:` | no: se calculan al plegar (su **estado** sí, vía cambios) |
+| Mes / periodo | F1 | — | no: es un valor (`YYYY-MM`) |
+| Rol / tesorería | F1 (el campo) / F4 (la regla) | `house:` | sí, como cambios de rol |
+| Modo de excedente | F1 (el campo) / F3 (el efecto) | `house:` | sí (`member_surplus_changed`) |
+| Pago, Aportación al bote | F2 | `house:` | sí |
 | Compra | F2 | `house:` | no: es un cargo (`charge_created`) + un pago (`payment_created` con `isPurchase: true`) |
 | Historial | F2 | `house:` | no: es el libro, leído al revés |
 | Copia de seguridad | F2 | — | no: es un fichero del aparato |
 | Bote, Saldo | F2 | — | derivados |
-| Devolución, Reserva, Movimiento de reserva | F3 | `house:` | sí |
-| Cuota | F3 | — | derivada |
-| Vínculo, Invitación | F4 | `house:` | sí |
+| No pagar (saltar), Aplazar, Devolución, Reserva | F3 | `house:` | sí |
+| Cuota del mes | F3 | — | derivada |
 | Cuenta real | F4 | **sin decidir**: `me:` o almacén del aparato (D-M) | sí |
+| Vínculo | F4 | `house:` | sí (`person_linked`) |
 | Dispositivo | F1 (el `deviceId`) / F4 (la entidad) | almacén del aparato | sí |
+| Invitación con código | F4 | `house:` | sí |
 | Entrega | F4 | — | derivada de los resúmenes |
 | Contacto, Deuda, Devolución de deuda | F5 | `me:` / `pair:` | sí |
 | Resumen de la cuenta personal | F5 | — | derivado |
-| Plan de pagos, Plazo, Temporada, Corrección de nombre | F6 | `house:` | sí |
+| Plan de pagos, Temporada, Corrección de nombre | F6 | `house:` | sí |
 | Precio sugerido | F2 (el dato) / F6 (el comando) | — | derivado de los pagos confirmados |
-| Ticket, Producto | F8 | `house:` | no: son un campo de la compra |
+| Conexión por QR local | F7 | — | no: es un canal más; su estado es del aparato |
+| Ticket | F8 | `house:` | no: es un campo de la compra (`ticket`) |
 | Nombre acortado | F8 | `me:` | sí |
-| Ajustes visuales | F9 | `me:` | sí |
+| Ajustes visuales | F9 (el uso; el **tipo** es de F1) | `me:` | sí |
 
 **Lo que no es una entidad.** El **mes** (`YYYY-MM`) es un valor: entra como
 parámetro en las consultas y no se guarda. La **conexión por QR en red local** (F7)
 tampoco es una entidad: es un canal más, y su estado es del aparato. Las **deudas
 que nacen en la casa** (F5) son una `Deuda` más, con `origin` apuntando a la casa.
+Los **elementos de un array** (`Allocation`, `Responsable`, `Pagador`,
+`MovimientoReserva`, `Plazo`, `Producto`) tampoco son entidades: son campos de su
+entidad.
 
 ---
 
@@ -464,6 +597,16 @@ stateDiagram-v2
     CampoDesconocido --> Conocido: Se ignora el campo; el evento cuenta igual
     Guardado --> Conocido: Se actualiza la app y se vuelve a plegar
 
+    state "Lo que no es un evento de libro" as MAQ {
+        [*] --> LibroDesconocido: Un libro de un tipo que esta versión no conoce
+        LibroDesconocido --> SinPlegar: Se guarda sin plegar; al actualizar, aparece
+        SinPlegar --> Conocido: Se actualiza la app y se vuelve a plegar
+
+        [*] --> MensajeDesconocido: Un mensaje del buzón que no se entiende
+        MensajeDesconocido --> Confirmado: Se guarda tal cual y se confirma
+        Confirmado --> Conocido: Al actualizar se vuelve a leer
+    }
+
     note right of Rechazado
         NO se borra nunca.
         Se apunta con su code,
@@ -478,6 +621,12 @@ stateDiagram-v2
         versión vieja pide
         actualizar la app.
     end note
+
+    note right of MAQ
+        Lo que no se entiende no
+        se pierde: se guarda y se
+        relee al actualizar.
+    end note
 ```
 
 ### 4.1 Las dos reglas del diagrama
@@ -486,6 +635,11 @@ stateDiagram-v2
 |---|---|
 | **Un evento que no vale no cuenta** | Se queda en el libro, se apunta con su `code`. No se borra nunca. |
 | **Un evento que no se entiende no se pierde** | Se guarda tal cual. Al actualizar la app, se vuelve a plegar y cuenta. |
+
+**Los cuatro casos del §8.1 del mapa del dominio** están los cuatro en el diagrama:
+un **campo** desconocido (se ignora), un **tipo de evento** desconocido (se guarda y
+no cuenta), un **libro de un tipo** desconocido (se guarda sin plegar) y un **mensaje
+del buzón** que no se entiende (se guarda tal cual y se confirma).
 
 ## 5. Las fases y el modelo (diagrama de componentes del backend)
 
@@ -502,11 +656,18 @@ flowchart LR
         RES["Resúmenes"]
     end
 
+    subgraph CRYPTO["crates/cdc-crypto — F4"]
+        KEYS["Ed25519 · X25519<br/>XChaCha20-Poly1305<br/>HKDF · PBKDF2"]
+    end
+
     subgraph STORE["crates/cdc-store"]
         TRAIT["trait Store"]
         SQL["SQLite + WAL"]
         MIG["Migraciones<br/>una por versión"]
-        FIX["Almacenes congelados"]
+    end
+
+    subgraph FIXES["crates/cdc-fixtures — solo datos"]
+        FROZEN["Almacenes congelados<br/>de cada versión publicada"]
     end
 
     subgraph CORE["crates/cdc-domain — puro, sin E/S, sin reloj, sin red"]
@@ -526,20 +687,28 @@ flowchart LR
     CMD -->|"llama"| CORE
     CMD -->|"llama"| CALC
     CMD -->|"lee y escribe"| TRAIT
-    TRAIT -.->|"implementa"| SQL
+    SQL -.->|"implementa"| TRAIT
     SQL --> MIG
-    MIG -.-> FIX
+    FROZEN -.->|"datos"| SQL
     CALC -->|"usa"| CORE
     STORE -.->|"usa los tipos"| CORE
+    STORE -.->|"cifra con"| CRYPTO
     SYNC -.->|"usa"| STORE
+    SYNC -.->|"cifra con"| CRYPTO
     SYNC -.->|"reenvía eventos"| CORE
 
     style CORE fill:#E0F2EF,stroke:#0F766E
     style CALC fill:#E0F2EF,stroke:#0F766E
     style UI fill:#FBEFDF,stroke:#B45309
     style SYNC fill:#EEF1EF,stroke:#8A9792
+    style CRYPTO fill:#EEF1EF,stroke:#8A9792
 
 ```
+
+**Este diagrama y el de `docs/uml/F0/backend.md` §1 son el mismo grafo**, escrito con
+más detalle: las flechas van **del que depende al del que depende de**. Los
+almacenes congelados están en su **propio crate** (`cdc-fixtures`, solo datos), no
+dentro de `cdc-store`. El `trait Store` **lo implementa** SQLite, no al revés.
 
 ### 5.1 La leyenda
 
@@ -632,7 +801,7 @@ flowchart LR
 | `book_requires` | Es un **evento más** (`kind`), no un cambio del formato. Va fuera del `REGISTRY` de sucesos: lo reconoce el motor de libros. |
 | `isTreasurer` | El campo **existe** en F1 con su valor por defecto (`false`); en F4 pasa a ser un permiso real. |
 | `participates` | El campo existe desde F1 y lo cambia `cambiar_participacion` (F1); en F4 sigue decidiendo quién entra en el reparto. |
-| El reloj | Es una **abstracción** (`clock`) con la implementación del aparato; en F4 se cambia la implementación, no el dominio. |
+| El reloj | En F1–F3 no hay módulo `clock`: el `now` lo inyecta el comando (el reloj del aparato). En F4 nace el módulo `clock`, con la implementación del servidor con desfase. **El dominio no cambia.** |
 | El `period` | Los eventos que lo necesitan lo llevan **opcional**: es el patrón para que ningún mes dependa de la hora. |
 | El registro de `kind` | La tabla de `kind` que conoce esta versión, por **tipo de libro**: es lo que decide si lo que llega es «de una versión más nueva». |
 | Los ids quemados | Viven en el **almacén local** en F1–F3; en F4 se **migran** al libro de la casa, para que todos los dispositivos coincidan. |
@@ -649,6 +818,7 @@ stateDiagram-v2
     direction LR
     [*] --> Creado: expense_created
     Creado --> Creado: expense_updated (nombre, importe, frecuencia)
+    Creado --> Creado: responsibility_changed (un responsable acepta o rechaza)
     Creado --> Inactivo: expense_updated con active = false (dejar de prever)
     Inactivo --> Creado: expense_updated con active = true (vuelve a prever)
     Creado --> Borrado: expense_deleted
@@ -680,6 +850,12 @@ a prever cargos (es lo que hace la interfaz del legado). `expense_deleted` lo
 **saca del catálogo** (es `expenses.remove`, que la interfaz del legado no
 llama). En los dos casos el **libro guarda la historia**: los eventos y los
 pagos no se borran nunca.
+
+**Los responsables no son un estado del gasto, sino del reparto.** El gasto se
+crea con sus responsables en `pending` (`expense_created`), y cada uno acepta o
+rechaza con `responsibility_changed` (F4): **hasta que aceptan ya cuentan**, y
+quien rechaza **sale del reparto**. Por eso esa transición va de `Creado` a
+`Creado`, y no a otro estado.
 
 Lo que el port tiene que decidir es qué pasa con los **cargos ya pagados** de un
 gasto que se deja o se borra: en el legado desaparecen del estado (un gasto
@@ -721,6 +897,7 @@ stateDiagram-v2
     Pendiente --> Borrada: debt_deleted (quien la creó)
     Abierta --> Saldada: las devoluciones confirmadas cubren el importe
     Abierta --> Abierta: repayment_created → repayment_confirmed
+    Abierta --> Abierta: repayment_created → repayment_rejected (la otra parte la rechaza)
     Abierta --> Borrada: debt_deleted (con un contacto y sin devoluciones)
     Rechazada --> [*]
     Saldada --> [*]
@@ -733,6 +910,11 @@ se borra una deuda **sin decidir** —o una con un **contacto** que no tenga dev
 y solo quien la creó. Con un **contacto** (libro `me:`) la deuda nace **abierta**, sin
 paso por «pendiente». Las que **nacen en la casa** no se borran nunca. El saldo pendiente
 de una persona **no puede** salir de la casa (criterio de aceptación de F2).
+
+**Una devolución se puede rechazar.** `repayment_created` la registra quien cobra
+(cuenta de inmediato) o quien debe (queda pendiente); la otra parte la confirma
+(`repayment_confirmed`) o **la rechaza** (`repayment_rejected`). Rechazada, la deuda
+sigue abierta y sin saldar: por eso esa transición va de `Abierta` a `Abierta`.
 
 ## 10. El diagrama de despliegue
 
@@ -884,7 +1066,6 @@ flowchart LR
     M8 -.-> M2
     M8 -.-> M3
     M8 -.-> M1
-    M10 -.-> M9
     M10 -.-> M6
     M10 -.-> M8
     M11 -.-> M6
@@ -915,6 +1096,8 @@ flowchart LR
     style F4 fill:#E3F4E8,stroke:#15803D
     style F5 fill:#F3E8FF,stroke:#7E22CE
     style F6 fill:#FBE5E5,stroke:#B91C1C
+    style F8 fill:#E0E7FF,stroke:#4338CA
+    style F9 fill:#FDE68A,stroke:#B45309
 
 ```
 
@@ -926,14 +1109,23 @@ dependencias entre módulos que declara `docs/mapa/arquitectura.md` §2.2 (la co
 «Depende de»): las de F1, `split` usa `money`; `event` usa `ids`; `book` usa `event`;
 `house` usa `book`, `money` y `period`; `expense` usa `book`, `money` y `period`;
 `charge` usa `house`, `expense`, `period`, `split` y `money`; y las de las fases
-posteriores: `payment` usa `house`, `charge` y `error`; `contribution` usa `house`;
+posteriores: `payment` usa `house` y `charge`; `contribution` usa `house`;
 `balance` usa `house`, `charge`, `payment` y `contribution`; `quota` usa `balance`;
-`reserve` y `refund` usan `balance`; `account`, `contact` y `debt` usan `book`;
-`invite` usa `house`; `plan` usa `quota` y `contribution`; `season` usa `expense` y
-`period`; `name_correction` usa `expense` y `charge`; `ticket` usa `charge` y `book`.
-Son **38 flechas**: las **37** de la columna «Depende de», más la de `payment` a
-`error`, que la tabla resume en «lo usan todos» y que aquí se dibuja solo para que se
-vea que el error no depende de nadie. **F7 no añade ningún módulo**: es un canal más
+`reserve` y `refund` usan `balance`; `account` usa `event` y `book`; `contact` y
+`debt` usan `book`; `invite` usa `house`; `plan` usa `quota` y `contribution`;
+`season` usa `expense` y `period`; `name_correction` usa `expense` y `charge`;
+`ticket` usa `charge` y `book`. Son **37 flechas**: las **37** de la columna
+«Depende de», una por una.
+
+**El módulo `error` no lleva flecha.** El mapa dice que sus `code` **los usan
+todos**, pero **nadie lo usa a él**: dibujarlo con flechas hacia él obligaría a
+elegir **qué** módulos se dibujan, y esa elección sería arbitraria (y los dos
+diagramas de `cdc-domain` acabarían dibujando subconjuntos distintos). Por eso se
+dice aquí, una sola vez, y los dos diagramas lo dicen igual:
+
+> **`error` lo usan todos los módulos; `error` no depende de nadie.**
+
+**F7 no añade ningún módulo**: es un canal más
 de `cdc-sync`.
 
 ## 13. El índice de los diagramas

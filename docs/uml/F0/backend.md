@@ -21,8 +21,10 @@ flowchart TB
         CRYPTO["cdc-crypto<br/>firmas, sellados, HKDF"]
         STORE["cdc-store<br/>el almacén"]
         SYNC["cdc-sync<br/>F4"]
-        APP["cdc-tapi + cdc-app<br/>Tauri + React"]
+        TAPI["cdc-tapi<br/>la capa de comandos"]
+        APP["cdc-app<br/>la app de Tauri"]
         FIX["cdc-fixtures<br/>almacenes congelados"]
+        UI["ui/<br/>la interfaz React"]
     end
 
     WS --> CORE
@@ -30,31 +32,42 @@ flowchart TB
     WS --> CRYPTO
     WS --> STORE
     WS --> SYNC
+    WS --> TAPI
     WS --> APP
     WS --> FIX
+    WS --> UI
 
-    APP -->|"depende"| STORE
-    APP -->|"depende"| SYNC
-    APP -->|"depende"| CALC
-    APP -->|"depende"| CORE
+    APP -->|"depende"| TAPI
+    TAPI -->|"depende"| SYNC
+    TAPI -->|"depende"| STORE
+    TAPI -->|"depende"| CALC
+    TAPI -->|"depende"| CRYPTO
+    TAPI -->|"depende"| CORE
     SYNC -->|"depende"| STORE
     SYNC -->|"depende"| CRYPTO
     SYNC -->|"depende"| CORE
     CALC -->|"depende"| CORE
     STORE -->|"depende"| CRYPTO
     STORE -->|"depende"| CORE
-    FIX -->|"datos"| STORE
+    FIX -->|"depende"| STORE
 
     style CORE fill:#E0F2EF,stroke:#0F766E
     style APP fill:#FBEFDF,stroke:#B45309
+    style TAPI fill:#FBEFDF,stroke:#B45309
     style SYNC fill:#EEF1EF,stroke:#8A9792
 ```
 
 **La regla de dependencias**: `cdc-app → cdc-tapi → cdc-sync → cdc-store → cdc-domain`,
-y `cdc-domain` no depende de nadie. `cdc-fixtures` solo contiene datos.
-(`cdc-tapi` es la capa de comandos y `cdc-app` la app de Tauri que los registra; `cdc-tapi`
-usa además `cdc-calc` y `cdc-store` directamente, como enseña el diagrama, y `cdc-calc` solo
-depende de `cdc-domain`.)
+y `cdc-domain` no depende de nadie. `cdc-fixtures` solo contiene datos: **depende** de
+`cdc-store` (de donde saca el tipo de los almacenes congelados) y **no** al revés.
+`cdc-crypto` depende de `cdc-domain`, y `cdc-tapi` de **todos** (los usa a todos:
+`docs/mapa/arquitectura.md` §2).
+
+> **Las flechas van del que depende al del que depende de.** `FIX --> STORE` quiere
+> decir «`cdc-fixtures` depende de `cdc-store`», como las otras.
+
+**La interfaz (`ui/`) no es un crate**: no depende de ningún crate, y los crates no
+dependen de ella. Habla con `cdc-tapi` por el `invoke` de Tauri, y nada más.
 
 **Cómo se comprueba**: una prueba del CI (o `cargo-modules`) que falla si el grafo se invierte.
 Es la regla que protege el «que cada fase solo crezca».
@@ -91,9 +104,6 @@ flowchart LR
     C9 --> C2
     C9 --> C3
     C9 --> C1
-    C7 --> C10
-    C8 --> C10
-    C9 --> C10
 
     style CORE fill:#E0F2EF,stroke:#0F766E
 
@@ -101,9 +111,15 @@ flowchart LR
 
 **Cómo se lee el grafo**: cada flecha va **del módulo que depende al módulo del que
 depende** (`A --> B` es «A depende de B»), el mismo sentido que en §1 (`APP --> STORE` es
-«la app depende del almacén»). Las **diecisiete** flechas son las de la tabla 2.1: las
-catorce de su columna «Depende de» y las tres que van a `error`, que la tabla resume en
-«lo usan todos».
+«la app depende del almacén»). Las **catorce** flechas son las de la columna «Depende de»
+de la tabla 2.1, una por una.
+
+**El módulo `error` no lleva flecha.** El mapa dice que sus `code` **los usan
+todos**, pero **nadie lo usa a él**: dibujarlo con flechas hacia él obligaría a
+elegir **qué** módulos se dibujan, y esa elección sería arbitraria. Se dice aquí, una
+sola vez, y los dos diagramas de `cdc-domain` lo dicen igual:
+
+> **`error` lo usan todos los módulos; `error` no depende de nadie.**
 
 ### 2.1 El grafo interno de `cdc-domain`
 
@@ -132,13 +148,19 @@ classDiagram
         <<trait>>
         +meta() Meta
         +set_meta(Meta)
-        +list_books() Vec~BookId~
+        +list_books() Vec~BookInfo~
         +save_book_key(BookId, u32, bytes)
         +load_book_key(BookId, u32) Option~bytes~
         +load_events(BookId) Vec~Event~
         +append_events(BookId, Vec~Event~)
         +burned_ids() Vec~Uuid~
         +burn_ids(Vec~Uuid~)
+        +set_up_to_date(bool)
+        +up_to_date() Option~UpToDate~
+        +apartar(BookId, Vec~Event~)
+        +apartados() Vec~Apartado~
+        +quitar_apartado(ApartadoId)
+        +versions(BookId) Vec~Version~
     }
 
     class SqliteStore {
@@ -151,10 +173,34 @@ classDiagram
     }
 
     class Meta {
-        +schema_version : u32
         +person_id : Uuid
         +device_id : Uuid
         +clock_offset : Option~i64~
+        +up_to_date : Option~UpToDate~
+    }
+
+    class BookInfo {
+        +book_id : BookId
+        +tipo : String
+        +epoch : u32
+    }
+
+    class UpToDate {
+        +hasta : Date
+    }
+
+    class Apartado {
+        +apartado_id : UUID
+        +book_id : BookId
+        +eventos : Vec~Event~
+        +apartado_at : Date
+    }
+
+    class Version {
+        +author : PersonId
+        +device_id : DeviceId
+        +seq : u32
+        +at : Date
     }
 
     Store <|.. SqliteStore : «implementa»
@@ -178,13 +224,27 @@ las pruebas del dominio no necesitan base de datos.
 
 | Campo | Qué es | Fases |
 |---|---|---|
-| `schema_version` | La versión del esquema del almacén. | F1 |
 | `person_id` | La persona de **este** dispositivo. | F1 (F4 es el real) |
 | `device_id` | El aparato de **este** dispositivo. | F1 (F4 es el real) |
 | `clock_offset` | El desfase con la hora del servidor. | F4 |
+| `up_to_date` | La confirmación de «estoy al día» (§5.5 del mapa del dominio). | F4 |
 
 **Por qué están en `meta` y no en un evento**: son del **dispositivo**, no de la casa. No se
 sincronizan y no se pliegan.
+
+**La versión del esquema no está en `meta`.** Es el `PRAGMA user_version` del propio
+SQLite, que es lo que se lee y lo que se avanza en cada migración (§4): una **sola**
+fuente, no dos. La constante de la app es `SCHEMA_VERSION` (`docs/mapa/arquitectura.md`
+§2.4, módulo `schema`).
+
+### 3.3 Lo que el almacén guarda además de los libros
+
+| Qué | Para qué | Fases |
+|---|---|---|
+| Los **apartados** (`apartar` / `apartados` / `quitar_apartado`) | Lo que **no se entiende** o lo que se **descarta**: se guarda aparte, va en la **copia de seguridad**, se relee al actualizar y solo se borra a los 90 días (§8.4 del mapa del dominio). | F1 (la tabla) / F4 (lo que se aparta) |
+| La **confirmación de «al día»** (`set_up_to_date` / `up_to_date`) | Dos lecturas separadas una hora (la del servidor): es del **dispositivo**, no de una casa (§5.5 del mapa del dominio). | F4 |
+| Las **`versions`** por libro (`versions`) | El resumen por libro: el último `seq` de cada `(author, device)`, que es lo que manda `cdc-sync` (§4.9 del mapa del dominio). | F4 |
+| El **tipo** del libro (`list_books` → `BookInfo`) | Para saber si un libro es `house:`, `me:` o `pair:` sin abrirlo. | F1 |
 
 ## 4. El almacén: el esquema y las migraciones
 
@@ -219,9 +279,10 @@ flowchart TB
 ```mermaid
 erDiagram
     META {
-        int schema_version
         uuid person_id
         uuid device_id
+        int clock_offset
+        int up_to_date
     }
     LIBROS {
         text book_id PK
@@ -239,16 +300,23 @@ erDiagram
         text motivo
     }
 
-    LIBROS ||--o{ EVENTOS : "los eventos de"
+    LIBROS ||--|| EVENTOS : "los eventos de"
 
 ```
 
+**La versión del esquema no es una columna**: es el `PRAGMA user_version` del propio
+SQLite (§4). `meta` guarda lo del **dispositivo**, que no se sincroniza.
+
 | Tabla | Contenido | Nota |
 |---|---|---|
-| `meta` | Una fila: la versión del esquema, el `personId` y el `deviceId`, el desfase del reloj. | En F4, también el estado de «al día». |
+| `meta` | Una fila: el `personId` y el `deviceId`, el desfase del reloj y el estado de «al día». | La **versión del esquema** no está aquí: es el `PRAGMA user_version`. |
 | `libros` | Un registro por libro: su tipo, su clave cifrada y su **época**. | La clave se cifra con la clave del dispositivo. |
 | `eventos` | **Un registro por libro** con todos sus eventos (el libro entero). | En F4 pasa a **un evento por fila** (con migración). |
 | `ids_quemados` | Los ids que **no** se pueden volver a dar. | Se migra al libro en F4 (duda D-M del mapa del dominio). |
+
+**Una tabla por libro, no una por evento**: por eso la relación es `||--||` (un libro,
+**como mucho**, una fila de eventos). En F4 la tabla `eventos` pasa a **un evento por
+fila** y la relación se vuelve `||--o{`.
 
 **Por qué el libro entero en un registro**: en F1-F3 hay **un** libro por dispositivo y cada
 libro es pequeño. Guardarlo entero hace que **append** sea una operación trivial (una fila) y
@@ -261,12 +329,13 @@ sequenceDiagram
     autonumber
     participant I as Interfaz
     participant T as crear_gasto
-    participant C as core::expense
+    participant D as cdc-domain::expense
+    participant C as cdc-calc
     participant S as SqliteStore
 
     I->>T: crear_gasto({ house_id, gasto })
-    T->>C: validar(datos, house_state)
-    C-->>T: Err(validation) | Ok(Evento)
+    T->>D: validar(datos, house_state)
+    D-->>T: Err(validation) | Ok(Evento)
     alt El evento no vale
         T-->>I: Err { code: "validation", message: "Datos no válidos", campos: [...] }
     else Vale
@@ -279,7 +348,7 @@ sequenceDiagram
             S-->>T: Ok
             T->>C: fold_house + fold_expenses + charges_of
             C-->>T: (HouseState, ExpenseState, Vec~Cargo~)
-            T-->>I: Ok(Gasto { amount: Importe }, RepartoDelMes)
+            T-->>I: Ok(Gasto { amount: Importe })
         end
     end
 
@@ -293,6 +362,16 @@ sequenceDiagram
 3. **El comando devuelve el estado ya calculado**: la interfaz no pliega nada.
 4. **El error sale con su `code` y su `message`**, y la interfaz lo enseña tal cual.
 
+**Quién hace qué.** `cdc-domain` **valida** (las reglas de negocio) y `cdc-calc`
+**plica** (el estado): los dos son puros, sin reloj ni almacén. El diagrama de
+`docs/uml/F0/dominio.md` §3 dice lo mismo con un solo participante
+(`cdc-domain + cdc-calc`).
+
+**`crear_gasto` devuelve el `Gasto`, no el reparto del mes.** El reparto del mes lo
+devuelve **`reparto_del_mes`**, que es otro comando
+(`docs/mapa/arquitectura.md` §3.4): son dos preguntas distintas, «¿qué he creado?» y
+«¿cuánto toca a cada persona?».
+
 ## 6. Los tipos que cruzan la interfaz
 
 ```mermaid
@@ -302,10 +381,6 @@ classDiagram
         +cents : i64
         +text : String
     }
-    class Period {
-        +year : u16
-        +month : u8
-    }
     class Gasto {
         +expenseId : String
         +name : String
@@ -314,12 +389,56 @@ classDiagram
         +frequency : String
         +startPeriod : String
         +active : bool
+        +split : String
+        +allocations : Vec~RepartoItem~
+        +responsibleMode : String
+        +responsibles : Vec~Responsable~
+        +estimateMin : Importe?
+        +estimateMax : Importe?
+    }
+    class RepartoItem {
+        +personId : String
+        +weight : i64
+    }
+    class Responsable {
+        +personId : String
+        +name : String?
+        +status : String
+    }
+    class Casa {
+        +houseId : String
+        +name : String
+        +fixedSplit : String
+        +variableSplit : String
+        +shares : Vec~Porcentaje~?
+        +ownOnly : bool
+    }
+    class Porcentaje {
+        +personId : String
+        +percent : i64
     }
     class Miembro {
         +personId : String
         +name : String
         +role : String
-        +participa : bool
+        +participates : bool
+        +isTreasurer : bool
+        +joinedAt : String
+    }
+    class Cargo {
+        +chargeId : String
+        +expenseId : String?
+        +period : String
+        +name : String
+        +category : String
+        +amount : Importe
+        +status : String
+        +shares : Vec~ParteCargo~
+    }
+    class ParteCargo {
+        +personId : String
+        +weight : i64
+        +amount : Importe
     }
     class RepartoDelMes {
         +period : String
@@ -336,6 +455,11 @@ classDiagram
         +name : String
         +amount : Importe
     }
+    class AccionDisponible {
+        +accion : String
+        +habilitada : bool
+        +motivo : String?
+    }
     class ErrorDeDominio {
         +code : String
         +message : String
@@ -347,14 +471,48 @@ classDiagram
     }
 
     Gasto --> Importe
+    Gasto --> RepartoItem
+    Gasto --> Responsable
+    Casa --> Porcentaje
+    Cargo --> Importe
+    Cargo --> ParteCargo
+    ParteCargo --> Importe
     RepartoDelMes --> Importe
     RepartoDelMes --> LineaPersona
     LineaPersona --> Importe
     LineaPersona --> LineaConcepto
     LineaConcepto --> Importe
     ErrorDeDominio "1" *-- "0..*" DetalleDeCampo : señala
-
 ```
+
+**El `Period` no cruza la interfaz.** El **periodo es un `String`** con la forma
+`YYYY-MM` (regla 4 del contrato, `docs/mapa/arquitectura.md` §3.1): por eso
+`startPeriod`, `period` y `joinedAt` son `String` en todos estos tipos. El tipo
+`Period` del **dominio** (`cdc-domain`, módulo `period`) es otra cosa, y no sale del
+backend.
+
+**Todo importe cruza como `Importe`** (regla 3 del contrato): `amount`, `estimateMin`
+y `estimateMax` son `Importe` (el sufijo `Cents` es del dominio, donde el importe es
+un entero suelto).
+
+**Los tipos que cruzan y de quién son.** `Importe`, `Gasto`, `Casa`, `Miembro`,
+`Cargo`, `RepartoDelMes` (con `LineaPersona` y `LineaConcepto`),
+`AccionDisponible` y `ErrorDeDominio` (con `DetalleDeCampo`). Los nombres
+`RepartoDelMes`, `LineaPersona` y `LineaConcepto` son los del **contrato de la
+interfaz**; la forma de `RepartoDelMes` es la de la duda **D-B** (lo previsto del mes,
+por persona, con el desglose por concepto).
+
+**Lo que devuelve cada comando de F1.** `crear_gasto` y `actualizar_gasto` devuelven
+el `Gasto`; `obtener_casa` y `listar_casas` devuelven `Casa`; `listar_miembros`
+devuelve `Miembro`; `listar_cargos` y `obtener_cargo` devuelven `Cargo`;
+`reparto_del_mes` devuelve `RepartoDelMes`; `acciones_disponibles` devuelve
+`AccionDisponible`. Cada comando devuelve **el dato entero o un error**, nunca una
+parte (regla 6 del contrato).
+
+**El `Gasto` de la interfaz lleva el reparto entero**, no una parte: por eso
+`cambiar_reparto_gasto` (los `allocations`) y `crear_gasto` (los `responsibles`,
+con su `status`) pueden entrar y salir por la interfaz, y por eso los errores
+`allocation_not_member` y `responsible_not_member` tienen dónde señalarse.
 
 ### 6.1 La regla de `Importe`
 
@@ -455,7 +613,7 @@ flowchart TB
     RES -->|"«me faltan estos»"| CANAL
 
     subgraph CORTAR["Lo que se puede cortar"]
-        R1["Un evento repetido<br/>→ se descarta"]
+        R1["Un evento repetido<br/>→ se ignora"]
         R2["Un evento con lamport menor<br/>→ se replega desde el principio"]
     end
 
@@ -469,8 +627,9 @@ flowchart TB
 
 ### 8.1 Las tres reglas
 
-1. **Un evento repetido se descarta**: el mismo `(author, device, seq)` es el mismo evento,
-   venga de donde venga.
+1. **Un evento repetido se ignora**: el mismo `(author, device, seq)` es el mismo evento,
+   venga de donde venga. **No se borra**: los eventos de un libro no se descartan nunca
+   (§8.4 del mapa del dominio).
 2. **Un evento que llega tarde obliga a replegar**: para las casas pequeñas sobra; si hace
    falta, instantáneas más adelante (no ahora).
 3. **El estado es una caché**: si algo se estropea o se duda, se tira y se vuelve a plegar.
@@ -486,7 +645,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     subgraph EXP["Exportar"]
-        E1["Recoger el libro entero<br/>y sus claves"]
+        E1["Recoger el libro entero,<br/>sus claves y lo apartado"]
         E2["Cifrarlo con la contraseña<br/>(PBKDF2 + el sobre)"]
         E3["Escribir el archivo"]
     end
@@ -506,6 +665,11 @@ flowchart LR
 
 **La copia es del registro de cambios**, no del estado: así una copia de la versión 1 se
 importa en la versión 9 **migrando**, y no con una tabla de conversiones.
+
+**La copia incluye lo apartado** (lo que no se entiende y lo que se ha descartado):
+§8.4 del mapa del dominio dice que lo descartado «va en la copia de seguridad, se relee
+al actualizar y solo se borra a los 90 días». Sin eso, al restaurar en un dispositivo
+vacío se perderían los cambios que una versión vieja no entendía.
 
 ## 10. La línea de tiempo de las fases
 
@@ -527,15 +691,31 @@ gantt
     F3 El mes                                      :f3, after f2, 15d
     F4 Cuentas y sincronización                    :f4, after f3, 30d
     F5 La cuenta personal                          :f5, after f4, 15d
-    F6 Refinamientos del mes                       :f6, after f5, 15d
-    F7 Sincronizar sin servidor                    :f7, after f6, 10d
+    F6 Refinamientos del mes                       :f6, after f4, 15d
+    F7 Sincronizar sin servidor                    :f7, after f4, 10d
     F8 Tickets                                     :f8, after f5, 12d
     F9 Ajustes visuales                            :f9, after f4, 8d
 
 ```
 
-**F7 y F8 no dependen el uno del otro** (se pueden cambiar de orden) y **F9 puede ir antes**
-que F7 y F8 (depende solo de F4).
+**Las dependencias son las del roadmap** (§4 de `docs/roadmap.md`), no una cadena:
+
+| Fase | Depende de |
+|---|---|
+| F1 | — |
+| F2 | F1 |
+| F3 | F2 |
+| F4 | F3 |
+| F5 | F4 |
+| F6 | F3 y F4 |
+| F7 | F4 |
+| F8 | F4 y F5 |
+| F9 | F4 |
+
+**F6, F7 y F9 no dependen de F5**: pueden ir en cuanto llegue F4, sin esperar a la
+cuenta personal. **F7 y F8 no dependen el uno del otro** (se pueden cambiar de
+orden). El diagrama dibuja F5, F6, F7 y F9 **en paralelo, a partir de F4**, y F8
+después de F5, que es su dependencia real: el orden de la lista no es una dependencia.
 
 ## 11. El índice de los diagramas de este documento
 

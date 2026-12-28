@@ -2,7 +2,7 @@
 %% Fuente: docs/mapa/arquitectura.md. Render: mermaid.
 %% Regla del proyecto: la interfaz (React) solo presenta y llama; aqui no hay nada
 %% de interfaz. Todo lo de calculo vive en el backend.
-%% [F1]..[F9] marcan la fase en la que se toca cada pieza.
+%% Las flechas van DEL QUE DEPENDE al del que depende de: A --> B = "A depende de B".
 %% Este fichero es la FUENTE del diagrama: el bloque equivalente de
 %% docs/uml/F0/backend.md lo reproduce. Si se cambia uno, se cambia el otro.
 
@@ -15,8 +15,10 @@ flowchart TB
         CRYPTO["cdc-crypto<br/>firmas, sellados, HKDF"]
         STORE["cdc-store<br/>el almacén"]
         SYNC["cdc-sync<br/>F4"]
-        APP["cdc-tapi + cdc-app<br/>Tauri + React"]
+        TAPI["cdc-tapi<br/>la capa de comandos"]
+        APP["cdc-app<br/>la app de Tauri"]
         FIX["cdc-fixtures<br/>almacenes congelados"]
+        UI["ui/<br/>la interfaz React"]
     end
 
     WS --> CORE
@@ -24,21 +26,26 @@ flowchart TB
     WS --> CRYPTO
     WS --> STORE
     WS --> SYNC
+    WS --> TAPI
     WS --> APP
     WS --> FIX
+    WS --> UI
 
-    APP -->|"depende"| STORE
-    APP -->|"depende"| SYNC
-    APP -->|"depende"| CALC
-    APP -->|"depende"| CORE
+    APP -->|"depende"| TAPI
+    TAPI -->|"depende"| SYNC
+    TAPI -->|"depende"| STORE
+    TAPI -->|"depende"| CALC
+    TAPI -->|"depende"| CRYPTO
+    TAPI -->|"depende"| CORE
     SYNC -->|"depende"| STORE
     SYNC -->|"depende"| CRYPTO
     SYNC -->|"depende"| CORE
     CALC -->|"depende"| CORE
     STORE -->|"depende"| CRYPTO
     STORE -->|"depende"| CORE
-    FIX -->|"datos"| STORE
+    FIX -->|"depende"| STORE
 
     style CORE fill:#E0F2EF,stroke:#0F766E
     style APP fill:#FBEFDF,stroke:#B45309
+    style TAPI fill:#FBEFDF,stroke:#B45309
     style SYNC fill:#EEF1EF,stroke:#8A9792

@@ -1,6 +1,8 @@
 %% Diagrama de estados y de flujo del REGISTRO DE CAMBIOS (decision D2).
-%% Fuente: docs/mapa/dominio.md, seccion "El registro de cambios".
+%% Fuente: docs/mapa/dominio.md, seccion "El registro de cambios" (3) y
+%% "Como trata una version antigua lo que no entiende" (8).
 %% Como crece un cambio y que hace una version vieja con lo que no entiende.
+%% Los cuatro casos son los de docs/mapa/dominio.md 8.1.
 %% Este fichero es la FUENTE del diagrama: el bloque equivalente de
 %% docs/uml/F0/dominio.md lo reproduce. Si se cambia uno, se cambia el otro.
 
@@ -18,6 +20,16 @@ stateDiagram-v2
     CampoDesconocido --> Conocido: Se ignora el campo; el evento cuenta igual
     Guardado --> Conocido: Se actualiza la app y se vuelve a plegar
 
+    state "Lo que no es un evento de libro" as MAQ {
+        [*] --> LibroDesconocido: Un libro de un tipo que esta versión no conoce
+        LibroDesconocido --> SinPlegar: Se guarda sin plegar; al actualizar, aparece
+        SinPlegar --> Conocido: Se actualiza la app y se vuelve a plegar
+
+        [*] --> MensajeDesconocido: Un mensaje del buzón que no se entiende
+        MensajeDesconocido --> Confirmado: Se guarda tal cual y se confirma
+        Confirmado --> Conocido: Al actualizar se vuelve a leer
+    }
+
     note right of Rechazado
         NO se borra nunca.
         Se apunta con su code,
@@ -31,4 +43,10 @@ stateDiagram-v2
         con book_requires y la
         versión vieja pide
         actualizar la app.
+    end note
+
+    note right of MAQ
+        Lo que no se entiende no
+        se pierde: se guarda y se
+        relee al actualizar.
     end note

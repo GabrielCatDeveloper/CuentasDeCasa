@@ -44,6 +44,20 @@ documentos de arriba: las **enlazan**. Si un dato aparece aquí y allí, el de a
 tiene que decir lo mismo; si cambia, cambian los dos en el mismo commit. Esto es
 lo que evita que una corrección deixe una copia atrás.
 
+> **Hay una excepción, y es deliberada.** La lista de **campos** de las entidades
+> sí está en el diagrama de clases: es lo que el diagrama **es**, y sin ella el
+> diagrama no se puede leer. Lo que **no** se repite son las **listas de códigos
+> de error** y las **descripciones largas**: esas se enlazan a
+> `docs/mapa/arquitectura.md` §3.3 y a `docs/mapa/dominio.md` §9. Cuando una tabla
+> sí aparece aquí (la de las fases de cada entidad, la del grafo de módulos), lleva
+> un puntero al sitio del mapa del que sale.
+
+## La revisión de F0.4
+
+Estos diagramas se revisaron **elemento por elemento** contra `docs/mapa/dominio.md`
+y `docs/mapa/arquitectura.md` (la tarea F0.4). Lo que se corrigió, y por qué, está
+en `docs/mapa/crecimiento.md` §3 bis.
+
 ## Relación con las fases
 
 Cada fase dibuja su propio UML en `docs/uml/<fase>/`, pero **no puede

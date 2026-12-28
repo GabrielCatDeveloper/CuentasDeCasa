@@ -32,7 +32,7 @@ Estructura:
 |---|---|
 | §2 | Las identidades y sus reglas (lo que no puede cambiar) |
 | §3 | Los libros de eventos y el estado derivado |
-| §4 | Las entidades, por bloque, con su fase (y §4.0, la tabla resumen de todas) |
+| §4 | Las entidades, por bloque, con su fase (y §4.0, la tabla resumen de todas; y §4.13, el «quién» de cada cosa) |
 | §5 | El catálogo del registro de cambios: tipos de evento, campos, versión |
 | §6 | Cómo se añade un tipo nuevo o un campo sin romper los anteriores |
 | §7 | El orden común entre dispositivos |
@@ -65,6 +65,7 @@ Estructura:
 > `decidedById`, `requestedById`, `expenseId`, `chargeId`…: el sufijo dice que el
 > valor **es un id** y no otra cosa. Un campo que **guarda quién** es (`createdById`,
 > `decidedById`, `requestedById`) lleva el `Id` aunque su valor sea un `personId`.
+> **De dónde sale ese «quién»**: del `author` del evento (§4.13).
 
 ### 2.2 Reglas de identidad (invariantes de por vida)
 
@@ -150,7 +151,7 @@ F5 no obligue a cambiar la maquinaria.
 | `v` | Versión del **formato** del evento | Siempre `1` hasta que el formato cambie entero (no ha pasado). |
 | `id` | Id del evento (UUID v4) | Único. |
 | `book` | Nombre del libro | `house:` / `me:` / `pair:`. |
-| `author` | `personId` de quien lo escribió | Firmado. |
+| `author` | `personId` de quien lo escribió | Firmado. **Es también el «quién» de las entidades**: el `author` del evento que creó algo es su `createdById`, y el del que lo decidió es su `decidedById` (ver §4.13). |
 | `device` | `deviceId` del dispositivo que lo escribió | **Va dentro de lo firmado**: distingue los sucesos de dos dispositivos de la misma persona. |
 | `seq` | Orden del autor **en este dispositivo** y en este libro: 1, 2, 3… | Sin huecos. Por autor, dispositivo y libro: dos dispositivos de la misma persona sin conexión nunca chocan. |
 | `lamport` | Reloj lógico | Uno más que el mayor visto por el autor en ese libro. |
@@ -195,6 +196,7 @@ siguientes (si no, el id no sería estable).
 | **Mes / periodo** | F1 | La unidad natural del cálculo: `YYYY-MM`. | Valor, no entidad |
 | **Rol / tesorería** | F1 (el campo) / F4 (la regla) | Qué puede hacer alguien: admin, editor, miembro; y quién es tesorera. | Cambios de rol |
 | **Cuenta real** | F4 | Identidad con claves, contraseña, archivo de recuperación y edad (`age`). **No tiene id propio**: su id es el `personId` de la persona virtual que vincula. | Cambio `person_linked` (ver **D-N**) + almacén local |
+| **Vínculo** | F4 | La constancia de que una persona virtual ya tiene cuenta real en una casa. **No tiene id propio**: lo identifica el par `(houseId, personId)`. | Cambio `person_linked` |
 | **Dispositivo** | F1 (el `deviceId`) / F4 (la entidad) | Un aparato de una persona, con lo que tiene y lo que le falta. | Almacén local + resumen |
 | **Invitación con código** | F4 | Código `<houseId>\|<personId del admin>\|<secreto>` para entrar en una casa. | Cambio `invite_created` |
 | **Entrega** | F4 | Hasta dónde ha llegado un cambio. | Derivada de los resúmenes |
@@ -208,7 +210,7 @@ siguientes (si no, el id no sería estable).
 | **No pagar (saltar)** | F3 | Saltar un cargo en un mes. | Cambio `charge_skipped` |
 | **Aplazar** | F3 | Mover un cargo al mes siguiente. | Cambio `charge_postponed` |
 | **Cuota del mes** | F3 (derivado) | Previsto, pagado, crédito y lo que falta, por persona. | Derivada |
-| **Modo de excedente** | F3 | Qué pasa con lo que sobra: compensar o devolver del bote. | Cambio `member_surplus_changed` |
+| **Modo de excedente** | F1 (el campo) / F3 (el efecto) | Qué pasa con lo que sobra: compensar o devolver del bote. | Cambio `member_surplus_changed` (F1) |
 | **Devolución** | F3 | El bote devuelve dinero a quien puso de más. | Cambio `refund_created` |
 | **Reserva** | F3 | Dinero apartado para gastos anuales, con sus movimientos. | Cambios `reserve_*` |
 | **Contacto** | F5 | Gente sin cuenta en la cuenta personal. | Cambio `contact_created` |
@@ -239,7 +241,7 @@ votaciones, fotos de justificantes), que **no se modelan aquí**.
 | `houseId` | UUID | Sale del nombre del libro `house:<houseId>`. |
 | `name` | texto | |
 | `createdById` | `personId` | Quién la creó. |
-| `epoch` | entero | La época de la clave de casa vigente. |
+| `epoch` | entero | La época de la clave de casa vigente. La escribe `house_created` (con el valor `1`) y la rota `key_rotated` (F4). |
 | `fixedSplit` / `variableSplit` | `"shares"` \| `"income"` | Modo de reparto de fijos y de variables. |
 | `ownOnly` | booleano | «Cada uno ve solo lo suyo». **Solo si entra D8** (igual que el reparto por ingresos). Por defecto `false` en una casa nueva. |
 | `shares` | `[{personId, percent}] \| null` | Porcentajes de la casa. `null` = a partes iguales exactas (pesos 1). |
@@ -254,7 +256,9 @@ demás). Al cambiar el reparto a `"income"`, `ownOnly` se **enciende** salvo que
 admin lo haya puesto explícitamente en el mismo cambio.
 
 **Reglas de `shares`.** Si alguien entra o sale de la casa, `shares` vuelve a
-`null` (reparto exacto a partes iguales).
+`null` (reparto exacto a partes iguales). El `house_shares_changed` escribe esa
+**misma forma** (`shares: null \| [{personId, percent}]`): volver a partes iguales es
+un cambio de `shares`, **no** un evento aparte.
 
 #### Miembro (persona virtual) — F1
 
@@ -265,7 +269,7 @@ admin lo haya puesto explícitamente en el mismo cambio.
 | `role` | `"admin"` \| `"editor"` \| `"member"` | F1 (el campo) / F4 (la regla) | En F1–F3 todo el mundo es `admin` (o el rol por defecto) y **nadie lo lee**: el campo existe para que F4 no tenga que reescribir la historia. Ver **D-C**. |
 | `isTreasurer` | booleano | F1 (el campo) / F4 (la regla) | Quién confirma aportaciones y pagos. En F2, sin cuentas, **confirma quien usa el dispositivo**; el rol de tesorero llega en F4. Ver **D-C**. |
 | `participates` | booleano | F1 | Si participa en el reparto. |
-| `surplus` | `"carry"` \| `"refund"` | F3 | Qué quiere hacer con lo que le sobra. Por defecto `"carry"`. |
+| `surplus` | `"carry"` \| `"refund"` | F1 (el campo) / F3 (el efecto) | Qué quiere hacer con lo que le sobra. Por defecto `"carry"`. El **campo** y su valor por defecto viajan en el `member_surplus_changed` desde F1; lo que llega en F3 es la **regla** (cómo se aplica al saldo). |
 | `joinedAt` | fecha | F1 | |
 | `pendingDemotion` | `{to, effectiveAt}` \| null | F4 | Baja de admin programada a 24 h. |
 | `demotionRequestedBy` | persona \| null | F4 | Quién pidió la baja; si la pidió la propia persona, solo ella la cancela. |
@@ -339,7 +343,7 @@ El código de **10 caracteres** era el del servidor de Deno
 
 | Campo | Tipo | Fase | Notas |
 |---|---|---|---|
-| `chargeId` | `"<expenseId>:<YYYY-MM>"` o `"suelto:<paymentId>"` | F1 | El de un gasto es **determinista**: todos los dispositivos generan el mismo sin coordinarse. El **suelto** (el de una compra) lo trae su evento y lleva el id del pago de esa compra, para que dos compras del mismo mes no se pisen. **Ese segundo id es el que propone D-U y está sin decidir**: si D-U se decide en contra, el cargo suelto vuelve a ser `suelto:<YYYY-MM>` (el del legado) y se acepta **una compra por mes y casa**. |
+| `chargeId` | `"<expenseId>:<YYYY-MM>"` o `"suelto:<paymentId>"` | F1 | El de un gasto es **determinista**: todos los dispositivos generan el mismo sin coordinarse. El **suelto** (el de una compra) lo trae su evento y lleva el id del pago de esa compra, para que dos compras del mismo mes no se pisen. **Ese segundo id es el que propone D-U y está sin decidir**: si D-U se decide en contra, el cargo suelto vuelve a ser `suelto:<YYYY-MM>` (el del legado) y se acepta **una compra por mes y casa**. **La forma de la compra se decide antes de F2** (la escribe `charge_created`), y **F1 no la hereda**: la forma del `Cargo` de F1 no depende de ella. |
 | `expenseId` | id \| null | F1 | `null` = cargo suelto (de una compra puntual). |
 | `period` | `"YYYY-MM"` | F1 | El mes al que pertenece. |
 | `name` | texto | F1 | |
@@ -378,7 +382,8 @@ El código de **10 caracteres** era el del servidor de Deno
 
 `contributionId`, `personId` (quién aporta), `amountCents`, `note`,
 `status` (`pending`/`confirmed`/`rejected`), `createdById` (quién la
-registró), `createdAt`, `decidedById`, `decidedAt`, `period` (opcional).
+registró), `createdAt`, `decidedById`, `decidedAt`, `period` (opcional),
+`paidBy` (opcional: quién puso el dinero de verdad, si no es `personId`).
 
 **Reglas.** Solo lo **confirmado** baja el saldo. Lo pendiente va aparte; lo
 rechazado no cuenta en nada. Sin cuentas (F1–F3) **confirma quien usa el
@@ -391,7 +396,8 @@ la registró (`own_needs_other_treasurer`).
 `isPurchase`, `paidAt` (`"YYYY-MM-DD"`), `note`, `status`,
 `amountCents` (la suma de los pagadores), `plannedCents` (la suma de los
 cargos que cubre), `differenceCents` (con signo), `payers`
-(`[{personId, amountCents}]`, `personId: null` = **el bote**), `charges`,
+(`[{personId, amountCents, paidBy?}]`, `personId: null` = **el bote**;
+`paidBy` = quién puso el dinero de verdad, si no es el propio `personId`), `charges`,
 `createdById`, `createdAt`, `decidedById`, `decidedAt`, `reserveId` (de qué
 reserva sale, solo si paga desde el bote).
 
@@ -667,6 +673,15 @@ dicen. Un dispositivo **activo** es de alguien que es miembro y con señales en
 los últimos **60 días**. Un dispositivo que **nunca** ha mandado un resumen no
 se conoce, así que no cuenta.
 
+#### Dispositivo (la entidad) — F4
+
+`deviceId`, `personId` (de quién es), `lastSeenAt` (cuándo se le vio por última
+vez: es lo que decide si está **activo**, con la regla de los 60 días), y lo que
+tiene y lo que le falta (lo que el mapa llama «los resúmenes»).
+
+En F1–F3 el dispositivo **solo existe como `deviceId` local** (el del `Event.device`):
+no hay cuentas ni resúmenes. La entidad llega en F4.
+
 #### Resumen (`versions`) — F4
 
 Por libro, el último `seq` de cada `(author, device)`, con su `deviceId` y su
@@ -675,9 +690,11 @@ eventos, como mucho uno cada **30 s** por libro).
 
 #### Cuenta real — F4
 
-`personId`, clave de firma Ed25519, clave de cifrado X25519, contraseña
-(PBKDF2-SHA256, 600 000 iteraciones), archivo de recuperación, código de
-persona, contacto de confianza, `age` (años, entero; ver «Comprobación de edad»).
+`personId`, `signingPublicKey` (clave de firma Ed25519), `encryptionPublicKey`
+(clave de cifrado X25519), `passwordHash` (contraseña: PBKDF2-SHA256, 600 000
+iteraciones), `recoveryFile` (archivo de recuperación), `personCode` (código de
+persona), `trustedContact` (contacto de confianza), `age` (años, entero; ver
+«Comprobación de edad»).
 
 **Comprobación de edad.** La cuenta guarda `age` (años, entero), como el legado
 (`core/src/local/account.ts`: va en el sobre de la cuenta, cifrado con la
@@ -775,6 +792,32 @@ tipo).
 **«Restablecer ajustes»** siempre alcanzable, aunque un ajuste lo haya dejado
 todo inservible.
 
+### 4.13 El «quién» de cada cosa: el autor del evento
+
+Varias entidades llevan campos de «quién» y de «cuándo»:
+
+| Entidad | Quién (el `author` del evento) | Cuándo (el `at` del evento) |
+|---|---|---|
+| Aportación | `createdById` (`contribution_created`), `decidedById` (`contribution_confirmed` / `contribution_rejected`) | `createdAt`, `decidedAt` |
+| Pago | `createdById` (`payment_created`), `decidedById` (`payment_confirmed` / `payment_rejected`) | `createdAt`, `decidedAt` |
+| Reserva | `createdById` (`reserve_created`) | — |
+| Devolución | `createdById` (`refund_created`) | `createdAt` |
+| Deuda | `createdById` (`debt_created`) | `createdAt`, `decidedAt` (`debt_accepted` / `debt_rejected`) |
+| Plan de pagos | `createdById` (`payment_plan_created`) | `createdAt` |
+| Corrección de nombre | `requestedById` (`name_correction_requested`), `decidedById` (`name_correction_approved` / `name_correction_rejected`) | `createdAt`, `decidedAt` |
+| Casa | `createdById` (`house_created`) | — |
+
+**Regla.** Los campos de «quién» **no se guardan aparte**: **son el `author` del
+evento** que creó la cosa o que la decidió (§3.2); los de «cuándo» son el `at` de ese
+mismo evento. El plegado los saca de ahí.
+
+**Por qué está escrito.** Las reglas «nadie decide lo suyo» —`not_creator`,
+`own_needs_other_treasurer`, `own_correction`— **necesitan** saber quién creó lo que
+se está decidiendo. Si el «quién creó» no estuviera en el evento, esas reglas no se
+podrían aplicar en F2, F4 ni F6 sin **reescribir** los eventos ya publicados (que no
+se reescriben nunca). Por eso el `author` está en el formato del evento **desde F1**
+(§3.2) y por eso **ningún evento lleva un campo `createdById`**: no hace falta.
+
 ---
 
 ## 5. El catálogo del registro de cambios
@@ -832,10 +875,10 @@ se lee): si un campo no aparece ahí, no existe en el port.
 
 | `kind` | Qué pasa | Datos que se escriben | Crítico | Fase | `proto` |
 |---|---|---|---|------|
-| `house_created` | Se crea la casa | `name`, `signingPublicKey`, `encryptionPublicKey` | no | F1 | 1 |
+| `house_created` | Se crea la casa | `name`, `epoch` (la época inicial de la clave: `1`), `signingPublicKey`, `encryptionPublicKey` | no | F1 | 1 |
 | `house_renamed` | Cambia el nombre de la casa | `name` | no | F1 | 1 |
 | `house_split_changed` | Cambia el modo de reparto | `fixedSplit?`, `variableSplit?` (`income` \| `shares`) | **sí** | F1 | 1 |
-| `house_shares_changed` | Cambian los porcentajes de la casa | `shares[] {personId, percent}` | **sí** | F1 | 1 |
+| `house_shares_changed` | Cambian los porcentajes de la casa | `shares: null \| [{personId, percent}]` (`null` = a partes iguales exactas) | **sí** | F1 | 1 |
 | `house_own_only_changed` | Cambia «cada uno ve solo lo suyo» | `ownOnly: boolean` | **sí** | F4 (D8: solo si entra; el efecto es posterior a F4) | 4 |
 | `member_added` | Se añade un miembro | `personId`, `role`, `name?`, `signingPublicKey`, `encryptionPublicKey` | **sí** | F1 (el admin lo escribe por nombre; en F4 también con el código de persona. `name` es de D-I: en F1–F3 lo escribe el admin; en F4 lo firma la persona con `member_profile`) | 1 |
 | `member_joined` | Alguien entra con un código | `personId`, `role`, `signingPublicKey`, `encryptionPublicKey` | **sí** | F4 | 4 |
@@ -1046,7 +1089,7 @@ ni en `docs/legado-ts/`): son nuevos del port, como dice **D-R**.
 | `reserve_use` está en el registro y lo pliega el reductor, pero **nadie lo escribe** (no hay API). | **Cerrado en el port**: en F3 lo escribe el comando `usar_reserva` (§5.2 de este documento y §3.4 de `docs/mapa/arquitectura.md`). |
 | `debt_deleted` está en el registro del libro `house`, pero **las deudas no viven ahí** y no hay escritor. | Sobrante del legado: se limpia del registro del port. |
 | `responsibility_changed` lo aplica el cliente, no un reductor. | En Rust es un **reductor de verdad**: el estado se deriva solo. |
-| `key_rotated` no tiene escritor de producción: el reductor solo lee `epoch`. | En F4, ¿la clave sellada va **en el evento** (cifrada con la clave de casa) o en el almacén? |
+| `key_rotated` no tiene escritor de producción: el reductor solo lee `epoch`. | En F4, ¿la clave sellada va **en el evento** (cifrada con la clave de casa) o en el almacén? **La época inicial sí la escribe `house_created`** (§4.1), desde F1: sin eso, F4 no sabría la época de la casa sin reescribir el evento ya publicado. |
 | El `payment_created` **no lleva `reserveId`** (el servidor sí). | **Cerrado en el port**: se añade como campo opcional desde F3 (§5.2), y solo cuando el pago sale del bote y de una reserva (§4.4). |
 
 ---
