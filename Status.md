@@ -1,6 +1,6 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 28/12/2026 a las 23:39 por el coordinador (AI.apps)._
+_Actualizado el 29/12/2026 a las 00:40 por el coordinador (AI.apps)._
 
 **Ahora:** sin tarea en curso.
 
@@ -22,7 +22,6 @@ _Actualizado el 28/12/2026 a las 23:39 por el coordinador (AI.apps)._
 
 ## Avisos recientes
 
-- [CuentasDeCasa] ronda sin solución: F1.2: la ronda 1 de 3 no ha llegado a la solución; empieza la 2 con lo aprendido.
 - [CuentasDeCasa] ronda sin solución: F1.2: la ronda 2 de 3 no ha llegado a la solución; empieza la 3 con lo aprendido.
 - [CuentasDeCasa] tarea bloqueada: F1.2 agotó las 3 rondas (m3 m3 m3 m4). Necesita a una persona; el bucle sigue con las demás.
 - [CuentasDeCasa] ronda sin solución: F1.3: la ronda 1 de 3 no ha llegado a la solución; empieza la 2 con lo aprendido.
