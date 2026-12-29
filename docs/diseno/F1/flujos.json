@@ -1,0 +1,135 @@
+{
+  "flujos": [
+    {
+      "titulo": "Crear una casa",
+      "descripcion": "Del estado vacío de «Sin casas» a la casa recién creada (recorrido 5 del diseño anterior).",
+      "pasos": [
+        {
+          "pantalla": "Sin casas",
+          "pulsa": "Botón · Crear una casa",
+          "accion": "Pulsa «Crear una casa» en el estado vacío."
+        },
+        {
+          "pantalla": "Crear una casa",
+          "pulsa": "Botón · Crear la casa",
+          "accion": "Escribe el nombre de la casa y pulsa «Crear la casa»."
+        },
+        {
+          "pantalla": "Casa"
+        }
+      ]
+    },
+    {
+      "titulo": "Añadir a alguien",
+      "descripcion": "Abre «Miembros», edita la casa y añade a una persona por su nombre. En F1 no hay código de persona: es de F4.",
+      "pasos": [
+        {
+          "pantalla": "Casa",
+          "pulsa": "Fila · Miembros",
+          "accion": "Pulsa la fila «Miembros» de la casa."
+        },
+        {
+          "pantalla": "Miembros",
+          "pulsa": "Botón · Editar la casa",
+          "accion": "Pulsa el lápiz de la barra superior («Editar la casa»)."
+        },
+        {
+          "pantalla": "Editar la casa",
+          "pulsa": "Enlace · Añadir a alguien",
+          "accion": "Pulsa el enlace «Añadir a alguien»."
+        },
+        {
+          "pantalla": "Añadir a alguien",
+          "pulsa": "Botón · Añadir a la casa",
+          "accion": "Escribe el nombre de la persona y pulsa «Añadir a la casa»."
+        },
+        {
+          "pantalla": "Miembros"
+        }
+      ]
+    },
+    {
+      "titulo": "Añadir un gasto",
+      "descripcion": "Del catálogo de gastos al gasto guardado, en dos pasos: concepto y responsables.",
+      "pasos": [
+        {
+          "pantalla": "Gastos",
+          "pulsa": "Botón · Nuevo gasto",
+          "accion": "Pulsa el «+» de «Nuevo gasto»."
+        },
+        {
+          "pantalla": "Nuevo gasto",
+          "pulsa": "Fila · Responsables y reparto",
+          "accion": "Escribe el concepto y el importe y pulsa la fila «Responsables y reparto»."
+        },
+        {
+          "pantalla": "Responsables del gasto",
+          "pulsa": "Botón · Añadir gasto",
+          "accion": "Elige quién se hace responsable y pulsa «Añadir gasto»."
+        },
+        {
+          "pantalla": "Gastos"
+        }
+      ]
+    },
+    {
+      "titulo": "Cambiar un gasto",
+      "descripcion": "Abrir un gasto, editarlo, dejar de preverlo o quitarlo del catálogo. Son dos acciones distintas y las dos son irreversibles.",
+      "pasos": [
+        {
+          "pantalla": "Gastos",
+          "pulsa": "Fila · Luz",
+          "accion": "Pulsa el gasto «Luz» del catálogo."
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Editar",
+          "accion": "Pulsa «Editar»."
+        },
+        {
+          "pantalla": "Editar gasto",
+          "pulsa": "Botón · Guardar",
+          "accion": "Cambia el importe y pulsa «Guardar»."
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Dejar el gasto",
+          "accion": "Pulsa «Dejar el gasto»."
+        },
+        {
+          "pantalla": "Dejar el gasto",
+          "pulsa": "Botón · Dejarlo",
+          "accion": "Pulsa «Dejarlo» para dejar de preverlo."
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Quitarlo",
+          "accion": "Vuelve a la ficha y quita el gasto del catálogo: pulsa «Quitarlo»."
+        },
+        {
+          "pantalla": "Eliminar un gasto",
+          "accion": "Pulsa «Quitarlo» para sacarlo del catálogo."
+        }
+      ]
+    },
+    {
+      "titulo": "Ver el reparto del mes",
+      "descripcion": "La tarea principal de la fase: cuánto tiene que pagar cada persona este mes, con el desglose por concepto.",
+      "pasos": [
+        {
+          "pantalla": "Casa",
+          "pulsa": "Fila · Este mes",
+          "accion": "Pulsa la fila «Este mes» de la casa."
+        },
+        {
+          "pantalla": "Este mes",
+          "pulsa": "Pestana · Inicio",
+          "accion": "Mira el detalle de cada persona (los conceptos de su fila) y vuelve a la casa con la pestaña «Inicio»."
+        },
+        {
+          "pantalla": "Casa"
+        }
+      ]
+    }
+  ]
+}

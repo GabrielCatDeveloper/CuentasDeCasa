@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 29/12/2026 a las 01:10 por el coordinador (AI.apps)._
+_Actualizado el 29/12/2026 a las 10:22 por el coordinador (AI.apps)._
 
-**Ahora:** sin tarea en curso.
+**Ahora:** F1.2 — Prototipo interactivo de la fase F1 (hecha; intento 9, m3)
 
 ## Fases
 
@@ -23,3 +23,5 @@ _Actualizado el 29/12/2026 a las 01:10 por el coordinador (AI.apps)._
 ## Avisos recientes
 
 - [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
+- [CuentasDeCasa] ronda sin solución: F1.2: la ronda 1 de 3 no ha llegado a la solución; empieza la 2 con lo aprendido.
+- [CuentasDeCasa] ronda sin solución: F1.2: la ronda 2 de 3 no ha llegado a la solución; empieza la 3 con lo aprendido.

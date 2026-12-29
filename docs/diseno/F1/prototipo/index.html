@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo</title>
+<style>
+body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:12px;background:#eee;color:#111}
+.paso{display:none}.paso:target{display:block}body:has(.paso:target) #indice{display:none}
+.cab,.accion,.nav{max-width:1440px;margin:8px auto}.accion{background:#fff;padding:8px 12px;border-radius:6px}
+.lienzo{max-width:1440px;margin:0 auto}.v{display:none;position:relative;margin:0 auto}.v img{display:block;width:100%;height:auto}
+.v-movil{max-width:430px}.v-tableta{max-width:900px}
+@media (max-width:599px){.v-movil{display:block}}@media (min-width:600px) and (max-width:1099px){.v-tableta{display:block}}@media (min-width:1100px){.v-escritorio{display:block}}
+.zona{position:absolute;outline:2px dashed rgba(0,90,200,.6);border-radius:4px}.zona:hover,.zona:focus{background:rgba(0,90,200,.15);outline:3px solid #005ac8}
+</style></head><body>
+<section id="indice"><h1>Recorridos</h1><p>Cambia el ancho de la ventana para ver el móvil, la tableta o el escritorio. Lo que se puede pulsar está marcado.</p><ol>
+<li><a href="#f1-p1">Crear una casa</a> — Del estado vacío de «Sin casas» a la casa recién creada (recorrido 5 del diseño anterior).</li>
+<li><a href="#f2-p1">Añadir a alguien</a> — Abre «Miembros», edita la casa y añade a una persona por su nombre. En F1 no hay código de persona: es de F4.</li>
+<li><a href="#f3-p1">Añadir un gasto</a> — Del catálogo de gastos al gasto guardado, en dos pasos: concepto y responsables.</li>
+<li><a href="#f4-p1">Cambiar un gasto</a> — Abrir un gasto, editarlo, dejar de preverlo o quitarlo del catálogo. Son dos acciones distintas y las dos son irreversibles.</li>
+<li><a href="#f5-p1">Ver el reparto del mes</a> — La tarea principal de la fase: cuánto tiene que pagar cada persona este mes, con el desglose por concepto.</li>
+</ol></section>
+<section class="paso" id="f1-p1">
+<p class="cab"><a href="#">Recorridos</a> · Crear una casa · paso 1 de 3: <strong>Sin casas</strong></p>
+<p class="accion">Pulsa «Crear una casa» en el estado vacío.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/14-sin-casas.png" alt="Sin casas" width="390" height="844"><a class="zona" href="#f1-p2" aria-label="Botón · Crear una casa" style="left:28.46%;top:57.94%;width:43.08%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/14-sin-casas.png" alt="Sin casas" width="768" height="844"><a class="zona" href="#f1-p2" aria-label="Botón · Crear una casa" style="left:39.58%;top:57.94%;width:20.83%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/14-sin-casas.png" alt="Sin casas" width="1440" height="844"><a class="zona" href="#f1-p2" aria-label="Botón · Crear una casa" style="left:52.78%;top:57.94%;width:11.11%;height:5.21%"></a></div></div>
+<p class="nav"> <a href="#f1-p2">Siguiente → (o pulsa «Botón · Crear una casa»)</a></p>
+</section>
+<section class="paso" id="f1-p2">
+<p class="cab"><a href="#">Recorridos</a> · Crear una casa · paso 2 de 3: <strong>Crear una casa</strong></p>
+<p class="accion">Escribe el nombre de la casa y pulsa «Crear la casa».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/03-crear-una-casa.png" alt="Crear una casa" width="390" height="844"><a class="zona" href="#f1-p3" aria-label="Botón · Crear la casa" style="left:57.44%;top:93.13%;width:38.46%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/03-crear-una-casa.png" alt="Crear una casa" width="768" height="844"><a class="zona" href="#f1-p3" aria-label="Botón · Crear la casa" style="left:74.74%;top:93.13%;width:19.53%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/03-crear-una-casa.png" alt="Crear una casa" width="1440" height="844"><a class="zona" href="#f1-p3" aria-label="Botón · Crear la casa" style="left:71.53%;top:93.13%;width:10.42%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f1-p1">← Anterior</a> <a href="#f1-p3">Siguiente → (o pulsa «Botón · Crear la casa»)</a></p>
+</section>
+<section class="paso" id="f1-p3">
+<p class="cab"><a href="#">Recorridos</a> · Crear una casa · paso 3 de 3: <strong>Casa</strong></p>
+
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/02-casa.png" alt="Casa" width="390" height="844"></div><div class="v v-tableta"><img src="png/tableta/02-casa.png" alt="Casa" width="768" height="844"></div><div class="v v-escritorio"><img src="png/escritorio/02-casa.png" alt="Casa" width="1440" height="844"></div></div>
+<p class="nav"><a href="#f1-p2">← Anterior</a> <a href="#">Fin del recorrido: volver</a></p>
+</section>
+<section class="paso" id="f2-p1">
+<p class="cab"><a href="#">Recorridos</a> · Añadir a alguien · paso 1 de 5: <strong>Casa</strong></p>
+<p class="accion">Pulsa la fila «Miembros» de la casa.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/02-casa.png" alt="Casa" width="390" height="844"><a class="zona" href="#f2-p2" aria-label="Fila · Miembros" style="left:4.10%;top:23.22%;width:91.79%;height:7.58%"></a></div><div class="v v-tableta"><img src="png/tableta/02-casa.png" alt="Casa" width="768" height="844"><a class="zona" href="#f2-p2" aria-label="Fila · Miembros" style="left:5.73%;top:23.22%;width:88.54%;height:7.58%"></a></div><div class="v v-escritorio"><img src="png/escritorio/02-casa.png" alt="Casa" width="1440" height="844"><a class="zona" href="#f2-p2" aria-label="Fila · Miembros" style="left:34.72%;top:23.22%;width:47.22%;height:7.58%"></a></div></div>
+<p class="nav"> <a href="#f2-p2">Siguiente → (o pulsa «Fila · Miembros»)</a></p>
+</section>
+<section class="paso" id="f2-p2">
+<p class="cab"><a href="#">Recorridos</a> · Añadir a alguien · paso 2 de 5: <strong>Miembros</strong></p>
+<p class="accion">Pulsa el lápiz de la barra superior («Editar la casa»).</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/11-miembros.png" alt="Miembros" width="390" height="844"><a class="zona" href="#f2-p3" aria-label="Botón · Editar la casa" style="left:84.62%;top:0.71%;width:11.28%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/11-miembros.png" alt="Miembros" width="768" height="844"><a class="zona" href="#f2-p3" aria-label="Botón · Editar la casa" style="left:92.19%;top:0.71%;width:5.73%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/11-miembros.png" alt="Miembros" width="1440" height="844"><a class="zona" href="#f2-p3" aria-label="Botón · Editar la casa" style="left:95.83%;top:0.71%;width:3.06%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f2-p1">← Anterior</a> <a href="#f2-p3">Siguiente → (o pulsa «Botón · Editar la casa»)</a></p>
+</section>
+<section class="paso" id="f2-p3">
+<p class="cab"><a href="#">Recorridos</a> · Añadir a alguien · paso 3 de 5: <strong>Editar la casa</strong></p>
+<p class="accion">Pulsa el enlace «Añadir a alguien».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/06-editar-la-casa.png" alt="Editar la casa" width="390" height="844"><a class="zona" href="#f2-p4" aria-label="Enlace · Añadir a alguien" style="left:4.10%;top:29.15%;width:91.79%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/06-editar-la-casa.png" alt="Editar la casa" width="768" height="844"><a class="zona" href="#f2-p4" aria-label="Enlace · Añadir a alguien" style="left:5.73%;top:29.15%;width:88.54%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/06-editar-la-casa.png" alt="Editar la casa" width="1440" height="844"><a class="zona" href="#f2-p4" aria-label="Enlace · Añadir a alguien" style="left:34.72%;top:29.15%;width:47.22%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f2-p2">← Anterior</a> <a href="#f2-p4">Siguiente → (o pulsa «Enlace · Añadir a alguien»)</a></p>
+</section>
+<section class="paso" id="f2-p4">
+<p class="cab"><a href="#">Recorridos</a> · Añadir a alguien · paso 4 de 5: <strong>Añadir a alguien</strong></p>
+<p class="accion">Escribe el nombre de la persona y pulsa «Añadir a la casa».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/01-anadir-a-alguien.png" alt="Añadir a alguien" width="390" height="844"><a class="zona" href="#f2-p5" aria-label="Botón · Añadir a la casa" style="left:54.87%;top:93.13%;width:41.03%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/01-anadir-a-alguien.png" alt="Añadir a alguien" width="768" height="844"><a class="zona" href="#f2-p5" aria-label="Botón · Añadir a la casa" style="left:73.44%;top:93.13%;width:20.83%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/01-anadir-a-alguien.png" alt="Añadir a alguien" width="1440" height="844"><a class="zona" href="#f2-p5" aria-label="Botón · Añadir a la casa" style="left:70.83%;top:93.13%;width:11.11%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f2-p3">← Anterior</a> <a href="#f2-p5">Siguiente → (o pulsa «Botón · Añadir a la casa»)</a></p>
+</section>
+<section class="paso" id="f2-p5">
+<p class="cab"><a href="#">Recorridos</a> · Añadir a alguien · paso 5 de 5: <strong>Miembros</strong></p>
+
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/11-miembros.png" alt="Miembros" width="390" height="844"></div><div class="v v-tableta"><img src="png/tableta/11-miembros.png" alt="Miembros" width="768" height="844"></div><div class="v v-escritorio"><img src="png/escritorio/11-miembros.png" alt="Miembros" width="1440" height="844"></div></div>
+<p class="nav"><a href="#f2-p4">← Anterior</a> <a href="#">Fin del recorrido: volver</a></p>
+</section>
+<section class="paso" id="f3-p1">
+<p class="cab"><a href="#">Recorridos</a> · Añadir un gasto · paso 1 de 4: <strong>Gastos</strong></p>
+<p class="accion">Pulsa el «+» de «Nuevo gasto».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/10-gastos.png" alt="Gastos" width="390" height="844"><a class="zona" href="#f3-p2" aria-label="Botón · Nuevo gasto" style="left:81.54%;top:83.89%;width:14.36%;height:6.64%"></a></div><div class="v v-tableta"><img src="png/tableta/10-gastos.png" alt="Gastos" width="768" height="844"><a class="zona" href="#f3-p2" aria-label="Botón · Nuevo gasto" style="left:90.63%;top:83.89%;width:7.29%;height:6.64%"></a></div><div class="v v-escritorio"><img src="png/escritorio/10-gastos.png" alt="Gastos" width="1440" height="844"><a class="zona" href="#f3-p2" aria-label="Botón · Nuevo gasto" style="left:11.67%;top:8.53%;width:3.89%;height:6.64%"></a></div></div>
+<p class="nav"> <a href="#f3-p2">Siguiente → (o pulsa «Botón · Nuevo gasto»)</a></p>
+</section>
+<section class="paso" id="f3-p2">
+<p class="cab"><a href="#">Recorridos</a> · Añadir un gasto · paso 2 de 4: <strong>Nuevo gasto</strong></p>
+<p class="accion">Escribe el concepto y el importe y pulsa la fila «Responsables y reparto».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/12-nuevo-gasto.png" alt="Nuevo gasto" width="390" height="844"><a class="zona" href="#f3-p3" aria-label="Fila · Responsables y reparto" style="left:4.10%;top:57.35%;width:91.79%;height:10.19%"></a></div><div class="v v-tableta"><img src="png/tableta/12-nuevo-gasto.png" alt="Nuevo gasto" width="768" height="844"><a class="zona" href="#f3-p3" aria-label="Fila · Responsables y reparto" style="left:5.73%;top:57.35%;width:88.54%;height:10.19%"></a></div><div class="v v-escritorio"><img src="png/escritorio/12-nuevo-gasto.png" alt="Nuevo gasto" width="1440" height="844"><a class="zona" href="#f3-p3" aria-label="Fila · Responsables y reparto" style="left:34.72%;top:57.35%;width:47.22%;height:10.19%"></a></div></div>
+<p class="nav"><a href="#f3-p1">← Anterior</a> <a href="#f3-p3">Siguiente → (o pulsa «Fila · Responsables y reparto»)</a></p>
+</section>
+<section class="paso" id="f3-p3">
+<p class="cab"><a href="#">Recorridos</a> · Añadir un gasto · paso 3 de 4: <strong>Responsables del gasto</strong></p>
+<p class="accion">Elige quién se hace responsable y pulsa «Añadir gasto».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/13-responsables-del-gasto.png" alt="Responsables del gasto" width="390" height="844"><a class="zona" href="#f3-p4" aria-label="Botón · Añadir gasto" style="left:60.00%;top:93.13%;width:35.90%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/13-responsables-del-gasto.png" alt="Responsables del gasto" width="768" height="844"><a class="zona" href="#f3-p4" aria-label="Botón · Añadir gasto" style="left:76.04%;top:93.13%;width:18.23%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/13-responsables-del-gasto.png" alt="Responsables del gasto" width="1440" height="844"><a class="zona" href="#f3-p4" aria-label="Botón · Añadir gasto" style="left:72.22%;top:93.13%;width:9.72%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f3-p2">← Anterior</a> <a href="#f3-p4">Siguiente → (o pulsa «Botón · Añadir gasto»)</a></p>
+</section>
+<section class="paso" id="f3-p4">
+<p class="cab"><a href="#">Recorridos</a> · Añadir un gasto · paso 4 de 4: <strong>Gastos</strong></p>
+
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/10-gastos.png" alt="Gastos" width="390" height="844"></div><div class="v v-tableta"><img src="png/tableta/10-gastos.png" alt="Gastos" width="768" height="844"></div><div class="v v-escritorio"><img src="png/escritorio/10-gastos.png" alt="Gastos" width="1440" height="844"></div></div>
+<p class="nav"><a href="#f3-p3">← Anterior</a> <a href="#">Fin del recorrido: volver</a></p>
+</section>
+<section class="paso" id="f4-p1">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 1 de 7: <strong>Gastos</strong></p>
+<p class="accion">Pulsa el gasto «Luz» del catálogo.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/10-gastos.png" alt="Gastos" width="390" height="844"><a class="zona" href="#f4-p2" aria-label="Fila · Luz" style="left:4.10%;top:15.17%;width:91.79%;height:7.58%"></a></div><div class="v v-tableta"><img src="png/tableta/10-gastos.png" alt="Gastos" width="768" height="844"><a class="zona" href="#f4-p2" aria-label="Fila · Luz" style="left:5.73%;top:15.17%;width:88.54%;height:7.58%"></a></div><div class="v v-escritorio"><img src="png/escritorio/10-gastos.png" alt="Gastos" width="1440" height="844"><a class="zona" href="#f4-p2" aria-label="Fila · Luz" style="left:34.72%;top:15.17%;width:47.22%;height:7.58%"></a></div></div>
+<p class="nav"> <a href="#f4-p2">Siguiente → (o pulsa «Fila · Luz»)</a></p>
+</section>
+<section class="paso" id="f4-p2">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 2 de 7: <strong>Gasto</strong></p>
+<p class="accion">Pulsa «Editar».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/09-gasto.png" alt="Gasto" width="390" height="844"><a class="zona" href="#f4-p3" aria-label="Botón · Editar" style="left:4.10%;top:24.64%;width:44.36%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/09-gasto.png" alt="Gasto" width="768" height="844"><a class="zona" href="#f4-p3" aria-label="Botón · Editar" style="left:5.73%;top:24.64%;width:43.49%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/09-gasto.png" alt="Gasto" width="1440" height="844"><a class="zona" href="#f4-p3" aria-label="Botón · Editar" style="left:34.72%;top:24.64%;width:23.19%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f4-p1">← Anterior</a> <a href="#f4-p3">Siguiente → (o pulsa «Botón · Editar»)</a></p>
+</section>
+<section class="paso" id="f4-p3">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 3 de 7: <strong>Editar gasto</strong></p>
+<p class="accion">Cambia el importe y pulsa «Guardar».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/05-editar-gasto.png" alt="Editar gasto" width="390" height="844"><a class="zona" href="#f4-p4" aria-label="Botón · Guardar" style="left:62.56%;top:93.13%;width:33.33%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/05-editar-gasto.png" alt="Editar gasto" width="768" height="844"><a class="zona" href="#f4-p4" aria-label="Botón · Guardar" style="left:77.34%;top:93.13%;width:16.93%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/05-editar-gasto.png" alt="Editar gasto" width="1440" height="844"><a class="zona" href="#f4-p4" aria-label="Botón · Guardar" style="left:72.92%;top:93.13%;width:9.03%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f4-p2">← Anterior</a> <a href="#f4-p4">Siguiente → (o pulsa «Botón · Guardar»)</a></p>
+</section>
+<section class="paso" id="f4-p4">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 4 de 7: <strong>Gasto</strong></p>
+<p class="accion">Pulsa «Dejar el gasto».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/09-gasto.png" alt="Gasto" width="390" height="844"><a class="zona" href="#f4-p5" aria-label="Botón · Dejar el gasto" style="left:51.54%;top:24.64%;width:44.36%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/09-gasto.png" alt="Gasto" width="768" height="844"><a class="zona" href="#f4-p5" aria-label="Botón · Dejar el gasto" style="left:50.78%;top:24.64%;width:43.49%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/09-gasto.png" alt="Gasto" width="1440" height="844"><a class="zona" href="#f4-p5" aria-label="Botón · Dejar el gasto" style="left:58.75%;top:24.64%;width:23.19%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f4-p3">← Anterior</a> <a href="#f4-p5">Siguiente → (o pulsa «Botón · Dejar el gasto»)</a></p>
+</section>
+<section class="paso" id="f4-p5">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 5 de 7: <strong>Dejar el gasto</strong></p>
+<p class="accion">Pulsa «Dejarlo» para dejar de preverlo.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/04-dejar-el-gasto.png" alt="Dejar el gasto" width="390" height="844"><a class="zona" href="#f4-p6" aria-label="Botón · Dejarlo" style="left:11.28%;top:54.98%;width:77.44%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/04-dejar-el-gasto.png" alt="Dejar el gasto" width="768" height="844"><a class="zona" href="#f4-p6" aria-label="Botón · Dejarlo" style="left:25.26%;top:54.98%;width:49.48%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/04-dejar-el-gasto.png" alt="Dejar el gasto" width="1440" height="844"><a class="zona" href="#f4-p6" aria-label="Botón · Dejarlo" style="left:34.72%;top:54.98%;width:30.56%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f4-p4">← Anterior</a> <a href="#f4-p6">Siguiente → (o pulsa «Botón · Dejarlo»)</a></p>
+</section>
+<section class="paso" id="f4-p6">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 6 de 7: <strong>Gasto</strong></p>
+<p class="accion">Vuelve a la ficha y quita el gasto del catálogo: pulsa «Quitarlo».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/09-gasto.png" alt="Gasto" width="390" height="844"><a class="zona" href="#f4-p7" aria-label="Botón · Quitarlo" style="left:4.10%;top:58.77%;width:91.79%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/09-gasto.png" alt="Gasto" width="768" height="844"><a class="zona" href="#f4-p7" aria-label="Botón · Quitarlo" style="left:5.73%;top:58.77%;width:88.54%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/09-gasto.png" alt="Gasto" width="1440" height="844"><a class="zona" href="#f4-p7" aria-label="Botón · Quitarlo" style="left:34.72%;top:58.77%;width:47.22%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f4-p5">← Anterior</a> <a href="#f4-p7">Siguiente → (o pulsa «Botón · Quitarlo»)</a></p>
+</section>
+<section class="paso" id="f4-p7">
+<p class="cab"><a href="#">Recorridos</a> · Cambiar un gasto · paso 7 de 7: <strong>Eliminar un gasto</strong></p>
+<p class="accion">Pulsa «Quitarlo» para sacarlo del catálogo.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/07-eliminar-un-gasto.png" alt="Eliminar un gasto" width="390" height="844"></div><div class="v v-tableta"><img src="png/tableta/07-eliminar-un-gasto.png" alt="Eliminar un gasto" width="768" height="844"></div><div class="v v-escritorio"><img src="png/escritorio/07-eliminar-un-gasto.png" alt="Eliminar un gasto" width="1440" height="844"></div></div>
+<p class="nav"><a href="#f4-p6">← Anterior</a> <a href="#">Fin del recorrido: volver</a></p>
+</section>
+<section class="paso" id="f5-p1">
+<p class="cab"><a href="#">Recorridos</a> · Ver el reparto del mes · paso 1 de 3: <strong>Casa</strong></p>
+<p class="accion">Pulsa la fila «Este mes» de la casa.</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/02-casa.png" alt="Casa" width="390" height="844"><a class="zona" href="#f5-p2" aria-label="Fila · Este mes" style="left:4.10%;top:30.81%;width:91.79%;height:7.58%"></a></div><div class="v v-tableta"><img src="png/tableta/02-casa.png" alt="Casa" width="768" height="844"><a class="zona" href="#f5-p2" aria-label="Fila · Este mes" style="left:5.73%;top:30.81%;width:88.54%;height:7.58%"></a></div><div class="v v-escritorio"><img src="png/escritorio/02-casa.png" alt="Casa" width="1440" height="844"><a class="zona" href="#f5-p2" aria-label="Fila · Este mes" style="left:34.72%;top:30.81%;width:47.22%;height:7.58%"></a></div></div>
+<p class="nav"> <a href="#f5-p2">Siguiente → (o pulsa «Fila · Este mes»)</a></p>
+</section>
+<section class="paso" id="f5-p2">
+<p class="cab"><a href="#">Recorridos</a> · Ver el reparto del mes · paso 2 de 3: <strong>Este mes</strong></p>
+<p class="accion">Mira el detalle de cada persona (los conceptos de su fila) y vuelve a la casa con la pestaña «Inicio».</p>
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/08-este-mes.png" alt="Este mes" width="390" height="844"><a class="zona" href="#f5-p3" aria-label="Pestana · Inicio" style="left:0.00%;top:93.60%;width:25.00%;height:5.21%"></a></div><div class="v v-tableta"><img src="png/tableta/08-este-mes.png" alt="Este mes" width="768" height="844"><a class="zona" href="#f5-p3" aria-label="Pestana · Inicio" style="left:0.00%;top:93.60%;width:25.00%;height:5.21%"></a></div><div class="v v-escritorio"><img src="png/escritorio/08-este-mes.png" alt="Este mes" width="1440" height="844"><a class="zona" href="#f5-p3" aria-label="Pestana · Inicio" style="left:1.11%;top:15.64%;width:15.28%;height:5.21%"></a></div></div>
+<p class="nav"><a href="#f5-p1">← Anterior</a> <a href="#f5-p3">Siguiente → (o pulsa «Pestana · Inicio»)</a></p>
+</section>
+<section class="paso" id="f5-p3">
+<p class="cab"><a href="#">Recorridos</a> · Ver el reparto del mes · paso 3 de 3: <strong>Casa</strong></p>
+
+<div class="lienzo"><div class="v v-movil"><img src="png/movil/02-casa.png" alt="Casa" width="390" height="844"></div><div class="v v-tableta"><img src="png/tableta/02-casa.png" alt="Casa" width="768" height="844"></div><div class="v v-escritorio"><img src="png/escritorio/02-casa.png" alt="Casa" width="1440" height="844"></div></div>
+<p class="nav"><a href="#f5-p2">← Anterior</a> <a href="#">Fin del recorrido: volver</a></p>
+</section>
+</body></html>

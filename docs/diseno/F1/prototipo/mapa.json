@@ -1,0 +1,482 @@
+{
+  "flujos": [
+    {
+      "titulo": "Crear una casa",
+      "pasos": [
+        {
+          "pantalla": "Sin casas",
+          "pulsa": "Botón · Crear una casa",
+          "zonas": {
+            "movil": {
+              "x": 111,
+              "y": 489,
+              "w": 168,
+              "h": 44
+            },
+            "tableta": {
+              "x": 304,
+              "y": 489,
+              "w": 160,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 760,
+              "y": 489,
+              "w": 160,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Crear una casa",
+          "pulsa": "Botón · Crear la casa",
+          "zonas": {
+            "movil": {
+              "x": 224,
+              "y": 786,
+              "w": 150,
+              "h": 44
+            },
+            "tableta": {
+              "x": 574,
+              "y": 786,
+              "w": 150,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 1030,
+              "y": 786,
+              "w": 150,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Casa",
+          "pulsa": null,
+          "zonas": {
+            "movil": null,
+            "tableta": null,
+            "escritorio": null
+          }
+        }
+      ]
+    },
+    {
+      "titulo": "Añadir a alguien",
+      "pasos": [
+        {
+          "pantalla": "Casa",
+          "pulsa": "Fila · Miembros",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 196,
+              "w": 358,
+              "h": 64
+            },
+            "tableta": {
+              "x": 44,
+              "y": 196,
+              "w": 680,
+              "h": 64
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 196,
+              "w": 680,
+              "h": 64
+            }
+          }
+        },
+        {
+          "pantalla": "Miembros",
+          "pulsa": "Botón · Editar la casa",
+          "zonas": {
+            "movil": {
+              "x": 330,
+              "y": 6,
+              "w": 44,
+              "h": 44
+            },
+            "tableta": {
+              "x": 708,
+              "y": 6,
+              "w": 44,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 1380,
+              "y": 6,
+              "w": 44,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Editar la casa",
+          "pulsa": "Enlace · Añadir a alguien",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 246,
+              "w": 358,
+              "h": 44
+            },
+            "tableta": {
+              "x": 44,
+              "y": 246,
+              "w": 680,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 246,
+              "w": 680,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Añadir a alguien",
+          "pulsa": "Botón · Añadir a la casa",
+          "zonas": {
+            "movil": {
+              "x": 214,
+              "y": 786,
+              "w": 160,
+              "h": 44
+            },
+            "tableta": {
+              "x": 564,
+              "y": 786,
+              "w": 160,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 1020,
+              "y": 786,
+              "w": 160,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Miembros",
+          "pulsa": null,
+          "zonas": {
+            "movil": null,
+            "tableta": null,
+            "escritorio": null
+          }
+        }
+      ]
+    },
+    {
+      "titulo": "Añadir un gasto",
+      "pasos": [
+        {
+          "pantalla": "Gastos",
+          "pulsa": "Botón · Nuevo gasto",
+          "zonas": {
+            "movil": {
+              "x": 318,
+              "y": 708,
+              "w": 56,
+              "h": 56
+            },
+            "tableta": {
+              "x": 696,
+              "y": 708,
+              "w": 56,
+              "h": 56
+            },
+            "escritorio": {
+              "x": 168,
+              "y": 72,
+              "w": 56,
+              "h": 56
+            }
+          }
+        },
+        {
+          "pantalla": "Nuevo gasto",
+          "pulsa": "Fila · Responsables y reparto",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 484,
+              "w": 358,
+              "h": 86
+            },
+            "tableta": {
+              "x": 44,
+              "y": 484,
+              "w": 680,
+              "h": 86
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 484,
+              "w": 680,
+              "h": 86
+            }
+          }
+        },
+        {
+          "pantalla": "Responsables del gasto",
+          "pulsa": "Botón · Añadir gasto",
+          "zonas": {
+            "movil": {
+              "x": 234,
+              "y": 786,
+              "w": 140,
+              "h": 44
+            },
+            "tableta": {
+              "x": 584,
+              "y": 786,
+              "w": 140,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 1040,
+              "y": 786,
+              "w": 140,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Gastos",
+          "pulsa": null,
+          "zonas": {
+            "movil": null,
+            "tableta": null,
+            "escritorio": null
+          }
+        }
+      ]
+    },
+    {
+      "titulo": "Cambiar un gasto",
+      "pasos": [
+        {
+          "pantalla": "Gastos",
+          "pulsa": "Fila · Luz",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 128,
+              "w": 358,
+              "h": 64
+            },
+            "tableta": {
+              "x": 44,
+              "y": 128,
+              "w": 680,
+              "h": 64
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 128,
+              "w": 680,
+              "h": 64
+            }
+          }
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Editar",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 208,
+              "w": 173,
+              "h": 44
+            },
+            "tableta": {
+              "x": 44,
+              "y": 208,
+              "w": 334,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 208,
+              "w": 334,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Editar gasto",
+          "pulsa": "Botón · Guardar",
+          "zonas": {
+            "movil": {
+              "x": 244,
+              "y": 786,
+              "w": 130,
+              "h": 44
+            },
+            "tableta": {
+              "x": 594,
+              "y": 786,
+              "w": 130,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 1050,
+              "y": 786,
+              "w": 130,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Dejar el gasto",
+          "zonas": {
+            "movil": {
+              "x": 201,
+              "y": 208,
+              "w": 173,
+              "h": 44
+            },
+            "tableta": {
+              "x": 390,
+              "y": 208,
+              "w": 334,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 846,
+              "y": 208,
+              "w": 334,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Dejar el gasto",
+          "pulsa": "Botón · Dejarlo",
+          "zonas": {
+            "movil": {
+              "x": 44,
+              "y": 464,
+              "w": 302,
+              "h": 44
+            },
+            "tableta": {
+              "x": 194,
+              "y": 464,
+              "w": 380,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 464,
+              "w": 440,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Gasto",
+          "pulsa": "Botón · Quitarlo",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 496,
+              "w": 358,
+              "h": 44
+            },
+            "tableta": {
+              "x": 44,
+              "y": 496,
+              "w": 680,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 496,
+              "w": 680,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Eliminar un gasto",
+          "pulsa": null,
+          "zonas": {
+            "movil": null,
+            "tableta": null,
+            "escritorio": null
+          }
+        }
+      ]
+    },
+    {
+      "titulo": "Ver el reparto del mes",
+      "pasos": [
+        {
+          "pantalla": "Casa",
+          "pulsa": "Fila · Este mes",
+          "zonas": {
+            "movil": {
+              "x": 16,
+              "y": 260,
+              "w": 358,
+              "h": 64
+            },
+            "tableta": {
+              "x": 44,
+              "y": 260,
+              "w": 680,
+              "h": 64
+            },
+            "escritorio": {
+              "x": 500,
+              "y": 260,
+              "w": 680,
+              "h": 64
+            }
+          }
+        },
+        {
+          "pantalla": "Este mes",
+          "pulsa": "Pestana · Inicio",
+          "zonas": {
+            "movil": {
+              "x": 0,
+              "y": 790,
+              "w": 97.5,
+              "h": 44
+            },
+            "tableta": {
+              "x": 0,
+              "y": 790,
+              "w": 192,
+              "h": 44
+            },
+            "escritorio": {
+              "x": 16,
+              "y": 132,
+              "w": 220,
+              "h": 44
+            }
+          }
+        },
+        {
+          "pantalla": "Casa",
+          "pulsa": null,
+          "zonas": {
+            "movil": null,
+            "tableta": null,
+            "escritorio": null
+          }
+        }
+      ]
+    }
+  ]
+}
