@@ -1,6 +1,6 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 29/12/2026 a las 01:00 por el coordinador (AI.apps)._
+_Actualizado el 29/12/2026 a las 01:10 por el coordinador (AI.apps)._
 
 **Ahora:** sin tarea en curso.
 
@@ -22,5 +22,4 @@ _Actualizado el 29/12/2026 a las 01:00 por el coordinador (AI.apps)._
 
 ## Avisos recientes
 
-- [CuentasDeCasa] ronda sin solución: F1.3: la ronda 1 de 3 no ha llegado a la solución; empieza la 2 con lo aprendido.
 - [CuentasDeCasa] cola terminada, con bloqueadas: Se ha hecho todo lo que se podía. Quedan tareas bloqueadas que necesitan a una persona: bash tools/cola.sh listar
