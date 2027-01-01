@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 01/01/2027 a las 16:47 por el coordinador (AI.apps)._
+_Actualizado el 01/01/2027 a las 16:58 por el coordinador (AI.apps)._
 
-**Ahora:** F1.14 — El almacén de ejemplo congelado de la versión 1 (hecha; intento 1, flash)
+**Ahora:** F1.20 — Duda de diseño: la cifra del previsto del mes en la cabecera (hecha; intento 1, m3)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 01/01/2027 a las 16:47 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- f95407e feat(F1.14): El almacén de ejemplo congelado de la versión 1
 - 7fae87b feat(F1.10): El almacén: el esquema v1, las migraciones y las dos implementaciones
 - c28cf62 feat(F1.9): El cifrado del aparato: la clave del dispositivo y el sobre del libro
 - ec2c808 feat(F1.8): El cargo del mes, su reparto y el reparto del mes
 - 86d4a5e feat(F1.7): El gasto y su reparto en el dominio, y su plegado
-- 4a5fe2a feat(F1.6): La casa y sus personas en el dominio, y su plegado
 
 ## Avisos recientes
 

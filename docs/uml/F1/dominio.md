@@ -352,6 +352,8 @@ Cada regla dice **dónde** la comprueba el backend. Las pruebas que las cubren e
 | Los pesos de la casa: sin porcentajes, **todos 1**; con porcentajes, **el suyo** (quien no tiene, **0**). | `cdc-domain::house` |
 | El **total** de una persona es la **suma de sus conceptos**. | `cdc-calc` (el reparto del mes) |
 | La **suma de los totales** es la **suma de los importes de los cargos del mes**. | `cdc-calc` (el reparto del mes) |
+| El **`total` del mes** (el campo `total` de `RepartoDelMes`) es **la suma de los importes de los cargos del mes**, que es lo mismo que la suma de los totales de las personas; **lo calcula el backend** y la interfaz lo pinta. | `cdc-calc` (el reparto del mes), con la misma regla del invariante (`calc::el_total_de_las_personas_es_el_total_de_los_cargos`) |
+| El **`total` del mes es `None`** cuando el mes **no tiene cargos**: no es un error, es el estado vacío de la pantalla. | `cdc-calc` (el reparto del mes) |
 | Sin participantes, el reparto **no se puede calcular**: `no_participants`. | `cdc-domain::split` |
 | El **desglose** es **por concepto** (por gasto), no por otro criterio. | `cdc-calc` (el reparto del mes) |
 
@@ -379,7 +381,7 @@ Cada regla dice **dónde** la comprueba el backend. Las pruebas que las cubren e
 
 | # | La duda | Qué bloquea | Qué hace este documento |
 |---|---|---|---|
-| **F1-DB** | **D-B · La forma del reparto del mes**. | La forma de `RepartoDelMes`. | Se usa la forma **simple** (por persona, su `total` y sus `conceptos`), la del UML de F0. |
+| **F1-DB** | **D-B · La forma del reparto del mes**. | La forma de `RepartoDelMes`. | Se usa la forma **simple** (el `total` del mes, opcional, y por persona su `total` y sus `conceptos`), la del UML de F0. |
 | **F1-DL** | **D-L · El reparto por pesos**. | El tipo `assigned`. | El campo `allocations` **existe** desde F1, **vacío**. |
 | **F1-DW** | **D-W · Los límites de cada nombre**. | Los mensajes de error. | El `code` es uno (`invalid_name`); el límite de cada uno es el suyo (la opción que D-W propone): persona 1–60, casa 1–60, gasto «no vacío». |
 | **F1-D15** | **`crear_casa` ¿añade a quien crea la casa como miembro?** | Los estados vacíos de **#5**, **#11** y **#18**. | Se sigue la fila del mapa: `crear_casa` «crea la casa y su libro» y **no** escribe ningún `member_added`, así que la casa nace **sin miembros** (los vacíos son alcanzables). **D-C** dice «con `admin` por defecto para quien crea la casa», lo que **no** aclara si esa persona es miembro; si se decide que sí, hay que corregir este documento y el de F0. |

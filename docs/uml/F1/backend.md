@@ -352,6 +352,7 @@ La salida, con la forma de la duda **D-B** (la simple):
 | Campo | Tipo | Qué es |
 |---|---|---|
 | `period` | `String` | El mes del reparto (`YYYY-MM`). |
+| `total` | `Importe?` | El **total del mes**: lo previsto, ya calculado. Es la suma de los importes de los cargos del mes. **Opcional**: `None` cuando el mes **no tiene cargos** (la lista `personas` llega vacía y la pantalla pinta su estado vacío, sin cifra). |
 | `personas` | `Vec~LineaPersona~` | Una línea por persona **que participa**; si el mes no tiene cargos, la lista llega **vacía**. |
 | `LineaPersona.personId` | `String` | La persona. |
 | `LineaPersona.name` | `String` | Su nombre (el que hay en el libro). |
@@ -361,16 +362,39 @@ La salida, con la forma de la duda **D-B** (la simple):
 | `LineaConcepto.name` | `String` | Su nombre (el del gasto: el cargo lo copia al crearse). |
 | `LineaConcepto.amount` | `Importe` | Lo que le toca de ese concepto. |
 
-**Las dos reglas que la salida tiene que cumplir siempre** (criterio 2 del roadmap de
+**El `total`, o sea el total del mes, y de dónde sale.** La cabecera de «Casa» (**#3**)
+y la de «Este mes» (**#23**) pintan **una sola cifra**: el previsto del mes
+(`mes.previsto`). Esa cifra **no se calcula en la interfaz**: la pinta el campo
+`total` de esta respuesta, que **el backend calcula** con la misma regla del
+invariante (`calc::el_total_de_las_personas_es_el_total_de_los_cargos`, §4.4).
+
+- **De qué es**: **la suma de los importes de los cargos del mes**. Con el reparto por
+  resto mayor, esa suma **es también la suma de los `total` de las personas** (al
+  céntimo): las dos reglas dan el mismo número, y por eso el backend puede tomar la
+  que ya usa para el invariante.
+- **El nombre**: `total`, en el **cable** (camelCase, como los demás campos) y en el
+  **dominio** (snake_case): el mismo nombre en los dos.
+- **Cuándo vale `None`**: cuando el mes **no tiene cargos**. No es un error: la lista
+  `personas` llega vacía, `total` llega `None`, y la pantalla **no pinta cifra** (pinta
+  su estado vacío: «Este mes no hay nada previsto.»). **No** vale `Some(0,00 €)`: un
+  importe de cero no dice que no hay nada previsto.
+- **El `code`**: **no hace falta ningún `code` nuevo**. La ausencia de cifra es un
+  estado normal de la respuesta (un campo opcional), no un error, así que no hay nada
+  que inventar (regla 7 del contrato).
+
+**Las tres reglas que la salida tiene que cumplir siempre** (criterio 2 del roadmap de
 F1, en pruebas unitarias):
 
 1. **La suma de los conceptos de una persona es su `total`.**
 2. **La suma de los `total` de todas las personas es la suma de los importes de los
    cargos del mes.**
+3. **El `total` de la salida es esa misma suma** (la de los importes de los cargos del
+   mes), y es `None` cuando el mes no tiene cargos.
 
 > **El `total` es un dato, no una suma que hace la interfaz.** La interfaz **pinta**
 > el `total` que viene. Si no cuadra, es un bug **del backend**, y se ve en las
-> pruebas unitarias (F1-R5).
+> pruebas unitarias (F1-R5). Lo mismo vale para el `total` **del mes**: la interfaz
+> **no suma** los `total` de las personas ni los importes de los cargos para sacarlo.
 
 **Los tres errores**:
 
@@ -384,8 +408,9 @@ F1, en pruebas unitarias):
 > vacía** cuando no hay participantes: devuelve `no_participants`. La pantalla «Este
 > mes» (#23) **sí** tiene estado vacío (§6.1 del estudio): es el caso de «no hay
 > nada previsto este mes» —la casa tiene participantes pero ningún cargo en el mes—,
-> que **no** es un error: entonces `personas` **llega vacía**. El `no_participants` es
-> el caso de «no hay nadie que reparta», que sí es un error del backend.
+> que **no** es un error: entonces `personas` **llega vacía** y `total` **llega
+> `None`**. El `no_participants` es el caso de «no hay nadie que reparta», que sí es
+> un error del backend.
 
 ### 3.5 El comando que escribe: `crear_gasto`
 
@@ -582,7 +607,8 @@ decide aquí**, porque es parte del contrato.
 > **La suma de los conceptos de una persona es su total, y la suma de los totales es
 > la suma de los importes de los cargos del mes.**
 
-Es el criterio 2 del roadmap de F1, y lo cubren **tres** pruebas:
+Es el criterio 2 del roadmap de F1, y lo cubren **tres** pruebas (más una, la del
+`total` del mes, que va justo después):
 
 | La prueba | Qué comprueba |
 |---|---|
@@ -592,6 +618,19 @@ Es el criterio 2 del roadmap de F1, y lo cubren **tres** pruebas:
 
 **Ninguna de las tres está en la interfaz.** Si alguna falla, el bug es **del
 backend** (F1-R5).
+
+**El `total` del mes lo cubre la misma regla, con su propia prueba.** El campo
+`total` de `RepartoDelMes` (§3.4) es **la suma de los importes de los cargos del mes**,
+que es lo mismo que la suma de los `total` de las personas (con el resto mayor, las
+dos coinciden al céntimo). La prueba que lo fija es:
+
+| La prueba | Qué comprueba |
+|---|---|
+| `calc::el_total_del_mes_es_el_total_de_los_cargos` | El **total del mes** de la salida es la suma de los importes de los cargos del mes, y es `None` cuando el mes **no tiene cargos**. |
+
+Es **una** prueba más de la misma regla, no una regla nueva: `cdc-calc` ya sabe
+sumar los cargos del mes. Y **tampoco está en la interfaz**: la cifra de la cabecera
+de «Casa» (**#3**) y la de «Este mes» (**#23**) se **pinta**, no se calcula.
 
 ---
 
@@ -731,7 +770,7 @@ uno son los de `docs/mapa/dominio.md` §5.2 y §5.3; **no se repiten aquí**.
 | **F1-D30** | **Cómo entra un importe en el backend.** El mapa dice que el dinero es `i64` de céntimos «de punta a punta… nunca texto» (`docs/mapa/arquitectura.md` §1.3) y que todo importe es `Importe` (regla 3), y **F1-R5** prohíbe que la interfaz calcule: con un campo de texto, o la interfaz convierte «12,34» en `1234`, o el backend parsea el texto. El mapa no dice cuál. | La forma de `NuevoGasto` (§3.3). | **Anotada, y propuesta.** Entra el **texto tecleado** y lo parsea `cdc-domain::money`; la salida sigue siendo `Importe`. |
 | **F1-D31** | **Los campos de `Miembro` que `member_added` no lleva.** El evento escribe `personId`, `role`, `name?` y las dos claves públicas (`docs/mapa/dominio.md` §5.2): no lleva `isTreasurer`, `surplus`, `participates` ni `joinedAt`. Y **ninguno de los 22 comandos de F1** escribe `member_role_changed`, `member_treasurer_changed` ni `member_surplus_changed`. A la vez, **D-C** propone guardar `isTreasurer` en `member_added` y **⚑5** dice que el valor por defecto de `surplus` «viaja en el evento de F1». | El valor inicial de esos cuatro campos y quién escribe esos tres `kind` en F1. | **Anotada, y propuesta.** El **plegado** les pone su valor por defecto al plegar `member_added` (`isTreasurer: false`, `surplus: "carry"`, `participates: true`, `joinedAt` = el `at` del evento), y los tres `kind` quedan **declarados y sin escritor**. Ver `docs/uml/F1/crecimiento.md` §2.1. |
 | **F1-D32** | **Los cargos de un mes que todavía no ha llegado.** El mapa dice que los ids de cargo se generan «hasta el mes del `now` de la consulta» (`docs/mapa/dominio.md` §4.3) y que el `now` lo inyecta el comando (`docs/mapa/arquitectura.md` §4): con eso, un mes futuro no tiene cargos. El estudio (T4) dice lo contrario: «el backend calcula los cargos de cualquier mes». | Lo que devuelve `reparto_del_mes` (§3.4) para un mes posterior al de `now`. | **Anotada.** Se aplica el mapa: los cargos se generan hasta el mes del `now`, y un mes posterior devuelve la lista vacía (el estado vacío de **#23**). |
-| **F1-DB** | **D-B · Qué devuelve F1 al calcular el reparto del mes**: la forma simple (por persona, su `total` y sus `conceptos`) o la de la cuota (con `pagado`, `crédito` y `falta`). | La forma de la salida de `reparto_del_mes` (§3.4). | El documento usa la **forma simple**, que es la del UML de F0 (§6.1). F3 **añade** `cuota_mes`, que es **otro** comando: no cambia esta forma. Si se elige la de la cuota, hay que corregir este documento y el UML de F0. |
+| **F1-DB** | **D-B · Qué devuelve F1 al calcular el reparto del mes**: la forma simple (el `total` del mes, opcional, y por persona su `total` y sus `conceptos`) o la de la cuota (con `pagado`, `crédito` y `falta`). | La forma de la salida de `reparto_del_mes` (§3.4). | El documento usa la **forma simple**, que es la del UML de F0 (§6.1). F3 **añade** `cuota_mes`, que es **otro** comando: no cambia esta forma. Si se elige la de la cuota, hay que corregir este documento y el UML de F0. |
 | **F1-DL** | **D-L · El reparto por pesos (`assigned`)**: ¿entra en F1? | El tipo de gasto y el campo `allocations`. | El campo `allocations` **viaja desde F1** en `expense_created` en cualquier caso. En F1 `cambiar_reparto_gasto` devuelve `not_assigned`. |
 | **F1-DU** | **D-U · El id del cargo suelto de una compra**. | **Nada en F1**: el cargo de F1 es el de gasto, con id determinista. | Anotada. La decisión es **antes de F2**. |
 | **F1-DA** | **A-9 · `acciones_disponibles`**: ¿es un comando? | La fuente del estado «deshabilitado» de dominio. | El **contrato** está escrito (§3.2, fila 22), para que si se aprueba no haya que inventarlo. Si no se aprueba, la fila desaparece del mapa. |

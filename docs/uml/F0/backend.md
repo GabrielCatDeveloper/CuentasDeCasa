@@ -442,6 +442,7 @@ classDiagram
     }
     class RepartoDelMes {
         +period : String
+        +total : Importe?
         +personas : Vec~LineaPersona~
     }
     class LineaPersona {
@@ -502,6 +503,16 @@ un entero suelto).
 interfaz**; la forma de `RepartoDelMes` es la de la duda **D-B** (lo previsto del mes,
 por persona, con el desglose por concepto).
 
+**El `total` de `RepartoDelMes` es el total del mes, y lo calcula el backend.**
+Es un campo **opcional** (`Importe?`): vale `None` cuando el mes **no tiene cargos**
+(la lista `personas` llega vacía y la pantalla pinta su estado vacío, sin cifra), y
+`Some` con el importe cuando **sí** hay previsto. La regla que lo define es la del
+invariante de la fase: **es la suma de los importes de los cargos del mes**, que es lo
+mismo que **la suma de los `total` de las personas** (con el reparto por resto mayor,
+las dos sumas coinciden al céntimo). El **nombre** es `total` en el cable (camelCase,
+como los demás campos) y `total` en el dominio. La regla y la prueba que la cubren
+están en `docs/uml/F1/backend.md` §3.4 y §4.4.
+
 **Lo que devuelve cada comando de F1.** `crear_gasto` y `actualizar_gasto` devuelven
 el `Gasto`; `obtener_casa` y `listar_casas` devuelven `Casa`; `listar_miembros`
 devuelve `Miembro`; `listar_cargos` y `obtener_cargo` devuelven `Cargo`;
@@ -517,7 +528,8 @@ con su `status`) pueden entrar y salir por la interfaz, y por eso los errores
 ### 6.1 La regla de `Importe`
 
 **Qué es `RepartoDelMes` en F1** (duda **D-B**): lo **previsto** del mes por persona, con su
-desglose por concepto (D1). La **cuota** de F3 (`cuota_mes`) es **otro** comando, con otra
+desglose por concepto (D1), y **el total del mes** en el campo `total` (opcional). La
+**cuota** de F3 (`cuota_mes`) es **otro** comando, con otra
 forma: `previsto`, `pagado`, `crédito` y `falta` por persona.
 
 **El backend devuelve las dos cosas**: el número (`cents`) y el texto (`text`).
