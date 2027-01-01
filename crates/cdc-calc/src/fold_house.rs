@@ -363,10 +363,9 @@ fn rol_de(evento: &Event) -> Result<Option<Rol>, Rechazado> {
 
 /// El modo de reparto del `data`: "shares" o "income".
 fn modo_de_reparto(valor: &serde_json::Value, evento: &Event) -> Result<ModoReparto, Rechazado> {
-    match valor.as_str() {
-        Some("shares") => Ok(ModoReparto::Reparto),
-        Some("income") => Ok(ModoReparto::Ingreso),
-        _ => Err(mal(
+    match valor.as_str().and_then(cdc_domain::house::modo_de_reparto) {
+        Some(modo) => Ok(modo),
+        None => Err(mal(
             evento,
             "el modo de reparto tiene que ser \"shares\" o \"income\"",
         )),

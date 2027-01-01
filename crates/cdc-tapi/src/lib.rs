@@ -8,6 +8,7 @@
 //! está la base.
 
 pub mod boot;
+pub mod commands;
 pub mod errors;
 pub mod session;
 pub mod tipos;

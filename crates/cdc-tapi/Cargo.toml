@@ -6,9 +6,11 @@ license.workspace = true
 
 [dependencies]
 cdc-domain = { path = "../cdc-domain" }
+cdc-calc = { path = "../cdc-calc" }
 cdc-store = { path = "../cdc-store" }
 cdc-crypto = { path = "../cdc-crypto" }
 serde.workspace = true
+serde_json.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]

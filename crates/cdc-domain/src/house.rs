@@ -27,6 +27,28 @@ pub enum ModoReparto {
     Ingreso,
 }
 
+impl ModoReparto {
+    /// El nombre del modo, tal como cruza la interfaz: "shares" o "income".
+    ///
+    /// Los dos nombres están **aquí** y en ningún otro sitio: el plegado y los
+    /// comandos los citan.
+    pub fn nombre(&self) -> &'static str {
+        match self {
+            ModoReparto::Reparto => "shares",
+            ModoReparto::Ingreso => "income",
+        }
+    }
+}
+
+/// El modo de reparto de un texto: el que dice su nombre.
+///
+/// `None` si el texto no es el nombre de ningún modo.
+pub fn modo_de_reparto(texto: &str) -> Option<ModoReparto> {
+    [ModoReparto::Reparto, ModoReparto::Ingreso]
+        .into_iter()
+        .find(|modo| modo.nombre() == texto)
+}
+
 /// Qué quiere hacer con lo que le sobra. El efecto es de F3.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ModoExcedente {

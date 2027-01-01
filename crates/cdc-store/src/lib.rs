@@ -77,6 +77,16 @@ pub trait Store {
     /// Los eventos de un libro, **en orden** (el orden total).
     fn load_events(&self, book_id: &BookId) -> Result<Vec<Event>, ErrorDeAlmacen>;
 
+    /// Crea un libro: le pone su **clave** (cifrada con la clave del aparato) y
+    /// su época.
+    ///
+    /// Un libro **que ya tiene** clave **no se toca**: la clave de un libro solo
+    /// la rota `key_rotated` (F4).
+    ///
+    /// La clave la crea **el almacén**, porque es el único que tiene la clave
+    /// del aparato (la que abre el sobre).
+    fn crear_book(&mut self, book_id: &BookId, epoch: u32) -> Result<(), ErrorDeAlmacen>;
+
     /// Añade eventos a un libro. **Una transacción**: o se guardan todos, o
     /// no se guarda ninguno.
     fn append_events(

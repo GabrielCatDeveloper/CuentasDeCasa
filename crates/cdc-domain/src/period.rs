@@ -81,6 +81,28 @@ pub fn periodo_de(epoch_millis: i64) -> Period {
     Period { anio, mes }
 }
 
+/// El instante en **ISO 8601 UTC** (como el legado: `new Date(at).toISOString()`).
+///
+/// Los milisegundos se cuentan desde 1970 en UTC: el dominio no conoce husos
+/// horarios.
+pub fn instante_iso(epoch_millis: i64) -> String {
+    let segundos = epoch_millis.div_euclid(1_000);
+    let dias = segundos.div_euclid(86_400);
+    let resto_del_dia = segundos.rem_euclid(86_400);
+    let (anio, mes, dia) = civil_de_dias(dias);
+
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z",
+        anio,
+        mes,
+        dia,
+        resto_del_dia / 3_600,
+        (resto_del_dia % 3_600) / 60,
+        resto_del_dia % 60,
+        epoch_millis.rem_euclid(1_000)
+    )
+}
+
 /// Los meses entre dos periodos: negativo si `hasta` es anterior a `desde`.
 fn meses_entre(desde: Period, hasta: Period) -> i64 {
     (hasta.anio as i64 - desde.anio as i64) * 12 + (hasta.mes as i64 - desde.mes as i64)

@@ -44,6 +44,11 @@ pub fn tipo_de_libro(book_id: &BookId) -> Option<&'static str> {
     }
 }
 
+/// `true` si el libro es el de una casa.
+pub fn es_libro_de_casa(book_id: &BookId) -> bool {
+    tipo_de_libro(book_id) == Some(TIPO_CASA)
+}
+
 /// El libro de un tipo, con su id detrás del prefijo.
 ///
 /// `None` si el tipo no es uno de los tres.
@@ -54,6 +59,22 @@ pub fn libro_de_tipo(tipo: &str, id: &str) -> Option<BookId> {
         TIPO_PAREJA => Some(BookId(format!("{}{}", PREFIJO_PAREJA, id))),
         _ => None,
     }
+}
+
+/// El **sobre** de la clave de un libro nuevo: la clave del libro, cifrada con
+/// la clave del aparato.
+///
+/// La clave es **nueva** (32 bytes al azar): cada libro tiene la suya, y solo
+/// la rota `key_rotated` (F4) la cambia.
+pub(crate) fn sobre_de_libro_nuevo(
+    aparato: &ClaveAparato,
+    libro: &BookId,
+    epoch: u32,
+) -> Result<Vec<u8>, String> {
+    let clave = ClaveLibro::nueva();
+    clave
+        .cifrar(aparato, &libro.0, epoch)
+        .ok_or_else(|| "no se pudo cifrar la clave del libro".to_string())
 }
 
 /// Abre el **sobre** de un libro (la columna `clave` de la tabla `libros`) y

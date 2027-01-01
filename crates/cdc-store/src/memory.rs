@@ -216,6 +216,19 @@ impl Store for MemoryStore {
         Ok(events::en_orden(book_id, eventos))
     }
 
+    fn crear_book(&mut self, book_id: &BookId, epoch: u32) -> Result<(), ErrorDeAlmacen> {
+        self.comprobar()?;
+
+        // Un libro que ya tiene clave se queda como está.
+        if self.libros.contains_key(book_id) {
+            return Ok(());
+        }
+
+        let sobre = books::sobre_de_libro_nuevo(&self.aparato, book_id, epoch)
+            .map_err(|motivo| ErrorDeAlmacen::inesperado(&motivo))?;
+        self.save_book_key(book_id, epoch, &sobre)
+    }
+
     fn append_events(
         &mut self,
         book_id: &BookId,

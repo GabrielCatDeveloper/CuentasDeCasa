@@ -118,6 +118,7 @@ dependencies = [
 name = "cdc-tapi"
 version = "0.1.0"
 dependencies = [
+ "cdc-calc",
  "cdc-crypto",
  "cdc-domain",
  "cdc-store",
