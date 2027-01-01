@@ -17,6 +17,7 @@ export function Boton(props: {
   ocupado?: boolean;
   deshabilitado?: boolean;
   motivo?: string;
+  autoFoco?: boolean;
   onClick?: () => void;
   type?: "button" | "submit";
 }): JSX.Element {
@@ -26,6 +27,7 @@ export function Boton(props: {
     ocupado = false,
     deshabilitado = false,
     motivo,
+    autoFoco = false,
     onClick,
     type = "button",
   } = props;
@@ -39,6 +41,7 @@ export function Boton(props: {
         disabled={ocupado || deshabilitado}
         aria-busy={ocupado || undefined}
         aria-describedby={deshabilitado && motivo ? idMotivo : undefined}
+        autoFocus={autoFoco}
         onClick={onClick}
       >
         {ocupado ? t("comun.cargando") : texto}
@@ -115,13 +118,18 @@ export function Esqueleto(props: { filas?: number }): JSX.Element {
 /* ---------- Fila de la casa ---------- */
 
 /// Una fila de la lista de la casa (avatar, dos líneas e importe).
+///
+/// `avatar` es para las filas que **no** llevan avatar: las casas (en el
+/// prototipo su fila es solo el nombre y el chevron).
 export function FilaCasa(props: {
   titulo: string;
   detalle?: string;
   importe?: string;
+  avatar?: boolean;
+  autoFoco?: boolean;
   onClick?: () => void;
 }): JSX.Element {
-  const { titulo, detalle, importe, onClick } = props;
+  const { titulo, detalle, importe, avatar = true, autoFoco = false, onClick } = props;
   // Las iniciales del avatar: las dos primeras letras de las dos primeras
   // palabras del título.
   const iniciales = titulo
@@ -133,9 +141,11 @@ export function FilaCasa(props: {
     .toUpperCase();
   const dentro = (
     <>
-      <span className="avatar" aria-hidden="true">
-        {iniciales}
-      </span>
+      {avatar ? (
+        <span className="avatar" aria-hidden="true">
+          {iniciales}
+        </span>
+      ) : null}
       <span className="fila__texto">
         <span className="fila__titulo">{titulo}</span>
         {detalle ? <span className="fila__detalle">{detalle}</span> : null}
@@ -150,7 +160,7 @@ export function FilaCasa(props: {
   );
   if (onClick) {
     return (
-      <button type="button" className="fila" onClick={onClick}>
+      <button type="button" className="fila" autoFocus={autoFoco} onClick={onClick}>
         {dentro}
       </button>
     );

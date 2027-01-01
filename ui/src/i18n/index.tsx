@@ -61,7 +61,25 @@ export function ProveedorTextos(props: {
 /// El hook de los textos: `const { t } = useTextos();`
 export function useTextos(): {
   t: (clave: string, variables?: Record<string, string | number>) => string;
-  idioma: string;
+  idioma: "es" | "ca" | "en";
 } {
   return useContext(ContextoTextos);
+}
+
+/// El texto de un periodo (`YYYY-MM`): «Diciembre 2026».
+///
+/// El nombre del mes sale del catálogo (`mes.nombre.<n>`) y el año, del propio
+/// periodo. **La pantalla no formatea la fecha**: llama a esto.
+export function textoDelPeriodo(
+  idioma: "es" | "ca" | "en",
+  period: string | undefined,
+): string {
+  if (period === undefined) return "";
+  const [anio, mes] = period.split("-");
+  if (anio === undefined || mes === undefined) return period;
+  const nombre = CATALOGOS[idioma][`mes.nombre.${Number(mes)}`];
+  if (nombre === undefined) return period;
+  return CATALOGOS[idioma]["mes.etiqueta"]
+    .replaceAll("{mes}", nombre)
+    .replaceAll("{anio}", anio);
 }

@@ -2,6 +2,14 @@
 // hay ningún servidor que las conozca: la ruta va en el hash
 // (`#/casa/<id>/miembros`).
 import { useEffect, useState } from "react";
+import { PantallaAnadirAlguien } from "./pantallas/anadir-a-alguien";
+import { PantallaCasa } from "./pantallas/casa";
+import { PantallaCasas } from "./pantallas/casas";
+import { PantallaCrearCasa } from "./pantallas/crear-casa";
+import { PantallaEditarCasa } from "./pantallas/editar-casa";
+import { PantallaMiembro } from "./pantallas/miembro";
+import { PantallaMiembros } from "./pantallas/miembros";
+import { PantallaPorcentajes } from "./pantallas/porcentajes";
 
 /// Una ruta de F1: la pantalla y los datos que lleva en la URL.
 export type Ruta =
@@ -137,4 +145,35 @@ export function useRuta(): Ruta | null {
     return () => window.removeEventListener("hashchange", cambia);
   }, []);
   return ruta;
+}
+
+/**
+ * La pantalla de la ruta actual: monta la que toca.
+ *
+ * Las pantallas de los gastos y del mes (y las de «Legal» y «Cuenta») son de
+ * la fase siguiente: todavía no están, así que se pintan las casas.
+ */
+export function Pantalla(): JSX.Element {
+  const ruta = useRuta();
+  if (ruta === null) return <PantallaCasas />;
+  switch (ruta.pantalla) {
+    case "casas":
+      return <PantallaCasas />;
+    case "crearCasa":
+      return <PantallaCrearCasa />;
+    case "casa":
+      return <PantallaCasa casaId={ruta.casaId} />;
+    case "miembros":
+      return <PantallaMiembros casaId={ruta.casaId} />;
+    case "miembro":
+      return <PantallaMiembro casaId={ruta.casaId} personId={ruta.personId} />;
+    case "editarCasa":
+      return <PantallaEditarCasa casaId={ruta.casaId} />;
+    case "anadirMiembro":
+      return <PantallaAnadirAlguien casaId={ruta.casaId} />;
+    case "porcentajes":
+      return <PantallaPorcentajes casaId={ruta.casaId} />;
+    default:
+      return <PantallaCasas />;
+  }
 }

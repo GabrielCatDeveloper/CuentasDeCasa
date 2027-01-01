@@ -19,6 +19,9 @@ export const es = {
 
   // El estado vacío de la casa (el «Previsto» del mes, sin nada previsto).
   "casa.vacio.texto": "Aún no hay nada previsto este mes.",
+  // Las dos filas de la casa: la de sus personas y la del mes.
+  "casa.miembros": "Miembros",
+  "casa.esteMes": "Este mes",
 
   "crearCasa.titulo": "Crear una casa",
   "crearCasa.nombre": "Nombre de la casa",
@@ -36,6 +39,7 @@ export const es = {
 
   "editar.titulo": "Editar la casa",
   "editar.nota": "Para quitar a alguien de la casa, pulsa en su nombre en «Miembros».",
+  "editar.anadir": "Añadir a alguien",
 
   "anadir.titulo": "Añadir a alguien",
   "anadir.nombre": "Nombre de la persona",
@@ -102,6 +106,27 @@ export const es = {
   "mes.vacio.texto": "Este mes no hay nada previsto.",
   "mes.mesAnterior": "Mes anterior",
   "mes.mesSiguiente": "Mes siguiente",
+  // La etiqueta de la cifra de lo previsto (la cabecera de «Casa» y la de
+  // «Este mes»): F1-D1.
+  "mes.previsto": "Previsto",
+  // El nombre del mes, con su número (el periodo es «YYYY-MM»): el texto de
+  // un periodo sale de aquí y de `mes.etiqueta`, no de la pantalla.
+  "mes.nombre.1": "Enero",
+  "mes.nombre.2": "Febrero",
+  "mes.nombre.3": "Marzo",
+  "mes.nombre.4": "Abril",
+  "mes.nombre.5": "Mayo",
+  "mes.nombre.6": "Junio",
+  "mes.nombre.7": "Julio",
+  "mes.nombre.8": "Agosto",
+  "mes.nombre.9": "Septiembre",
+  "mes.nombre.10": "Octubre",
+  "mes.nombre.11": "Noviembre",
+  "mes.nombre.12": "Diciembre",
+  // El texto de un periodo: el nombre del mes y el año.
+  "mes.etiqueta": "{mes} {anio}",
+  // El detalle de la fila «Este mes» de la casa: la cifra y la palabra.
+  "casa.esteMes.detalle": "{importe} previsto",
 
   "reparto.shares.opcion": "Por porcentajes",
   "reparto.aPartesIguales": "A partes iguales",

@@ -62,13 +62,17 @@ function pestanaActiva(ruta: Ruta | null, casaId: string | undefined): string {
 /// `conPestanas` es para las pantallas de formulario: en el móvil y en la
 /// tableta no llevan barra de pestañas (abajo está la barra de acciones), y
 /// en el escritorio la barra lateral sale igual (es además).
+///
+/// `accion` es el botón de la barra superior (el lápiz de «Miembros»): va a
+/// la derecha del título.
 export function Armazon(props: {
   titulo?: string;
   onVolver?: () => void;
+  accion?: ReactNode;
   conPestanas?: boolean;
   children: ReactNode;
 }): JSX.Element {
-  const { titulo, onVolver, conPestanas = true, children } = props;
+  const { titulo, onVolver, accion, conPestanas = true, children } = props;
   const { t } = useTextos();
   const ruta = useRuta();
   const casaId = ruta !== null && "casaId" in ruta ? ruta.casaId : undefined;
@@ -82,6 +86,7 @@ export function Armazon(props: {
           </button>
         ) : null}
         {titulo ? <h1 className="barra-superior__titulo">{titulo}</h1> : null}
+        {accion}
       </header>
       <div className="armazon__cuerpo">
         <Navegacion
