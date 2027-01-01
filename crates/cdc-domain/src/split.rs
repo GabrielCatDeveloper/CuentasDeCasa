@@ -29,7 +29,10 @@ pub struct Peso {
 }
 
 /// Una parte: la persona y lo que le toca.
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// Es `serde` porque el gasto del dominio lleva sus partes dentro
+/// (`GastoConReparto`).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Parte {
     pub person_id: Uuid,
     pub amount_cents: i64,

@@ -7,6 +7,7 @@
 pub mod book;
 pub mod error;
 pub mod event;
+pub mod expense;
 pub mod house;
 pub mod ids;
 pub mod money;
