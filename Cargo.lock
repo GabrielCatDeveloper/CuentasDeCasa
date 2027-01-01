@@ -90,6 +90,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdc-fixtures"
+version = "0.1.0"
+dependencies = [
+ "cdc-calc",
+ "cdc-crypto",
+ "cdc-domain",
+ "cdc-store",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "cdc-store"
 version = "0.1.0"
 dependencies = [

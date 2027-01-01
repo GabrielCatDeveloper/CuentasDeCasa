@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/cdc-domain", "crates/cdc-calc", "crates/cdc-crypto", "crates/cdc-store"]
+members = [
+    "crates/cdc-domain",
+    "crates/cdc-calc",
+    "crates/cdc-crypto",
+    "crates/cdc-store",
+    "crates/cdc-fixtures",
+]
 
 [workspace.package]
 edition = "2021"
