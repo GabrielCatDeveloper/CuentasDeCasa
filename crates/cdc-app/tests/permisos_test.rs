@@ -214,7 +214,10 @@ fn la_configuracion_no_desactiva_la_proteccion_de_tauri() {
                 "el `appDirectoriesOverride` de la configuración es `\"./\"`: {texto}"
             );
         } else {
-            for (nombre, ruta) in override_.as_object().expect("el override es un texto o un objeto") {
+            for (nombre, ruta) in override_
+                .as_object()
+                .expect("el override es un texto o un objeto")
+            {
                 if let Some(raiz) = ruta.as_str() {
                     assert!(
                         raiz != "./",

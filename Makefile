@@ -7,7 +7,7 @@ RUN := $(DC) run --rm --no-deps -T dev
 export UID_GID := $(HOST_UID):$(HOST_GID)
 NODE := docker run --rm -u $(UID_GID) -e HOME=/tmp -v $(CURDIR):/src -w /src/app
 
-.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build app-e2e app-textos help up down logs test sh lint fmt check estado estado-escribir congelar diseno diseno-lint diseno-vistas
+.PHONY: legal legal-publicar app-instalar app-dev app-check app-test app-build app-e2e app-textos f1-test f1-e2e f1-ci help up down logs test sh lint fmt check estado estado-escribir congelar diseno diseno-lint diseno-vistas
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -92,6 +92,18 @@ endif
 
 app-textos: ## Qué textos de la app faltan por traducir al catalán y al inglés
 	$(RUN) deno run --allow-read --no-config scripts/textos.ts
+
+# La fase F1 (la app de Tauri). Estas órdenes son las de la CI de la fase
+# (`scripts/ci.sh`), que es la que las llama todas.
+f1-test: ## Las pruebas del backend y los tipos de la interfaz
+	cargo test --workspace
+	npm --prefix ui run check
+
+f1-e2e: ## Los recorridos de extremo a extremo (con axe, en los tres idiomas)
+	npm --prefix ui run e2e
+
+f1-ci: ## La CI de la fase: todo en verde
+	bash scripts/ci.sh
 
 legal: ## Los textos legales: mismos apartados en es, ca y en; cuenta lo pendiente
 	$(RUN) deno run --allow-read scripts/legal.ts

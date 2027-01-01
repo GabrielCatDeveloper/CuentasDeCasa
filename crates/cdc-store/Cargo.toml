@@ -11,3 +11,10 @@ serde.workspace = true
 serde_json.workspace = true
 uuid.workspace = true
 rusqlite = { version = "0.32", features = ["bundled"] }
+
+# La prueba de migración abre el almacén congelado de la versión 1, que vive
+# en `cdc-fixtures` (los datos de ejemplo). Es una dependencia **de
+# desarrollo**: el círculo con `cdc-fixtures` no invierte el grafo de la fase
+# (lo comprueba `tests/grafo_test.rs`).
+[dev-dependencies]
+cdc-fixtures = { path = "../cdc-fixtures" }

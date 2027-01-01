@@ -13,6 +13,13 @@ export const en: Record<keyof typeof es, string> = {
   "comun.continuar": "Continuar",
   "comun.irAMiembros": "Ir a Miembros",
 
+  // El límite de error (los textos van en castellano como marcador: el
+  // principal los traduce por tandas antes de cerrar la fase).
+  "error.pantalla": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.pantalla.boton": "Volver al inicio",
+  "error.app": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.app.boton": "Recargar",
+
   "casas.titulo": "Mis casas",
   "casas.vacio.titulo": "Aún no tienes casa",
   "casas.vacio.texto": "Crea una casa para apuntar los gastos y repartirlos.",

@@ -234,7 +234,9 @@ pub fn añadir_miembro(
     house_id: String,
     name: String,
 ) -> Result<Miembro, ErrorDeDominio> {
-    con_contexto(&estado, |ctx| members::añadir_miembro(ctx, &house_id, &name))
+    con_contexto(&estado, |ctx| {
+        members::añadir_miembro(ctx, &house_id, &name)
+    })
 }
 
 /// Cambia el nombre de una persona.
@@ -309,9 +311,7 @@ pub fn crear_gasto(
 ) -> Result<Gasto, ErrorDeDominio> {
     let gasto = gasto.nuevo_gasto();
 
-    con_contexto(&estado, |ctx| {
-        expenses::crear_gasto(ctx, &house_id, &gasto)
-    })
+    con_contexto(&estado, |ctx| expenses::crear_gasto(ctx, &house_id, &gasto))
 }
 
 /// Cambia un gasto.

@@ -12,6 +12,14 @@ export const es = {
   "comun.continuar": "Continuar",
   "comun.irAMiembros": "Ir a Miembros",
 
+  // El límite de error: lo que sale cuando una pantalla (o la app entera)
+  // falla al pintarse. Los textos son los del legado (`app/src/i18n/es.ts`),
+  // que es el diseño aprobado de esta misma app.
+  "error.pantalla": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.pantalla.boton": "Volver al inicio",
+  "error.app": "Algo ha fallado al mostrar esta pantalla. Tus datos están bien.",
+  "error.app.boton": "Recargar",
+
   "casas.titulo": "Mis casas",
   "casas.vacio.titulo": "Aún no tienes casa",
   "casas.vacio.texto": "Crea una casa para apuntar los gastos y repartirlos.",

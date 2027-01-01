@@ -34,9 +34,7 @@ fn user_version(ruta: &Path) -> u32 {
         cabecera.len() > 64,
         "el fichero del almacén tiene la cabecera de SQLite"
     );
-    u32::from_be_bytes([
-        cabecera[60], cabecera[61], cabecera[62], cabecera[63],
-    ])
+    u32::from_be_bytes([cabecera[60], cabecera[61], cabecera[62], cabecera[63]])
 }
 
 /// El libro de la casa del ejemplo.
@@ -146,10 +144,7 @@ fn el_almacen_congelado_no_se_modifica_al_abrirlo() {
         .expect("el almacén congelado está")
         .modified()
         .expect("el almacén congelado tiene fecha de modificación");
-    assert_eq!(
-        antes, despues,
-        "abrir el almacén congelado no lo modifica"
-    );
+    assert_eq!(antes, despues, "abrir el almacén congelado no lo modifica");
     assert_eq!(
         antes_bytes,
         bytes(),
@@ -168,10 +163,7 @@ fn el_congelado_tiene_la_casa_y_sus_personas() {
     let ejemplo = ejemplo();
 
     // Una casa: "Casa de Ana", con la época 1.
-    assert_eq!(
-        casa.house_id, ejemplo.house_id,
-        "la casa es la del ejemplo"
-    );
+    assert_eq!(casa.house_id, ejemplo.house_id, "la casa es la del ejemplo");
     assert_eq!(
         casa.name.as_deref(),
         Some("Casa de Ana"),
@@ -207,11 +199,7 @@ fn el_congelado_tiene_la_casa_y_sus_personas() {
             "la persona se llama {}",
             nombre
         );
-        assert!(
-            miembro.participates,
-            "{} participa en el reparto",
-            nombre
-        );
+        assert!(miembro.participates, "{} participa en el reparto", nombre);
     }
 }
 
@@ -235,10 +223,7 @@ fn el_congelado_tiene_sus_tres_gastos() {
     assert!(ibi.responsibles.is_empty(), "el IBI no tiene responsables");
 
     let netflix = gasto(&catalogo, "Netflix");
-    assert_eq!(
-        netflix.amount_cents, 1299,
-        "Netflix cuesta 1299 céntimos"
-    );
+    assert_eq!(netflix.amount_cents, 1299, "Netflix cuesta 1299 céntimos");
     assert_eq!(netflix.category, Categoria::Fijo, "Netflix es fijo");
     assert_eq!(
         netflix.frequency,
@@ -251,7 +236,11 @@ fn el_congelado_tiene_sus_tres_gastos() {
     );
 
     // Netflix sí tiene responsable: Ana, y está pendiente.
-    assert_eq!(netflix.responsibles.len(), 1, "Netflix tiene un responsable");
+    assert_eq!(
+        netflix.responsibles.len(),
+        1,
+        "Netflix tiene un responsable"
+    );
     let responsable = &netflix.responsibles[0];
     assert_eq!(
         responsable.person_id,

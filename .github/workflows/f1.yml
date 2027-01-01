@@ -1,0 +1,48 @@
+name: F1
+
+# La CI de la fase F1: lo mismo que `scripts/ci.sh`, en los tres sistemas.
+# El roadmap pide que Android y Windows se compilen al cerrar la fase.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  f1:
+    name: F1 · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: El Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: El Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # En Linux, la app de Tauri necesita las bibliotecas de la GUI (GTK y
+      # WebKit) para compilar.
+      - name: Las bibliotecas del sistema
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Las dependencias de la interfaz
+        run: npm --prefix ui install --no-audit --no-fund
+
+      - name: El navegador de las pruebas
+        working-directory: ui
+        run: npx playwright install --with-deps chromium
+
+      - name: La CI de la fase
+        run: bash scripts/ci.sh

@@ -6,14 +6,24 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "check": "node --test tests/no_calcula_test.ts && tsc --noEmit"
+    "check": "node --test tests/no_calcula_test.ts && tsc --noEmit",
+    "e2e": "npm run build && playwright install chromium && cargo build --manifest-path ../Cargo.toml -p cdc-app --example puente && playwright test -c e2e"
   },
-  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
+  },
+  "//overrides": "Una sola copia de `playwright-core`: sin esto, `@axe-core/playwright` se lleva la suya y los tipos de `Page` no casan.",
+  "overrides": {
+    "playwright-core": "1.66.0"
   }
 }

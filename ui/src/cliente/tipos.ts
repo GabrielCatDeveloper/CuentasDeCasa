@@ -68,8 +68,8 @@ export interface Gasto {
   allocations: RepartoItem[];
   responsible_mode: string;
   responsibles: Responsable[];
-  estimate_min?: Importe;
-  estimate_max?: Importe;
+  estimate_min?: Importe | null;
+  estimate_max?: Importe | null;
 }
 
 /** Una parte de un cargo. */

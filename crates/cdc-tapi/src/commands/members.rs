@@ -83,10 +83,7 @@ pub fn añadir_miembro(
         .map_err(|_| inesperado())?;
 
     let (estado, _) = cargar(ctx, &libro)?;
-    let miembro = estado
-        .miembros
-        .get(&person_id)
-        .ok_or_else(|| inesperado())?;
+    let miembro = estado.miembros.get(&person_id).ok_or_else(inesperado)?;
     Ok(miembro_que_cruze(miembro))
 }
 
@@ -146,7 +143,7 @@ pub fn cambiar_participacion(
     escribir(ctx, &libro, "member_participation_changed", datos, &eventos)?;
 
     let (estado, _) = cargar(ctx, &libro)?;
-    let miembro = estado.miembros.get(&id).ok_or_else(|| inesperado())?;
+    let miembro = estado.miembros.get(&id).ok_or_else(inesperado)?;
     Ok(miembro_que_cruze(miembro))
 }
 

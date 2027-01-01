@@ -17,3 +17,9 @@ tauri = { version = "2", features = [] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+
+# El puente de las pruebas de extremo a extremo (`examples/puente.rs`) usa el
+# runtime de pruebas de Tauri (`tauri::test`): los **mismos** comandos, por el
+# mismo camino que la app de verdad.
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

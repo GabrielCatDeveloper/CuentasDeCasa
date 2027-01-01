@@ -279,7 +279,7 @@ export function PantallaNuevoGasto(props: { casaId: string }): JSX.Element {
           <FilaReparto
             detalle={detalleReparto}
             porcentajes={porcentajes}
-            onClick={() => ir({ pantalla: "gastoReparto", casaId })}
+            onClick={continuar}
           />
           <BarraAcciones
             casaId={casaId}

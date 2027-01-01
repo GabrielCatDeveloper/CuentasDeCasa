@@ -22,6 +22,17 @@ export const ContextoTextos = createContext<{
 
 const CATALOGOS: Record<"es" | "ca" | "en", Traducciones> = { es, ca, en };
 
+/// El idioma con el que arranca la app.
+///
+/// El castellano es el de referencia; los otros dos los elige la persona en
+/// «Cuenta» (de F4). La prueba de extremo a extremo recorre la app en los
+/// tres idiomas, así que el idioma se puede pedir por la URL (`?idioma=ca`).
+export function idiomaInicial(): "es" | "ca" | "en" {
+  const pedido = new URLSearchParams(window.location.search).get("idioma");
+  if (pedido === "ca" || pedido === "en") return pedido;
+  return "es";
+}
+
 /// El proveedor de los textos.
 export function ProveedorTextos(props: {
   idioma: "es" | "ca" | "en";

@@ -124,8 +124,10 @@ export function PantallaEditarGasto(props: { casaId: string; expenseId: string }
         name: r.name,
       })),
     };
-    if (elGasto.estimate_min !== undefined) guardado.estimateMin = elGasto.estimate_min.text;
-    if (elGasto.estimate_max !== undefined) guardado.estimateMax = elGasto.estimate_max.text;
+    // El backend manda `null` cuando el gasto no tiene rango (no `undefined`):
+    // se mira que **haya** rango, no que la clave falte.
+    if (elGasto.estimate_min) guardado.estimateMin = elGasto.estimate_min.text;
+    if (elGasto.estimate_max) guardado.estimateMax = elGasto.estimate_max.text;
     try {
       await comandos.actualizar_gasto(casaId, expenseId, guardado);
       setOcupado(false);

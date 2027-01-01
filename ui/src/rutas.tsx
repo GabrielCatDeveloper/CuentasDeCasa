@@ -18,6 +18,7 @@ import { PantallaMiembros } from "./pantallas/miembros";
 import { PantallaNuevoGasto } from "./pantallas/nuevo-gasto";
 import { PantallaPorcentajes } from "./pantallas/porcentajes";
 import { PantallaResponsables } from "./pantallas/responsables";
+import { LimiteDeError } from "./ui/limite-de-error";
 
 /// Una ruta de F1: la pantalla y los datos que lleva en la URL.
 export type Ruta =
@@ -160,9 +161,24 @@ export function useRuta(): Ruta | null {
  *
  * Las pantallas de los gastos y del mes (y las de «Legal» y «Cuenta») son las
  * de F1: cada una llama a sus comandos y pinta lo que vuelve.
+ *
+ * Cada pantalla va dentro de su **límite de error**: si falla al pintarse,
+ * sale el aviso en lugar de una pantalla en blanco. El límite lleva la ruta
+ * como clave, para que al cambiar de pantalla se monte de nuevo (y no se
+ * quede en el aviso).
  */
 export function Pantalla(): JSX.Element {
   const ruta = useRuta();
+  const camino = ruta === null ? "/casas" : caminoDeRuta(ruta);
+  return (
+    <LimiteDeError key={camino} alSalir={() => ir({ pantalla: "casas" })}>
+      {pantallaDe(ruta)}
+    </LimiteDeError>
+  );
+}
+
+/// La pantalla de la ruta: la que toca.
+function pantallaDe(ruta: Ruta | null): JSX.Element {
   if (ruta === null) return <PantallaCasas />;
   switch (ruta.pantalla) {
     case "casas":

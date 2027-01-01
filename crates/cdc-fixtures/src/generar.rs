@@ -134,8 +134,7 @@ pub fn generar(ruta: &Path) -> Result<(), String> {
 
     // La misma `SqliteStore` que la app: el almacén congelado tiene el mismo
     // esquema que el de la app.
-    let mut almacen =
-        SqliteStore::abrir(ruta, &aparato).map_err(|error| error.message)?;
+    let mut almacen = SqliteStore::abrir(ruta, &aparato).map_err(|error| error.message)?;
 
     // La clave del libro, cifrada con la clave del aparato (C-1).
     let clave = ClaveLibro::nueva();
