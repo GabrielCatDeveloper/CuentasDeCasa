@@ -1,0 +1,31 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Los permisos minimos de la app.",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "allow-crear-casa",
+    "allow-listar-casas",
+    "allow-obtener-casa",
+    "allow-renombrar-casa",
+    "allow-cambiar-reparto-casa",
+    "allow-cambiar-porcentajes-casa",
+    "allow-listar-miembros",
+    "allow-anadir-miembro",
+    "allow-actualizar-miembro",
+    "allow-cambiar-participacion",
+    "allow-quitar-miembro",
+    "allow-listar-gastos",
+    "allow-obtener-gasto",
+    "allow-crear-gasto",
+    "allow-actualizar-gasto",
+    "allow-cambiar-reparto-gasto",
+    "allow-dejar-gasto",
+    "allow-quitar-gasto",
+    "allow-listar-cargos",
+    "allow-obtener-cargo",
+    "allow-reparto-del-mes",
+    "allow-acciones-disponibles"
+  ]
+}

@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 01/01/2027 a las 17:56 por el coordinador (AI.apps)._
+_Actualizado el 01/01/2027 a las 18:37 por el coordinador (AI.apps)._
 
-**Ahora:** F1.13 — Los comandos de los gastos, de los cargos y del reparto del mes (hecha; intento 1, flash)
+**Ahora:** F1.15 — La app de Tauri: el esqueleto, los permisos mínimos y la CSP (hecha; intento 4, flash)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 01/01/2027 a las 17:56 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- 6b45eff feat(F1.13): Los comandos de los gastos, de los cargos y del reparto del mes
 - a4fc071 feat(F1.12): Los comandos de la casa y de sus personas
 - 9740bea docs: Gabriel's answers (F1-1 F1-10)
 - 986a52a feat(F1.11): La capa de comandos: los errores, la sesión y el arranque
 - 2f56c3b plan(F1): lo que ha escrito la sesión de catdev-m3
-- 64e3122 feat(F1.20): Duda de diseño: la cifra del previsto del mes en la cabecera
 
 ## Avisos recientes
 

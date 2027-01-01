@@ -1,0 +1,14 @@
+# El permiso del comando `añadir_miembro`.
+#
+# Tauri autogenera el permiso `allow-añadir_miembro`, pero los identificadores
+# de sus permisos solo admiten ASCII (minúsculas, dígitos y guiones): una
+# capability no puede pedirlo. Sin este fichero, el build falla con «Permission
+# allow-anadir-miembro not found (did you mean "allow-añadir-miembro"?)», y la
+# app no podría llamar a este comando.
+#
+# Este permiso concede el comando con un identificador ASCII.
+
+[[permission]]
+identifier = "allow-anadir-miembro"
+description = "Permite llamar al comando `añadir_miembro`."
+commands.allow = ["añadir_miembro"]

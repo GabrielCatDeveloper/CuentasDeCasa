@@ -1,0 +1,934 @@
+/* La base y los componentes compartidos (design/opendesign/components.html) y las
+ * ventanas (30-ventanas.js). Móvil primero: en pantallas anchas, la app es una
+ * columna centrada. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--fuente);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+/* El foco de dos colores: uno de los dos siempre se ve contra cualquier fondo. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+
+/* El texto que solo leen los lectores de pantalla: está en la página, pero no
+ * se ve ni ocupa sitio. Su alto es el del texto (no se corta: con la letra
+ * grande, un alto fijo lo dejaría a medias) y lo que se pinta se recorta
+ * entero. */
+.solo-lector {
+  position: absolute; width: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Ventanas ---------- */
+
+.ventana {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+}
+
+.ventana__contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  /* Lo que tapan las barras fijas de abajo: su alto real, que publica la app
+   * (con la letra grande crecen). */
+  padding-bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--space-4));
+}
+/* El contenido de un formulario deja libre abajo solo la barra de acciones
+ * (su alto real, que publica la app): en un formulario no hay barra de
+ * pestañas que lo tape. */
+.ventana--formulario .ventana__contenido {
+  padding-bottom: calc(var(--alto-acciones-medido, var(--sitio-acciones)) + var(--space-4));
+}
+.ventana--con-flotante .ventana__contenido {
+  padding-bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--lado-flotante) + var(--space-8));
+}
+.ventana__contenido--centrado { justify-content: center; }
+
+/* La ventana de acceso (crear la cuenta, desbloquear): una tarjeta centrada. */
+.ventana--acceso {
+  justify-content: center;
+  padding: var(--space-4);
+}
+.tarjeta-acceso {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  /* 16 entre campos: el aire del registro (un campo con su ayuda o su error y
+     la etiqueta del siguiente van separados). */
+  gap: var(--space-4);
+}
+.tarjeta-acceso h1 { margin: 0 0 var(--space-2); }
+
+/* ---------- Barra superior ---------- */
+
+/* La barra va en el flujo (no es fija ni pegajosa): así el contenido nunca se
+ * mete debajo de ella y sus botones se pueden pulsar siempre. */
+.barra-superior {
+  z-index: 2;
+  /* Con la letra grande la barra crece: el título no se corta nunca. */
+  min-height: var(--alto-barra);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.barra-superior h1 { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-superior__accion {
+  width: var(--alto-boton);
+  height: var(--alto-boton);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  flex: none;
+}
+.barra-superior__accion:first-child { margin-left: calc(-1 * var(--space-3)); }
+.barra-superior__accion:last-child:not(:first-child) { margin-right: calc(-1 * var(--space-3)); }
+
+/* ---------- Barra de pestañas ---------- */
+
+.pestanas {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 3;
+  /* El alto mínimo de la barra (el de hoy); el real, con la letra grande, lo
+   * publica la app en `--alto-pestanas-medido` (el contenido lo reserva). */
+  min-height: var(--sitio-pestanas);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+  /* Las cuatro pestañas caben siempre en el ancho de la ventana: si su
+   * nombre no cabe (con la letra grande), la barra pasa a dos filas en vez
+   * de salirse (el nombre se ve entero, nunca partido). */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+.pestana {
+  /* Cada pestaña es un cuarto de la barra; si su nombre no cabe, crece lo
+   * justo (y la barra pasa a dos filas antes que salirse del ancho). */
+  flex: 1 1 25%;
+  min-width: min-content;
+  max-width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  border-radius: var(--radius-md);
+}
+.pestana[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* La ventana de formulario no pinta la barra de pestañas (es de las pantallas
+ * de la casa): si alguna vez la pintara, aquí se esconde. */
+.ventana--formulario .pestanas { display: none; }
+
+/* ---------- Barra de acciones del formulario ---------- */
+
+/* La barra de acciones va pegada al borde de abajo (en un formulario no hay
+ * pestañas debajo): es lo último de la ventana. */
+.acciones {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  z-index: 3;
+  /* El alto mínimo de la barra (el de hoy); el real, con la letra grande, lo
+   * publica la app en `--alto-acciones-medido` (el contenido lo reserva). */
+  min-height: var(--alto-acciones);
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  /* Los dos botones caben en una fila si su texto cabe; si no (con la letra
+   * grande), el segundo baja a otra fila en vez de salirse del ancho. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+/* Cada botón ocupa la mitad de la barra (o toda, si el otro no cabe al lado). */
+.acciones .boton {
+  flex: 1 1 0;
+  min-width: min-content;
+  max-width: 100%;
+}
+
+/* ---------- Botón ---------- */
+
+.boton {
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.boton--ancho { width: 100%; }
+.boton--primario { background: var(--accent); color: var(--text-on-accent); }
+.boton--secundario { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
+.boton--peligro { background: var(--danger); color: var(--text-on-accent); }
+/* El peligro secundario avisa sin tapar: sin fondo, con el borde y el texto
+ * en rojo. */
+.boton--peligro-secundario { background: none; color: var(--danger); border-color: var(--danger); }
+.boton--fantasma { background: none; color: var(--accent); }
+/* El botón pequeño: el de «Aceptar» y «Rechazar», que van uno al lado del
+ * otro. Es más estrecho que el botón (texto de etiqueta) y no se estira:
+ * lo que manda es su texto. */
+.boton--pequeno {
+  height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--pequeno-size);
+  font-weight: 500;
+}
+/* El selector lleva dos clases para que gane a las reglas que estiran los
+ * botones de una fila repartida (`.fila-reparto > *`): un «Aceptar» al lado
+ * de un «Rechazar» no tiene por qué ocupar media fila cada uno. */
+.boton.boton--pequeno { flex: none; width: auto; }
+.boton:active { filter: brightness(0.92); }
+/* El botón desactivado: gris, con el texto del color secundario (en el
+ * diseño). */
+.boton:disabled {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+/* El arco que gira: el icono del botón mientras se guarda. Con movimiento
+ * reducido no gira (la regla general de abajo lo apaga). */
+@keyframes girar { to { transform: rotate(360deg); } }
+.icono--cargando { animation: girar 800ms linear infinite; }
+/* Un botón o una fila desactivados (una casa que hay que actualizar): se ven
+ * apagados, pero se pueden pulsar para que digan por qué (el mensaje de
+ * `update_required`). */
+.boton[aria-disabled="true"],
+.fila[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+
+.boton-flotante {
+  position: fixed;
+  z-index: 3;
+  right: max(var(--space-4), calc(50% - 240px + var(--space-4)));
+  bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--space-4));
+  width: var(--lado-flotante);
+  height: var(--lado-flotante);
+  border-radius: var(--radius-pill);
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+  cursor: pointer;
+}
+
+/* ---------- Campo ---------- */
+
+.campo { display: flex; flex-direction: column; gap: var(--space-1); }
+.campo__entrada {
+  height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  width: 100%;
+}
+.campo__entrada:focus-visible { outline-offset: 0; }
+/* El importe escrito va en el color del texto: si va en gris, parece un texto
+ * de ejemplo. */
+.campo--importe .campo__entrada,
+.campo__entrada--importe,
+.campo__importe { color: var(--text-primary); }
+.campo--error .campo__entrada { border-color: var(--danger); border-width: 2px; }
+.campo__ayuda { color: var(--text-secondary); }
+.campo__error { color: var(--danger); display: flex; gap: var(--space-1); }
+
+.interruptor-fila {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: var(--alto-boton);
+}
+
+/* ---------- Filas y tarjetas ---------- */
+
+.lista { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+
+/* Una fila de trozos que se reparten el ancho (los dos botones de una
+ * pantalla, las tres cifras de un mes): si no caben juntos, cada uno baja a
+ * su propia fila en vez de salirse del ancho de la ventana. */
+.fila-reparto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.fila-reparto > * {
+  flex: 1 1 auto;
+  /* Cada trozo se hace tan pequeño como su texto más largo: nada se corta. */
+  min-width: min-content;
+  max-width: 100%;
+}
+/* Un botón en una fila repartida ocupa lo que necesita (no todo el ancho):
+ * si no, cada uno se iría a su propia fila siempre. */
+.fila-reparto .boton { width: auto; }
+
+/* Los dos campos de un plazo: se reparten el ancho, pero el mínimo va en la
+ * medida de su propia letra (con la letra del sistema al 200 %, o con las
+ * escalas, es el doble): así los dos campos no caben en una fila y bajan. */
+.fila-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--cuerpo-size);
+}
+.fila-campos > * {
+  flex: 1 1 8em;
+  /* El campo se ajusta al ancho que le toca: el de dentro (la fecha) es más
+   * ancho de lo que su texto necesita y no debe empujar al otro. */
+  min-width: 0;
+}
+
+.fila {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  width: 100%;
+  text-align: left;
+}
+a.fila, button.fila { cursor: pointer; }
+.fila__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fila__titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+.fila__chevron { color: var(--text-secondary); flex: none; }
+/* La fila de los porcentajes: con la letra grande no caben el contador, el «%»
+ * y el botón de «Fijar» en una línea. Si no caben, el botón baja a otra línea
+ * (así nada se sale del ancho de la ventana ni se corta). */
+.fila--contador { flex-wrap: wrap; }
+/* El nombre se queda con su sitio: si no, el nombre y el botón se pelean por el
+ * ancho y el nombre sale cortado con «…». */
+.fila--contador .fila__texto { flex: 1 1 auto; }
+/* El número y su «%» van juntos: el «%» solo, separado del número, no se
+ * entiende. */
+.fila--contador__numero { display: flex; align-items: center; gap: var(--space-1); flex: none; }
+
+.avatar {
+  /* La inicial es texto: con min-height el círculo crece con la letra en vez
+   * de cortarla (con la letra de hoy, sigue siendo un círculo de 32 px). */
+  width: 32px; min-height: 32px; border-radius: var(--radius-pill);
+  display: grid; place-items: center; flex: none;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: var(--pequeno-size); font-weight: 500;
+}
+
+.tarjeta {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+.tarjeta--debe { background: var(--pending-soft); border-color: transparent; }
+.tarjeta--al-dia { background: var(--paid-soft); border-color: transparent; }
+.tarjeta__cabecera { display: flex; align-items: center; gap: var(--space-2); }
+
+/* ---------- Distintivos ---------- */
+
+.distintivo {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 500;
+  flex: none;
+}
+.distintivo--admin { background: var(--accent-soft); color: var(--accent); }
+.distintivo--editor { background: var(--bg-inset); color: var(--text-primary); }
+.distintivo--miembro { background: var(--bg-inset); color: var(--text-secondary); }
+.distintivo--tesorero { background: var(--pending-soft); color: var(--text-primary); }
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  display: flex; gap: var(--space-2); align-items: flex-start;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--pequeno-size); line-height: 1.4286;
+}
+.aviso--error { background: var(--danger-soft); color: var(--text-primary); }
+.aviso--info { background: var(--accent-soft); color: var(--text-primary); }
+.aviso svg { flex: none; margin-top: 2px; }
+.aviso--error svg { color: var(--danger); }
+.aviso--info svg { color: var(--accent); }
+
+/* El estado de error: el aviso y el botón, en el centro (como en el diseño). */
+.estado-error { display: grid; gap: var(--space-4); justify-items: center; }
+.estado-error .aviso { width: 100%; }
+
+/* ---------- Esqueletos (el estado de carga se dibuja) ---------- */
+
+/* Los huecos de lo que va a venir: ni un spinner a pantalla completa. */
+.esqueleto { display: grid; gap: var(--space-3); }
+.esq { background: var(--bg-inset); border-radius: var(--radius-sm); }
+.esq--linea { width: 62%; height: var(--text-md); }
+.esq--importe { width: 45%; height: var(--importe-size); margin-top: var(--space-2); }
+.esq--boton { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
+.esq--fila { width: 100%; height: var(--alto-fila); border-radius: var(--radius-lg); }
+
+/* ---------- Estado vacío ---------- */
+
+.vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); }
+.vacio h2 { margin: 0; }
+.vacio p { margin: 0; }
+
+/* El estado vacío del prototipo: una tarjeta con el icono, el título, el
+ * texto y el botón. */
+.estado-vacio {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+.estado-vacio__icono {
+  display: grid;
+  place-items: center;
+  /* El icono del prototipo: 36 px (20 + 16). */
+  width: calc(var(--space-5) + var(--space-4));
+  height: calc(var(--space-5) + var(--space-4));
+  color: var(--text-secondary);
+}
+.estado-vacio__icono svg { width: 100%; height: 100%; }
+.estado-vacio__titulo { margin: 0; }
+.estado-vacio__texto { margin: 0; }
+
+.seccion { margin: var(--space-2) 0 0; }
+
+/* ---------- Selector (segmentos) e interruptor ---------- */
+
+.segmentos { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.segmentos legend { padding: 0; margin-bottom: var(--space-1); }
+/* Las opciones caben en una fila, pero con la letra grande no siempre: si no
+ * caben, la que no cabe baja a otra fila (nunca se salen de ancho). */
+.segmentos__opciones {
+  display: flex; flex-wrap: wrap;
+  background: var(--bg-inset); border-radius: var(--radius-sm); padding: 2px; gap: 2px;
+}
+.segmentos__opcion { position: relative; flex: 1 1 0; }
+.segmentos__opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.segmentos__opcion span {
+  min-height: 40px; display: grid; place-items: center; padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) - 2px); font-size: var(--pequeno-size); font-weight: 500; text-align: center;
+}
+.segmentos__opcion input:checked + span { background: var(--bg-surface); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.segmentos__opcion input:focus-visible + span { outline: 2px solid var(--focus-ring-outer); outline-offset: 1px; }
+
+.interruptor { position: relative; width: 52px; height: 32px; flex: none; }
+.interruptor input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.interruptor span {
+  position: absolute; inset: 0; border-radius: var(--radius-pill);
+  background: var(--border-strong); transition: background 0.15s;
+}
+.interruptor span::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px;
+  border-radius: var(--radius-pill); background: var(--bg-surface); transition: transform 0.15s;
+}
+.interruptor input:checked + span { background: var(--accent); }
+.interruptor input:checked + span::after { transform: translateX(20px); }
+.interruptor input:focus-visible + span { outline: 2px solid var(--focus-ring-outer); outline-offset: 2px; }
+
+/* ---------- Control segmentado ---------- */
+
+/* El marco: los segmentos se reparten el ancho todo (de igual ancho) y el
+ * elegido sobresale con su fondo. */
+.control-segmentado {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.control-segmentado__opcion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+/* El radio va encima de su segmento, pero invisible: así se puede pulsar con
+ * el ratón y enfocar con el teclado (si no, no se enfocaría nunca). */
+.control-segmentado__opcion input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+/* El elegido: la clase la pone el componente y el `:has()` la pone el
+ * navegador; con los dos, el control se ve igual en todos. */
+.control-segmentado__opcion:has(input:checked),
+.control-segmentado__opcion--elegida {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.control-segmentado__opcion:focus-within {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+/* El texto no salta de línea: si no cabe, se recorta dentro del segmento (el
+ * segmento no crece). */
+.control-segmentado__texto {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Diálogo ---------- */
+
+.dialogo {
+  border: 0; border-radius: var(--radius-lg); padding: var(--space-6) var(--space-4) var(--space-4);
+  background: var(--bg-surface); color: var(--text-primary);
+  width: min(358px, calc(100% - 32px));
+  /* El diálogo no crece sin límite: si el texto es mucho, se desplaza dentro. */
+  max-height: min(85dvh, 640px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* El diálogo solo se pinta cuando está abierto: con «display: flex» (el
+ * diálogo es una columna) el cerrado se vería encima de la pantalla y
+ * taparía los botones de debajo. */
+.dialogo:not([open]) { display: none; }
+.dialogo::backdrop { background: var(--overlay-scrim); }
+.dialogo h2 { margin: 0 0 var(--space-2); flex: none; }
+.dialogo p { margin: 0 0 var(--space-4); color: var(--text-secondary); }
+.dialogo__contenido {
+  min-height: 0;
+  overflow-y: auto;
+  /* El texto del diálogo respira: el margen de abajo lo pone el último hijo. */
+}
+/* Los dos botones del diálogo se reparten el ancho: si su texto no cabe en
+ * una fila (con la letra grande, «Este y los siguientes» no cabe), el segundo
+ * baja a otra fila en vez de salirse del ancho de la ventana. */
+.dialogo__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex: none;
+}
+.dialogo__botones .boton {
+  flex: 1 1 auto;
+  /* El texto se ve entero: el botón no se hace más pequeño que su palabra
+   * más larga. */
+  min-width: min-content;
+  max-width: 100%;
+}
+
+.codigo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--pequeno-size); word-break: break-all; }
+
+/* ---------- Filas de gasto, de mes y de persona ---------- */
+
+/* Las tres filas son como la «Fila» de lista, pero con el importe o el
+ * estado a la derecha y el detalle debajo del título. */
+.fila-gasto, .fila-mes, .fila-persona {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+
+/* La fila de un gasto: con la letra grande el estado (que es una frase
+ * larga) no cabe al lado del nombre; la fila se parte en dos líneas (el
+ * estado debajo) en vez de salirse del ancho de la ventana. */
+.fila-gasto { flex-wrap: wrap; }
+
+.fila-gasto__texto, .fila-mes__texto, .fila-persona__texto {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1);
+}
+.fila-gasto__titulo, .fila-mes__titulo, .fila-persona__nombre {
+  font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fila-gasto__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+
+/* El importe y, debajo, el distintivo: el estado es largo y al lado del
+ * importe la fila se saldría de ancho. */
+.fila-gasto__derecha {
+  /* La columna se encoge (así el estado se parte en dos líneas) pero nunca
+   * más pequeña de lo que su texto necesita. */
+  flex: 0 1 auto; min-width: 0;
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1);
+}
+.fila-gasto__importe, .fila-mes__importe {
+  font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums;
+  /* Un importe no se parte nunca en dos líneas (ni se corta). */
+  white-space: nowrap;
+}
+.fila-mes__estado { flex: none; }
+
+.fila-persona__derecha { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.fila-persona__estado { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+
+/* ---------- Fila de saldo ---------- */
+
+/* La fila de un saldo: como la «Fila de persona», con el saldo (con signo)
+ * en el sitio donde va el estado. */
+.fila-saldo {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+a.fila-saldo { cursor: pointer; }
+.fila-saldo__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.fila-saldo__nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-saldo__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+/* El saldo va a la derecha, donde la «Fila de persona» lleva el estado: es
+ * el signo lo que dice si la persona debe o tiene a favor (el estado no se
+ * dice solo con el color). */
+.fila-saldo__saldo {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  white-space: nowrap;
+}
+
+/* ---------- Distintivo de estado ---------- */
+
+/* El icono va con el texto: el estado no se dice solo con el color. */
+.distintivo svg { width: var(--space-4); height: var(--space-4); flex: none; }
+.distintivo--pagado { background: var(--paid-soft); }
+.distintivo--pagado svg { color: var(--paid); }
+.distintivo--parcial { background: var(--partial-soft); }
+.distintivo--parcial svg { color: var(--partial); }
+.distintivo--pendiente { background: var(--pending-soft); }
+.distintivo--pendiente svg { color: var(--pending); }
+.distintivo--aplazado { background: var(--pending-soft); }
+.distintivo--aplazado svg { color: var(--pending); }
+.distintivo--no-se-paga { background: var(--bg-inset); }
+.distintivo--no-se-paga svg { color: var(--text-secondary); }
+
+/* ---------- Casilla ---------- */
+
+/* El cuadrado es de 24 px (como en el prototipo), pero el área que se puede
+ * pulsar es de 44 px: el campo invisible es más grande que el cuadrado. */
+.casilla {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-on-accent);
+}
+.casilla--marcada { background: var(--accent); border-color: var(--accent); }
+.casilla__marca { display: grid; place-items: center; width: 100%; height: 100%; }
+.casilla__marca svg { opacity: 0; }
+.casilla--marcada .casilla__marca svg { opacity: 1; }
+.casilla__entrada {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--alto-boton);
+  height: var(--alto-boton);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.casilla__entrada:focus-visible + .casilla__marca {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+
+/* ---------- Opción (el radio) ---------- */
+
+/* La opción: el círculo y, al lado, su texto. Sin fondo ni borde propios:
+ * los lleva la tarjeta donde se ponga. */
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* El alto mínimo es el del área pulsable. */
+  min-height: var(--alto-boton);
+  cursor: pointer;
+}
+.opcion__texto { flex: 1; min-width: 0; }
+/* El círculo: 24 × 24 (como en el prototipo). */
+.opcion__marco {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+/* La marcada: el fondo y el borde en el color de acento. */
+.opcion__entrada:checked + .opcion__marco {
+  background: var(--accent);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+/* El punto de dentro: lo que dice que la opción está marcada (el estado no
+ * se dice solo con el color). Es 10 de los 24 del círculo (como en el
+ * prototipo), así que su tamaño sale del token del círculo y no de su caja
+ * de contenido (que es más pequeña: el `100%` de aquí se resolvería contra
+ * los 20 px que dejan los bordes del círculo marcado). */
+.opcion__punto {
+  width: calc(var(--space-6) * 10 / 24);
+  height: calc(var(--space-6) * 10 / 24);
+  border-radius: var(--radius-pill);
+  background: var(--text-on-accent);
+}
+/* El radio de verdad, invisible: el que se ve es el círculo. */
+.opcion__entrada {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* El foco se ve en el círculo (el radio es invisible). */
+.opcion__entrada:focus-visible + .opcion__marco {
+  outline: 2px solid var(--focus-ring-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-inner);
+}
+
+/* ---------- Selector de opciones ---------- */
+
+.selector-opciones { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.selector-opciones__campo {
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.selector-opciones__valor { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-opciones__flecha { flex: none; display: flex; color: var(--text-secondary); }
+/* La flecha gira al abrirse: la forma dice si el desplegable está abierto. */
+.selector-opciones__campo[aria-expanded="true"] .selector-opciones__flecha { transform: rotate(180deg); }
+
+.selector-opciones__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+}
+.selector-opciones__opcion {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  cursor: pointer;
+}
+.selector-opciones__opcion--elegida {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+/* La opción que está bajo el cursor del teclado. */
+.selector-opciones__opcion--resaltada { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- Contador ---------- */
+
+.contador { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Los dos botones miden 44 × 44: el área pulsable mínima. */
+.contador__boton { width: var(--alto-boton); height: var(--alto-boton); min-height: var(--alto-boton); padding: 0; }
+/* El número tiene un ancho mínimo (tres cifras, en unidades de la letra: así
+ * el ancho también crece con ella) y el campo se ajusta a lo escrito: con la
+ * letra del sistema al 200 % el «100» no cabía en los 32 px de antes y se veía
+ * cortado. El alto, el mínimo, por la misma razón. */
+.contador__valor {
+  min-width: 3ch;
+  min-height: var(--alto-boton);
+  field-sizing: content;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+/* Donde el campo no se sabe ajustar a lo escrito (sin `field-sizing`), el
+ * ancho es el de tres cifras: el número nunca se corta. */
+@supports not (field-sizing: content) {
+  .contador__valor { width: 3.25ch; }
+}
+.contador__valor::-webkit-outer-spin-button,
+.contador__valor::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* ---------- Tarjeta de importe ---------- */
+
+.tarjeta-importe {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tarjeta-importe__etiqueta { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; font-weight: 500; }
+.tarjeta-importe__importe { font-size: var(--importe-size); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tarjeta-importe__apoyo { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+.tarjeta-importe--pequeno { padding: var(--space-2); }
+.tarjeta-importe--pequeno .tarjeta-importe__importe { font-size: var(--importe-pequeno-size); line-height: 1.5; font-weight: 600; }
+.tarjeta-importe--debe .tarjeta-importe__importe { color: var(--danger); }
+.tarjeta-importe--a-favor .tarjeta-importe__importe { color: var(--paid); }
+
+/* ---------- Accesibilidad ---------- */
+
+/* «Saltar al contenido»: escondido hasta que recibe el foco. */
+.saltar {
+  position: absolute; left: var(--space-2); top: -100px; z-index: 10;
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  background: var(--accent); color: var(--text-on-accent); font-weight: 600;
+}
+.saltar:focus { top: var(--space-2); }
+
+/* El título y el contenido reciben el foco por código: sin anillo (no es un control). */
+h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* Alto contraste del sistema (Windows): los bordes que el diseño hace con fondo se ven igual. */
+@media (forced-colors: active) {
+  .boton, .fila, .tarjeta, .distintivo, .segmentos__opcion span, .boton-flotante,
+  .fila-gasto, .fila-mes, .fila-persona, .fila-saldo, .estado-vacio, .casilla,
+  .selector-opciones__campo {
+    border: 1px solid CanvasText;
+  }
+  .segmentos__opcion input:checked + span { outline: 2px solid Highlight; }
+  .casilla--marcada { outline: 2px solid Highlight; }
+  /* La opción marcada se distingue por el contorno: en alto contraste, el
+   * punto de dentro no se ve. */
+  .opcion__entrada:checked + .opcion__marco { outline: 2px solid Highlight; }
+}
+
+/* ---------- Textos legales ---------- */
+
+.ventana--lectura .ventana__contenido { padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom)); }
+.texto-legal { display: flex; flex-direction: column; gap: var(--space-3); }
+.texto-legal h2 { margin: var(--space-3) 0 0; }
+.texto-legal p, .texto-legal ul { margin: 0; }
+.texto-legal ul { padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+.pendiente { background: var(--pending-soft); color: var(--text-primary); border-radius: var(--radius-sm); padding: 0 2px; }
+a { color: var(--accent); }
+.legal-registro { margin: 0; text-align: center; }
+
+/* ---------- Aviso de «sin cookies» ---------- */
+
+.aviso-cookies {
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  width: min(464px, calc(100% - 16px));
+  padding: var(--space-4);
+  background: var(--bg-raised); color: var(--text-primary);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.aviso-cookies h2, .aviso-cookies p { margin: 0; }
+.aviso-cookies__botones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
