@@ -9,6 +9,8 @@
 //! → `seq` y `lamport` → escritura → estado nuevo → respuesta. **Si la
 //! validación falla, no se escribe nada.**
 
+pub mod charges;
+pub mod expenses;
 pub mod houses;
 pub mod members;
 
