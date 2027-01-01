@@ -1,0 +1,16 @@
+[package]
+name = "cdc-tapi"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cdc-domain = { path = "../cdc-domain" }
+cdc-store = { path = "../cdc-store" }
+cdc-crypto = { path = "../cdc-crypto" }
+serde.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+rusqlite = { version = "0.32", features = ["bundled"] }

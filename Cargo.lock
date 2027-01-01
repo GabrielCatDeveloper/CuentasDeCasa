@@ -115,6 +115,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdc-tapi"
+version = "0.1.0"
+dependencies = [
+ "cdc-crypto",
+ "cdc-domain",
+ "cdc-store",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 01/01/2027 a las 16:58 por el coordinador (AI.apps)._
+_Actualizado el 01/01/2027 a las 17:23 por el coordinador (AI.apps)._
 
-**Ahora:** sin tarea en curso.
+**Ahora:** F1.11 — La capa de comandos: los errores, la sesión y el arranque (hecha; intento 2, flash)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 01/01/2027 a las 16:58 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- 2f56c3b plan(F1): lo que ha escrito la sesión de catdev-m3
 - 64e3122 feat(F1.20): Duda de diseño: la cifra del previsto del mes en la cabecera
 - f95407e feat(F1.14): El almacén de ejemplo congelado de la versión 1
 - 7fae87b feat(F1.10): El almacén: el esquema v1, las migraciones y las dos implementaciones
 - c28cf62 feat(F1.9): El cifrado del aparato: la clave del dispositivo y el sobre del libro
-- ec2c808 feat(F1.8): El cargo del mes, su reparto y el reparto del mes
 
 ## Avisos recientes
 
