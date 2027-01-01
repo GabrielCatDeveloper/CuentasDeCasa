@@ -83,6 +83,64 @@ button, input, select { font: inherit; color: inherit; }
 }
 .tarjeta-acceso h1 { margin: 0 0 var(--space-2); }
 
+/* ---------- El armazón ---------- */
+
+/* La app ocupa la ventana entera: lo que se centra es la columna y, dentro
+ * de ella, el contenido (que no se estira). */
+.armazon {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+}
+
+/* El cuerpo: la navegación (la lateral en el escritorio) y la columna del
+ * contenido. */
+.armazon__cuerpo {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.columna {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* En el escritorio, la columna son 960 px, centrada en el hueco que deja la
+ * barra lateral (el contenido no se estira: se queda en 680 px dentro). */
+@media (min-width: var(--bp-escritorio)) {
+  .columna {
+    max-width: var(--ancho-columna-escritorio);
+    margin-inline: auto;
+  }
+}
+
+/* El contenido: centrado en la columna, con un máximo de 680 px. En el
+ * móvil, la columna son los 390 px de la ventana y el contenido deja 16 px
+ * a cada lado. */
+.contenido {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: calc(var(--ancho-contenido) + 2 * var(--space-4));
+  margin-inline: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Lo que tapa la barra de pestañas de abajo: su alto real, que publica la
+   * app (con la letra grande crece). */
+  padding-bottom: calc(var(--alto-pestanas-medido, var(--sitio-pestanas)) + var(--space-4));
+}
+
+/* En el escritorio no hay barra de pestañas abajo (la navegación es la
+ * lateral): el contenido no deja sitio a ninguna barra. */
+@media (min-width: var(--bp-escritorio)) {
+  .contenido { padding-bottom: var(--space-4); }
+}
+
 /* ---------- Barra superior ---------- */
 
 /* La barra va en el flujo (no es fija ni pegajosa): así el contenido nunca se
@@ -99,6 +157,25 @@ button, input, select { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--border-subtle);
 }
 .barra-superior h1 { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El título de la barra: el tamaño del cuerpo, en negrita. */
+.barra-superior__titulo { font-size: var(--cuerpo-size); line-height: 1.5; font-weight: 700; }
+/* El botón «Volver»: el chevron y su texto, con su área pulsable de 44 px. */
+.barra-superior__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--alto-boton);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+  cursor: pointer;
+}
+.barra-superior__volver svg { width: var(--space-5); height: var(--space-5); }
 .barra-superior__accion {
   width: var(--alto-boton);
   height: var(--alto-boton);
@@ -115,15 +192,17 @@ button, input, select { font: inherit; color: inherit; }
 .barra-superior__accion:first-child { margin-left: calc(-1 * var(--space-3)); }
 .barra-superior__accion:last-child:not(:first-child) { margin-right: calc(-1 * var(--space-3)); }
 
-/* ---------- Barra de pestañas ---------- */
+/* ---------- La navegación (las pestañas y la barra lateral) ---------- */
 
+/* En el móvil y en la tableta, la barra de pestañas va abajo; en el
+ * escritorio, la barra lateral (a la izquierda, debajo de la barra
+ * superior). Es el mismo elemento con los mismos cuatro destinos: lo que
+ * cambia es dónde está, no qué se ve. */
 .pestanas {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
+  left: 0;
+  right: 0;
   z-index: 3;
   /* El alto mínimo de la barra (el de hoy); el real, con la letra grande, lo
    * publica la app en `--alto-pestanas-medido` (el contenido lo reserva). */
@@ -144,22 +223,90 @@ button, input, select { font: inherit; color: inherit; }
   flex: 1 1 25%;
   min-width: min-content;
   max-width: 50%;
+  min-height: var(--alto-boton);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
   color: var(--text-secondary);
-  text-decoration: none;
+  font: inherit;
   font-size: var(--pequeno-size);
   line-height: 1.4286;
   border-radius: var(--radius-md);
+  cursor: pointer;
 }
+.pestana svg { width: var(--space-6); height: var(--space-6); }
 .pestana[aria-current="page"] { color: var(--accent); font-weight: 600; }
+/* El texto de la pestaña: pequeño, y la activa, más grande y en negrita (lo
+ * que se ve en el prototipo). */
+.pestana__texto {
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+}
+.pestana[aria-current="page"] .pestana__texto {
+  font-size: var(--cuerpo-size);
+  line-height: 1.5;
+  font-weight: 600;
+}
 
-/* La ventana de formulario no pinta la barra de pestañas (es de las pantallas
- * de la casa): si alguna vez la pintara, aquí se esconde. */
-.ventana--formulario .pestanas { display: none; }
+/* En el escritorio, la barra lateral: los mismos cuatro destinos, en
+ * vertical y en el mismo orden, a la izquierda y debajo de la barra
+ * superior. */
+@media (min-width: var(--bp-escritorio)) {
+  .pestanas {
+    position: static;
+    flex: none;
+    width: var(--ancho-barra-lateral);
+    min-height: 0;
+    padding: var(--space-4) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    background: var(--bg-surface);
+    border-top: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .pestana {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
+    font-size: var(--cuerpo-size);
+    line-height: 1.5;
+  }
+  /* En la barra lateral el texto va con el tamaño del cuerpo (como en el
+   * diseño): la activa solo se distingue en negrita. */
+  .pestana__texto {
+    font-size: var(--cuerpo-size);
+    line-height: 1.5;
+  }
+  .pestana[aria-current="page"] .pestana__texto {
+    font-size: var(--cuerpo-size);
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .pestana[aria-current="page"] {
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+}
+
+/* Una pantalla de formulario no lleva barra de pestañas: en el móvil y en la
+ * tableta, abajo está la barra de acciones. En el escritorio, la barra lateral
+ * sí sale (es además de las pestañas). */
+.armazon--sin-pestanas .pestanas { display: none; }
+/* El contenido deja el sitio de la barra de acciones, no el de las pestañas. */
+.armazon--sin-pestanas .contenido {
+  padding-bottom: calc(var(--alto-acciones-medido, var(--sitio-acciones)) + var(--space-4));
+}
+@media (min-width: var(--bp-escritorio)) {
+  .armazon--sin-pestanas .pestanas { display: flex; }
+}
 
 /* ---------- Barra de acciones del formulario ---------- */
 
@@ -215,6 +362,16 @@ button, input, select { font: inherit; color: inherit; }
  * en rojo. */
 .boton--peligro-secundario { background: none; color: var(--danger); border-color: var(--danger); }
 .boton--fantasma { background: none; color: var(--accent); }
+/* El botón de texto: sin fondo, con el color de acento. Su área pulsable
+ * sigue siendo de 44 px de alto (como todos los botones). */
+.boton--texto { background: none; color: var(--accent); border-color: transparent; }
+/* El motivo del botón deshabilitado: va a su lado, en el texto del
+ * formulario. */
+.boton__motivo {
+  color: var(--text-secondary);
+  font-size: var(--pequeno-size);
+  line-height: 1.4286;
+}
 /* El botón pequeño: el de «Aceptar» y «Rechazar», que van uno al lado del
  * otro. Es más estrecho que el botón (texto de etiqueta) y no se estira:
  * lo que manda es su texto. */
@@ -347,6 +504,16 @@ a.fila, button.fila { cursor: pointer; }
 .fila__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .fila__titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila__detalle { color: var(--text-secondary); font-size: var(--pequeno-size); line-height: 1.4286; }
+/* El importe de la fila: lo que devuelve el backend, tal cual (la interfaz no
+ * lo formatea). */
+.fila__importe {
+  flex: none;
+  font-size: var(--importe-pequeno-size);
+  line-height: 1.5;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .fila__chevron { color: var(--text-secondary); flex: none; }
 /* La fila de los porcentajes: con la letra grande no caben el contador, el «%»
  * y el botón de «Fijar» en una línea. Si no caben, el botón baja a otra línea
@@ -420,6 +587,22 @@ a.fila, button.fila { cursor: pointer; }
 .esq--importe { width: 45%; height: var(--importe-size); margin-top: var(--space-2); }
 .esq--boton { width: 100%; height: var(--alto-boton); border-radius: var(--radius-md); }
 .esq--fila { width: 100%; height: var(--alto-fila); border-radius: var(--radius-lg); }
+/* El esqueleto de una lista: un avatar, dos líneas y el importe (la forma
+ * real de una fila de la casa). */
+.esq-fila {
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.esq-fila__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.esq--avatar { width: 32px; height: 32px; border-radius: var(--radius-pill); flex: none; }
+.esq--linea-corta { width: 40%; }
+.esq--importe-fila { width: 72px; height: var(--text-lg); flex: none; }
 
 /* ---------- Estado vacío ---------- */
 
@@ -572,21 +755,27 @@ a.fila, button.fila { cursor: pointer; }
   overflow-y: auto;
   /* El texto del diálogo respira: el margen de abajo lo pone el último hijo. */
 }
-/* Los dos botones del diálogo se reparten el ancho: si su texto no cabe en
- * una fila (con la letra grande, «Este y los siguientes» no cabe), el segundo
- * baja a otra fila en vez de salirse del ancho de la ventana. */
+/* Los dos botones del diálogo van apilados (el que cancela arriba y la
+ * acción debajo), como en el prototipo. */
 .dialogo__botones {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-2);
   flex: none;
 }
 .dialogo__botones .boton {
-  flex: 1 1 auto;
+  width: 100%;
   /* El texto se ve entero: el botón no se hace más pequeño que su palabra
    * más larga. */
   min-width: min-content;
   max-width: 100%;
+}
+/* El diálogo, en la tableta y en el escritorio: más ancho y centrado. */
+@media (min-width: var(--bp-tablet)) {
+  .dialogo { width: min(var(--ancho-dialogo-tablet), calc(100% - 32px)); }
+}
+@media (min-width: var(--bp-escritorio)) {
+  .dialogo { width: min(var(--ancho-dialogo-escritorio), calc(100% - 32px)); }
 }
 
 .codigo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--pequeno-size); word-break: break-all; }
