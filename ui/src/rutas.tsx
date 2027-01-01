@@ -6,10 +6,18 @@ import { PantallaAnadirAlguien } from "./pantallas/anadir-a-alguien";
 import { PantallaCasa } from "./pantallas/casa";
 import { PantallaCasas } from "./pantallas/casas";
 import { PantallaCrearCasa } from "./pantallas/crear-casa";
+import { PantallaCuenta } from "./pantallas/cuenta";
 import { PantallaEditarCasa } from "./pantallas/editar-casa";
+import { PantallaEditarGasto } from "./pantallas/editar-gasto";
+import { PantallaEsteMes } from "./pantallas/este-mes";
+import { PantallaGasto } from "./pantallas/gasto";
+import { PantallaCatalogo, PantallaGastos } from "./pantallas/gastos";
+import { PantallaLegal } from "./pantallas/legal";
 import { PantallaMiembro } from "./pantallas/miembro";
 import { PantallaMiembros } from "./pantallas/miembros";
+import { PantallaNuevoGasto } from "./pantallas/nuevo-gasto";
 import { PantallaPorcentajes } from "./pantallas/porcentajes";
+import { PantallaResponsables } from "./pantallas/responsables";
 
 /// Una ruta de F1: la pantalla y los datos que lleva en la URL.
 export type Ruta =
@@ -150,8 +158,8 @@ export function useRuta(): Ruta | null {
 /**
  * La pantalla de la ruta actual: monta la que toca.
  *
- * Las pantallas de los gastos y del mes (y las de «Legal» y «Cuenta») son de
- * la fase siguiente: todavía no están, así que se pintan las casas.
+ * Las pantallas de los gastos y del mes (y las de «Legal» y «Cuenta») son las
+ * de F1: cada una llama a sus comandos y pinta lo que vuelve.
  */
 export function Pantalla(): JSX.Element {
   const ruta = useRuta();
@@ -173,6 +181,24 @@ export function Pantalla(): JSX.Element {
       return <PantallaAnadirAlguien casaId={ruta.casaId} />;
     case "porcentajes":
       return <PantallaPorcentajes casaId={ruta.casaId} />;
+    case "gastos":
+      return <PantallaGastos casaId={ruta.casaId} />;
+    case "gastoNuevo":
+      return <PantallaNuevoGasto casaId={ruta.casaId} />;
+    case "gastoReparto":
+      return <PantallaResponsables casaId={ruta.casaId} />;
+    case "gasto":
+      return <PantallaGasto casaId={ruta.casaId} expenseId={ruta.expenseId} />;
+    case "gastoEditar":
+      return <PantallaEditarGasto casaId={ruta.casaId} expenseId={ruta.expenseId} />;
+    case "catalogo":
+      return <PantallaCatalogo />;
+    case "pagos":
+      return <PantallaEsteMes />;
+    case "cuenta":
+      return <PantallaCuenta />;
+    case "legal":
+      return <PantallaLegal doc={ruta.doc} />;
     default:
       return <PantallaCasas />;
   }

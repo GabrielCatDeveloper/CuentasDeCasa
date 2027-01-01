@@ -61,6 +61,17 @@ export const es = {
   "gastos.filtro.fijos": "Fijos",
   "gastos.filtro.variables": "Variables",
   "gastos.filtro.puntuales": "Puntuales",
+  // El filtro puede dejar la lista sin nada aunque **haya** gastos: este aviso
+  // es otro distinto del estado vacío de la lista.
+  "gastos.filtro.sin": "No hay gastos de este tipo.",
+  // Con qué frecuencia se repite un gasto (el texto es del catálogo de la
+  // app, `app/src/i18n/es.ts`): son las opciones de «¿Cada cuánto?».
+  "gastos.frecuencia.once": "Una vez",
+  "gastos.frecuencia.monthly": "Cada mes",
+  "gastos.frecuencia.bimonthly": "Cada dos meses",
+  "gastos.frecuencia.quarterly": "Cada tres meses",
+  "gastos.frecuencia.semiannual": "Cada seis meses",
+  "gastos.frecuencia.yearly": "Cada año",
 
   "gastos.nuevo.titulo": "Nuevo gasto",
   "gastos.nuevo.nombre": "Nombre",
@@ -73,6 +84,9 @@ export const es = {
   "gastos.nuevo.cuando.falta": "Pon el mes",
   "gastos.nuevo.rango": "¿Cuánto suele ser?",
   "gastos.nuevo.rango.falta": "Pon un rango válido",
+  "gastos.nuevo.hasta": "Hasta",
+  "gastos.nuevo.preve": "Se prevé",
+  "gastos.nuevo.preve.ayuda": "Mejor con margen: si sobra, se descuenta el mes siguiente.",
   "gastos.nuevo.tipo": "Tipo de gasto",
   "gastos.nuevo.tipo.fijo": "Fijo",
   "gastos.nuevo.tipo.variable": "Variable",
@@ -84,6 +98,8 @@ export const es = {
   "gastos.nuevo.añadir": "Añadir gasto",
   "gastos.nuevo.continuar": "Continuar",
 
+  "gasto.editar": "Editar",
+  "gasto.dejar": "Dejar el gasto",
   "gasto.editar.titulo": "Editar «{nombre}»",
   "gasto.editar.aviso": "Lo previsto, desde {mes}, pasa a {importe}.",
   "gasto.dejar.titulo": "¿Dejar «{nombre}»?",
@@ -99,6 +115,7 @@ export const es = {
 
   "responsables.seccion": "Responsables",
   "responsables.todos": "Todos los que participan",
+  "responsables.comoSeReparte": "¿Cómo se reparte",
   "responsables.falta": "Elige quién se hace responsable",
   "responsables.vacio.texto": "No hay nadie que participe en la casa todavía.",
 

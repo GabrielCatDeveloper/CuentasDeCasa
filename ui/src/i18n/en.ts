@@ -62,6 +62,13 @@ export const en: Record<keyof typeof es, string> = {
   "gastos.filtro.fijos": "Fijos",
   "gastos.filtro.variables": "Variables",
   "gastos.filtro.puntuales": "Puntuales",
+  "gastos.filtro.sin": "No hay gastos de este tipo.",
+  "gastos.frecuencia.once": "Una vez",
+  "gastos.frecuencia.monthly": "Cada mes",
+  "gastos.frecuencia.bimonthly": "Cada dos meses",
+  "gastos.frecuencia.quarterly": "Cada tres meses",
+  "gastos.frecuencia.semiannual": "Cada seis meses",
+  "gastos.frecuencia.yearly": "Cada año",
 
   "gastos.nuevo.titulo": "Nuevo gasto",
   "gastos.nuevo.nombre": "Nombre",
@@ -74,6 +81,9 @@ export const en: Record<keyof typeof es, string> = {
   "gastos.nuevo.cuando.falta": "Pon el mes",
   "gastos.nuevo.rango": "¿Cuánto suele ser?",
   "gastos.nuevo.rango.falta": "Pon un rango válido",
+  "gastos.nuevo.hasta": "Hasta",
+  "gastos.nuevo.preve": "Se prevé",
+  "gastos.nuevo.preve.ayuda": "Mejor con margen: si sobra, se descuenta el mes siguiente.",
   "gastos.nuevo.tipo": "Tipo de gasto",
   "gastos.nuevo.tipo.fijo": "Fijo",
   "gastos.nuevo.tipo.variable": "Variable",
@@ -85,6 +95,8 @@ export const en: Record<keyof typeof es, string> = {
   "gastos.nuevo.añadir": "Añadir gasto",
   "gastos.nuevo.continuar": "Continuar",
 
+  "gasto.editar": "Editar",
+  "gasto.dejar": "Dejar el gasto",
   "gasto.editar.titulo": "Editar «{nombre}»",
   "gasto.editar.aviso": "Lo previsto, desde {mes}, pasa a {importe}.",
   "gasto.dejar.titulo": "¿Dejar «{nombre}»?",
@@ -100,6 +112,7 @@ export const en: Record<keyof typeof es, string> = {
 
   "responsables.seccion": "Responsables",
   "responsables.todos": "Todos los que participan",
+  "responsables.comoSeReparte": "¿Cómo se reparte",
   "responsables.falta": "Elige quién se hace responsable",
   "responsables.vacio.texto": "No hay nadie que participe en la casa todavía.",
 
