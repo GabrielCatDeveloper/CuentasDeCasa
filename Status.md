@@ -1,8 +1,8 @@
 # Estado de CuentasDeCasa
 
-_Actualizado el 29/12/2026 a las 10:22 por el coordinador (AI.apps)._
+_Actualizado el 01/01/2027 a las 15:23 por el coordinador (AI.apps)._
 
-**Ahora:** sin tarea en curso.
+**Ahora:** F1.4 — Workspace de Cargo y los primitivos del dominio (money, period, split, ids, error) (hecha; intento 2, flash)
 
 ## Fases
 
@@ -14,11 +14,11 @@ _Actualizado el 29/12/2026 a las 10:22 por el coordinador (AI.apps)._
 
 ## Últimos commits
 
+- f0bf696 plan(F1): the development tasks of the phase, written by M3
 - babdd18 feat(F1.2): Prototipo interactivo de la fase F1
 - 8f034b5 feat(F1.3): UML del backend de la fase F1
 - 0269bbd feat(F0.4): Cómo crece cada pieza de la app y revisión a fondo del UML global
 - 67ea606 chore: Spec Kit 1.5.1 para OpenCode, con la constitución común
-- 7677c4f feat(F1.1): Estudio UX/UI de la fase F1
 
 ## Avisos recientes
 
