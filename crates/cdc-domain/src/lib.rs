@@ -5,6 +5,7 @@
 //! de HTTP.
 
 pub mod book;
+pub mod charge;
 pub mod error;
 pub mod event;
 pub mod expense;
